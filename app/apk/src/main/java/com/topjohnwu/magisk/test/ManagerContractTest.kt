@@ -1,12 +1,13 @@
 package com.topjohnwu.magisk.test
 
 import android.content.Intent
+import android.graphics.Point
 import android.net.Uri
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.os.SystemClock
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.BuildConfig
@@ -193,21 +194,31 @@ class ManagerContractTest : BaseTest {
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
-            assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 30000))
+            assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 10000))
             val settingsList = By.clazz("android.widget.ScrollView").pkg(appContext.packageName).scrollable(true)
-            val row = By.clickable(true).hasDescendant(By.text(title)).hasDescendant(By.text(summary))
-            val visible = Until.hasObject(row)
-            assertTrue("Missing vertical Settings list", device.wait(Until.hasObject(settingsList), 10000))
-            if (device.wait(visible, 500)) return
-            for (direction in listOf(Direction.DOWN, Direction.UP)) {
-                for (step in 1..12) {
-                    val content = requireNotNull(device.wait(Until.findObject(settingsList), 3000))
-                    val canScrollFurther = content.scroll(direction, 0.55f)
-                    // The runner disables idle waits. Give Compose time to publish the new viewport.
-                    if (device.wait(visible, 1000)) return
-                    if (!canScrollFurther) break
-                }
+            val list = requireNotNull(device.wait(Until.findObject(settingsList), 3000)) { "Missing vertical Settings list" }
+            val row = By.pkg(appContext.packageName).clickable(true).enabled(true)
+                .hasDescendant(By.text(title)).hasDescendant(By.text(summary))
+            val top = By.text(appContext.getString(CoreR.string.settings_customization))
+            val bounds = list.visibleBounds
+            fun rowIsVisible(): Boolean {
+                val item = device.findObject(row)?.visibleBounds ?: return false
+                return item.top > bounds.top && item.bottom < bounds.bottom
             }
+            val upper = Point(bounds.centerX(), bounds.top + bounds.height() / 4)
+            val lower = Point(bounds.centerX(), bounds.bottom - bounds.height() / 4)
+            val deadline = SystemClock.uptimeMillis() + 10000
+            var towardsTop = true
+            // Older Compose accessibility nodes can omit scroll events even as the viewport moves.
+            do {
+                if (rowIsVisible()) return
+                if (towardsTop && device.hasObject(top)) towardsTop = false
+                val start = if (towardsTop) upper else lower
+                val end = if (towardsTop) lower else upper
+                // Hold at the end before lifting so a fling cannot skip an entire row.
+                assertTrue("Settings swipe failed", device.swipe(arrayOf(start, end, end), 10))
+            } while (SystemClock.uptimeMillis() < deadline)
+            if (rowIsVisible()) return
             val hierarchy = java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }
             fail("Missing Settings row '$title' with summary '$summary': ${hierarchy.toString("UTF-8")}")
         } finally { device.pressHome() }
