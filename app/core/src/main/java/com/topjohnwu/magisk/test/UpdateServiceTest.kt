@@ -10,6 +10,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.update.UpdateClient
 import com.topjohnwu.magisk.update.UpdateFiles
 import com.topjohnwu.magisk.update.UpdateMetadata
+import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
 import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.DownloadSession
 import com.topjohnwu.magisk.core.download.Subject
@@ -84,7 +86,8 @@ class UpdateServiceTest : BaseTest {
 
     private fun envelope(name: String) = File(fixtures, "$name.json").readText()
 
-    private fun client(mode: String = "success", apk: String = "manager.apk", fresh: Boolean = false): UpdateClient {
+    private fun client(mode: String = "success", apk: String = "manager.apk", fresh: Boolean = false,
+                       onRequest: (URL) -> Unit = {}): UpdateClient {
         val context = if (!fresh) isolated else object : ContextWrapper(appContext) {
             private val location = File(root, UUID.randomUUID().toString())
             override fun getFilesDir() = location.apply { mkdirs() }
@@ -92,6 +95,7 @@ class UpdateServiceTest : BaseTest {
         }
         val file = File(fixtures, apk)
         return UpdateClient(context, trust, trust["certificate_sha256"] as String, 31001, { url ->
+            onRequest(url)
             object : HttpURLConnection(url) {
                 override fun connect() {}
                 override fun disconnect() {}
@@ -115,7 +119,10 @@ class UpdateServiceTest : BaseTest {
                     else -> file.length().toInt()
                 }
                 override fun getInputStream(): InputStream {
-                    if (url.path.endsWith(".json")) return ByteArrayInputStream(envelope("valid").toByteArray())
+                    if (url.path.endsWith(".json")) {
+                        val fixture = if (url.path.endsWith("/stable.json")) "default-channel" else "valid"
+                        return ByteArrayInputStream(envelope(fixture).toByteArray())
+                    }
                     val input = FileInputStream(file)
                     if (mode == "extra") return SequenceInputStream(input, ByteArrayInputStream(byteArrayOf(1)))
                     return object : FilterInputStream(input) {
@@ -149,6 +156,52 @@ class UpdateServiceTest : BaseTest {
         client().download(metadata, target, null)
         assertEquals(metadata.manager.sha256, UpdateFiles.digest(target))
         assertEquals(metadata.manager.size, target.length())
+    }
+
+    @Test fun defaultManagerAndStubFetchTheSameVerifiedStableApk() {
+        val prefs = Config.prefs
+        val key = Config.Key.RELEASE_CHANNEL
+        val previous = prefs.all[key] as Int?
+        val previousUrl = prefs.getString(Config.Key.CUSTOM_CHANNEL, null)
+        try {
+            prefs.edit().remove(key).commit()
+            val packagedTrust = UpdateMetadata.parse(UpdateMetadata.utf8(
+                UpdateFiles.ownAsset(appContext, "update-trust.json", 16384)))
+            assertEquals("stable", packagedTrust["default_channel"])
+            assertEquals(Config.Value.DEFAULT_CHANNEL, Config.updateChannel)
+            assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
+            val requests = mutableListOf<String>()
+            val manager = client(fresh = true) { requests += it.toString() }
+            val candidate = fetchUpdateMetadata(manager)
+            assertEquals(listOf(manager.metadataBase + "stable.json"), requests)
+            assertEquals("stable", candidate.channel)
+            assertTrue(candidate.versionCode > 31001)
+            assertFalse(prefs.contains(key))
+
+            val stub = client(fresh = true) { requests += it.toString() }
+            val bootstrap = stub.fetchDefault()
+            assertEquals(manager.metadataBase + "stable.json", requests.last())
+            assertEquals(candidate.envelope, bootstrap.envelope)
+            val target = File(root, "stable-manager.apk")
+            stub.download(bootstrap, target, null)
+            assertEquals(candidate.manager.sha256, UpdateFiles.digest(target))
+
+            Config.updateChannel = Config.Value.BETA_CHANNEL
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
+            assertEquals("beta", fetchUpdateMetadata(manager).channel)
+            assertEquals(manager.metadataBase + "beta.json", requests.last())
+
+            Config.updateChannel = Config.Value.CUSTOM_CHANNEL
+            Config.customChannelUrl = "https://example.org/custom/beta.json"
+            assertEquals(Config.Value.CUSTOM_CHANNEL, Config.updateChannelIndex)
+            assertEquals("beta", fetchUpdateMetadata(manager).channel)
+            assertEquals(Config.customChannelUrl, requests.last())
+        } finally {
+            prefs.edit().apply {
+                if (previous == null) remove(key) else putInt(key, previous)
+                putString(Config.Key.CUSTOM_CHANNEL, previousUrl)
+            }.commit()
+        }
     }
 
     @Test fun chunkedDownloadUsesSignedLength() {

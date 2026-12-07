@@ -99,6 +99,10 @@ public final class UpdateClient {
         throw new IOException("Update URL must select a stable, beta or canary manifest");
     }
 
+    public UpdateMetadata fetchDefault() throws IOException {
+        return fetch(metadataBase + defaultChannel + ".json", defaultChannel);
+    }
+
     public UpdateMetadata fetch(String url, String channel) throws IOException {
         HttpURLConnection connection = open(url, false);
         try {

@@ -121,10 +121,10 @@ object Config : PreferenceConfig, DBConfig {
     var updateChannel: Int
         get() = if (updateChannelPrefs == Value.DEBUG_CHANNEL) Value.DEFAULT_CHANNEL else updateChannelPrefs
         set(value) { updateChannelPrefs = if (value == Value.DEBUG_CHANNEL) Value.DEFAULT_CHANNEL else value }
-    val updateChannelIndex get() = when (updateChannel) {
-        Value.DEFAULT_CHANNEL ->
-            Value.BETA_CHANNEL
-        else -> updateChannel
+    val updateChannelIndex get() = when (val channel = updateChannel) {
+        Value.DEFAULT_CHANNEL -> if (BuildConfig.DEFAULT_UPDATE_CHANNEL == "stable")
+            Value.STABLE_CHANNEL else Value.BETA_CHANNEL
+        else -> channel
     }
     var customChannelUrl by preference(Key.CUSTOM_CHANNEL, "")
     var downloadDir by preference(Key.DOWNLOAD_DIR, "")

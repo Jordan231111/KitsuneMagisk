@@ -3,9 +3,11 @@
   "extends": "next-system-pr15.json",
   "phase": "PR16",
   "resolved_at": "2026-12-07",
-  "update_trust_sha256": "779a2344ba715566292d315f9edc5abb30415726e499d53cd4c9eb041c122e5e",
+  "update_trust_sha256": "53ec546fea81082a63b31280ce2dd8a6e4580a374ed6c63fde3fc3e34879abb6",
   "identity": {
-    "version_code": 31025
+    "version_code": 31025,
+    "channel": "next-system",
+    "version_pattern": "0.1.0-kitsune.<8-character-source-commit>[-dirty]"
   },
   "submodules": {
     "native/src/external/cxx-rs": "598ccd932ffb9f758b359177ab3a2ba67aa7e021",

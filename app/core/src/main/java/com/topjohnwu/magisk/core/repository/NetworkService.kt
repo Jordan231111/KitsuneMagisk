@@ -9,28 +9,28 @@ import com.topjohnwu.magisk.core.Config.Value.STABLE_CHANNEL
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.data.RawUrl
 import com.topjohnwu.magisk.core.model.UpdateInfo
+import com.topjohnwu.magisk.update.UpdateClient
 import retrofit2.HttpException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import timber.log.Timber
 import java.io.IOException
 
+internal fun fetchUpdateMetadata(client: UpdateClient) =
+    when (Config.updateChannel) {
+        DEFAULT_CHANNEL -> client.fetchDefault()
+        STABLE_CHANNEL -> client.fetch(client.metadataBase + "stable.json", "stable")
+        BETA_CHANNEL -> client.fetch(client.metadataBase + "beta.json", "beta")
+        CUSTOM_CHANNEL -> Config.customChannelUrl.let { url -> client.fetch(url, UpdateClient.channelForUrl(url)) }
+        DEBUG_CHANNEL -> throw IOException("Debug builds have no public update channel")
+        else -> throw IOException("Unknown update channel")
+    }
+
 class NetworkService(
     private val raw: RawUrl,
 ) {
     suspend fun fetchUpdate() = runInterruptible(Dispatchers.IO) { safe {
-        val client = VerifiedUpdates.client(com.topjohnwu.magisk.core.AppContext)
-        val channel = when (Config.updateChannel) {
-            STABLE_CHANNEL -> "stable"
-            BETA_CHANNEL -> "beta"
-            CUSTOM_CHANNEL -> com.topjohnwu.magisk.update.UpdateClient.channelForUrl(Config.customChannelUrl)
-            DEFAULT_CHANNEL -> client.defaultChannel
-            DEBUG_CHANNEL -> throw IOException("Debug builds have no public update channel")
-            else -> throw IOException("Unknown update channel")
-        }
-        val url = if (Config.updateChannel == CUSTOM_CHANNEL) Config.customChannelUrl
-            else client.metadataBase + channel + ".json"
-        val metadata = client.fetch(url, channel)
+        val metadata = fetchUpdateMetadata(VerifiedUpdates.client(com.topjohnwu.magisk.core.AppContext))
         UpdateInfo(metadata.versionName, metadata.versionCode, metadata.manager.url,
             metadata.notes, metadata.envelope, metadata.channel, metadata.expiresAt)
     } }

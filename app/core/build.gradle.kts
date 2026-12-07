@@ -20,6 +20,10 @@ android {
     namespace = "com.topjohnwu.magisk.core"
 
     defaultConfig {
+        val updateTrust = groovy.json.JsonSlurper().parse(rootFile("updates/trust.json")) as Map<*, *>
+        val defaultChannel = updateTrust["default_channel"]
+        require(defaultChannel == "stable" || defaultChannel == "beta") { "Unsupported default update channel" }
+        buildConfigField("String", "DEFAULT_UPDATE_CHANNEL", groovy.json.JsonOutput.toJson(defaultChannel))
         buildConfigField("String", "APP_PACKAGE_NAME", "\"$APP_ID\"")
         buildConfigField("int", "APP_VERSION_CODE", "${Config.versionCode}")
         buildConfigField("String", "APP_VERSION_NAME", "\"${Config.version}\"")
