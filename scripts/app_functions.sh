@@ -11,7 +11,8 @@ run_delay() {
 system_mode_status() {
   local state=/data/adb/kitsune/system-mode path
   [ "$(id -u)" = 0 ] || return 1
-  [ ! -L "$state" ] && [ ! -L "$state/transaction.env" ] || return 1
+  [ ! -L /data/adb ] && [ ! -L /data/adb/kitsune ] &&
+    [ ! -L "$state" ] && [ ! -L "$state/transaction.env" ] || return 1
   if [ -f "$state/transaction.env" ]; then
     head -c 65536 "$state/transaction.env"
     return
@@ -72,34 +73,76 @@ env_check() {
 
 # $1 = dir to copy
 # $2 = destination (optional)
-cp_readlink() {
-  if [ -z $2 ]; then
-    cd $1
-  else
-    cp -af $1/. $2
-    cd $2
+cp_readlink() (
+  local file full dir="$1"
+  [ -d "$dir" ] || return 1
+  if [ -n "${2:-}" ]; then
+    cp -af "$dir/." "$2/" || return 1
+    dir="$2"
   fi
-  for file in *; do
-    if [ -L $file ]; then
-      local full=$(readlink -f $file)
-      rm $file
-      cp -af $full $file
+  cd "$dir" || return 1
+  for file in ./*; do
+    if [ -L "$file" ]; then
+      full=$(readlink -f "$file") && [ -e "$full" ] || return 1
+      rm "$file" && cp -af "$full" "$file" || return 1
     fi
   done
   chmod -R 755 .
-  cd /
-}
+)
 
 # $1 = install dir
-fix_env() {
-  # Cleanup and make dirs
-  rm -rf $MAGISKBIN/*
-  mkdir -p $MAGISKBIN 2>/dev/null
-  chmod 700 /data/adb
-  cp_readlink $1 $MAGISKBIN
-  rm -rf $1
-  chown -R 0:0 $MAGISKBIN
-}
+fix_env() (
+  local parent="${MAGISKBIN%/*}" work="$MAGISKBIN.repair" source file
+  case "$MAGISKBIN" in /data/adb/magisk|/data/magisk|/cache/data_adb/magisk) ;; *) return 1 ;; esac
+  [ -d "$1" ] && [ ! -L "$1" ] || return 1
+  source=$(readlink -f "$1") && [ -n "$source" ] && [ "$source" != / ] || return 1
+  case "$MAGISKBIN/" in "$source/"*) return 1 ;; esac
+  case "$source/" in "$MAGISKBIN/"*|"$work/"*) return 1 ;; esac
+  [ ! -L "$parent" ] && [ ! -L "$MAGISKBIN" ] && [ ! -L "$work" ] || return 1
+  mkdir -p "$parent" || return 1
+  if [ "$parent" = /data/adb ]; then chmod 700 "$parent" || return 1; fi
+  exec 9<"$parent" && flock -x 9 || return 1
+  if [ -e "$work" ]; then
+    [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
+      [ -f "$work/format" ] && [ ! -L "$work/format" ] &&
+      [ "$(cat "$work/format")" = kitsune-runtime-repair-v1 ] || return 1
+    if [ -d "$work/previous" ] && [ ! -L "$work/previous" ] && [ ! -e "$MAGISKBIN" ]; then
+      mv -T "$work/previous" "$MAGISKBIN" || return 1
+    fi
+    rm -rf "$work/next" "$work/previous" || return 1
+  else
+    mkdir -m 700 "$work" && echo kitsune-runtime-repair-v1 > "$work/format" || return 1
+  fi
+  mkdir "$work/next" || return 1
+  if ! cp_readlink "$1" "$work/next" || ! chown -R 0:0 "$work/next"; then
+    rm -rf "$work"
+    return 1
+  fi
+  for file in magisk magiskinit magiskboot magiskpolicy busybox util_functions.sh boot_patch.sh; do
+    if [ ! -s "$work/next/$file" ] || [ ! -f "$work/next/$file" ]; then
+      echo "! Missing runtime file: $file"
+      rm -rf "$work"
+      return 1
+    fi
+  done
+  # Keep hidden entries that the previous in-place replacement preserved.
+  for file in "$MAGISKBIN"/.[!.]* "$MAGISKBIN"/..?*; do
+    [ -e "$file" ] || [ -L "$file" ] || continue
+    if [ ! -e "$work/next/${file##*/}" ] && [ ! -L "$work/next/${file##*/}" ]; then
+      cp -a "$file" "$work/next/" || return 1
+    fi
+  done
+  sync -f "$work" || return 1
+  if [ -e "$MAGISKBIN" ]; then
+    [ -d "$MAGISKBIN" ] && mv -T "$MAGISKBIN" "$work/previous" || return 1
+  fi
+  if ! mv -T "$work/next" "$MAGISKBIN"; then
+    if [ -d "$work/previous" ]; then mv -T "$work/previous" "$MAGISKBIN" || return 1; fi
+    rm -rf "$work"
+    return 1
+  fi
+  sync -f "$parent" && rm -rf "$work" "$1"
+)
 
 # $1 = install dir
 # $2 = boot partition
@@ -118,7 +161,7 @@ direct_install() {
   esac
 
   rm -f $1/new-boot.img
-  fix_env $1
+  fix_env "$1" || { echo "! Boot image written, but runtime update failed. Repair the runtime before restarting."; return 1; }
   run_migrations
 
   return 0

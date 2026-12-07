@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -10,6 +11,54 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ManagerContractTest(unittest.TestCase):
+    def test_runtime_repair_preserves_previous_files_on_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = (ROOT / 'scripts/app_functions.sh').read_text()
+            (root / 'app.sh').write_text(source.replace('/data/adb', str(root / 'data/adb')))
+            script = r'''
+set -eu
+. "$1/app.sh"
+MAGISKBIN="$1/data/adb/magisk"
+source="$1/source"
+mkdir -p "$MAGISKBIN" "$source"
+echo old > "$MAGISKBIN/magisk"
+echo saved > "$MAGISKBIN/.keep"
+for name in magisk magiskinit magiskboot magiskpolicy busybox util_functions.sh boot_patch.sh; do
+  echo new > "$source/$name"
+done
+flock() { :; }
+chown() { :; }
+sync() { :; }
+stat() { test "$1" = -c && test "$2" = '%u:%a' && echo 0:700; }
+mv() {
+  if [ "$1" = -T ]; then shift; fi
+  if [ "${fail_move:-0}" = 1 ] && [ "$1" = "$MAGISKBIN.repair/next" ]; then return 1; fi
+  command mv "$@"
+}
+cp() { [ "${fail_copy:-0}" != 1 ] && command cp "$@"; }
+fail_copy=1
+if fix_env "$source"; then exit 1; fi
+test "$(cat "$MAGISKBIN/magisk")" = old && test -f "$source/magisk"
+fail_copy=0
+ln -s missing "$source/broken"
+if fix_env "$source"; then exit 1; fi
+test "$(cat "$MAGISKBIN/magisk")" = old
+rm "$source/broken"
+fail_move=1
+if fix_env "$source"; then exit 1; fi
+test "$(cat "$MAGISKBIN/magisk")" = old && test -f "$source/magisk"
+fail_move=0
+mkdir -m 700 "$MAGISKBIN.repair"
+echo kitsune-runtime-repair-v1 > "$MAGISKBIN.repair/format"
+mv "$MAGISKBIN" "$MAGISKBIN.repair/previous"
+fix_env "$source"
+test "$(cat "$MAGISKBIN/magisk")" = new && test "$(cat "$MAGISKBIN/.keep")" = saved
+test ! -e "$source" && test ! -e "$MAGISKBIN.repair"
+'''
+            result = subprocess.run(['sh', '-c', script, 'repair', str(root)], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+
     def test_installer_only_sets_supported_app_op_after_success(self):
         script = r'''
 . "$1"

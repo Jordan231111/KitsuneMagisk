@@ -243,12 +243,12 @@ abstract class MagiskInstallImpl protected constructor(
         if (useRootDir) {
             // Move everything to tmpfs to workaround Samsung bullshit
             rootFS.getFile(if (patchOnly) Const.PATCH_TMPDIR else Const.TMPDIR).also {
-                arrayOf(
-                    "rm -rf $it",
-                    "mkdir -p $it",
-                    "cp_readlink $installDir $it",
-                    "rm -rf $installDir"
-                ).sh()
+                val copied = ("rm -rf \"$it\" && mkdir -p \"$it\" && " +
+                    "cp_readlink \"$installDir\" \"$it\" && rm -rf \"$installDir\"").sh()
+                if (!copied.isSuccess) {
+                    console.add("! Failed to prepare the installer working directory")
+                    return false
+                }
                 installDir = it
             }
         }
