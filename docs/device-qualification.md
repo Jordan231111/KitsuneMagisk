@@ -51,6 +51,37 @@ It does not boot an OEM kernel. Temporary signing keys and guest fixtures must b
 compatibility outputs against `docs/device-pr15.json`. Missing evidence, reused boot IDs, dirty
 sources and unsupported status changes fail validation.
 
+### Performance samples
+
+Finish manager setup on an unlocked disposable guest before sampling.
+
+```sh
+python3 tools/device_performance.py --serial SERIAL --runs 3 > performance.json
+```
+
+Each run force-stops the stock manager, opens its launcher activity and records Android's
+`TotalTime` in milliseconds. Two seconds later it samples the manager process's proportional
+set size (PSS) in KiB. The JSON includes the installed APK's SHA-256 and embedded build
+identity, the guest image fingerprint and the kernel boot ID. Compare samples taken on the
+same image, boot route and host workload. Collect separate boot IDs for repeated boot timings.
+[Android startup timing](https://developer.android.com/topic/performance/issues/launch-time) ·
+[Android memory measurements](https://developer.android.com/tools/dumpsys#meminfo)
+
+`screen_enable_ms` is the guest uptime when Android requests screen enablement after boot.
+`mount_test_boot_completed_ms` times the repository's `mount_test/boot-completed.sh` hook
+from its logged start through successful exit by the same worker. Missing or ambiguous
+markers produce `null`. Module mounting, asynchronous service scripts and the project's
+package rescan lack paired start and completion markers for separate duration measurements.
+[Android boot event](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/wm/ActivityTaskManagerService.java) ·
+[Module hook implementation](../native/src/core/scripting.cpp)
+
+One API 37 ARM64 AVD cold boot with 16 KiB pages and a manager-patched ramdisk reached
+screen enablement at 19,283 ms. Three successive cold manager launches took 1,070, 1,179
+and 1,178 ms, with PSS of 46,197, 46,625 and 46,589 KiB respectively. The boot log had
+no matching module-hook pair. The guest used SDK image build `16571990`, boot ID
+`11208cae-d717-4468-8300-f2cfd55514d7` and release 31025 from `1dc6ef84b66a`
+with APK SHA-256 `9f24954880349edba7b1bbf8b740ad5c0cdba148e3b73391f24170d48696493d`.
+
 ### MuMu
 
 Use `mumutool`, Android Device-1 and an explicit ADB serial. Back up both stopped-instance disks,

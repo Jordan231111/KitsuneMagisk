@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Sample the stock manager and existing boot markers on one disposable Android device."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import time
+import uuid
+import zipfile
+
+PACKAGE = json.loads((Path(__file__).resolve().parents[1] / "kitsune-build.json").read_text())["application_id"]
+ACTIVITY = PACKAGE + "/com.topjohnwu.magisk.ui.MainActivity"
+BOOT_TAG = "boot_progress_enable_screen"
+MEMORY_DELAY_S = 2
+HOOK_FILTER = r"^mount_test: (exec \[boot-completed\.sh\]|boot-completed\.sh (status=[0-9]+|timed out))"
+
+
+def screen_enable_ms(log: str) -> int | None:
+    events = re.findall(rf"^I/{BOOT_TAG}\([ \t]*\d+\):[ \t]*(\d+)[ \t]*$", log, re.MULTILINE)
+    return int(events[0]) if len(events) == 1 else None
+
+
+def mount_test_ms(log: str) -> int | None:
+    # Monotonic threadtime has three fractional digits. Pair only this fixture's
+    # successful, unambiguous invocation by the same boot-hook worker.
+    entries = re.findall(
+        r"^\s*(\d+)\.(\d{3})\s+(\d+)\s+(\d+)\s+[IW]\s+Magisk\s*:\s*mount_test: "
+        r"(exec \[boot-completed\.sh\]|boot-completed\.sh (?:status=\d+|timed out))\s*$",
+        log, re.MULTILINE,
+    )
+    if len(entries) != 2:
+        return None
+    start, end = entries
+    if (start[2:4] != end[2:4] or start[4] != "exec [boot-completed.sh]"
+            or end[4] != "boot-completed.sh status=0"):
+        return None
+    duration = (int(end[0]) - int(start[0])) * 1000 + int(end[1]) - int(start[1])
+    return duration if duration >= 0 else None
+
+
+def launch_ms(output: str) -> int:
+    fields = dict(line.split(": ", 1) for line in output.splitlines() if ": " in line)
+    # Legacy am omits LaunchState, but confirms the process stop for -S.
+    cold = fields["LaunchState"] == "COLD" if "LaunchState" in fields else fields.get("Stopping") == PACKAGE
+    if (fields.get("Status") != "ok" or fields.get("Activity") != ACTIVITY
+            or not cold or not fields.get("TotalTime", "").isdigit()):
+        raise ValueError("Activity Manager did not confirm a cold manager launch: " + output)
+    return int(fields["TotalTime"])
+
+
+def manager_pss_kib(output: str) -> int | None:
+    processes = re.findall(r"^\*\* MEMINFO in pid \d+ \[([^\]]+)\] \*\*$", output, re.MULTILINE)
+    if processes != [PACKAGE]:
+        return None
+    match = re.search(r"^\s*TOTAL PSS:\s*(\d+)\b", output, re.MULTILINE)
+    if not match:  # Older Android versions only have the detailed table.
+        match = re.search(r"^\s*TOTAL\s+(\d+)[ \t]+\d+", output, re.MULTILINE)
+    return int(match[1]) if match else None
+
+
+def capture(adb: str, serial: str, runs: int) -> dict:
+    command = [adb, "-s", serial]
+
+    def shell(*args: str, optional: bool = False) -> str:
+        result = subprocess.run([*command, "shell", shlex.join(args)], capture_output=True,
+                                text=True, errors="replace", timeout=60, check=not optional)
+        return result.stdout.strip() if result.returncode == 0 else ""
+
+    if runs < 1 or shell("getprop", "sys.boot_completed") != "1":
+        raise ValueError("positive run count and a booted device required")
+    user = shell("am", "get-current-user")
+    if not user.isdigit():
+        raise ValueError("cannot identify foreground Android user")
+    boot_path = "/proc/sys/kernel/random/boot_id"
+    boot_id = str(uuid.UUID(shell("cat", boot_path)))
+    # This project distributes one standalone APK. Capture the installed bytes
+    # so a local build or a different artifact with the same code cannot be substituted.
+    # Legacy pm path defaults to user 0 and has no --user option.
+    pm_path = ("pm", "path", PACKAGE) if user == "0" else ("pm", "path", "--user", user, PACKAGE)
+    apk_path = shell(*pm_path)
+    if not re.fullmatch(r"package:/[^\r\n]+/base\.apk", apk_path):
+        raise ValueError("stock manager standalone APK is missing or split")
+    path = apk_path.removeprefix("package:")
+    data = subprocess.check_output([*command, "exec-out", "cat", path], timeout=60)
+    with zipfile.ZipFile(io.BytesIO(data)) as apk:
+        build = json.loads(apk.read("assets/build-info.json"))
+    if build["application_id"] != PACKAGE:
+        raise ValueError("installed build does not identify the stock manager")
+
+    page = shell("getconf", "PAGESIZE", optional=True)
+    guest = {"fingerprint": shell("getprop", "ro.build.fingerprint"),
+             "api": int(shell("getprop", "ro.build.version.sdk")), "abi": shell("getprop", "ro.product.cpu.abi"),
+             "page_size_bytes": int(page) if page.isdigit() else None, "boot_id": boot_id, "user": int(user)}
+    boot_log = shell("logcat", "-d", "-b", "events", "-v", "brief", BOOT_TAG + ":I", "*:S", optional=True)
+    hook_log = shell("logcat", "-d", "-b", "main", "-v", "threadtime", "-v", "monotonic",
+                     "-e", HOOK_FILTER, "Magisk:I", "*:S", optional=True)
+    samples = []
+    for _ in range(runs):
+        duration = launch_ms(shell("am", "start", "-S", "-W", "--user", user, "-a", "android.intent.action.MAIN",
+                                   "-c", "android.intent.category.LAUNCHER", "-n", ACTIVITY))
+        time.sleep(MEMORY_DELAY_S)
+        pss = manager_pss_kib(shell("dumpsys", "meminfo", PACKAGE, optional=True))
+        samples.append({"cold_launch_ms": duration, "main_process_pss_kib": pss})
+    if shell("cat", boot_path) != boot_id or shell(*pm_path) != apk_path or shell("am", "get-current-user") != user:
+        raise ValueError("boot, installed manager or foreground user changed while sampling")
+    return {"schema": 1, "guest": guest, "apk_sha256": hashlib.sha256(data).hexdigest(),
+            "build": {key: build[key] for key in ("application_id", "app_version_code", "variant",
+                                                   "source_commit", "source_dirty")},
+            "screen_enable_ms": screen_enable_ms(boot_log), "mount_test_boot_completed_ms": mount_test_ms(hook_log),
+            "memory_delay_s": MEMORY_DELAY_S, "manager_samples": samples}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adb", default="adb")
+    parser.add_argument("--serial", required=True)
+    parser.add_argument("--runs", type=int, default=3, help="number of process-cold manager launches (default 3)")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(capture(args.adb, args.serial, args.runs), indent=2))
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, zipfile.BadZipFile) as error:
+        parser.exit(1, str(error) + "\n")
+
+
+if __name__ == "__main__":
+    main()

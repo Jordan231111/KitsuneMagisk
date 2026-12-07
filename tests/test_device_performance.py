@@ -1,0 +1,78 @@
+import io
+import json
+import shlex
+import subprocess
+import unittest
+from unittest import mock
+import zipfile
+
+from tools import device_performance as perf
+
+
+class DevicePerformanceTest(unittest.TestCase):
+    def test_screen_enable_requires_one_event_from_this_boot(self):
+        event = "I/boot_progress_enable_screen(  635): 19283"
+        self.assertEqual(perf.screen_enable_ms(event), 19283)
+        self.assertIsNone(perf.screen_enable_ms("--------- beginning of events"))
+        self.assertIsNone(perf.screen_enable_ms(event + "\n" + event))
+
+    def test_hook_requires_one_successful_pair_from_same_worker(self):
+        start = " 64.999 1001 1001 I Magisk  : mount_test: exec [boot-completed.sh]"
+        end = " 65.011 1001 1001 I Magisk  : mount_test: boot-completed.sh status=0"
+        self.assertEqual(perf.mount_test_ms(start + "\n" + end), 12)
+        self.assertEqual(perf.mount_test_ms(start + "\n" + end.replace("65.011", "64.999")), 0)
+        for other in (end, start, end + "\n" + start, start + "\n" + end + "\n" + end,
+                      start + "\n" + end.replace("status=0", "status=1"),
+                      start + "\n" + end.replace("1001", "1002"),
+                      start + "\n" + end.replace("status=0", "timed out") + "\n" + end):
+            with self.subTest(log=other):
+                self.assertIsNone(perf.mount_test_ms(other))
+
+    def test_manager_pss_requires_single_manager_process(self):
+        header = f"** MEMINFO in pid 3102 [{perf.PACKAGE}] **\n"
+        self.assertEqual(perf.manager_pss_kib(header + " TOTAL PSS: 46625   TOTAL RSS: 213568"), 46625)
+        self.assertEqual(perf.manager_pss_kib(header + "    TOTAL  16424   1500   800"), 16424)
+        self.assertIsNone(perf.manager_pss_kib("No process found"))
+        self.assertIsNone(perf.manager_pss_kib(header + header + " TOTAL PSS: 1234"))
+
+    def test_reject_warm_redirected_and_failed_launches(self):
+        result = f"Status: ok\nLaunchState: COLD\nActivity: {perf.ACTIVITY}\nTotalTime: 1070\nComplete"
+        self.assertEqual(perf.launch_ms(result), 1070)
+        self.assertEqual(perf.launch_ms(result.replace("LaunchState: COLD", "Stopping: " + perf.PACKAGE)), 1070)
+        for old, new in (("COLD", "HOT"), (perf.ACTIVITY, "android/.ResolverActivity"),
+                         ("Status: ok", "Status: timeout"), ("TotalTime:", "WaitTime:"),
+                         ("LaunchState: COLD", "")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                perf.launch_ms(result.replace(old, new))
+
+    def test_capture_rejects_cross_boot_results(self):
+        data = io.BytesIO()
+        build = {"application_id": perf.PACKAGE, "app_version_code": 31025, "source_dirty": False,
+                 "variant": "release", "source_commit": "d" * 40}
+        with zipfile.ZipFile(data, "w") as apk:
+            apk.writestr("assets/build-info.json", json.dumps(build))
+        boot_id = "11208cae-d717-4468-8300-f2cfd55514d7"
+        boots = iter([boot_id, "9083a4cd-b67c-4a46-a818-ca9b0592dd30"])
+
+        def run(command, **kwargs):
+            self.assertEqual(command[:4], ["adb", "-s", "fixture", "shell"])
+            args = shlex.split(command[4])
+            if args[0] == "getprop":
+                value = {"sys.boot_completed": "1", "ro.build.version.sdk": "37",
+                         "ro.product.cpu.abi": "arm64-v8a", "ro.build.fingerprint": "fixture"}[args[1]]
+            elif args[0] == "cat":
+                value = next(boots)
+            elif args[:2] == ["am", "start"]:
+                value = f"Status: ok\nLaunchState: COLD\nActivity: {perf.ACTIVITY}\nTotalTime: 1070"
+            else:
+                value = {"am": "0", "pm": "package:/data/app/~~encoded==/manager/base.apk", "logcat": "",
+                         "getconf": "16384", "dumpsys": "No process found"}[args[0]]
+            return subprocess.CompletedProcess(command, 0, value, "")
+
+        with mock.patch.object(perf.subprocess, "run", side_effect=run), \
+                mock.patch.object(perf.subprocess, "check_output", return_value=data.getvalue()) as read_apk, \
+                mock.patch.object(perf.time, "sleep"):
+            with self.assertRaisesRegex(ValueError, "changed while sampling"):
+                perf.capture("adb", "fixture", 1)
+            read_apk.assert_called_once_with(
+                ["adb", "-s", "fixture", "exec-out", "cat", "/data/app/~~encoded==/manager/base.apk"], timeout=60)
