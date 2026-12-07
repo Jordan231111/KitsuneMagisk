@@ -158,7 +158,7 @@ def fixtures(args, trust: dict) -> None:
     now = int(time.time())
     valid = make_payload(args.apk, args.stub, info, trust["certificate_sha256"], trust,
                           "beta", 2, now, 1, "Local verifier fixture. This is not a published release.")
-    cases = {"valid": valid}
+    cases = {"valid": valid, "default-channel": dict(valid, channel=trust["default_channel"])}
     for name, modifications in {
         "replay": {"sequence": 1}, "equivocation": {"release_notes": "Conflicting signed metadata"},
         "downgrade": {"channel": "stable", "sequence": 3, "app_version_code": info["app_version_code"] - 1},
@@ -227,6 +227,10 @@ def fetch(url: str, maximum: int) -> bytes:
     if parsed.scheme != "https" or parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443):
         raise ValueError("Updates require HTTPS")
     request = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token and parsed.hostname == "api.github.com":
+        # Never forward the API credential to GitHub release assets or any redirect.
+        request.add_unredirected_header("Authorization", "Bearer " + token)
     with urllib.request.build_opener(Redirects()).open(request, timeout=30) as response:
         if response.headers.get("Content-Encoding", "identity") != "identity":
             raise ValueError("Unexpected transfer encoding")
@@ -271,7 +275,7 @@ def prepare(args, trust: dict) -> None:
     if args.channel == "stable":
         policy = strict_json((ROOT / "docs/release-policy.json").read_bytes())
         ledger = release.port_ledger.audit(ROOT, release.port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
-        if policy["production_blockers"] or not ledger["passed"]:
+        if policy["production_blockers"] or not release.stable_history_passes(info, ledger, policy):
             raise ValueError("Stable promotion still has unresolved release gates")
     manifest = baseline.read_manifest(release.MANIFEST)
     baseline.verify_source(ROOT, manifest)
@@ -325,8 +329,7 @@ def verify_release_assets(release: dict, metadata: dict, trust: dict,
     return {"debug": {"sha256": debug_sha256, "size": len(data), "update_feed": False}}
 
 
-def verify_published(args, trust: dict) -> None:
-    metadata = verify_envelope(fetch(args.url, MAX_METADATA), trust, channel=args.channel, now=int(time.time()))
+def published_release(metadata: dict, trust: dict) -> dict:
     api = f'https://api.github.com/repos/{trust["repository"]}'
     release = strict_json(fetch(f'{api}/releases/tags/{metadata["tag"]}', MAX_METADATA))
     if release.get("immutable") is not True or release.get("draft") is not False:
@@ -338,14 +341,18 @@ def verify_published(args, trust: dict) -> None:
         ref = strict_json(fetch(f'{api}/git/tags/{ref["sha"]}', MAX_METADATA))["object"]
     if ref.get("type") != "commit" or ref.get("sha") != metadata["source_commit"]:
         raise ValueError("Published release tag does not identify the signed source commit")
-    records = verify_release_assets(release, metadata, trust, args.output, args.debug_apk_sha256)
-    args.output.mkdir(parents=True, exist_ok=True)
+    return release
+
+
+def inspect_published(release: dict, metadata: dict, trust: dict, output: Path, debug_sha256: str | None) -> dict:
+    records = verify_release_assets(release, metadata, trust, output, debug_sha256)
+    output.mkdir(parents=True, exist_ok=True)
     for kind in ("manager", "stub"):
         asset = metadata[kind]
         data = fetch(asset["url"], asset["size"])
         if len(data) != asset["size"] or hashlib.sha256(data).hexdigest() != asset["sha256"]:
             raise ValueError("Published artifact bytes differ from signed metadata")
-        path = args.output / f"published-{kind}.apk"
+        path = output / f"published-{kind}.apk"
         path.write_bytes(data)
         certificate = baseline.signer_certificate(baseline.find_build_tool("apksigner", None), path)
         if certificate != metadata["certificate_sha256"]:
@@ -359,11 +366,18 @@ def verify_published(args, trust: dict) -> None:
         if sdk is None or sdk.group(1) != str(metadata["min_sdk"]):
             raise ValueError("Published Android requirement differs from signed metadata")
         records[kind] = {"sha256": asset["sha256"], "certificate_sha256": certificate, "size": len(data)}
-    with zipfile.ZipFile(args.output / "published-manager.apk") as archive:
-        if archive.read("assets/stub.apk") != (args.output / "published-stub.apk").read_bytes():
+    with zipfile.ZipFile(output / "published-manager.apk") as archive:
+        if archive.read("assets/stub.apk") != (output / "published-stub.apk").read_bytes():
             raise ValueError("Published standalone stub is not the embedded stub")
         info = strict_json(archive.read("assets/build-info.json"))
         verify_published_build(info, metadata)
+    return records
+
+
+def verify_published(args, trust: dict) -> None:
+    metadata = verify_envelope(fetch(args.url, MAX_METADATA), trust, channel=args.channel, now=int(time.time()))
+    release = published_release(metadata, trust)
+    records = inspect_published(release, metadata, trust, args.output, args.debug_apk_sha256)
     (args.output / "verification.json").write_text(json.dumps({"passed": True, "metadata": metadata, "artifacts": records}, indent=2) + "\n")
     print("Published metadata, APK bytes, signatures, build identity and embedded stub verified")
 

@@ -14,7 +14,7 @@ The new feed namespace includes the complete certificate SHA-256. Its first publ
 requires a qualified candidate.
 
 ```
-https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/{beta,canary}.json
+https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/{stable,beta,canary}.json
 ```
 
 Release 31024 and earlier installations retain their original public trust and feed URLs.
@@ -22,11 +22,11 @@ The package-specific directory immediately under `v1/` belongs to the 31024 sign
 The files immediately under `v1/` belong to the earlier `io.github.huskydg.magisk.next`
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
-The experimental default is `beta`; stable promotion stays blocked by the [production gates](release.md). Existing installs
-remain opted out of background checks. Custom URLs must use HTTPS and end in `beta.json`, `stable.json` or
-`canary.json`, and retain the same pinned project signature. There is no unsigned JSON fallback or
-public debug update channel. Old Debug selections resolve to the default beta channel,
-without changing signer trust or enabling background checks. The full manager retains its DNS-over-HTTPS preference.
+Fresh managers and clean stubs use the `stable` channel from the trust file packaged in their APK.
+Opening Home checks that channel. Background notifications have a separate opt-in setting.
+Explicit Stable, Beta and Custom choices persist across same-signer upgrades. Old Debug selections
+follow the packaged default. Custom URLs require HTTPS, the project signature and a filename of
+`stable.json`, `beta.json` or `canary.json`. Publication to Stable requires the [production gates](release.md).
 
 The new RSA-4096 certificate SHA-256 is
 `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1`.
@@ -112,12 +112,41 @@ Use the [release guide](release.md) to prepare, qualify and publish a candidate.
 Publish the exact tested APKs before their signed feed, preserve the channel sequence floor,
 and keep production and debug signing identities separate.
 
-Renew beta and canary before their signed `expires_at` times. For a metadata-only renewal,
-use the release tag and retain the original qualification bundle and all tested APKs, including
-the private test artifacts needed by `release.py verify`. If the seven-day release receipt has
-expired, refresh the three advisory reports and their lockfile hashes, then verify the same
-source, APKs, CI run and runtime records again. Prepare each channel with a higher sequence and
-verify its public downloads. Republishing different manager bytes requires a new version code.
+### Renew an existing publication
+
+Renewal extends the availability of an already published manager and stub between releases.
+Clients keep enforcing the signed expiry. From a trusted publisher checkout with Git, JDK 21
+and Android SDK Build Tools, initialize a dedicated bare clone of the feed (once per host)
+and check its active channels:
+
+```sh
+git clone --bare --no-tags --single-branch --branch update-feed \
+  https://github.com/Jordan231111/KitsuneMagisk.git /private/publisher/feed.git
+python3 tools/renew_updates.py --feed /private/publisher/feed.git --anchor "$TRUSTED_FEED_COMMIT"
+```
+
+Use an independently reviewed full `update-feed` commit for the anchor. The clone retains
+the latest verified head and refuses rewritten history. A protected hosted runner pins its
+anchor in the publisher environment. [Publisher setup](publisher.md)
+
+With five days or fewer remaining, the publisher signs a new 14-day window for each due
+channel, including an expired one. Use `--channel` to require specific existing channels.
+The command defaults to a read-only public check. On the signing host, use:
+
+```sh
+python3 tools/renew_updates.py --feed /private/publisher/feed.git --anchor "$TRUSTED_FEED_COMMIT" \
+  --publish --config "$ANDROID_SIGNING_PROFILE"
+```
+
+The publisher checks signed Git history against the live feed, resolves the immutable
+release tag, checks the archived qualification against its original publication time,
+and re-verifies the public APK hashes, signatures, build identity and embedded stub.
+An archived receipt can establish the original qualification after seven days. New bytes
+and new channels still require the initial promotion process. Renewal changes only sequence,
+issue time and expiry. All due channels publish together, conditional on the verified remote
+head. The publisher then reads back the exact new envelopes from their public URLs. If a
+push succeeds but the CDN check times out, rerun the check. A missing or withdrawn channel,
+changed release, invalid signature or conflicting history requires investigation.
 
 Verify the actual public downloads:
 
@@ -130,6 +159,18 @@ scripts/env.py python3 tools/update_service.py verify-published \
 If the release includes `app-debug.apk`, supply `--debug-apk-sha256` with its tested digest.
 The verifier rejects extra APKs unless explicitly pinned. Then test a clean production stub
 and confirm that its installed manager matches the published APK.
+
+For Stable acceptance, verify the public `stable.json` and its immutable APKs with
+`verify-published --channel stable`. Start each check on a fresh unrooted guest.
+
+1. Install a lower-code full manager with the same signer and Stable default. A lab-only
+   predecessor may exercise the first release under a new signer. Set a non-channel app
+   preference, leave the channel untouched and open Home. Confirm the offered version
+   exceeds the installed code. Accept the update through the Android package installer,
+   then verify the installed APK SHA-256, version, retained preference and displayed channel.
+2. On the second guest, install only the published stock stub, open it and accept its
+   download and Android installation prompts. Confirm the installed package, signer,
+   version and APK SHA-256 match the full manager in the signed Stable metadata.
 
 CI uses a disposable signer. `tools/update_service.py test-fixtures --config /path/to/config.prop`
 prepares failure cases for `UpdateServiceTest`; it does not need the production key.
