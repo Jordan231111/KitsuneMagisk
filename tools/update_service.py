@@ -30,11 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_METADATA = 131072
 MAX_VALIDITY = 30 * 86400
 CHANNELS = {"stable", "beta", "canary"}
-FIELDS = {
-    "schema", "channel", "build_channel", "sequence", "issued_at", "expires_at", "application_id", "product_version",
-    "app_version_code", "version_name", "source_commit", "source_digest", "source_dirty", "upstream_version",
-    "upstream_commit", "build_id", "protocol_version", "variant", "certificate_sha256", "manager", "stub",
-    "release_notes", "tag", "min_sdk",
+BUILD_FIELDS = ("application_id", "product_version", "app_version_code", "version_name", "source_commit",
+                "source_digest", "source_dirty", "upstream_version", "upstream_commit", "build_id",
+                "protocol_version", "variant")
+FIELDS = set(BUILD_FIELDS) | {
+    "schema", "channel", "build_channel", "sequence", "issued_at", "expires_at",
+    "certificate_sha256", "manager", "stub", "release_notes", "tag", "min_sdk",
 }
 
 
@@ -104,8 +105,12 @@ def signer(mode: str, identity: Path, payload: bytes, signature: bytes | None = 
         if signature is not None:
             (temp / "signature").write_bytes(signature)
         # Source-file mode uses the configured JDK and does not store secret key material.
-        subprocess.run(["java", str(ROOT / "tools/UpdateSigner.java"), mode, str(identity),
-                        str(temp / "payload.json"), str(temp / "signature")], check=True,
+        arguments = [mode, str(identity), str(temp / "payload.json"), str(temp / "signature")]
+        if mode == "sign" and identity.suffix.lower() == ".json":
+            profile = build_info.signing_profile(identity)
+            arguments = ["sign-profile", profile["keyStore"], *arguments[2:],
+                         profile["keyAlias"], profile["passwordFile"]]
+        subprocess.run(["java", str(ROOT / "tools/UpdateSigner.java"), *arguments], check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return (temp / "signature").read_bytes()
 
@@ -242,8 +247,7 @@ def make_payload(apk: Path, stub: Path, info: dict, certificate: str, trust: dic
         minimum_sdks.append(int(sdk.group(1)))
     if minimum_sdks[0] != minimum_sdks[1]:
         raise ValueError("Manager and stub require different Android versions")
-    fields = {key: info[key] for key in ("application_id", "product_version", "app_version_code", "version_name",
-              "source_commit", "source_digest", "source_dirty", "upstream_version", "upstream_commit", "build_id", "protocol_version", "variant")}
+    fields = {key: info[key] for key in BUILD_FIELDS}
     fields.update(schema=1, channel=channel, sequence=sequence, issued_at=now,
                   build_channel=info["channel"], min_sdk=minimum_sdks[0],
                   expires_at=now + days * 86400, certificate_sha256=certificate,
@@ -359,13 +363,17 @@ def verify_published(args, trust: dict) -> None:
         if archive.read("assets/stub.apk") != (args.output / "published-stub.apk").read_bytes():
             raise ValueError("Published standalone stub is not the embedded stub")
         info = strict_json(archive.read("assets/build-info.json"))
-        if info["channel"] != metadata["build_channel"]:
-            raise ValueError("Published build channel mismatch")
-        for key in ("source_commit", "upstream_commit", "build_id", "app_version_code", "version_name"):
-            if info[key] != metadata[key]:
-                raise ValueError("Published build identity mismatch")
+        verify_published_build(info, metadata)
     (args.output / "verification.json").write_text(json.dumps({"passed": True, "metadata": metadata, "artifacts": records}, indent=2) + "\n")
     print("Published metadata, APK bytes, signatures, build identity and embedded stub verified")
+
+
+def verify_published_build(info: dict, metadata: dict) -> None:
+    if metadata["source_dirty"] is not False or info.get("channel") != metadata["build_channel"]:
+        raise ValueError("Published build channel or source state mismatch")
+    for key in BUILD_FIELDS:
+        if type(info.get(key)) is not type(metadata[key]) or info[key] != metadata[key]:
+            raise ValueError(f"Published build identity mismatch: {key}")
 
 
 def main() -> None:

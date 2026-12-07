@@ -140,15 +140,13 @@ class ReleaseQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "predates"):
             release.verify_audits(evidence, self.root, self.root)
 
-    def test_audit_exception_is_limited_to_native_rsa(self):
+    def test_audit_rejects_a_regression_to_vulnerable_rsa(self):
         evidence = self.audit_fixture()
         report = {"vulnerabilities": {"count": 1, "found": True, "list": [
             {"advisory": {"id": "RUSTSEC-2023-0071"}, "package": {"name": "rsa"}}]}, "warnings": {}}
         entry = self.save("rsa.json", report)
         evidence["audits"][release.LOCKFILES[0]]["report"] = entry
-        release.verify_audits(evidence, self.root, self.root)
-        evidence["audits"][release.LOCKFILES[1]]["report"] = entry
-        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+        with self.assertRaisesRegex(ValueError, "Security advisory"):
             release.verify_audits(evidence, self.root, self.root)
 
     def test_stale_audit_is_rejected(self):
@@ -182,6 +180,25 @@ class ReleaseQualificationTest(unittest.TestCase):
         with mock.patch.object(release.subprocess, "check_output", side_effect=[json.dumps(run), json.dumps(jobs)]):
             with self.assertRaisesRegex(ValueError, "skipped"):
                 release.verify_ci(1, self.info, "test/repository")
+
+    def test_ci_merge_must_match_candidate_tree(self):
+        candidate = self.info["source_commit"]
+        tested = "b" * 40
+        run = {"event": "pull_request", "conclusion": "success", "status": "completed",
+               "path": ".github/workflows/build.yml", "head_sha": candidate, "html_url": "test"}
+        jobs = {"total_count": 1, "jobs": [{"name": "Product gate", "conclusion": "success"}]}
+        artifacts = {"total_count": 1, "artifacts": [{"name": tested}]}
+        for tree, parent in (("tree", candidate), ("newer-base-tree", candidate), ("tree", "other-head")):
+            merge = {"parents": [{"sha": parent}], "tree": {"sha": tree}}
+            responses = map(json.dumps, (run, jobs, artifacts, merge))
+            with self.subTest(tree=tree, parent=parent), mock.patch.object(
+                release.subprocess, "check_output", side_effect=responses
+            ), mock.patch.object(release.baseline, "run", return_value="tree\n"):
+                if tree == "tree" and parent == candidate:
+                    self.assertEqual(release.verify_ci(1, self.info, "test/repository")["tested_sha"], tested)
+                else:
+                    with self.assertRaisesRegex(ValueError, "different source tree"):
+                        release.verify_ci(1, self.info, "test/repository")
 
 
 if __name__ == "__main__":

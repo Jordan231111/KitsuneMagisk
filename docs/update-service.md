@@ -1,21 +1,26 @@
 # Signed manager and stub updates
 
-The manager and hidden stub verify updates against the project signing certificate.
-Beta and canary feeds are active; stable promotion remains blocked by the [release gates](release.md).
-The [Beta 4 acceptance record](release-pr16.json) identifies the published APKs and clean-stub test.
+The manager and stub verify updates against the project signing certificate. The signed
+beta and canary feeds for Release 31024 expired on November 2, 2026. In-app updates and clean
+stub downloads require fresh metadata for a qualified candidate. The full manager APK is available
+from the [immutable release](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-canary-5869bd7f9612e1f07e7ec07420afb8f11b868cf6).
+Stable promotion remains subject to the [release gates](release.md).
 
 ## Ownership and identity
 
-The current package is `io.github.jordan231111.magisk`. Its feeds are:
+The package remains `io.github.jordan231111.magisk`. Starting with candidate 31025,
+the maintainer's shared Android signing identity signs both the manager/stub and metadata.
+The new feed namespace includes the complete certificate SHA-256. Its first publication
+requires a qualified candidate.
 
 ```
-https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/beta.json
-https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/canary.json
+https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/{beta,canary}.json
 ```
 
-The previous `io.github.huskydg.magisk.next` package retains its separate files directly under
-`v1/`. Never replace an old-package feed with a new-package manifest.
-See the [package migration](build-info.md#pr15-namespace-migration).
+Release 31024 and earlier installations retain their original public trust and feed URLs.
+The package-specific directory immediately under `v1/` belongs to the 31024 signer.
+The files immediately under `v1/` belong to the earlier `io.github.huskydg.magisk.next`
+package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
 The experimental default is `beta`; stable promotion stays blocked by the [production gates](release.md). Existing installs
 remain opted out of background checks. Custom URLs must use HTTPS and end in `beta.json`, `stable.json` or
@@ -23,23 +28,39 @@ remain opted out of background checks. Custom URLs must use HTTPS and end in `be
 public debug update channel. Old Debug selections resolve to the default beta channel,
 without changing signer trust or enabling background checks. The full manager retains its DNS-over-HTTPS preference.
 
-One external RSA-3072 keystore signs both production APKs and metadata. The private keystore and
-four-field build config are outside the checkout, under `$HOME/.config/kitsune-magisk/signing/`.
-They are mode 0600 in a mode-0700 directory. Release APK builds require all four external
-signing fields and reject in-checkout configs/keystores and the Android debug-key alias. Passwords are never command-line arguments, repository
-files, CI secrets added by this change, logs or APK assets. The public certificate SHA-256 is:
+The new RSA-4096 certificate SHA-256 is
+`5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1`.
+An external PKCS12 profile supplies the keystore, alias and an owner-only password file.
+The build checks the actual keystore certificate against `updates/trust.json`.
+The repository and release APKs contain public certificate data. The APK verifier also
+checks the installed package and signer, and a restored manager must satisfy its existing
+signer checks. The [release gate](https://github.com/Jordan231111/KitsuneMagisk/issues/41)
+tracks independent, access-controlled recovery of the active signing identity.
 
-```
-9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6
-```
+## Signer transition
 
-`updates/trust.json` contains only public trust data. Every manager/stub also contains its actual
-build signer's public certificate. Repackaging a hidden stub preserves that original-manager pin.
-Debug and disposable CI builds cannot silently update to another signer. Historical public-key
-installations and engineering `.next` installations signed with the debug key require an explicit
-backup/reinstall transition before production adoption. No public historical key or signature
-bypass is restored. The owner must retain independent protected backups of the production key and
-password before production promotion; another folder on the same disk is not disaster recovery.
+Release 31024 uses certificate
+`9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6`.
+Android rejects an in-place install of the new signer over that package.
+The same applies to installing the old signer over the new one.
+[Android app signing](https://developer.android.com/studio/publish/app-signing#considerations)
+
+1. Obtain the new **full manager APK** and the APK currently installed. Keep your device's
+   known-good stock image or emulator recovery copy, and back up user data, settings and
+   modules you need before removing the old installation.
+2. If the current manager is repackaged, use its existing **Restore the Magisk app** action.
+   Open the restored original manager and confirm it controls the old installation before
+   continuing. If an old stub cannot download its manager, use the full APK with its original
+   signer for recovery. Retain the working installation until recovery is available.
+3. For an ordinary rooted device, return to its known-good stock boot configuration using the
+   old installation's supported uninstall or recovery procedure. For System Mode, use the
+   **old manager's Complete Uninstall** while it can still authenticate and apply the supported
+   cold restart. Confirm the old backend has stopped. Remove any remaining old manager through
+   Android app settings. A device that has only the manager installed needs just the app removal.
+4. Install the new full manager and complete a fresh install of its matching backend using
+   the documented route for your device. Recheck root requests, policies and modules after
+   restarting. Android removes private app settings when the old package is uninstalled.
+   [Installation and recovery](install.md)
 
 ## Wire contract
 
@@ -95,7 +116,7 @@ Verify the actual public downloads:
 
 ```sh
 scripts/env.py python3 tools/update_service.py verify-published \
-  --url https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/beta.json \
+  --url https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/beta.json \
   --channel beta --output out/published-update-verification
 ```
 
@@ -128,6 +149,7 @@ This is not proof of physical-phone root qualification.
 
 The [PR10 acceptance record](update-service-acceptance.json) retains the original package's
 public-download, clean-stub, manager-update and signer checks. The
-[Beta 4 record](release-pr16.json) covers the current package and published bytes, including
-production-stub installation and original MuMu state restoration. These results do not qualify
-physical-phone root or release-APK System Mode.
+[Release 31024 record](release-pr16.json) identifies the published APKs, the clean production-stub
+download, the release and debug System Mode lifecycle on the tested MuMu instance, and restoration
+of its original state. Physical-phone qualification remains open in
+[#39](https://github.com/Jordan231111/KitsuneMagisk/issues/39).

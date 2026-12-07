@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -32,9 +33,10 @@ def read_evidence(entry: dict, directory: Path) -> bytes:
     file = (directory / relative).resolve()
     if relative.is_absolute() or not file.is_relative_to(directory.resolve()) or not file.is_file():
         raise ValueError("Evidence is missing or outside its directory")
-    if baseline.sha256(file) != entry["sha256"]:
+    data = file.read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise ValueError(f"Evidence bytes changed: {relative}")
-    return file.read_bytes()
+    return data
 
 
 def verify_acceptance(acceptance: dict, directory: Path, info: dict,
@@ -92,10 +94,8 @@ def verify_audits(acceptance: dict, directory: Path, root: Path = ROOT) -> None:
         if (type(vulnerabilities["count"]) is not int or vulnerabilities["count"] != len(findings)
                 or vulnerabilities["found"] is not bool(findings)):
             raise ValueError("Inconsistent dependency audit")
-        for finding in findings:
-            if (lockfile != LOCKFILES[0] or finding["advisory"]["id"] != "RUSTSEC-2023-0071"
-                    or finding["package"]["name"] != "rsa"):
-                raise ValueError(f"Unreviewed security advisory in {lockfile}")
+        if findings:
+            raise ValueError(f"Security advisory in {lockfile}")
         if any(report.get("warnings", {}).values()):
             raise ValueError(f"Unreviewed dependency warning in {lockfile}")
         checked = datetime.datetime.fromisoformat(entry["checked_at"])
@@ -113,12 +113,6 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
         raise ValueError("A completed passing pull-request matrix is required")
     if run["path"] != ".github/workflows/build.yml":
         raise ValueError("CI result is not the product build workflow")
-    if run["head_sha"] != info["source_commit"]:
-        parents = baseline.run(("git", "show", "-s", "--format=%P", run["head_sha"])).split()
-        if info["source_commit"] not in parents:
-            raise ValueError("CI did not test the candidate source")
-        # A test merge may add unrelated base changes. Require the same tree.
-        baseline.run(("git", "diff", "--exit-code", info["source_commit"], run["head_sha"], "--"))
     jobs = get(f"actions/runs/{run_id}/jobs?per_page=100")
     if jobs["total_count"] != len(jobs["jobs"]) or not jobs["jobs"]:
         raise ValueError("Incomplete CI job list")
@@ -126,7 +120,22 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
         raise ValueError("The complete CI matrix must pass without skipped jobs")
     if not any(job["name"] == "Product gate" for job in jobs["jobs"]):
         raise ValueError("The aggregate product gate is missing")
-    return {"url": run["html_url"], "head_sha": run["head_sha"],
+    # For pull requests head_sha names the contributor's head. Checkout and
+    # the APK artifact use github.sha, which can include newer base changes.
+    artifacts = get(f"actions/runs/{run_id}/artifacts?per_page=100")
+    builds = [a["name"] for a in artifacts["artifacts"] if re.fullmatch(r"[0-9a-f]{40}", a["name"])]
+    if artifacts["total_count"] != len(artifacts["artifacts"]) or len(builds) != 1:
+        raise ValueError("Cannot identify the exact CI build artifact")
+    tested_sha = builds[0]
+    candidate = info["source_commit"]
+    if run["head_sha"] not in (candidate, tested_sha):
+        raise ValueError("CI did not test the candidate source")
+    if tested_sha != candidate:
+        tested = get(f"git/commits/{tested_sha}")
+        if (candidate not in {p["sha"] for p in tested["parents"]} or
+                tested["tree"]["sha"] != baseline.run(("git", "rev-parse", f"{candidate}^{{tree}}")).strip()):
+            raise ValueError("CI tested a different source tree")
+    return {"url": run["html_url"], "head_sha": run["head_sha"], "tested_sha": tested_sha,
             "jobs": [{"name": j["name"], "conclusion": j["conclusion"]} for j in jobs["jobs"]]}
 
 

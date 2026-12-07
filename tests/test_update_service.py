@@ -32,6 +32,15 @@ def fixture():
 
 
 class MetadataSchemaTest(unittest.TestCase):
+    def test_current_signer_has_a_distinct_feed_namespace(self):
+        trust = json.loads((update.ROOT / "updates/trust.json").read_bytes())
+        release = json.loads((update.ROOT / "docs/release-pr16.json").read_bytes())
+        pin = hashlib.sha256(base64.b64decode(trust["certificate"], validate=True)).hexdigest()
+        self.assertEqual(trust["certificate_sha256"], pin)
+        self.assertNotEqual(pin, release["production_certificate_sha256"])
+        self.assertEqual(trust["metadata_base"], f"https://raw.githubusercontent.com/{trust['repository']}"
+                         f"/update-feed/v1/{trust['application_id']}/{pin}/")
+
     def test_valid_metadata(self):
         trust, data = fixture()
         update.validate_payload(data, trust, channel="beta", now=1500)
@@ -106,6 +115,18 @@ class PublishedAssetsTest(unittest.TestCase):
             self.assertEqual(self.verify(), {})
             fetch.assert_not_called()
 
+    def test_published_identity_matches_all_signed_build_fields(self):
+        info = {key: self.metadata[key] for key in update.BUILD_FIELDS}
+        info["channel"] = self.metadata["build_channel"]
+        update.verify_published_build(info, self.metadata)
+        for key, value in (("source_digest", "1" * 64), ("upstream_version", "30.7"),
+                           ("protocol_version", True), ("product_version", "other"), ("variant", "debug"),
+                           ("source_dirty", 0), ("application_id", "other.app")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                update.verify_published_build({**info, key: value}, self.metadata)
+        with self.assertRaisesRegex(ValueError, "source state"):
+            update.verify_published_build({**info, "source_dirty": True}, {**self.metadata, "source_dirty": True})
+
     def test_debug_requires_explicit_pin_and_exact_published_bytes(self):
         self.release["assets"].append({"name": "app-debug.apk"})
         with mock.patch.object(update, "fetch", return_value=self.debug) as fetch:
@@ -179,6 +200,38 @@ class MetadataSignatureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             update.verify_envelope(self.signed, self.trust, channel="beta", now=3000)
         self.assertEqual(update.verify_envelope(self.signed, self.trust, channel="beta", now=3000, historical=True), self.data)
+
+    def test_shared_profile_signing_checks_the_live_certificate(self):
+        project = self.root / "project"
+        (project / "updates").mkdir(parents=True)
+        trust_file = project / "updates/trust.json"
+        trust_file.write_text(json.dumps(self.trust))
+        key = self.root / "test.p12"
+        key.chmod(0o600)
+        password = self.root / "password"
+        password.write_text("temporary-fixture-only\n")
+        password.chmod(0o600)
+        profile = self.root / "signing.json"
+        data = {"schema": 1, "storeType": "PKCS12", "certificateSha256": self.trust["certificate_sha256"],
+                "alias": "test", "passwordFile": str(password), "keystore": str(key)}
+        profile.write_text(json.dumps(data))
+        profile.chmod(0o600)
+
+        read = update.build_info.signing_profile
+        with mock.patch.object(update.build_info, "signing_profile", side_effect=lambda path: read(path, project)):
+            signed = update.envelope(self.data, profile, self.trust)
+        self.assertEqual(self.signed, signed)
+        self.assertEqual(self.data, update.verify_envelope(signed, self.trust, channel="beta", now=1500))
+
+        profile.write_text(json.dumps(dict(data, passwordFile=str(project / "password"))))
+        with self.assertRaisesRegex(ValueError, "outside the checkout"):
+            read(profile, project)
+        profile.write_text(json.dumps(dict(data, certificateSha256="0" * 64)))
+        with self.assertRaisesRegex(ValueError, "profile does not match"):
+            read(profile, project)
+        trust_file.write_text(json.dumps(dict(self.trust, certificate_sha256="0" * 64)))
+        with self.assertRaisesRegex(ValueError, "Keystore certificate does not match"):
+            read(profile, project)
 
     def test_changed_payload_and_signature_are_rejected(self):
         for key in ("payload", "signature"):

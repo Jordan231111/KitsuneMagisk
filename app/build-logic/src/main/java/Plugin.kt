@@ -65,11 +65,24 @@ class MagiskPlugin : Plugin<Project> {
         // Get gradle properties relevant to Magisk
         props.putAll(providers.gradlePropertiesPrefixedBy("magisk.").get())
 
-        // Load config.prop
+        val python = findProperty("pythonExecutable")?.toString()
+            ?: if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
         val configPath = findProperty("configPath") as String?
         val configFile = rootFile(configPath ?: "config.prop")
         Config.configFile = configFile
-        if (configFile.exists()) {
+        if (configFile.extension.equals("json", ignoreCase = true)) {
+            val reader = ProcessBuilder(python, "tools/build_info.py", "--signing-profile", configFile.absolutePath)
+                .directory(rootFile(".")).start()
+            val output = reader.inputStream.bufferedReader().use { it.readText() }
+            check(reader.waitFor() == 0) { "Cannot verify the external Android signing profile" }
+            val signing = JsonSlurper().parseText(output) as Map<*, *>
+            val password = File(signing["passwordFile"] as String).bufferedReader().use { it.readLine() }
+            check(!password.isNullOrEmpty()) { "Signing profile password file is empty" }
+            props.setProperty("keyStore", signing["keyStore"] as String)
+            props.setProperty("keyAlias", signing["keyAlias"] as String)
+            props.setProperty("keyStorePass", password)
+            props.setProperty("keyPass", password)
+        } else if (configFile.exists()) {
             configFile.inputStream().use {
                 val config = Properties()
                 config.load(it)
@@ -83,8 +96,6 @@ class MagiskPlugin : Plugin<Project> {
         check(listOf("version", "versionCode", "magisk.versionCode").none(Config::contains)) {
             "Set product identity in kitsune-build.json, not Gradle properties or config.prop"
         }
-        val python = findProperty("pythonExecutable")?.toString()
-            ?: if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
         val generator = ProcessBuilder(python, "tools/build_info.py")
             .directory(rootFile(".")).redirectErrorStream(true).start()
         val output = generator.inputStream.bufferedReader().use { it.readText() }

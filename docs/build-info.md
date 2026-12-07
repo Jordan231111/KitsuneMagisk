@@ -8,7 +8,7 @@ overrides in `config.prop` or `magisk.versionCode` are rejected.
 | Field | Current contract |
 |---|---|
 | Product version | `0.1.0-dev`; the new maintained Kitsune product sequence |
-| Android app code | `31013` in PR15; increase for new distributed bytes |
+| Android app code | Monotonically increasing `app_version_code` in [kitsune-build.json](../kitsune-build.json). The published release uses `31024`. The next candidate reserves `31025`. |
 | Package | `io.github.jordan231111.magisk`; see the one-time namespace migration below |
 | Upstream | Official `v31.0`, commit `96221b69fae9910b1c0c75c2f92a4ebb2c2dc698` |
 | Module compatibility epoch | `31000`, matching that actual upstream implementation |
@@ -46,20 +46,33 @@ Release daemon manager validation uses the Android app code and protocol, indepe
 module epoch, while retaining the existing signer checks. An incompatible code/protocol is refused
 without uninstalling the manager or deleting its data; it is distinct from a signer failure.
 
-Capabilities describe compiled support, not enabled settings or device qualification:
+The feature list identifies capabilities compiled into the installed binary. Release and debug
+builds both provide transactional System Mode from code 31023 and direct in-app installation
+from 31024. An installation still requires clean source, user consent and a supported target.
+The build specification lists all capability identifiers for the current source.
+[Build specification](../kitsune-build.json) · [System Mode](system-mode/pr7-machine-qualification.md)
 
-- `kitsune.build-info.v1`: the identity and capability query contract.
-- `kitsune.system-mode.transaction.v1`: debug builds only; still requires a clean source and
-  exact machine qualification before a persistent installation.
+Module authors can test for an exact identifier in the output of `magisk --features`. An
+unknown option or absent identifier means unavailable. Check running settings and route
+eligibility separately, particularly for early mounting. Ordinary upstream module guards read
+`MAGISK_VER_CODE` or `magisk -V`. The module epoch tracks the tested upstream API and stays
+independent of Android package upgrades. [Module contract](module-contract.md)
 
-No SuList, early-mount or external-provider capability is advertised before its implementation.
-Module authors can test an exact capability with `magisk --features | grep -qx <identifier>`.
-An unknown option or absent identifier means unavailable. Ordinary upstream module version guards
-continue using `MAGISK_VER_CODE=31000` / `magisk -V`; Android code `31001` never reaches those guards.
-This epoch asserts the selected upstream API baseline, not that historical Kitsune extensions have
-already been ported. The PR7A module profiles retain their exact historical qualification; PR9 does
-not claim new universal module/provider compatibility. Future upstream updates must change the
-base and its tested compatibility epoch together.
+## Production signer transition
+
+Android requires a clean manager reinstall between these two signers. Both builds use
+`io.github.jordan231111.magisk`. Installed 31024 managers and clean stubs pin the
+original certificate. The production feed for 31025 uses its own signer namespace.
+
+| Build | Production certificate SHA-256 |
+|---|---|
+| Published 31024 | `9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6` |
+| 31025 candidate, shared Candy signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
+
+Preserve recovery material and the previous APK before migrating. Use the release’s
+installation guide for the matching manager and backend, then review app preferences,
+permissions and root grants. The older acceptance records keep their original signer and
+APK identities. [Installation](install.md) · [Reinstall and update-feed transition](update-service.md#signer-transition)
 
 ## PR15 namespace migration
 
@@ -78,19 +91,16 @@ After a cold boot, verify root requests reach the new manager before removing
 the old manager application. Do not use Complete uninstall merely to remove the
 old application: that operation removes the root backend.
 
-For managed System Mode, use the old manager's Complete uninstall and its
-qualified recovery procedure first. Then qualify and install the new package
-against the resulting clean target. Old transaction receipts do not authorize
-new package bytes. Module files and daemon policy data follow the existing
-backend preservation rules; private manager preferences are not copied across
-UIDs. Review grants, notifications, shortcuts, and third-party manager allowlists.
+For managed System Mode, use the old manager’s Complete uninstall and its recovery
+procedure first. Once the clean target has booted, install the new manager and select
+System Mode. The new installer checks the running target. Module files and daemon
+policies follow the backend’s preservation rules. The new Android app UID has separate
+private preferences. Review grants, notifications, shortcuts and module-specific settings.
 
-The new signed feed is isolated under
-`update-feed/v1/io.github.jordan231111.magisk/`. The previously published `v1/`
-feed remains the old package's domain. A new-package feed must be published and
-qualified separately; an old package manifest must fail identity validation.
-Neither certificate checks nor hidden-manager authorization are relaxed for
-this migration.
+PR15 separated the new package’s feed under `update-feed/v1/io.github.jordan231111.magisk/`
+from the previous package’s `v1/` feed. Code 31024 uses the former location. The
+31025 candidate includes its certificate digest in the package’s feed path. Package and
+certificate checks apply to every channel. [Update service](update-service.md)
 
 ## Historical upgrade rules
 
@@ -103,18 +113,16 @@ this migration.
    uninstall an old System Mode backend with the manager that owns it, then qualify a clean Next
    installation. Retain supported user module/settings data as described by the existing uninstall
    contract. No automatic legacy payload or database conversion is introduced.
-3. If Android reports a signer mismatch, do not bypass verification or reuse the historical public
-   key. PR10 supplies the [owned signer and authenticated update service](update-service.md).
-   Historical signer/hidden-manager state transitions remain PR13/PR16 gates. Users relying on
-   unported Kitsune features should retain their existing qualified setup until those gates close.
+3. If Android reports a signer mismatch, use the backup and clean-install transition above.
+   Previously tested transitions identify the starting package, signer and destination build.
+   [Manager migration evidence](manager-pr13.json) · [Owned update service](update-service.md)
 4. A local dirty build is diagnostic evidence only. Persistent System Mode continues to reject it;
    no clean-commit claim is synthesized to permit installation.
 
-`scripts/release.sh verify` (or `metadata`) writes `out/release-info.json` after source, ABI,
-identity and signer checks. `tag-name` prints the expected fork tag only for a clean source tree.
-The script no longer derives official-looking tags from a compatibility integer, changes versions,
-commits, pushes or publishes. Production promotion remains PR16, and PR10 owns update-service
-authentication. The report is an artifact record, not an authenticated update feed.
+`scripts/release.sh verify --acceptance FILE` writes `out/release-info.json` after checking
+the clean source, artifacts, signer, CI run and runtime evidence. `tag-name` prints the expected
+fork tag for a clean source tree. Publication and feed signing require the matching release
+receipt. [Release procedure](release.md)
 
 ## Local verification — 2026-10-14
 

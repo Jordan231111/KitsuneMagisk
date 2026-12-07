@@ -8,6 +8,12 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 
 ## Updating an existing installation
 
+If you use release 31024, its signed beta and canary metadata expired on 2026-11-02.
+The full manager APK remains available from that release. The 31025 candidate changes
+the production signing certificate. When migrating, back up and follow the clean
+manager reinstall procedure for your existing installation route.
+[Signer transition](update-service.md#signer-transition)
+
 For an ordinary boot-image installation already using this Kitsune line, open the app,
 choose **Install → Direct Install**, wait for completion and restart the phone.
 

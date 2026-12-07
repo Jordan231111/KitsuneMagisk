@@ -33,6 +33,31 @@ def validate_signing_config(config: dict, path: Path, root: Path = ROOT) -> None
             raise ValueError("External release signing file is missing")
 
 
+def signing_profile(path: Path, root: Path = ROOT) -> dict[str, str]:
+    """Return only file references and the alias after checking the production signer."""
+    def private_file(file: Path) -> Path:
+        if (not file.is_absolute() or file.is_relative_to(root) or file.resolve().is_relative_to(root)
+                or not file.is_file() or (os.name != "nt" and file.stat().st_mode & 0o077)):
+            raise ValueError("Signing files must be private files outside the checkout")
+        return file.resolve()
+
+    profile = json.loads(private_file(path.absolute()).read_bytes())
+    pin = json.loads((root / "updates/trust.json").read_bytes())["certificate_sha256"]
+    if (profile.get("schema") != 1 or profile.get("storeType") != "PKCS12"
+            or profile.get("certificateSha256", "").lower().replace(":", "") != pin):
+        raise ValueError("Signing profile does not match the production identity")
+    alias = profile.get("alias")
+    if not isinstance(alias, str) or not alias or alias.lower() == "androiddebugkey":
+        raise ValueError("Signing profile needs a release key alias")
+    store = private_file(Path(profile["keystore"]))
+    password_file = private_file(Path(profile["passwordFile"]))
+    cert = subprocess.run(["keytool", "-exportcert", "-storetype", "PKCS12", "-keystore", str(store),
+                           "-storepass:file", str(password_file), "-alias", alias], capture_output=True)
+    if cert.returncode or hashlib.sha256(cert.stdout).hexdigest() != pin:
+        raise ValueError("Keystore certificate does not match the production identity")
+    return {"keyStore": str(store), "keyAlias": alias, "passwordFile": str(password_file)}
+
+
 def git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.PIPE)
 
@@ -175,7 +200,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--release-tag", action="store_true")
+    parser.add_argument("--signing-profile", type=Path)
     args = parser.parse_args()
+    if args.signing_profile:
+        print(encoded(signing_profile(args.signing_profile, args.root)))
+        return
     data = generate(args.root)
     if args.release_tag:
         if data["source_dirty"]:

@@ -47,7 +47,7 @@ jobs:
 
       - name: Retain audit evidence including open gates
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: port-ledger-audit
           path: |
@@ -87,12 +87,10 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Audit Cargo lockfile
-        uses: rustsec/audit-check@v2.0.0
+        uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432 # Node 24, rustsec/audit-check#48
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           working-directory: ${{ matrix.directory }}
-          # Local MagiskBoot signing; no fixed release. See issue #42.
-          ignore: ${{ matrix.directory == 'native/src' && 'RUSTSEC-2023-0071' || '' }}
 
   build:
     name: Build Magisk artifacts

@@ -820,7 +820,8 @@ def load_config():
     config["outdir"] = "out"
 
     # Load config.prop
-    if args.config.exists():
+    shared_profile = args.config.suffix.lower() == ".json"
+    if not shared_profile and args.config.exists():
         config.update(parse_props(args.config))
     if any(key in config for key in ("version", "versionCode", "magisk.versionCode")):
         error("Set product identity in kitsune-build.json, not config.prop")
@@ -829,7 +830,11 @@ def load_config():
     } or getattr(args, "build", False)
     if args.release and builds_apk:
         try:
-            build_info.validate_signing_config(config, args.config, repo_root)
+            if shared_profile:
+                ensure_jdk()
+                build_info.signing_profile(args.config, repo_root)
+            else:
+                build_info.validate_signing_config(config, args.config, repo_root)
         except ValueError as exc:
             error(str(exc))
 
@@ -875,7 +880,7 @@ def parse_args():
         "-c",
         "--config",
         default="config.prop",
-        help="custom config file (default: config.prop)",
+        help="build properties or an external shared Android signing profile (default: config.prop)",
     )
     subparsers = parser.add_subparsers(title="actions")
 
