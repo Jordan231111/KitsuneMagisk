@@ -194,17 +194,22 @@ class ManagerContractTest : BaseTest {
             )).reader().use { it.readText() }
             val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
             assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 30000))
-            val content = requireNotNull(device.wait(Until.findObject(
-                By.clazz("android.widget.ScrollView").pkg(appContext.packageName).scrollable(true)), 10000)) {
-                "Missing vertical Settings list"
+            val settingsList = By.clazz("android.widget.ScrollView").pkg(appContext.packageName).scrollable(true)
+            val row = By.clickable(true).hasDescendant(By.text(title)).hasDescendant(By.text(summary))
+            val visible = Until.hasObject(row)
+            assertTrue("Missing vertical Settings list", device.wait(Until.hasObject(settingsList), 10000))
+            if (device.wait(visible, 500)) return
+            for (direction in listOf(Direction.DOWN, Direction.UP)) {
+                for (step in 1..12) {
+                    val content = requireNotNull(device.wait(Until.findObject(settingsList), 3000))
+                    val canScrollFurther = content.scroll(direction, 0.55f)
+                    // The runner disables idle waits. Give Compose time to publish the new viewport.
+                    if (device.wait(visible, 1000)) return
+                    if (!canScrollFurther) break
+                }
             }
-            for (label in listOf(title, summary)) {
-                val selector = By.text(label)
-                val found = content.findObject(selector)
-                    ?: content.scrollUntil(Direction.DOWN, Until.findObject(selector))
-                    ?: content.scrollUntil(Direction.UP, Until.findObject(selector))
-                assertNotNull("Missing manager migration text: $label", found)
-            }
+            val hierarchy = java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }
+            fail("Missing Settings row '$title' with summary '$summary': ${hierarchy.toString("UTF-8")}")
         } finally { device.pressHome() }
     }
 

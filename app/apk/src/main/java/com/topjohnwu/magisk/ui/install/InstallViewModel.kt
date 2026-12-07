@@ -24,6 +24,9 @@ import java.io.File
 import java.io.IOException
 import com.topjohnwu.magisk.core.R as CoreR
 
+internal val allowSystemMode get() = Info.isRooted && Build.VERSION.SDK_INT >= 25 &&
+    (!Info.hasMagiskState || Info.isSystemMode)
+
 class InstallViewModel(svc: NetworkService) : BaseViewModel() {
 
     enum class Method { NONE, PATCH, DIRECT, INACTIVE_SLOT, DOWNLOAD, SYSTEM_MODE, SYSTEM_MODE_RECOVERY }
@@ -41,8 +44,6 @@ class InstallViewModel(svc: NetworkService) : BaseViewModel() {
     val isRooted get() = Info.isRooted
     val skipOptions = Info.isEmulator || (Info.isSAR && !Info.isFDE && Info.ramdisk)
     val noSecondSlot = !isRooted || !Info.isAB || Info.isEmulator || Info.isSystemMode
-    val allowSystemMode get() = isRooted && Build.VERSION.SDK_INT >= 25 &&
-        (!Info.hasMagiskState || Info.isSystemMode)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()

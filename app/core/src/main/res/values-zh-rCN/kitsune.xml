@@ -41,7 +41,9 @@
     <string name="direct_install_system_mode">系统模式</string>
     <string name="system_mode_warning">将 Magisk 安装到系统分区？应用会自动检查兼容性。安装完成后请重启。</string>
     <string name="system_mode_status_summary">安装状态与恢复</string>
-    <string name="system_mode_install_summary">在主屏幕上选择“安装”，再选择“系统模式”。应用会自动检查兼容性。</string>
+    <string name="system_mode_install_summary">在主屏幕上打开安装选项，然后选择“系统模式”。应用会自动检查兼容性。</string>
+    <string name="system_mode_emulator_install">要更新已安装的文件，请在主屏幕上打开安装选项，然后选择“%1$s”。</string>
+    <string name="system_mode_unverified_files">系统分区中可以看到系统模式的文件。管理器需要 root 权限才能检查安装记录。如果用户数据已重置，请先恢复与设备匹配的原始系统镜像，再重新安装系统模式。</string>
     <string name="system_mode_recovery_help">恢复后请重启。模拟器请完全关闭实例后重新打开。</string>
     <string name="theme_system_colors">系统颜色</string>
     <string name="module_enable_named">启用 %1$s</string>

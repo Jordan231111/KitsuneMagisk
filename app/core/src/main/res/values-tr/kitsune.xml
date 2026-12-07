@@ -41,7 +41,9 @@
     <string name="direct_install_system_mode">Sistem Modu</string>
     <string name="system_mode_warning">Magisk sistem bölümüne kurulsun mu? Uygulama uyumluluğu otomatik denetler. Kurulum bitince yeniden başlatın.</string>
     <string name="system_mode_status_summary">Kurulum durumu ve kurtarma</string>
-    <string name="system_mode_install_summary">Ana ekranda Yükle, ardından Sistem Modu seçeneğini seçin. Uyumluluk otomatik denetlenir.</string>
+    <string name="system_mode_install_summary">Ana ekrandaki kurulum seçeneklerini açıp “Sistem Modu” seçeneğini seçin. Uyumluluk otomatik olarak denetlenir.</string>
+    <string name="system_mode_emulator_install">Yüklü dosyaları güncellemek için ana ekrandaki kurulum seçeneklerini açıp “%1$s” seçeneğini seçin.</string>
+    <string name="system_mode_unverified_files">Sistem bölümünde Sistem Modu dosyaları görünüyor. Kurulum kaydını denetlemek için yöneticinin root erişimine ihtiyacı var. Kullanıcı verileri sıfırlandıysa Sistem Modunu yeniden yüklemeden önce cihazla eşleşen orijinal sistem imajını geri yükleyin.</string>
     <string name="system_mode_recovery_help">Kurtarmadan sonra yeniden başlatın. Emülatör örneğini tamamen kapatıp yeniden açın.</string>
     <string name="theme_system_colors">Sistem renkleri</string>
     <string name="module_enable_named">%1$s modülünü etkinleştir</string>

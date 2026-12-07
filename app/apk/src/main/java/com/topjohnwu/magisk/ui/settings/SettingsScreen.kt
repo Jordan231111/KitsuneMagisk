@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,6 +57,7 @@ import com.topjohnwu.magisk.ui.component.SettingsDropdown
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.SmallTitle
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import com.topjohnwu.magisk.ui.systemmode.hasVisibleSystemModeFiles
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +71,10 @@ fun SettingsScreen(
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
+    val rooted = Info.isRooted
+    val showSystemMode by produceState(rooted, rooted) {
+        value = rooted || hasVisibleSystemModeFiles()
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -91,7 +97,7 @@ fun SettingsScreen(
                 CustomizationSection(viewModel = viewModel)
                 Spacer(Modifier.height(16.dp))
                 AppSettingsSection(isHidden, onAppMigration)
-                if (Info.isRooted) {
+                if (showSystemMode) {
                     SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
                         summary = stringResource(CoreR.string.system_mode_status_summary),

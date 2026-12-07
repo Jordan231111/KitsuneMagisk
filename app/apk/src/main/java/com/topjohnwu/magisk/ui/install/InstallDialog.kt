@@ -212,7 +212,7 @@ fun InstallDialog(
                             )
                         }
 
-                        if (installVm.allowSystemMode) {
+                        if (allowSystemMode) {
                             SettingsArrow(
                                 title = stringResource(CoreR.string.direct_install_system_mode),
                                 onClick = {
