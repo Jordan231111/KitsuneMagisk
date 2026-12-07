@@ -1,5 +1,22 @@
 # Internal Details
 
+## Kitsune runtime
+
+- On a patched boot image, `magiskinit` runs before Android init. Early module mounts
+  require this stage and usable pre-init storage. When `/data` becomes available,
+  `post-fs-data` checks safe mode and loads ordinary modules. The `late_start` stage
+  runs service scripts. After Android reports boot completion, eligible modules can run
+  a final, time-limited script. [Boot stages](#magisk-booting-process) ·
+  [Early mount requirements](module-contract.md#early-mounting)
+- For an SU request that needs consent, the daemon and manager verify each other.
+  The manager shows the caller and collects the decision and any required Android
+  credential confirmation. The daemon checks the response and deadline and saves
+  any remembered policy before acknowledging it. [SU consent protocol](manager-contract.md#su-consent-and-authentication)
+- The module installer stages a complete update for activation at the next boot.
+  The core preserves the disabled state across upgrades and applies enabled modules
+  in module-ID order. Safe mode disables installed and pending modules. The module
+  contract describes interrupted updates, removal and recovery. [Module lifecycle](module-contract.md)
+
 ## File Structure
 
 ### Paths in "Magisk tmpfs directory"
