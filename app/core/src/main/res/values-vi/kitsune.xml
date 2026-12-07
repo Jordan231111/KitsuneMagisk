@@ -46,4 +46,6 @@
     <string name="theme_system_colors">Màu hệ thống</string>
     <string name="module_enable_named">Bật %1$s</string>
     <string name="su_access_named">Quyền siêu người dùng cho %1$s</string>
+    <string name="emulator_update_runtime">Cập nhật tệp hệ thống chạy Magisk trên trình giả lập</string>
+    <string name="emulator_update_runtime_summary">Cập nhật các tệp Magisk đã cài đặt và giữ nguyên ảnh khởi động hiện tại.</string>
 </resources>

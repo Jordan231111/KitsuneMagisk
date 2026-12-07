@@ -46,4 +46,6 @@
     <string name="theme_system_colors">Системные цвета</string>
     <string name="module_enable_named">Включить %1$s</string>
     <string name="su_access_named">Права суперпользователя для %1$s</string>
+    <string name="emulator_update_runtime">Обновить файлы Magisk в эмуляторе</string>
+    <string name="emulator_update_runtime_summary">Обновить установленные файлы Magisk и сохранить текущий загрузочный образ.</string>
 </resources>

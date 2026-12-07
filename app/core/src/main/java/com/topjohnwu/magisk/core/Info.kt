@@ -61,7 +61,7 @@ object Info {
         private set
     private var crypto = ""
 
-    val isEmulator =
+    @JvmStatic val isEmulator =
         Build.DEVICE.contains("vsoc")
             || getProperty("ro.kernel.qemu", "0") == "1"
             || getProperty("ro.boot.qemu", "0") == "1"

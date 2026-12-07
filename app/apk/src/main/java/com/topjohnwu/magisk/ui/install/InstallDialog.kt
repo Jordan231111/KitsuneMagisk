@@ -192,7 +192,8 @@ fun InstallDialog(
 
                         if (installVm.isRooted && !Info.isSystemMode) {
                             SettingsArrow(
-                                title = stringResource(CoreR.string.direct_install),
+                                title = stringResource(if (Info.isEmulator) CoreR.string.emulator_update_runtime else CoreR.string.direct_install),
+                                summary = if (Info.isEmulator) stringResource(CoreR.string.emulator_update_runtime_summary) else null,
                                 onClick = {
                                     onDismiss()
                                     installVm.selectMethod(InstallViewModel.Method.DIRECT)

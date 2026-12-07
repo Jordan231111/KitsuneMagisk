@@ -46,4 +46,6 @@
     <string name="theme_system_colors">系統色彩</string>
     <string name="module_enable_named">啟用 %1$s</string>
     <string name="su_access_named">%1$s 的超級使用者權限</string>
+    <string name="emulator_update_runtime">更新模擬器執行階段檔案</string>
+    <string name="emulator_update_runtime_summary">更新已安裝的 Magisk 檔案並保留目前的開機映像檔。</string>
 </resources>

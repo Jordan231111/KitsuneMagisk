@@ -192,13 +192,19 @@ class ManagerContractTest : BaseTest {
             AutoCloseInputStream(uiAutomation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
-            val content = device.wait(Until.findObject(By.scrollable(true)
-                .hasDescendant(By.text(appContext.getString(CoreR.string.settings_customization)))), 30000)
-            assertNotNull("Settings content did not open", content)
-            val row = device.findObject(By.text(summary))
-                ?: content.scrollUntil(Direction.DOWN, Until.findObject(By.text(summary)))
-            assertNotNull("Missing manager migration description: $summary", row)
-            assertTrue("Missing labelled Settings action: $title", device.hasObject(By.text(title)))
+            val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
+            assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 30000))
+            val content = requireNotNull(device.wait(Until.findObject(
+                By.clazz("android.widget.ScrollView").pkg(appContext.packageName).scrollable(true)), 10000)) {
+                "Missing vertical Settings list"
+            }
+            for (label in listOf(title, summary)) {
+                val selector = By.text(label)
+                val found = content.findObject(selector)
+                    ?: content.scrollUntil(Direction.DOWN, Until.findObject(selector))
+                    ?: content.scrollUntil(Direction.UP, Until.findObject(selector))
+                assertNotNull("Missing manager migration text: $label", found)
+            }
         } finally { device.pressHome() }
     }
 

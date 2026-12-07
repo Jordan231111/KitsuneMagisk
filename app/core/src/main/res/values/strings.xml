@@ -324,4 +324,6 @@
     <string name="su_prompt_protection_summary">Block obscured touches and screen-reader control of root prompts. Turn off for assistive services you trust.</string>
     <string name="hidden_restore_defaults">App preferences return to their defaults when the full app is restored.</string>
     <string name="module_update_failed">Module settings could not be fully updated. Refresh the list and try again.</string>
+    <string name="emulator_update_runtime">Update emulator runtime files</string>
+    <string name="emulator_update_runtime_summary">Refresh the installed Magisk files and keep the current boot image.</string>
 </resources>

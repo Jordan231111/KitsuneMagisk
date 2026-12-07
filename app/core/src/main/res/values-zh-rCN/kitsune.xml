@@ -46,4 +46,6 @@
     <string name="theme_system_colors">系统颜色</string>
     <string name="module_enable_named">启用 %1$s</string>
     <string name="su_access_named">%1$s 的超级用户权限</string>
+    <string name="emulator_update_runtime">更新模拟器运行时文件</string>
+    <string name="emulator_update_runtime_summary">更新已安装的 Magisk 文件并保留当前的启动镜像。</string>
 </resources>
