@@ -37,7 +37,7 @@ cat() {
 }
 dd() {
   [[ $FAULT != write ]] || return 1
-  "$DD" "$@"
+  command "$DD" "$@"
 }
 flash_eraseall() { [[ $FAULT != erase ]] && : > "$1"; }
 nandwrite() { [[ $1 = -p && $3 = - && $FAULT != nand ]] && command cat > "$2"; }
