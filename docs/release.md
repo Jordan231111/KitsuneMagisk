@@ -24,7 +24,7 @@ individually. [Source and artifact gate](next-system-pr16.json) ·
 [Upstream v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) ·
 [Upstream tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/49)
 
-Stable promotion requires release dispositions for the historical archives. Independent recovery of the shared signer was verified on 2026-12-07. A different signer needs its own recovery proof. [Historical archives](https://github.com/Jordan231111/KitsuneMagisk/issues/40) · [Signing recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41) · [Publisher operation](publisher.md)
+The release ledger records tested replacement or migration decisions for the three unresolved historical source relationships. Independent recovery of the shared signer was verified on 2026-12-07. A different signer needs its own recovery proof. [Historical archives](https://github.com/Jordan231111/KitsuneMagisk/issues/40) · [Signing recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41) · [Publisher operation](publisher.md)
 System Mode is available in both variants from code 31023, with direct app installation from code 31024.
 The release matrix must exercise
 the actual production-signed APK; debug tests alone do not qualify it. The implementation and existing qualification

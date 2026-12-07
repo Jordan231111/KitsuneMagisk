@@ -14992,7 +14992,7 @@
     {
       "feature": "DIST-002",
       "record": "shipment-source-review",
-      "basis": "Two distinct source observations share the release name. The second disables the earlier 16 KiB flag and restores the custom libsu executor. Both APK incarnations are separately digested; complete compiled-source bindings are not asserted.",
+      "basis": "Three original GitHub releases reused the K4 label on January 28, February 11 and February 12, 2025. The surviving APKs are the debug and release flavors of a later backup. Their shell scripts, selected ELF alignments and debug DEX markers constrain the comparison; none of the original publication events provides an APK digest.",
       "limit": "Observed publication/source bounds; no runtime acceptance or globally earliest release is inferred.",
       "first": "k27-2-4-inherited",
       "last": "k27-2-4-archive"

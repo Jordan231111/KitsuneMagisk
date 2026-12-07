@@ -9,7 +9,8 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.port_ledger import LedgerError, audit, audit_assets, history, read_json, validate_ledger
+from tools.port_ledger import (LedgerError, audit, audit_assets, history, read_json,
+                               validate_ledger, verified_archive_replacements)
 
 
 SEED = {"SYS-001": ("Persistent install", "PR7")}
@@ -223,6 +224,85 @@ class PortLedgerTest(unittest.TestCase):
                     validate_ledger(self.ledger, SEED)
 
 
+class ArchiveReplacementTest(unittest.TestCase):
+    def setUp(self) -> None:
+        checkout = Path(__file__).resolve().parents[1]
+        temporary = tempfile.TemporaryDirectory(prefix="kitsune-archive-replacements-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.ledger = json.loads((checkout / "docs/port-ledger.json").read_text())
+        self.record = self.root / "docs/port-history/retirements.json"
+        self.record.parent.mkdir(parents=True)
+        self.decisions = json.loads((checkout / "docs/port-history/retirements.json").read_text())
+        self.record.write_text(json.dumps(self.decisions))
+        for receipt in self.decisions["archive_replacement_tests"].values():
+            out = self.root / receipt["path"]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes((checkout / receipt["path"]).read_bytes())
+
+    def test_each_required_feature_needs_its_own_tested_replacement(self):
+        name = "moved-k4-compiled-source"
+        self.assertIn(name, verified_archive_replacements(self.root, self.ledger))
+        del self.decisions["archive_replacements"][name]["features"]["APP-013"]
+        self.record.write_text(json.dumps(self.decisions))
+        with self.assertRaisesRegex(LedgerError, "incomplete archive replacement"):
+            verified_archive_replacements(self.root, self.ledger)
+
+    def test_historical_uncertainty_cannot_be_removed_to_obtain_a_pass(self):
+        self.ledger["archive_limits"].pop()
+        with self.assertRaisesRegex(LedgerError, "missing historical archive limit"):
+            verified_archive_replacements(self.root, self.ledger)
+
+    def test_changed_receipt_or_failed_check_blocks_replacement(self):
+        receipt = self.decisions["archive_replacement_tests"]["owned-manager-dispatch"]
+        evidence = self.root / receipt["path"]
+        content = json.loads(evidence.read_text())
+        content["supplemental_results"]["concurrent_shell_uid_requests"]["requests"] = 0
+        evidence.write_text(json.dumps(content))
+        with self.assertRaisesRegex(LedgerError, "changed archive replacement receipt"):
+            verified_archive_replacements(self.root, self.ledger)
+        receipt["sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
+        self.record.write_text(json.dumps(self.decisions))
+        with self.assertRaisesRegex(LedgerError, "failed archive replacement result"):
+            verified_archive_replacements(self.root, self.ledger)
+
+    def test_schema_version_cannot_substitute_for_a_test_result(self):
+        test = self.decisions["archive_replacement_tests"]["owned-manager-dispatch"]
+        evidence = self.root / test["path"]
+        evidence.write_text('{"schema": 1}')
+        test["sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
+        self.record.write_text(json.dumps(self.decisions))
+        with self.assertRaisesRegex(LedgerError, "missing archive replacement result"):
+            verified_archive_replacements(self.root, self.ledger)
+
+    def test_numeric_uid_reuse_requires_fresh_package_data(self):
+        receipt = self.decisions["archive_replacement_tests"]["full-clean-reinstall"]
+        evidence = self.root / receipt["path"]
+        data = json.loads(evidence.read_text())
+        full = data["cases"]["full"]
+        self.assertEqual(full["legacy"]["uid"], full["owned"]["uid_after"])
+        full["owned"]["ce_inode_after"] = full["legacy_ce_inode"]
+        evidence.write_text(json.dumps(data))
+        for case in ("full", "lite"):
+            self.decisions["archive_replacement_tests"][case + "-clean-reinstall"]["sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
+        self.record.write_text(json.dumps(self.decisions))
+        with self.assertRaisesRegex(LedgerError, "unverified ce storage"):
+            verified_archive_replacements(self.root, self.ledger)
+
+    def test_stock_path_existence_does_not_prove_the_running_daemon_used_it(self):
+        tests = self.decisions["archive_replacement_tests"]
+        evidence = self.root / tests["absent-sbin-route"]["path"]
+        data = json.loads(evidence.read_text())
+        data["maintained_runtime"]["boots"][2]["runtime_path"] = "/sbin"
+        evidence.write_text(json.dumps(data))
+        for receipt in tests.values():
+            if receipt["path"] == tests["absent-sbin-route"]["path"]:
+                receipt["sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
+        self.record.write_text(json.dumps(self.decisions))
+        with self.assertRaisesRegex(LedgerError, "unverified missing-/sbin runtime"):
+            verified_archive_replacements(self.root, self.ledger)
+
+
 class AssetInventoryTest(unittest.TestCase):
     def setUp(self) -> None:
         directory = tempfile.TemporaryDirectory(prefix="kitsune-asset-audit-")
@@ -238,7 +318,7 @@ class AssetInventoryTest(unittest.TestCase):
         for role, filename, digest in (("magisk", "app.apk", "a"), ("stub", "stub.apk", "b")):
             url = f"https://example.invalid/{filename}"
             metadata[role] = {"link": url}
-            self.assets.append({"file": filename, "size": 3, "sha256": digest * 64,
+            self.assets.append({"metadata_commit": self.commit, "file": filename, "size": 3, "sha256": digest * 64,
                                 "archive_url": url})
             self.refs.append({"metadata_commit": self.commit, "metadata_path": "canary.json",
                               "role": role, "advertised_url": url, "status": "archived",
@@ -275,6 +355,31 @@ class AssetInventoryTest(unittest.TestCase):
 
     def test_complete_immutable_references_pass(self) -> None:
         self.assertEqual(set(), self.gaps())
+
+    def test_fork_corroboration_must_identify_the_archived_blob(self):
+        blobs = {entry["path"]: entry["sha"] for entry in self.references["trees"][0]["entries"]}
+        corroboration = {"commits": [{"commit": self.commit, "asset_blobs": blobs}]}
+        self.write("fork-provenance", {"distribution_commit_observations": corroboration})
+        self.assertEqual(set(), self.gaps())
+        blobs["app.apk"] = "f" * 40
+        self.write("fork-provenance", {"distribution_commit_observations": corroboration})
+        self.assertEqual({"unbound-fork-asset"}, self.gaps())
+
+    def test_k4_keeps_all_three_original_release_events_without_inferring_apk_bytes(self):
+        path = Path(__file__).resolve().parents[1] / "docs/port-history/moved-k4.json"
+        moved = json.loads(path.read_text())
+        events = moved["publication_history"]["publications"]
+        for key, event in zip(("inherited", "feb11", "archive"), events):
+            self.ledger["observations"].append({"id": "k27-2-4-" + key, "kind": "git",
+                                                "commit": event["push"]["before"]})
+        self.write("moved-k4-assets", moved)
+        self.assertEqual(set(), self.gaps())
+        events[1]["release"]["asset_count_at_publication"] = 2
+        self.write("moved-k4-assets", moved)
+        self.assertEqual({"unbound-k4-publication"}, self.gaps())
+        events.pop(1)
+        self.write("moved-k4-assets", moved)
+        self.assertEqual({"missing-k4-publication"}, self.gaps())
 
     def test_removing_a_record_does_not_remove_a_frozen_artifact(self) -> None:
         self.write("full-lite-assets", {"artifacts": self.assets[1:]})

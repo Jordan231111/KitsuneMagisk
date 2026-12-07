@@ -25,6 +25,67 @@ DECISION = re.compile(
     r"deferred-to-PR(?:9|1[0-5])|unqualified-target|retired-with-evidence)\Z"
 )
 
+# An archive can have a tested replacement while its historical source remains unknown.
+ARCHIVE_FEATURE_TESTS = {
+    "original-binary-source": {
+        "DIST-003": {"full-clean-reinstall"},
+        "DIST-004": {"lite-clean-reinstall", "maintained-lite-profile"},
+    },
+    "moved-k4-compiled-source": {
+        "DIST-002": {"owned-release"},
+        "BOOT-002": {"aligned-owned-artifacts", "arm64-16k-cold-boots"},
+        "APP-013": {"owned-manager-dispatch"},
+    },
+    "lite-later-source": {
+        "SYS-011": {"absent-sbin-route"},
+        "HID-019": {"monitor-lifecycle", "maintained-lite-profile"},
+        "DIST-004": {"lite-clean-reinstall", "maintained-lite-profile"},
+    },
+}
+
+# A valid checksum alone cannot turn an unrelated or unsuccessful test into
+# evidence for an archive decision. These are the minimum measured results.
+ARCHIVE_TEST_RESULTS = {
+    "owned-release": {("release", "immutable"): True, ("manager_update", "passed"): True,
+                      ("release", "tag"): "kitsune-canary-a95795049614bd09019af69ddd9c968586ae8f6f",
+                      ("source_commit",): "a95795049614bd09019af69ddd9c968586ae8f6f"},
+    "aligned-owned-artifacts": {("artifact_checks", "zip_16k_aligned"): True,
+                                ("artifact_checks", "elf_alignment_valid_for_abi"): True},
+    "arm64-16k-cold-boots": {("guest", "page_size"): 16384, ("guest", "abi"): "arm64-v8a",
+                             ("boots", 0, "phase"): "setup", ("boots", 1, "phase"): "accepted"},
+    "owned-manager-dispatch": {("supplemental_results", "concurrent_shell_uid_requests", "requests"): 240,
+                               ("supplemental_results", "concurrent_shell_uid_requests", "parallelism"): 12,
+                               ("supplemental_results", "manager_process_death", "exit"): 13,
+                               ("supplemental_results", "credential_success", "exit"): 0},
+    "maintained-lite-profile": {("tests", "lite_profile", "passed"): True},
+    "monitor-lifecycle": {("tests", "monitor_cycles", "cycles"): 64, ("tests", "monitor_cycles", "fds_after"): 9,
+                          ("tests", "monitor_cycles", "fds_before"): 9, ("tests", "monitor_cycles", "threads_after"): 4,
+                          ("tests", "monitor_cycles", "threads_before"): 4},
+    "absent-sbin-route": {("maintained_runtime", "stock", "sbin_absent_and_not_symlink"): True,
+                          ("maintained_runtime", "stock", "magisk_daemon_running"): False,
+                          ("maintained_runtime", "boots", 0, "phase"): "first",
+                          ("maintained_runtime", "boots", 2, "phase"): "synced"},
+}
+
+for product, legacy_package, archived_apk in (
+    ("full", "io.github.huskydg.magisk", "00977cf637bafa9e3c01020e10869451614eec5099b337dd2f3a55e0452b0412"),
+    ("lite", "io.github.huskydg.magisk.lite", "b96bbf0111cd3770eda44588d2cbb28f86a50e94f718a31802147dcbc7696dd6"),
+):
+    ARCHIVE_TEST_RESULTS[f"{product}-clean-reinstall"] = {
+        ("guest", "legacy_apps_privileged"): False, ("isolation", "active_network"): "Active default network: none",
+        ("destination", "source_commit"): "8152c5a395a9c8d46a09beecd4f556ea2b4b5d24",
+        ("destination", "sha256"): "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99",
+        ("destination", "signer_sha256"): "5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1",
+        ("cases", product, "legacy", "installed_guest_base_apk_sha256"): archived_apk,
+        ("cases", product, "legacy", "package"): legacy_package,
+        ("cases", product, "legacy", "dismissed_warning_survived_force_stop_and_relaunch"): True,
+        ("cases", product, "removal", "pm_result"): "Success",
+        ("cases", product, "removal", "retained_entry_including_uninstalled"): "",
+        ("cases", product, "owned", "old_package_reinstalled"): False,
+        ("cases", product, "owned", "fresh_notice_visible"): True,
+        ("cases", product, "owned", "update_channel_visible_default"): "Stable",
+    }
+
 
 class LedgerError(ValueError):
     pass
@@ -305,6 +366,8 @@ def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[
         return []
     required = {"full-lite-assets", "moved-k4-assets", "original-stable", "metadata-index",
                 "asset-references", "module-template"}
+    if marker in roadmap:
+        required.update({"fork-provenance", "lite-source-bindings", "retirement-review"})
     missing = required - observations.keys()
     if missing:
         return [{"kind": "missing-asset-inventory", "observation": key} for key in sorted(missing)]
@@ -314,7 +377,8 @@ def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[
 
     try:
         assets = record("full-lite-assets")["artifacts"]
-        moved = record("moved-k4-assets")["artifacts"]
+        moved_record = record("moved-k4-assets")
+        moved = moved_record["artifacts"]
         stable = record("original-stable")
         index = record("metadata-index")
         reference_record = record("asset-references")
@@ -324,7 +388,36 @@ def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[
         raise LedgerError(f"invalid asset inventory: {exc}") from exc
 
     gaps = []
+    if "k27-2-4-inherited" in observations:
+        original = moved_record.get("publication_history", {})
+        if original.get("original_repository_id") != 893309711 or original.get("tag") != "v27.2-kitsune-4":
+            gaps.append({"kind": "unbound-k4-publication-history"})
+        events = original.get("publications", [])
+        expected = [(197072426, "k27-2-4-inherited"), (199536308, "k27-2-4-feb11"),
+                    (199751330, "k27-2-4-archive")]
+        if [event.get("release", {}).get("release_id") for event in events] != [key for key, _ in expected]:
+            gaps.append({"kind": "missing-k4-publication"})
+        else:
+            for event, (release_id, source_id) in zip(events, expected):
+                release, push = event["release"], event["push"]
+                stamp = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
+                archive_url = f"https://data.gharchive.org/{stamp:%Y-%m-%d}-{stamp.hour}.json.gz"
+                if (event.get("archive_url") != archive_url or release.get("target_commitish") != "kitsune"
+                        or release.get("asset_count_at_publication") != 0 or push.get("ref") != "refs/heads/release"
+                        or source_id not in observations or push.get("before") != observations[source_id]["commit"]
+                        or not all(SHA256.fullmatch(row.get("raw_json_sha256", "")) for row in (release, push))):
+                    gaps.append({"kind": "unbound-k4-publication", "release_id": release_id})
     available = set()
+    if "fork-provenance" in observations:
+        distribution = record("fork-provenance").get("distribution_commit_observations", {})
+        corroborated = {row["commit"]: row["asset_blobs"] for row in distribution.get("commits", [])}
+        paths = {(row["metadata_commit"], row["file"]) for row in assets}
+        if {(commit, path) for commit, blobs in corroborated.items() for path in blobs} != paths:
+            gaps.append({"kind": "incomplete-fork-asset-corroboration"})
+        for commit, path in paths:
+            original_blob = trees.get(commit, {}).get(path, {}).get("sha")
+            if not original_blob or corroborated.get(commit, {}).get(path) != original_blob:
+                gaps.append({"kind": "unbound-fork-asset", "commit": commit, "path": path})
     for row in assets + moved + stable["artifacts"] + [record("module-template")]:
         digest = require_digest(row.get("sha256"), SHA256, "archived artifact digest")
         size = row.get("size")
@@ -408,6 +501,89 @@ def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[
     return gaps
 
 
+def verify_archive_test(root: Path, name: str, receipt: dict[str, Any]) -> None:
+    path = (root / relative_path(receipt.get("path"))).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        raise LedgerError(f"missing archive replacement receipt: {name}")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != receipt.get("sha256"):
+        raise LedgerError(f"changed archive replacement receipt: {name}")
+    require_text(receipt.get("observed"), f"{name} observed result")
+    checks = ARCHIVE_TEST_RESULTS.get(name)
+    if not checks:
+        raise LedgerError(f"unknown archive replacement test: {name}")
+    try:
+        data = json.loads(raw)
+    except (ValueError, UnicodeError) as exc:
+        raise LedgerError(f"invalid archive replacement receipt: {name}") from exc
+    for fields, expected in checks.items():
+        value = data
+        try:
+            for key in fields:
+                value = value[key]
+        except (IndexError, KeyError, TypeError) as exc:
+            raise LedgerError(f"missing archive replacement result: {name}/{fields}") from exc
+        if type(value) is not type(expected) or value != expected:
+            raise LedgerError(f"failed archive replacement result: {name}/{fields}")
+    if name in {"full-clean-reinstall", "lite-clean-reinstall"}:
+        case = data["cases"][name.split("-", 1)[0]]
+        old_path, new_path = case["legacy"].get("sandbox_path"), case["owned"].get("new_sandbox")
+        if not old_path or not new_path or old_path == new_path:
+            raise LedgerError(f"old sandbox retained in clean transition: {name}")
+        for storage in ("ce", "de"):
+            before, after = case.get(f"legacy_{storage}_inode"), case["owned"].get(f"{storage}_inode_after")
+            if type(before) is not int or type(after) is not int or min(before, after) <= 0 or before == after:
+                raise LedgerError(f"unverified {storage} storage in clean transition: {name}")
+    if name == "absent-sbin-route":
+        runtime = data["maintained_runtime"]
+        boots = runtime["boots"]
+        ids = [runtime["stock"]["boot_id"], *(boot["boot_id"] for boot in boots)]
+        if (not runtime["stock"]["debug_ramdisk_directory_stat"].endswith(" /debug_ramdisk")
+                or len(boots) != 3 or len(set(ids)) != len(ids)):
+            raise LedgerError("unverified stock layout or repeated runtime boot")
+        for boot in boots:
+            if (boot.get("runtime_path") != "/debug_ramdisk" or boot.get("sbin_absent_and_not_symlink") is not True
+                    or boot.get("runtime_mount", "").split()[:3] != ["magisk", "/debug_ramdisk", "tmpfs"]
+                    or not re.fullmatch(r"0\s+[1-9]\d*\s+magiskd", boot.get("native_daemon_ps", ""))
+                    or boot.get("native_and_daemon_source_commit") != data["destination"]["source_commit"]
+                    or boot.get("manager_apk_sha256_checked") != data["destination"]["sha256"]):
+                raise LedgerError("unverified missing-/sbin runtime path or identity")
+
+
+def verified_archive_replacements(root: Path, ledger: dict[str, Any]) -> set[str]:
+    observations = indexed(ledger["observations"], "observation")
+    limits = {limit["id"]: limit for limit in ledger.get("archive_limits", [])}
+    resolved = set()
+    if "fork-provenance" in observations:
+        for name, features in ARCHIVE_FEATURE_TESTS.items():
+            if name not in limits or set(limits[name]["features"]) != set(features):
+                raise LedgerError(f"missing historical archive limit or feature: {name}")
+    for name, limit in limits.items():
+        record_id = limit.get("replacement_evidence")
+        if record_id is None:
+            continue
+        if name not in ARCHIVE_FEATURE_TESTS or record_id != "retirement-review" or record_id not in observations:
+            raise LedgerError(f"unknown archive replacement: {name}")
+        archive = read_json(root / relative_path(observations[record_id]["path"]))
+        replacement = archive.get("archive_replacements", {}).get(name, {})
+        require_text(replacement.get("scope"), f"{name} replacement scope")
+        rows = replacement.get("features", {})
+        expected = ARCHIVE_FEATURE_TESTS[name]
+        if set(rows) != set(expected) or set(limit["features"]) != set(expected):
+            raise LedgerError(f"incomplete archive replacement features: {name}")
+        for feature, tests in expected.items():
+            row = rows[feature]
+            for field in ("decision", "affected_users", "migration"):
+                require_text(row.get(field), f"{name}/{feature} {field}")
+            if set(row.get("tests", [])) != tests:
+                raise LedgerError(f"missing archive replacement test: {name}/{feature}")
+            for test in tests:
+                receipt = archive.get("archive_replacement_tests", {}).get(test, {})
+                verify_archive_test(root, test, receipt)
+        resolved.add(name)
+    return resolved
+
+
 def audit(root: Path, ledger: dict[str, Any], *, release: bool = False) -> dict[str, Any]:
     roadmap = (root / "DEVELOPMENT_ROADMAP.md").read_text(encoding="utf-8")
     seed = roadmap_seed(roadmap)
@@ -461,9 +637,11 @@ def audit(root: Path, ledger: dict[str, Any], *, release: bool = False) -> dict[
             evidence = (root / row["qualification_blocker"]["evidence"]).resolve()
             if not evidence.is_relative_to(root.resolve()) or not evidence.is_file():
                 gaps.append({"kind": "missing-qualification-blocker", "feature": row["id"]})
+    replacements = verified_archive_replacements(root, ledger)
     if release:
         for limit in ledger.get("archive_limits", []):
-            gaps.append({"kind": "unresolved-archive-disposition", "limit": limit["id"]})
+            if limit["id"] not in replacements:
+                gaps.append({"kind": "unresolved-archive-disposition", "limit": limit["id"]})
         for row in ledger["features"]:
             if row["decision"].startswith("deferred-to-"):
                 gaps.append({"kind": "deferred-feature", "feature": row["id"]})
@@ -475,6 +653,7 @@ def audit(root: Path, ledger: dict[str, Any], *, release: bool = False) -> dict[
         "decisions": dict(sorted(Counter(row["decision"] for row in ledger["features"]).items())),
         "commit_count": len(changes), "changed_path_count": len(observed),
         "archive_limit_count": len(ledger.get("archive_limits", [])),
+        "verified_archive_replacements": sorted(replacements),
         "gaps": gaps, "history": changes,
     }
 
@@ -489,7 +668,7 @@ def render_markdown(ledger: dict[str, Any], report: dict[str, Any]) -> str:
         ("Status: PR8 inventory accounted for; " if report["passed"] else "Status: PR8 audit has open gates; ")
         + "runtime parity and production promotion are separate gates.", "",
         "The [machine-readable ledger](port-ledger.json) preserves all mandatory atomic IDs,",
-        "both moved-k4 source incarnations, and the original Full/Lite metadata and assets.",
+        "the three original K4 publication events, and the original Full/Lite metadata and assets.",
         "Commit/path assignments identify the responsible behavior; they do not establish that",
         "the maintained implementation reproduces it. First/last fields are bounded observations",
         "of published contracts and associated source, with per-row evidence limits. They are not",
@@ -518,7 +697,9 @@ def render_markdown(ledger: dict[str, Any], report: dict[str, Any]) -> str:
     ]
     lines.extend(f"- {gap}" for gap in ledger.get("provenance_gaps", []))
     for limit in ledger.get("archive_limits", []):
-        lines.append(f"- **{limit['id']} (PR{limit['owner_pr']}):** {limit['finding']} {limit['disposition']}")
+        disposition = ("Tested current replacement" if limit["id"] in report["verified_archive_replacements"]
+                       else "Open release disposition")
+        lines.append(f"- **{limit['id']} (PR{limit['owner_pr']})** — {disposition}. {limit['finding']} {limit['disposition']}")
     lines += [
         "", "## Atomic decisions", "",
         "Each deferral or unqualified target has an owner and migration guidance in the JSON. These",
@@ -541,8 +722,8 @@ def render_markdown(ledger: dict[str, Any], report: dict[str, Any]) -> str:
         "and SHA-256 digests. APK and source-ZIP observations record exact byte digests and",
         "signer checks; downloaded binary/source archives remain in the ignored local lab cache.",
         "A mirror, matching version label, or co-published source ZIP does not by itself prove",
-        "the original publisher or a reproducible source-to-APK relationship. The unresolved",
-        "dispositions above block the release check. Original metadata and module assets are attributed to HuskyDG",
+        "the original publisher or a reproducible source-to-APK relationship. Open dispositions above",
+        "block the release check. Tested replacements are verified against the [per-feature receipts](port-history/retirements.json). Original metadata and module assets are attributed to HuskyDG",
         "and their recorded source repositories; the project retains its GPL licensing.", "",
         "Generated by `python tools/port_ledger.py --markdown docs/port-ledger.md`.", "",
     ]

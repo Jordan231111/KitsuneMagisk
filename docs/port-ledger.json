@@ -42,6 +42,12 @@
       "commit": "1279a82c2192fc35e9d93a6d8829dfc827d11528"
     },
     {
+      "id": "k27-2-4-feb11",
+      "kind": "git",
+      "label": "v27.2-kitsune-4 (February 11 publication context)",
+      "commit": "fb39d3196f2854457e9921cd0884ad28de78100f"
+    },
+    {
       "id": "k27-2-4-archive",
       "kind": "git",
       "label": "v27.2-kitsune-4 (surviving archive)",
@@ -733,8 +739,8 @@
       "kind": "archive",
       "label": "Both moved-k4 APKs matched against frozen SHA-256 seeds",
       "path": "docs/port-history/moved-k4.json",
-      "sha256": "6ec2a16e857ae2a4b6fdedc3ecb6611b8992046f11b6cfbbd08f427dfba84d07",
-      "size": 5075,
+      "sha256": "39e79e86a6a2b00fab396cd1282694455adbff08f78653560a74364b1b150c3f",
+      "size": 10546,
       "origin": "https://github.com/AndnixSH/KitsuneMagisk/releases/tag/backup"
     },
     {
@@ -769,8 +775,8 @@
       "kind": "archive",
       "label": "GitHub fork-network provenance of original release files and source branches",
       "path": "docs/port-history/fork-provenance.json",
-      "sha256": "9cbc31b3704af2a145b968b53a0c115b08f0825485822751af5f5f8be6560f62",
-      "size": 2299,
+      "sha256": "1bfdcc80666f723591d3b469ca7d0331a84752e049ed9e2c97be61c3a231d62a",
+      "size": 8851,
       "origin": "https://api.github.com/repos/os-fork/HuskyDG-magisk-files"
     },
     {
@@ -784,8 +790,8 @@
       "kind": "archive",
       "label": "Original Lite shell-component source bindings and observed channel names",
       "path": "docs/port-history/lite-source-bindings.json",
-      "sha256": "8096df321682b131f79f80dbccf7c92430e81f89fb4188a198d902c6ac3b5b1e",
-      "size": 2504,
+      "sha256": "9961d9fbf224ea2ffdb889d03cda94494b2e179223e286696cdd19cab4f28cc7",
+      "size": 5813,
       "origin": "https://github.com/Bemly/kokoro-no-kitsune/tree/60e879a05b08b6d2bcf63f62227b8321d77042fb"
     },
     {
@@ -820,8 +826,8 @@
       "kind": "archive",
       "label": "Reviewed source/publication ranges for all atomic historical behaviors",
       "path": "docs/port-history/shipment-source-review.json",
-      "sha256": "0a0a693b8cee1c5bbd2f7425eebfb1e99a3ff3cbafc05e6bfebc357450604dab",
-      "size": 483501,
+      "sha256": "d76b35014d5443a339d8f92f25c4f2589fa46a41faa0c494dd3a9f700bb7997f",
+      "size": 483591,
       "origin": "Frozen Git observations, digested companion source and immutable published notes in this ledger"
     },
     {
@@ -845,11 +851,11 @@
     {
       "id": "retirement-review",
       "kind": "archive",
-      "label": "Evidence-backed historical mechanism replacements through PR13",
+      "label": "Per-feature retirement decisions and tested historical replacements",
       "path": "docs/port-history/retirements.json",
-      "size": 13120,
-      "sha256": "9617e5f9d8cd454ec17e29dde70fd00bc160f9a10c32ac9fb68e55112f5fcf28",
-      "origin": "Pinned maintained source, PR7A/PR8 evidence and PR13 manager acceptance"
+      "size": 22998,
+      "sha256": "0f32293881877b5468b66da8aada345582cc977f310b2e7a0949b7c55905d895",
+      "origin": "Pinned maintained source and the recorded manager, publication and device acceptance tests"
     }
   ],
   "features": [
@@ -5538,6 +5544,7 @@
       ],
       "commits": [
         "1279a82c2192fc35e9d93a6d8829dfc827d11528",
+        "fb39d3196f2854457e9921cd0884ad28de78100f",
         "d5b60627f2a5b51a7adf0b0ec669d37e001ff4a5"
       ],
       "paths": [
@@ -5552,6 +5559,7 @@
       ],
       "evidence": [
         "k27-2-4-inherited",
+        "k27-2-4-feb11",
         "k27-2-4-archive",
         "moved-k4-assets",
         "shipment-source-review"
@@ -5559,8 +5567,8 @@
       "upstream_overlap": "Official workflows do not establish provenance of Kitsune's four-APK surface or the moved k4 tag. Preserve both exact k4 source observations, APK digests and signer records; PR10 owns coherent artifact identity and update distribution.",
       "decision": "ported-and-tested-in-PR10",
       "owner_pr": 10,
-      "affected_users": "Kitsune users relying on both observed `v27.2-kitsune-4` source/release incarnations and intervening behavior.",
-      "migration": "Preserve both historical observations and their archive limits. Current releases use unique source-commit tags and immutable assets; matching old labels do not authorize an update or imply historical runtime parity.",
+      "affected_users": "People selecting a K4 download or restoring an installation identified by the reused v27.2-kitsune-4 label.",
+      "migration": "Use a unique owned release tag and verify the APK signer and digest. Preserve the three dated K4 observations when identifying an old install. Back up and cleanly reinstall when a package or signer changes.",
       "first_shipped": "k27-2-4-inherited",
       "last_shipped": "k27-2-4-archive",
       "upstream_evidence": [
@@ -5569,7 +5577,7 @@
       ],
       "shipment_review": {
         "record": "shipment-source-review",
-        "basis": "Two distinct source observations share the release name. The second disables the earlier 16 KiB flag and restores the custom libsu executor. Both APK incarnations are separately digested; complete compiled-source bindings are not asserted.",
+        "basis": "Three original GitHub releases reused the K4 label on January 28, February 11 and February 12, 2025. The surviving APKs are the debug and release flavors of a later backup. Their shell scripts, selected ELF alignments and debug DEX markers constrain the comparison; none of the original publication events provides an APK digest.",
         "limit": "Observed publication/source bounds; no runtime acceptance or globally earliest release is inferred."
       },
       "acceptance_evidence": "docs/update-service.md and docs/update-service-acceptance.json: The published verifier checked immutable release state, exact tag/source identity, APK bytes and signer; historical moved-tag evidence remains in the ledger."
@@ -13873,8 +13881,9 @@
         "original-stable",
         "lite-source-bindings"
       ],
-      "finding": "The original stable download repository and dated captures bind the stable manager and stub bytes. The remaining Full/Lite publisher and compiled-source relationships are unverified. The mirrored stable companion source matches two packaged scripts, and a historical Lite rebuild did not reproduce native text sections.",
-      "disposition": "Archive as evidence only. Build future managers/stubs from owned pinned source and signing keys; do not redistribute these bytes as a verified product. PR10 supplies owned signed distribution; historical signer/state transition qualification remains PR13/PR16."
+      "finding": "Two direct forks preserve identical APK blobs at 10 Full/Lite distribution commits. A GitHub-verified descendant associated with historical account HuskyDG anchors their ancestry. The stable endpoints and companion shell matches remain documented. These observations do not identify a private APK signer or bind the compiled release managers, stubs and native binaries to complete source.",
+      "disposition": "The Full and Lite release channels are retired as distribution authorities. Separate clean-install receipts record the historical identities, package removal and fresh owned preferences on the named stock AVD. The archived native binaries and stubs are preserved solely as historical evidence.",
+      "replacement_evidence": "retirement-review"
     },
     {
       "id": "moved-k4-compiled-source",
@@ -13888,8 +13897,9 @@
         "moved-k4-assets",
         "shipment-source-review"
       ],
-      "finding": "Both source incarnations and APK flavors are separately digested. Both APK manager scripts match d5b60627 and differ from 1279a82c in rootfs mirroring and /sbin handling; util functions match both after version substitution. Compiled native/app source correspondence is not established by these shell matches.",
-      "disposition": "Keep both observations and their 16 KiB/libsu differences. Do not restore a mutable tag or publish either archived APK as the selected candidate; PR10 owns signer/update migration."
+      "finding": "Three publisher ReleaseEvents in original repository 893309711 give separate dates and IDs for the reused K4 label. The contemporaneous release-branch contexts are 1279a82c, fb39d319 and d5b60627. Both surviving APK flavors contain the later manager shell and 4 KiB-aligned sampled 64-bit ELF segments. The debug DEX also contains DispatcherExecutor and 5.2.2 strings. The publication events recorded no attached assets at emission and do not bind any APK to a complete source tree.",
+      "disposition": "The owned-release, 16 KiB and manager-executor replacements are individually recorded with affected users, migration steps and tested behavior. The historical K4 binaries remain archival observations. No complete build attribution is claimed.",
+      "replacement_evidence": "retirement-review"
     },
     {
       "id": "lite-later-source",
@@ -13904,8 +13914,9 @@
         "original-lite-source",
         "lite-manager-r65b92427"
       ],
-      "finding": "The later Lite APK has a directly reviewed missing-/sbin shell change absent from the recovered Git tip. No complete later Lite native/app source binding is established.",
-      "disposition": "Preserve the artifact-only behavior in SYS-011 and test the retained capability on a qualified target in PR15. Do not infer compiled behavior from the earlier Lite source."
+      "finding": "The two release managers have 1,120 ZIP members each. Thirteen differ. Four version-string substitutions and the DEX checksums account for every changed manager DEX byte. The later missing-/sbin shell fallback, embedded stub DEX and four native executable sections differ. The later compiled core and stub still have no established complete source binding.",
+      "disposition": "The old Lite runtime and channel are retired. The later missing-/sbin fallback, maintained monitor lifecycle and clean reinstall each have independent measured postconditions. These results cover the documented replacement uses; unknown compiled differences remain unauthenticated.",
+      "replacement_evidence": "retirement-review"
     }
   ]
 }

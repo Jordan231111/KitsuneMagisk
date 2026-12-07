@@ -71,5 +71,145 @@
   "limits": [
     "GitHub records identify the surviving forks and their parent/source repository IDs. The original HuskyDG/magisk-files and KitsuneMagisk/Magisk URLs currently return 404.",
     "A fork-network relationship does not authenticate every fork modification or bind an APK to compiled source. Exact commit/blob/APK digests remain required."
-  ]
+  ],
+  "distribution_commit_observations": {
+    "checked_on": "2026-12-07",
+    "repositories": [
+      "os-fork/HuskyDG-magisk-files",
+      "NotMaybe/magiskdelta"
+    ],
+    "original_parent_id": 722709822,
+    "signed_descendant": {
+      "commit": "750b0109ac669742618d79414029858b7cae82d7",
+      "github_author_login": "HuskyDG",
+      "github_author_id": 84650617,
+      "committer": "web-flow",
+      "verification": "valid",
+      "at": "2025-03-12T17:40:05Z"
+    },
+    "method": "For each frozen distribution commit, the two direct forks returned the same commit tree and the same APK blob IDs. GitHub compared each commit with the signed descendant and returned the frozen commit as their merge base. The verification field below describes the individual commit. A signed descendant preserves its ancestry and does not retroactively sign an unsigned commit.",
+    "commits": [
+      {
+        "commit": "02ba306efeb85827c83effa13b01ef0510192391",
+        "tree": "719ea9d9a0c679bd79df56cb1a1473c6898e2f96",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "759187c2a7c76ea5a1d89b9d313e7e233cc3f84b",
+          "app-release.apk": "232447ed4e60f3444308d7dc3237e1142923084b",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "05003cd38adc7613cbfe089bbfd233edd22debfc",
+        "tree": "c39edc990fa154ad4c59aa1485a679ffe99e446d",
+        "github_author_id": 84650617,
+        "github_verification": "unsigned",
+        "asset_blobs": {
+          "app-debug.apk": "314c6037850b20f94d90f21ecbc128a012ce5602",
+          "app-release.apk": "a501f86b7925ee175a3b98151067502ecab53775",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "2976a6f5ef29cac693764875dd4d68f1a19f6af6",
+        "tree": "13781c3354b4f5a712439e18ee85b6fba274c2cc",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "fdd0f1ae5b689d7477bd66a9d4a147896340ae31",
+          "app-release.apk": "2a1ca1f17c26cb967a138d8b48ec992acc4f3c51",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "29aaacaa07f74e1838d7c199f4c437aeeeed4702",
+        "tree": "79bd4f6fa0a5246eb5eb22b842d9b1d7aacd23b0",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "6e5ff0f0d3a55a5fe6b2d873f6eccf0e3f7d8dbd",
+          "app-release.apk": "7fc0bfd0dfc663a45d8ddab7366cdfaf815297b3",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "51fad676c48c855d8e94ce054487dc4f00e4446a",
+        "tree": "ae8bbb4a2202dc4a3d1d9f193653b37cc028661e",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "a99b2df01c0a19aaccd41f6aa744dc40051b57f8",
+          "app-release.apk": "0acc0858e69b16fa735aabc89626ccd7f50f7e27",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "6440334763236cdc7ed30fbc6a98de13d324b5ea",
+        "tree": "cda20c2f0af10e4ddbf2c6ac268da122c2ed385c",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug-lite.apk": "25f89a758dc71cebae47452197d7eabd857cd788",
+          "app-release-lite.apk": "fba1177b8bb6b139f61f386f8afa9cad99b10579",
+          "stub-debug-lite.apk": "7a29bcccdc133fa0803347072f379b0397cd690e",
+          "stub-release-lite.apk": "f0db818d04487d61bf0db091aabfc8709842879f"
+        }
+      },
+      {
+        "commit": "7fd85617f9a71d744ff49e8de4dcd8a9e33e53ce",
+        "tree": "4d7b8418ce87ec89e98fefd9a9579ff923f04ca4",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "881502d217e2663b70525cf5347fc108c62f4365",
+          "app-release.apk": "e44957ea66d280d05b3dc1fb65673fe6c2ab0025",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "96724b2ee26f7ac537c37fb5298c2a7579a3d322",
+        "tree": "0b59f5f48d28b9ea40c00c97c3e0a87a8b4671b7",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug-lite.apk": "1f0e32f077c17e203081ada1538bfbac8a17f72f",
+          "app-release-lite.apk": "bd10b76393ae695d770fbcaf2937e01d52e29969",
+          "stub-debug-lite.apk": "7a29bcccdc133fa0803347072f379b0397cd690e",
+          "stub-release-lite.apk": "f0db818d04487d61bf0db091aabfc8709842879f"
+        }
+      },
+      {
+        "commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
+        "tree": "1b6399e06b9d9c5f41b13064f2afb7d850083de8",
+        "github_author_id": 84650617,
+        "github_verification": "unsigned",
+        "asset_blobs": {
+          "app-debug.apk": "36a693d531190a69ee1376bc5e71e36501fc295c",
+          "app-release.apk": "d1dd40c0dbbaa258daedfc6b2f31aff01905b067",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      },
+      {
+        "commit": "c5d500af33e829314c05e6a3f722061a0257f6b3",
+        "tree": "95ccee130674a48c129b4d68722dd2fb76945a11",
+        "github_author_id": 84650617,
+        "github_verification": "valid",
+        "asset_blobs": {
+          "app-debug.apk": "d6452fea45bbf827657267d3196924a99e9637b7",
+          "app-release.apk": "6d46455f9c0828dea4012d23586794719be0e1f2",
+          "stub-debug.apk": "9bb3610cf0c979bd9afdad05f01b1df431301d6c",
+          "stub-release.apk": "67b025b7ba5ab4b444588bbd05efb53d4a714ceb"
+        }
+      }
+    ],
+    "scope": "These records corroborate historical distribution through the account and Git tree. Android certificate ownership and the build inputs for compiled artifacts remain separate questions."
+  }
 }

@@ -3,7 +3,7 @@
 Status: PR8 inventory accounted for; runtime parity and production promotion are separate gates.
 
 The [machine-readable ledger](port-ledger.json) preserves all mandatory atomic IDs,
-both moved-k4 source incarnations, and the original Full/Lite metadata and assets.
+the three original K4 publication events, and the original Full/Lite metadata and assets.
 Commit/path assignments identify the responsible behavior; they do not establish that
 the maintained implementation reproduces it. First/last fields are bounded observations
 of published contracts and associated source, with per-row evidence limits. They are not
@@ -35,9 +35,9 @@ and March 2025 endpoint captures identify the same manager and standalone stub. 
 matches the signed manager's embedded copy. The [capture record](port-history/original-stable.json)
 gives the observed dates and digests. The maintained updater uses the project's signed feeds.
 
-- **original-binary-source (PR10):** The original stable download repository and dated captures bind the stable manager and stub bytes. The remaining Full/Lite publisher and compiled-source relationships are unverified. The mirrored stable companion source matches two packaged scripts, and a historical Lite rebuild did not reproduce native text sections. Archive as evidence only. Build future managers/stubs from owned pinned source and signing keys; do not redistribute these bytes as a verified product. PR10 supplies owned signed distribution; historical signer/state transition qualification remains PR13/PR16.
-- **moved-k4-compiled-source (PR10):** Both source incarnations and APK flavors are separately digested. Both APK manager scripts match d5b60627 and differ from 1279a82c in rootfs mirroring and /sbin handling; util functions match both after version substitution. Compiled native/app source correspondence is not established by these shell matches. Keep both observations and their 16 KiB/libsu differences. Do not restore a mutable tag or publish either archived APK as the selected candidate; PR10 owns signer/update migration.
-- **lite-later-source (PR15):** The later Lite APK has a directly reviewed missing-/sbin shell change absent from the recovered Git tip. No complete later Lite native/app source binding is established. Preserve the artifact-only behavior in SYS-011 and test the retained capability on a qualified target in PR15. Do not infer compiled behavior from the earlier Lite source.
+- **original-binary-source (PR10)** — Tested current replacement. Two direct forks preserve identical APK blobs at 10 Full/Lite distribution commits. A GitHub-verified descendant associated with historical account HuskyDG anchors their ancestry. The stable endpoints and companion shell matches remain documented. These observations do not identify a private APK signer or bind the compiled release managers, stubs and native binaries to complete source. The Full and Lite release channels are retired as distribution authorities. Separate clean-install receipts record the historical identities, package removal and fresh owned preferences on the named stock AVD. The archived native binaries and stubs are preserved solely as historical evidence.
+- **moved-k4-compiled-source (PR10)** — Tested current replacement. Three publisher ReleaseEvents in original repository 893309711 give separate dates and IDs for the reused K4 label. The contemporaneous release-branch contexts are 1279a82c, fb39d319 and d5b60627. Both surviving APK flavors contain the later manager shell and 4 KiB-aligned sampled 64-bit ELF segments. The debug DEX also contains DispatcherExecutor and 5.2.2 strings. The publication events recorded no attached assets at emission and do not bind any APK to a complete source tree. The owned-release, 16 KiB and manager-executor replacements are individually recorded with affected users, migration steps and tested behavior. The historical K4 binaries remain archival observations. No complete build attribution is claimed.
+- **lite-later-source (PR15)** — Tested current replacement. The two release managers have 1,120 ZIP members each. Thirteen differ. Four version-string substitutions and the DEX checksums account for every changed manager DEX byte. The later missing-/sbin shell fallback, embedded stub DEX and four native executable sections differ. The later compiled core and stub still have no established complete source binding. The old Lite runtime and channel are retired. The later missing-/sbin fallback, maintained monitor lifecycle and clean reinstall each have independent measured postconditions. These results cover the documented replacement uses; unknown compiled differences remain unauthenticated.
 
 ## Atomic decisions
 
@@ -162,8 +162,8 @@ Metadata bytes are retained under `port-history/metadata/` with immutable commit
 and SHA-256 digests. APK and source-ZIP observations record exact byte digests and
 signer checks; downloaded binary/source archives remain in the ignored local lab cache.
 A mirror, matching version label, or co-published source ZIP does not by itself prove
-the original publisher or a reproducible source-to-APK relationship. The unresolved
-dispositions above block the release check. Original metadata and module assets are attributed to HuskyDG
+the original publisher or a reproducible source-to-APK relationship. Open dispositions above
+block the release check. Tested replacements are verified against the [per-feature receipts](port-history/retirements.json). Original metadata and module assets are attributed to HuskyDG
 and their recorded source repositories; the project retains its GPL licensing.
 
 Generated by `python tools/port_ledger.py --markdown docs/port-ledger.md`.

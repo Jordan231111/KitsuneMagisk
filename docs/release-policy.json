@@ -10,9 +10,7 @@
       "ORD-004"
     ]
   },
-  "production_blockers": [
-    "https://github.com/Jordan231111/KitsuneMagisk/issues/40"
-  ],
+  "production_blockers": [],
   "runtime": {
     "avd-29-4k-debug": {
       "variant": "debug",

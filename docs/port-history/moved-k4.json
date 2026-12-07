@@ -45,7 +45,33 @@
           "apk_member_sha256": "0f6fdd1c95e1286db774adc71fd83c8bc35b5a70924763365a5759f170f99a2e",
           "matches_after_version_substitution": true
         }
-      ]
+      ],
+      "packaged_observations": {
+        "load_segment_alignments_bytes": {
+          "lib/arm64-v8a/libbusybox.so": [
+            4096
+          ],
+          "lib/arm64-v8a/libmagisk64.so": [
+            4096
+          ],
+          "lib/arm64-v8a/libmagiskinit.so": [
+            4096
+          ],
+          "lib/x86_64/libbusybox.so": [
+            4096
+          ],
+          "lib/x86_64/libmagisk64.so": [
+            4096
+          ],
+          "lib/x86_64/libmagiskinit.so": [
+            4096
+          ]
+        },
+        "dex_contains_dispatcher_executor_string": true,
+        "dex_contains_5_2_2_string": true,
+        "dex_contains_known_short_commit": false,
+        "agp_vcs_metadata_entries": []
+      }
     },
     {
       "filename": "Kitsune.Magisk.release.v27.2-kitsune-4.apk",
@@ -91,7 +117,110 @@
           "apk_member_sha256": "0f6fdd1c95e1286db774adc71fd83c8bc35b5a70924763365a5759f170f99a2e",
           "matches_after_version_substitution": true
         }
-      ]
+      ],
+      "packaged_observations": {
+        "load_segment_alignments_bytes": {
+          "lib/arm64-v8a/libbusybox.so": [
+            4096
+          ],
+          "lib/arm64-v8a/libmagisk64.so": [
+            4096
+          ],
+          "lib/arm64-v8a/libmagiskinit.so": [
+            4096
+          ],
+          "lib/x86_64/libbusybox.so": [
+            4096
+          ],
+          "lib/x86_64/libmagisk64.so": [
+            4096
+          ],
+          "lib/x86_64/libmagiskinit.so": [
+            4096
+          ]
+        },
+        "dex_contains_dispatcher_executor_string": false,
+        "dex_contains_5_2_2_string": false,
+        "dex_contains_known_short_commit": false,
+        "agp_vcs_metadata_entries": []
+      }
     }
-  ]
+  ],
+  "publication_history": {
+    "original_repository": "1q23lyc45/KitsuneMagisk",
+    "original_repository_id": 893309711,
+    "tag": "v27.2-kitsune-4",
+    "actor": "1q23lyc45",
+    "method": "Select the original repository, actor and event IDs in each hourly GH Archive gzip file. Each raw_json_sha256 hashes the original JSON line without its line terminator. The push before and after fields describe the release branch. Each published release names the kitsune branch as its target.",
+    "publications": [
+      {
+        "archive_url": "https://data.gharchive.org/2025-01-28-6.json.gz",
+        "push": {
+          "id": "45974265870",
+          "at": "2025-01-28T06:03:21Z",
+          "raw_json_sha256": "b65f8c3ae09519ddd50c95705b3e5009ca2b29303207c845ee9bfab5b25f433c",
+          "ref": "refs/heads/release",
+          "before": "1279a82c2192fc35e9d93a6d8829dfc827d11528",
+          "after": "458bb5d7bbe79441f0324d6b8ad625d736155861"
+        },
+        "release": {
+          "id": "45974302784",
+          "at": "2025-01-28T06:05:10Z",
+          "raw_json_sha256": "1b90c7f08b93e93c7c88d357eeccb10d08a8664c78427d0114deeabc3941b45f",
+          "release_id": 197072426,
+          "published_at": "2025-01-28T06:05:09Z",
+          "created_at": "2025-01-28T06:01:37Z",
+          "target_commitish": "kitsune",
+          "asset_count_at_publication": 0,
+          "notes": "Advertised 16 KiB support."
+        }
+      },
+      {
+        "archive_url": "https://data.gharchive.org/2025-02-11-7.json.gz",
+        "release": {
+          "id": "46437192999",
+          "at": "2025-02-11T07:24:49Z",
+          "raw_json_sha256": "7a44f05ca7a87ee4fc482de86775666143cd9a70f4d367fad85e857b9a687247",
+          "release_id": 199536308,
+          "published_at": "2025-02-11T07:24:49Z",
+          "created_at": "2025-02-11T00:49:36Z",
+          "target_commitish": "kitsune",
+          "asset_count_at_publication": 0,
+          "notes": "Advertised 16 KiB support, a missing-/sbin correction and a libsu downgrade."
+        },
+        "push": {
+          "id": "46437347774",
+          "at": "2025-02-11T07:30:35Z",
+          "raw_json_sha256": "62d6f09e1ca13602f770c102c06e1b98ab5c030f44040921aa301c17b8764fef",
+          "ref": "refs/heads/release",
+          "before": "fb39d3196f2854457e9921cd0884ad28de78100f",
+          "after": "c2d63be65a344296de168284789d18e464b00bbf"
+        }
+      },
+      {
+        "archive_url": "https://data.gharchive.org/2025-02-12-3.json.gz",
+        "release": {
+          "id": "46475735533",
+          "at": "2025-02-12T03:05:46Z",
+          "raw_json_sha256": "adc8757fef5c6af7aaea3df07dca9da66155bbf81864522e6cadda67799fb327",
+          "release_id": 199751330,
+          "published_at": "2025-02-12T03:05:46Z",
+          "created_at": "2025-02-12T02:28:05Z",
+          "target_commitish": "kitsune",
+          "asset_count_at_publication": 0,
+          "notes": "Advertised the missing-/sbin correction and libsu downgrade, updated AGP and disabled 16 KiB pages."
+        },
+        "push": {
+          "id": "46475809875",
+          "at": "2025-02-12T03:09:49Z",
+          "raw_json_sha256": "effce5456f9c046e22310959437a66e1a2873e71b27ecfb2596afefe8e60f988",
+          "ref": "refs/heads/release",
+          "before": "d5b60627f2a5b51a7adf0b0ec669d37e001ff4a5",
+          "after": "90f8281fd9bc88ef2b2256e631c5ae52be068a7f"
+        }
+      }
+    ],
+    "scope": "The three releases had distinct IDs. The publication payloads contained no attached assets at those instants. Assets could be uploaded later. The events establish publication history and contemporary source context. They contain no APK digests or build attestations."
+  },
+  "packaged_observation_scope": "The ELF observations measure PT_LOAD p_align in the named 64-bit files. A DEX string match is a packaging observation. Its absence in an optimized manager does not establish which dependency or executor ran. Attributing a complete original APK to any of the three revisions still needs independent build evidence."
 }

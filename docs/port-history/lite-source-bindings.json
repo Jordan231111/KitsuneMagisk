@@ -54,5 +54,93 @@
     "branch": "refs/heads/lite",
     "revision": "60e879a05b08b6d2bcf63f62227b8321d77042fb",
     "scope": "Software Heritage recorded the same Lite tip as the surviving source fork. This snapshot supplies no source for the later APK-only change."
+  },
+  "release_member_comparison": {
+    "versions": [
+      "R65A8DA99-kitsune-lite",
+      "R65B92427-kitsune-lite"
+    ],
+    "apk_sha256": [
+      "462d923d8c90c4f9f6f90ec7c02dcb8e14d8b3e4e9697f5c5eba83057eaa1d11",
+      "b96bbf0111cd3770eda44588d2cbb28f86a50e94f718a31802147dcbc7696dd6"
+    ],
+    "members_in_each": 1120,
+    "same_member_paths": true,
+    "changed_members": [
+      "AndroidManifest.xml",
+      "META-INF/CERT.RSA",
+      "META-INF/CERT.SF",
+      "META-INF/MANIFEST.MF",
+      "assets/dexopt/baseline.prof",
+      "assets/stub.apk",
+      "assets/util_functions.sh",
+      "classes.dex",
+      "lib/arm64-v8a/libmagisk64.so",
+      "lib/armeabi-v7a/libmagisk32.so",
+      "lib/x86/libmagisk32.so",
+      "lib/x86_64/libmagisk64.so",
+      "res/p9.sh"
+    ],
+    "manager_dex": {
+      "size": 2500096,
+      "sha256": [
+        "ca3060ec75b22f37ab25f62458c672419bcf4f65edf40cfa90ef93806d1bd587",
+        "77bcb41232b319ac0e191387d4f4dd74a57f5e61698bb86677450a2453d1256c"
+      ],
+      "version_substitutions": 4,
+      "differing_bytes_including_header": 47,
+      "method": "Replace ASCII 65A8DA99 with 65B92427 in the earlier classes.dex. Recompute the DEX SHA-1 over bytes 32 onward and write it at offset 12. Recompute Adler32 over bytes 12 onward and write it little-endian at offset 8. The result equals the later manager DEX byte for byte."
+    },
+    "manifest": {
+      "utf16le_version_substitutions": 1,
+      "equal_after_version_substitution": true
+    },
+    "changed_native_text_sections": {
+      "lib/arm64-v8a/libmagisk64.so": [
+        {
+          "size": 148836,
+          "sha256": "0987114613d5a96f4f1d6cf894911488df851fba835591b6d7b73c9568a4c921"
+        },
+        {
+          "size": 148712,
+          "sha256": "616d99c562d46e711bf16752653f665239aed266ff362bba7e01f5cba5c5f804"
+        }
+      ],
+      "lib/armeabi-v7a/libmagisk32.so": [
+        {
+          "size": 119096,
+          "sha256": "49de4264ebf4afd9880fd9744dc2daff1ec2b36bb0ff6ce67794c6e5eb39d207"
+        },
+        {
+          "size": 119000,
+          "sha256": "3f8e8a488373598d75dc9f3e47e919b3163eedb2d77df6eca3634c9b607071ae"
+        }
+      ],
+      "lib/x86/libmagisk32.so": [
+        {
+          "size": 178803,
+          "sha256": "cffdfd2a7e6508590f37ac70dac24e9de5b064fb48758c05d503490f469bf2d1"
+        },
+        {
+          "size": 178707,
+          "sha256": "5cb3755d6494c8b53c2e5b63565883d6baae51a8c94f500a7c1e1c99957d774d"
+        }
+      ],
+      "lib/x86_64/libmagisk64.so": [
+        {
+          "size": 158589,
+          "sha256": "bac063604777113ac2c96108590d97a325de714b2eeaf652e624ef537a59d565"
+        },
+        {
+          "size": 158493,
+          "sha256": "dbc6ad88166bc7614d495589a2499c3cb2d7e7a772b75d94a3402a73d8e73f69"
+        }
+      ]
+    },
+    "embedded_stub_dex_sha256": [
+      "df43e677d70c2f0116fce6b0696fa0cc59b1a8da3669e6e9a0c2bb7857dafb9a",
+      "8056fe855facb21ae2d832b121c73280f97f7f0b582b9181c858f12dc2973838"
+    ],
+    "scope": "The normalized comparison covers the two release managers only. The embedded stub DEX and the executable sections of four ABI-specific cores differ. The missing-/sbin shell behavior is observable. These binary differences do not establish additional named behaviors or authenticate the later compiled source."
   }
 }
