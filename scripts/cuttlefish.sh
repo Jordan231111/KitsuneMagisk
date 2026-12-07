@@ -3,21 +3,21 @@
 set -xe
 . scripts/test_common.sh
 
-cvd_args="-daemon -enable_sandbox=false -memory_mb=8192 -report_anonymous_usage_stats=n -cpus=$core_count"
+cvd_args=(--daemon=true -enable_sandbox=false -memory_mb=8192 -report_anonymous_usage_stats=n "-cpus=$core_count")
 # Guest software rendering can block the UI during headless Compose tests.
-cvd_args+=" -gpu_mode=gfxstream_guest_angle_host_swiftshader"
-magisk_args='-init_boot_image=magisk_patched.img'
+cvd_args+=(-gpu_mode=gfxstream_guest_angle_host_swiftshader)
+cvd_group="kitsune_$$_$RANDOM"
 
 cleanup() {
   print_error "! An error occurred"
-  run_cvd_bin stop_cvd || true
+  run_cvd bugreport "--output=$PWD/cvd-host-bugreport.zip" || true
+  run_cvd rm || true
   rm -f magisk_patched.img*
 }
 
-run_cvd_bin() {
-  local exe=$1
-  shift
-  HOME=$CF_HOME $CF_HOME/bin/$exe "$@"
+run_cvd() {
+  ANDROID_HOST_OUT="$CF_HOME" ANDROID_PRODUCT_OUT="$CF_HOME" \
+    timeout "$boot_timeout" cvd "--group_name=$cvd_group" "$@"
 }
 
 list_adb_serials() {
@@ -191,6 +191,7 @@ download_cf() {
   print_title "* Download $target ($build_id) images"
   curl -L $sys_img_url -o aosp_cf_phone-img.zip
   curl -LO $host_pkg_url
+  sha256sum cvd-host_package.tar.gz aosp_cf_phone-img.zip
   rm -rf $CF_HOME
   mkdir -p $CF_HOME
   tar xvf cvd-host_package.tar.gz -C $CF_HOME
@@ -201,10 +202,10 @@ download_cf() {
 test_cf() {
   local variant=$1
 
-  run_cvd_bin stop_cvd || true
+  run_cvd stop
 
   print_title "* Testing $variant builds"
-  timeout $boot_timeout bash -c "run_cvd_bin launch_cvd $cvd_args $magisk_args -resume=false"
+  run_cvd start "${cvd_args[@]}" "-init_boot_image=$PWD/magisk_patched.img" -resume=false
   adb wait-for-device
   run_setup $variant
   am_instrument '.Environment#testDirectInstallCuttlefish' \
@@ -216,9 +217,9 @@ test_cf() {
   fi
 
   adb shell sync
-  run_cvd_bin stop_cvd || true
+  run_cvd stop
 
-  timeout $boot_timeout bash -c "run_cvd_bin launch_cvd $cvd_args $magisk_args"
+  run_cvd start "${cvd_args[@]}" "-init_boot_image=$PWD/magisk_patched.img"
   adb wait-for-device
   run_tests
   if [ -n "${AVD_QUALIFICATION_DIR:-}" ]; then
@@ -233,7 +234,7 @@ test_main() {
   preexisting_serials=$(list_adb_serials)
 
   # Launch stock cuttlefish
-  run_cvd_bin launch_cvd $cvd_args -resume=false
+  run_cvd create "${cvd_args[@]}" -resume=false
   pin_new_adb_serial "$preexisting_serials"
 
   # Patch and test debug build
@@ -245,7 +246,7 @@ test_main() {
   test_cf release
 
   # Cleanup
-  run_cvd_bin stop_cvd || true
+  run_cvd rm
   rm -f magisk_patched.img*
 }
 
@@ -263,7 +264,6 @@ case "$1" in
     ;;
   test )
     trap cleanup EXIT
-    export -f run_cvd_bin
     test_main
     trap - EXIT
     ;;

@@ -784,6 +784,53 @@ fi
         self.assertIn('adb -s "$serial" get-state', cuttlefish)
         self.assertNotIn("ANDROID_SERIAL= adb wait-for-device", cuttlefish)
 
+    def test_cuttlefish_named_group_lifecycle(self):
+        source = Path("scripts/cuttlefish.sh").read_text()
+        functions, dispatch = source.split('if [ -z $CF_HOME ]; then', 1)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            builder = root / "build.py"
+            builder.write_text("#!/bin/sh\nexit 0\n")
+            builder.chmod(0o700)
+            runner = functions + r'''
+cd "$CVD_TEST_DIR"
+timeout() { shift; "$@"; }
+cvd() {
+    [[ "$ANDROID_HOST_OUT" == "$CF_HOME" && "$ANDROID_PRODUCT_OUT" == "$CF_HOME" ]] || exit 2
+    printf '%s\t' "$@" >> commands
+    printf '\n' >> commands
+}
+list_adb_serials() { :; }
+pin_new_adb_serial() { :; }
+adb() { :; }
+run_setup() { :; }
+am_instrument() { :; }
+run_tests() { return "$FAIL_TESTS"; }
+''' + 'if [ -z $CF_HOME ]; then' + dispatch
+            for fail in (False, True):
+                with self.subTest(fail=fail):
+                    log = root / "commands"
+                    log.unlink(missing_ok=True)
+                    env = dict(os.environ, CF_HOME=str(root / "host images"),
+                               CVD_TEST_DIR=directory, FAIL_TESTS=str(int(fail)),
+                               AVD_QUALIFICATION_DIR="")
+                    result = subprocess.run(["bash", "-c", runner, "harness", "test"],
+                                            env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(int(fail), result.returncode, result.stderr)
+                    calls = [line.rstrip("\t").split("\t") for line in log.read_text().splitlines()]
+                    self.assertEqual({calls[0][0]}, {call[0] for call in calls})
+                    self.assertRegex(calls[0][0], r"^--group_name=kitsune_[0-9]+_[0-9]+$")
+                    cycle = ["stop", "start", "stop", "start"]
+                    expected = ["create", *cycle, "bugreport", "rm"] if fail else [
+                        "create", *cycle, *cycle, "rm"
+                    ]
+                    self.assertEqual(expected, [call[1] for call in calls])
+                    boots = [call[2:] for call in calls if call[1] in ("create", "start")]
+                    for index, args in enumerate(boots):
+                        self.assertIn("--daemon=true", args)
+                        self.assertEqual(index % 2 == 1 or index == 0, "-resume=false" in args)
+                        self.assertEqual(index > 0, f"-init_boot_image={root}/magisk_patched.img" in args)
+
     def test_cuttlefish_waits_for_a_new_verified_transport(self):
         source = Path("scripts/cuttlefish.sh").read_text(encoding="utf-8")
         functions = source[
