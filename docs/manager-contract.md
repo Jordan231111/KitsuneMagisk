@@ -88,8 +88,10 @@ the manager does not bypass a backend denial.
 
 ## System Mode, recovery and diagnostics
 
-The status screen reads the recorded transaction without sourcing its contents.
-Duplicate/unknown state or schema fields are shown as unknown. The installer checks the target,
+The status screen asks the manager's already-authorized root service for the transaction state.
+This works while an update is pending and a new root shell cannot start. The service reads a
+bounded receipt without executing it and returns only the status. Malformed or duplicate fields
+produce an unknown state. If authorization is unavailable, the screen offers a retry. The installer checks the target,
 policy and writable filesystem directly. Temporary recovery copies cover Magisk-owned paths;
 user modules, policies and scripts stay in place. Recovery invokes the managed recovery entry
 point after confirmation. A stored BOOT_VERIFIED state records a completed boot.

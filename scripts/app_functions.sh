@@ -8,13 +8,25 @@ run_delay() {
   (sleep $1; $2)&
 }
 
-system_mode_status() {
-  local state=/data/adb/kitsune/system-mode path
+system_mode_status() (
+  local state=/data/adb/kitsune/system-mode path mode size
   [ "$(id -u)" = 0 ] || return 1
   [ ! -L /data/adb ] && [ ! -L /data/adb/kitsune ] &&
     [ ! -L "$state" ] && [ ! -L "$state/transaction.env" ] || return 1
   if [ -f "$state/transaction.env" ]; then
-    head -c 65536 "$state/transaction.env"
+    for path in /data/adb /data/adb/kitsune "$state" "$state/transaction.env"; do
+      [ "$(stat -c %u "$path")" = 0 ] || return 1
+      mode=$(stat -c %a "$path") || return 1
+      case "$mode" in *[2367]?|*[2367]) return 1 ;; esac
+    done
+    exec 7<"$state/transaction.env" || return 1
+    [ -f /proc/self/fd/7 ] && [ ! -L "$state/transaction.env" ] &&
+      [ /proc/self/fd/7 -ef "$state/transaction.env" ] || return 1
+    size=$(stat -Lc %s /proc/self/fd/7) || return 1
+    [ "$size" -gt 0 ] && [ "$size" -le 65536 ] || return 1
+    tail -c 1 /proc/self/fd/7 | grep -qx '' || return 1
+    printf 'RECEIPT\n'
+    head -c "$size" <&7 && [ "$(stat -Lc %s /proc/self/fd/7)" = "$size" ]
     return
   fi
   # Partial state and interrupted setup/rollback markers still need recovery.
@@ -31,7 +43,7 @@ system_mode_status() {
     fi
   done
   echo ABSENT
-}
+)
 
 # $1 = version string
 # $2 = version code

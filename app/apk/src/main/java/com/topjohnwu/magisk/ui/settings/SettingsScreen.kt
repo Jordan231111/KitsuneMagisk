@@ -47,8 +47,10 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.ColorMode
+import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.MagiskDialog
@@ -57,7 +59,6 @@ import com.topjohnwu.magisk.ui.component.SettingsDropdown
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.SmallTitle
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
-import com.topjohnwu.magisk.ui.systemmode.hasVisibleSystemModeFiles
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,9 +72,10 @@ fun SettingsScreen(
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
-    val rooted = Info.isRooted
-    val showSystemMode by produceState(rooted, rooted) {
-        value = rooted || hasVisibleSystemModeFiles()
+    val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
+    val canCheckSystemMode = Info.isRooted || serviceConnected
+    val showSystemMode by produceState(canCheckSystemMode, canCheckSystemMode) {
+        value = canCheckSystemMode || ManagerDiagnostics.hasVisibleSystemModeFiles()
     }
     Scaffold(
         modifier = modifier,

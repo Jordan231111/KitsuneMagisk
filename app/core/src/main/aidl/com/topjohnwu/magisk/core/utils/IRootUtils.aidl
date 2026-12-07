@@ -11,4 +11,5 @@ interface IRootUtils {
         in android.os.ParcelFileDescriptor output);
     void uninstallSelf();
     String[] getPackagesForUid(int uid);
+    String getSystemModeStatus();
 }
