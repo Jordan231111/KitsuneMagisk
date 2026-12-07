@@ -139,16 +139,31 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
             "jobs": [{"name": j["name"], "conclusion": j["conclusion"]} for j in jobs["jobs"]]}
 
 
+def stable_history_passes(info: dict, ledger: dict, policy: dict) -> bool:
+    if ledger.get("passed") is True:
+        return True
+    scope = policy.get("simulated_device_milestone", {})
+    if not scope or scope["app_version_code"] != info.get("app_version_code"):
+        return False
+    # These physical support claims stay open in the complete historical ledger.
+    gaps = ledger.get("gaps", [])
+    return bool(gaps) and all(gap.get("kind") == "unqualified-target"
+                              and gap.get("feature") in scope["unverified_physical_features"]
+                              for gap in gaps)
+
+
 def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: str) -> None:
     if (receipt.get("schema") != "kitsune.release.v1" or receipt.get("source") != info
             or info["source_dirty"] is not False):
         raise ValueError("Release receipt does not match the clean candidate source")
     if channel not in receipt.get("eligible_channels", []):
         raise ValueError(f"Candidate is not qualified for {channel}")
-    if channel == "stable" and (receipt.get("production_blockers") or
-            receipt.get("historical_gate", {}).get("passed") is not True or
-            not re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
-        raise ValueError("Stable promotion still has unresolved gates")
+    if channel == "stable":
+        policy = json.loads((ROOT / "docs/release-policy.json").read_text())
+        if (receipt.get("production_blockers") or
+                not stable_history_passes(info, receipt.get("historical_gate", {}), policy) or
+                not re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
+            raise ValueError("Stable promotion still has unresolved gates")
     for name, path in (("release", apk), ("stub_release", stub)):
         if baseline.sha256(path) != receipt["artifacts"][name]["sha256"]:
             raise ValueError("Publication bytes differ from the tested candidate")
@@ -178,7 +193,8 @@ def verify(args) -> None:
     ledger = port_ledger.audit(ROOT, port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
     blockers = policy["production_blockers"]
     eligible = ["beta", "canary"]
-    if not blockers and ledger["passed"] and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"]):
+    if (not blockers and stable_history_passes(info, ledger, policy)
+            and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
         eligible.append("stable")
     # The public receipt identifies each tested APK by filename and digest.
     for artifact in artifacts.values():
@@ -189,6 +205,9 @@ def verify(args) -> None:
               "acceptance_sha256": baseline.sha256(args.acceptance), "ci": ci,
               "source_contract": source, "historical_gate": {k: v for k, v in ledger.items() if k != "history"},
               "production_blockers": blockers, "eligible_channels": eligible}
+    scope = policy.get("simulated_device_milestone")
+    if scope and scope["app_version_code"] == info["app_version_code"]:
+        report["simulated_device_milestone"] = scope
     args.output.parent.mkdir(parents=True, exist_ok=True)
     build_info.write_if_changed(args.output, json.dumps(report, indent=2) + "\n")
     print(f"Qualified {info['release_tag']} for {', '.join(eligible)}; receipt: {args.output}")

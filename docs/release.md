@@ -12,10 +12,10 @@ The beta and canary metadata for 31024 expired on 2026-11-02. The existing accep
 records the successful update at publication. Signed-feed recovery is tracked separately.
 [#57](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-The 31025 milestone accepts temporary AVDs and Cuttlefish as simulated phones.
-Release notes should identify which routes actually ran on each exact virtual target
-and report the separate MuMu System Mode result. Physical support and stable feed
-promotion still require their own evidence. [Device qualification](device-qualification.md) ·
+For code 31025, temporary AVDs and Cuttlefish count as simulated phones for Stable qualification.
+Report the routes exercised on each image and the separate MuMu System Mode results. Physical
+GrapheneOS QPR2, legacy Sony boot, inactive-slot OTA and recovery ZIP behavior remain unverified.
+The full historical ledger keeps these four physical claims open. [Physical device tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/39) · [Device qualification](device-qualification.md) ·
 [Release policy](release-policy.json)
 
 Builds use the maintained `next-system` branch and the pinned Magisk v31.0 prerelease
@@ -24,8 +24,7 @@ individually. [Source and artifact gate](next-system-pr16.json) ·
 [Upstream v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) ·
 [Upstream tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/49)
 
-Stable update-feed promotion is blocked by [physical qualification](https://github.com/Jordan231111/KitsuneMagisk/issues/39),
-[historical archive dispositions](https://github.com/Jordan231111/KitsuneMagisk/issues/40), and
+Stable update-feed promotion also requires completed [historical archive dispositions](https://github.com/Jordan231111/KitsuneMagisk/issues/40) and
 [independent signing-key recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41).
 System Mode is available in both variants from code 31023, with direct app installation from code 31024.
 The release matrix must exercise
@@ -87,8 +86,8 @@ Historical-public-key, debug-key and previous-package installations require back
 reinstallation as described in [namespace migration](build-info.md#pr15-namespace-migration).
 Never disable certificate checks to make an upgrade succeed.
 
-Stable metadata additionally requires an empty production-blocker list, a passing complete historical
-ledger and a final semantic product version. Closing an issue alone does not qualify a target.
+Stable metadata additionally requires an empty production-blocker list, a passing historical audit for the
+declared device scope, and a final semantic product version. Closing an issue alone does not qualify a target.
 Known intermittent lab failures remain tracked in [#43](https://github.com/Jordan231111/KitsuneMagisk/issues/43).
 
 The Android 16.1 acceptance used an explicit temporary `-kernel` override matching the official

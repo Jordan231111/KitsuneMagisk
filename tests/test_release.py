@@ -172,6 +172,21 @@ class ReleaseQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different|differ"):
             release.verify_receipt(receipt, self.info, apk, stub, "beta")
 
+    def test_simulated_milestone_leaves_physical_claims_open(self):
+        policy = {"simulated_device_milestone": {
+            "app_version_code": 31025, "unverified_physical_features": ["ORD-003", "BOOT-006"]}}
+        info = {"app_version_code": 31025}
+        gaps = [{"kind": "unqualified-target", "feature": "ORD-003"}]
+        report = {"passed": False, "gaps": gaps}
+        self.assertTrue(release.stable_history_passes(info, report, policy))
+        self.assertFalse(report["passed"])
+        self.assertFalse(release.stable_history_passes({"app_version_code": 31026}, report, policy))
+        for other in ({"kind": "unqualified-target", "feature": "new-target"},
+                      {"kind": "unresolved-archive-disposition", "limit": "original-binary-source"},
+                      {"kind": "missing-qualification-blocker", "feature": "ORD-003"}):
+            with self.subTest(other=other):
+                self.assertFalse(release.stable_history_passes(info, {"passed": False, "gaps": gaps + [other]}, policy))
+
     def test_skipped_ci_jobs_do_not_pass_product_gate(self):
         run = {"event": "pull_request", "conclusion": "success", "status": "completed",
                "path": ".github/workflows/build.yml", "head_sha": self.info["source_commit"], "html_url": "test"}

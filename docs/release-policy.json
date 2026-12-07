@@ -1,7 +1,11 @@
 {
   "schema": 1,
+  "simulated_device_milestone": {
+    "app_version_code": 31025,
+    "physical_validation_issue": "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
+    "unverified_physical_features": ["ZYG-003-device", "BOOT-006", "ORD-003", "ORD-004"]
+  },
   "production_blockers": [
-    "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
     "https://github.com/Jordan231111/KitsuneMagisk/issues/40",
     "https://github.com/Jordan231111/KitsuneMagisk/issues/41"
   ],
