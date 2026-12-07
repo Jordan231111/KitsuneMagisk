@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -56,6 +57,48 @@ fn publication_and_recovery() {{
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 class ModuleTemplateTest(unittest.TestCase):
+    def test_local_zip_runs_through_the_bundled_module_installer(self):
+        with tempfile.TemporaryDirectory(prefix="kitsune-template-install-") as temporary:
+            root = Path(temporary)
+            archive = root / "kitsune-example.zip"
+            subprocess.run([sys.executable, "-m", "zipfile", "-c", str(archive),
+                            "module.prop", "customize.sh"], cwd=ROOT / "tools/module-template", check=True)
+
+            # Keep the manager's shell entry point, extraction and publication.
+            # Substitute host paths and Android-only operations for this fixture.
+            data = root / "data"
+            utilities = data / "magisk/util_functions.sh"
+            utilities.parent.mkdir(parents=True)
+            helpers = (ROOT / "scripts/util_functions.sh").read_text()
+            helpers = helpers.replace("/data/adb", str(data)).replace("/dev/kitsune-install.", f"{root}/install.")
+            # The stock macOS shell cannot parse the pre-init snapshot routine.
+            # Its Android-specific work is outside this packaging regression.
+            start = helpers.index("copy_preinit_files() (")
+            end = helpers.index("\n)\n", start) + 3
+            utilities.write_text(helpers[:start] + helpers[end:] + """
+MAGISK_VER_CODE=31000
+setup_flashable() { :; }
+mount_partitions() { :; }
+api_level_arch_detect() { :; }
+chcon() { :; }
+flock() { :; }
+set_default_perm() { :; }
+copy_preinit_files() { :; }
+sync() { :; }
+dos2unix() { tr -d '\\r'; }
+mv() { if [ "$1" = -T ]; then shift; fi; command mv "$@"; }
+""")
+            installer = (ROOT / "scripts/module_installer.sh").read_text().replace("/data/adb", str(data))
+            command = 'mount() { :; }\n' + installer
+            result = subprocess.run(["/bin/sh", "-c", command, "update-binary", "dummy", "1", str(archive)],
+                                    env=dict(os.environ, BOOTMODE="true"), capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("- Done", result.stdout, result.stderr)
+            metadata = (ROOT / "tools/module-template/module.prop").read_bytes()
+            self.assertEqual((data / "modules_update/kitsune_example/module.prop").read_bytes(), metadata)
+            self.assertEqual((data / "modules/kitsune_example/module.prop").read_bytes(), metadata)
+            self.assertTrue((data / "modules/kitsune_example/update").is_file())
+
     def test_capabilities_and_runtime_route_both_gate_installation(self):
         with tempfile.TemporaryDirectory(prefix="kitsune-template-") as temporary:
             module = Path(temporary)
