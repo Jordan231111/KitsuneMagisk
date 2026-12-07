@@ -74,11 +74,13 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
             uuid.UUID(boot["id"])
     lifecycle = json.loads(read_evidence(acceptance["mumu_lifecycle"], directory))
     if (lifecycle.get("source_commit") != info["source_commit"] or
-            lifecycle.get("apk_sha256") != artifacts["release"]["sha256"] or
-            any(lifecycle.get(key) is not True for key in
-                ("suite_passed", "upgrade_preserved_data", "vendor_root_disabled",
-                 "uninstall_passed", "original_disks_restored", "original_settings_restored"))):
-        raise ValueError("MuMu installation, upgrade, uninstall and restoration must pass")
+            lifecycle.get("apk_sha256") != artifacts["release"]["sha256"]):
+        raise ValueError("MuMu lifecycle tested different source or release APK bytes")
+    required = ("suite_passed", "upgrade_preserved_data", "vendor_root_disabled",
+                "uninstall_passed", "original_disks_restored", "original_settings_restored")
+    missing = [key for key in required if lifecycle.get(key) is not True]
+    if missing:
+        raise ValueError("MuMu lifecycle is missing passing evidence for " + ", ".join(missing))
 
 
 def verify_audits(acceptance: dict, directory: Path, root: Path = ROOT) -> None:

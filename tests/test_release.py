@@ -92,14 +92,21 @@ class ReleaseQualificationTest(unittest.TestCase):
         data = json.loads(release.read_evidence(entry, self.root))
         data["original_disks_restored"] = False
         self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
-        with self.assertRaisesRegex(ValueError, "restoration"):
+        with self.assertRaisesRegex(ValueError, "original_disks_restored"):
             self.verify()
 
     def test_debug_lifecycle_cannot_qualify_release_system_mode(self):
         data = json.loads(release.read_evidence(self.acceptance["mumu_lifecycle"], self.root))
         data["apk_sha256"] = self.artifacts["debug"]["sha256"]
         self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
-        with self.assertRaisesRegex(ValueError, "MuMu installation"):
+        with self.assertRaisesRegex(ValueError, "different source or release APK"):
+            self.verify()
+
+    def test_a_scoped_suite_does_not_qualify_the_complete_suite(self):
+        data = json.loads(release.read_evidence(self.acceptance["mumu_lifecycle"], self.root))
+        data.update(suite_passed=False, ordinary_lifecycle_and_instrumentation_passed=True)
+        self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
+        with self.assertRaisesRegex(ValueError, "suite_passed$"):
             self.verify()
 
     def test_old_source_and_missing_runtime_are_rejected(self):
