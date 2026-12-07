@@ -10,14 +10,14 @@ v31.0 prerelease with selected later fixes. It does not include every change on 
 [follow-up integration](https://github.com/Jordan231111/KitsuneMagisk/issues/49) is tracked separately.
 Ordinary boot-image installation and recovery remain central to the project.
 
-The current [Release 31024](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-canary-5869bd7f9612e1f07e7ec07420afb8f11b868cf6)
-is GitHub’s latest release. Its [acceptance record](docs/release-pr16.json) identifies the tested APKs and
-follow-up work. [Compatibility records](compatibility/TESTED.md) retain their exact tested versions;
-virtual devices do not qualify physical phones. See the [roadmap](DEVELOPMENT_ROADMAP.md) for status.
+Download the full manager (`app-release.apk`) from [GitHub Releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
+Each qualified build includes the tested APK digests and platform results. Release 31024 also has an
+[archived acceptance record](docs/release-pr16.json). See the [tested installation routes](compatibility/TESTED.md)
+and the [roadmap](DEVELOPMENT_ROADMAP.md) for device coverage.
 
 The manager package is `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
-expired on 2026-11-02. Its full manager APK remains available from the release above. The
-31025 candidate uses a different production certificate. Moving to that signer requires a
+expired on 2026-11-02. Its full manager APK remains available from its release. Code
+31025 uses a different production certificate. Moving to that signer requires a
 clean manager reinstall and the matching backend. [Signing transition](docs/update-service.md#signer-transition) ·
 [Earlier package migrations](docs/build-info.md#pr15-namespace-migration)
 

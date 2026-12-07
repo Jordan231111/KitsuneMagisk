@@ -180,6 +180,10 @@ def verify(args) -> None:
     eligible = ["beta", "canary"]
     if not blockers and ledger["passed"] and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"]):
         eligible.append("stable")
+    # The public receipt identifies each tested APK by filename and digest.
+    for artifact in artifacts.values():
+        if isinstance(artifact, dict) and "path" in artifact:
+            artifact["path"] = Path(artifact["path"]).name
     report = {"schema": "kitsune.release.v1", "source": info, "artifacts": artifacts,
               "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "acceptance_sha256": baseline.sha256(args.acceptance), "ci": ci,

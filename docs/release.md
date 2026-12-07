@@ -3,9 +3,8 @@
 [PR16](https://github.com/Jordan231111/KitsuneMagisk/pull/44) is merged. The
 [Release 31024 acceptance](release-pr16.json) records the tested APKs, public updates and cleanup.
 [PR #51](https://github.com/Jordan231111/KitsuneMagisk/pull/51) restores direct System Mode
-installation without host authorization or full user-data snapshots. Release 31024 is a regular
-GitHub release and Latest. Code 31025 is reserved for the next candidate, which uses a
-different production certificate. It requires fresh checks on those APKs and a clean
+installation without host authorization or full user-data snapshots. Release 31024 was published as a regular
+GitHub release. Code 31025 uses a different production certificate. It requires qualification of its own APKs and a clean
 reinstall from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
 [Reinstall procedure](update-service.md#signer-transition)
 

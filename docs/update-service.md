@@ -112,6 +112,13 @@ Use the [release guide](release.md) to prepare, qualify and publish a candidate.
 Publish the exact tested APKs before their signed feed, preserve the channel sequence floor,
 and keep production and debug signing identities separate.
 
+Renew beta and canary before their signed `expires_at` times. For a metadata-only renewal,
+use the release tag and retain the original qualification bundle and all tested APKs, including
+the private test artifacts needed by `release.py verify`. If the seven-day release receipt has
+expired, refresh the three advisory reports and their lockfile hashes, then verify the same
+source, APKs, CI run and runtime records again. Prepare each channel with a higher sequence and
+verify its public downloads. Republishing different manager bytes requires a new version code.
+
 Verify the actual public downloads:
 
 ```sh

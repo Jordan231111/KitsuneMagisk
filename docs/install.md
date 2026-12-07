@@ -1,7 +1,7 @@
 # Installing KitsuneMagisk
 
 Download **app-release.apk** from the [KitsuneMagisk releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
-The current release is **31024**. Installing the APK installs the manager; it does not root the device.
+Install the manager APK, then follow the installation route for your device below.
 
 The [compatibility table](../compatibility/TESTED.md) lists tested targets.
 Physical-phone qualification remains [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
@@ -9,7 +9,7 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 ## Updating an existing installation
 
 If you use release 31024, its signed beta and canary metadata expired on 2026-11-02.
-The full manager APK remains available from that release. The 31025 candidate changes
+The full manager APK remains available from that release. Code 31025 changes
 the production signing certificate. When migrating, back up and follow the clean
 manager reinstall procedure for your existing installation route.
 [Signer transition](update-service.md#signer-transition)

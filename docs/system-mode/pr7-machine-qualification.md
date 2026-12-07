@@ -20,8 +20,9 @@ APK is not duplicated in the persistent payload. Small ownership records support
 **Recover System Mode** can finish an interrupted operation.
 
 If userdata was reset while the system partition was preserved, the ownership record and
-original-file backups may be gone. With vendor root enabled, **Settings → System Mode**
-can report files left behind without a receipt. Restore the matching original system image
+original-file backups may be gone. From code 31025, open **Settings → System Mode**. Even with
+vendor root disabled, the manager can show recovery guidance if it sees surviving init files.
+With vendor root enabled it can also check for the ownership record. Restore the matching original system image
 through the device or emulator vendor before attempting a fresh install. Removing individual
 files by name can damage a different installation. In-app reinstall after a factory reset
 remains open in [#53](https://github.com/Jordan231111/KitsuneMagisk/issues/53).
