@@ -67,7 +67,7 @@ original certificate. The production feed for 31025 uses its own signer namespac
 | Build | Production certificate SHA-256 |
 |---|---|
 | Published 31024 | `9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6` |
-| 31025 candidate, shared Candy signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
+| 31025 candidate, shared Android signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
 
 Preserve recovery material and the previous APK before migrating. Use the release’s
 installation guide for the matching manager and backend, then review app preferences,
