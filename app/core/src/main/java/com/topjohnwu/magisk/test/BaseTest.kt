@@ -8,6 +8,7 @@ import androidx.test.uiautomator.UiDevice
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.superuser.Shell
 import org.junit.Assert.assertTrue
+import java.util.concurrent.TimeUnit
 
 interface BaseTest {
     val instrumentation: Instrumentation
@@ -21,7 +22,8 @@ interface BaseTest {
         fun prerequisite() {
             assertTrue("Should have root access", Shell.getShell().isRoot)
             // Make sure the root service is running
-            RootUtils.Connection.await()
+            assertTrue("Timed out binding the manager root service",
+                RootUtils.Connection.tryAcquireSharedNanos(1, TimeUnit.SECONDS.toNanos(30)))
         }
     }
 }
