@@ -4,8 +4,8 @@ The Compose manager provides Hide/SuList, SU consent and System Mode. System Mod
 available in release and debug builds. From code 31024, installation uses explicit app consent
 and automatic on-device checks, with no required host authorization or full data snapshots.
 
-The [PR13 acceptance record](manager-pr13.json) identifies tested commits,
-artifacts, emulator lanes and limits. The final PR checks are required before merge.
+PR13 merged with scoped manager and SU lifecycle evidence. The acceptance record
+identifies tested commits, APKs, emulator lanes and limits. [PR13 acceptance](manager-pr13.json)
 
 ## Hide and SuList
 
@@ -128,9 +128,9 @@ upgrade path; the signed self-update is requested from the initialized activity.
 For original Full stable/R65/R66 installations, back up first and restore the old
 full manager before changing development lines. Install the owned Next manager and
 core through the supported route, reconfigure app preferences, then hide afresh.
-Old publisher channels and arbitrary cross-signer handoffs are not Next update
-authorities. The v12 core data migration and retained root policy/module data are
-separate from app preferences; PR16 still owns the production-certificate transition.
+The Next update service checks its own package and signer. Core data migration and
+retained root policy/module data have separate rules from private app preferences.
+[Package and signing transitions](build-info.md#historical-upgrade-rules)
 
 The separate obsolete Lite distribution remains retired. Its usable configuration
 is SuList, no enabled modules and Zygisk off. Users must persist SuList before

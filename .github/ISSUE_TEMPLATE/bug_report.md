@@ -1,36 +1,30 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: KitsuneMagisk bug report
+about: Report a problem with the manager, installation, root access or modules.
 title: ""
 labels: ""
 assignees: ""
 ---
 
-<!--
+## Expected and observed behavior
 
-## READ BEFORE OPENING ISSUES
+<!-- Include the exact error or the control you expected to find. -->
 
-All bug reports require you to **USE DEBUG BUILDS**. Please include the version name and version code in the bug report.
+## Steps to reproduce
 
-If you experience a bootloop, attach a `dmesg` (kernel logs) when the device refuse to boot. This may very likely require a custom kernel on some devices as `last_kmsg` or `pstore ramoops` are usually not enabled by default. In addition, please also upload the result of `cat /proc/mounts` when your device is working correctly **WITHOUT MAGISK**.
+<!-- Start from the app screen or device state that led to the problem. -->
 
-If you experience issues during installation, in recovery, upload the recovery logs, or in Magisk, upload the install logs. Please also upload the `boot.img` or `recovery.img` that you are using for patching.
+## Environment
 
-If you experience a crash of Magisk app, dump the full `logcat` **when the crash happens**.
+- KitsuneMagisk version name, code and variant (release or debug)
+- Device model or emulator name and version
+- Android version and build
+- Installation route and previous version, if this followed an upgrade
+- Relevant module or provider names and versions, if applicable
 
-If you experience other issues related to Magisk, upload `magisk.log`, and preferably also include a boot `logcat` (start dumping `logcat` when the device boots up)
+## Supporting evidence
 
-**DO NOT** open issues regarding root detection.
-
-**DO NOT** ask for instructions.
-
-**DO NOT** report issues if you have any modules installed.
-
-Without following the rules above, your issue will be closed without explanation.
-
--->
-
-Device:
-Android version:
-Magisk version name:
-Magisk version code:
+<!-- For a boot or install failure, include the last successful stage, what
+     happened on restart and any recovery result. For a manager or module
+     issue, a screenshot or a short log excerpt from the failure can help.
+     Redact personal information and identifiers before sharing. -->

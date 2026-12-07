@@ -9,10 +9,10 @@ System Mode supports clean installs and current-format upgrades. Remove older in
 their original manager before installing; modules and user settings left by a successful uninstall
 can be retained. Unsupported newer databases are preserved and refused, never reset automatically.
 
-For MuMu System Mode testing, follow the [machine qualification guide](system-mode/pr7-machine-qualification.md).
-Use the verified instance's ADB port and fully close/reopen MuMu for cold boots; do not use
-`adb reboot` or delete the user's VM. Keep external recovery evidence even when the user elects to
-leave the tested build installed.
+For MuMu System Mode testing, verify the intended instance and its ADB port, then use MuMu’s
+CLI to fully close and reopen that instance for cold boots. Retain the original instance and
+verify its restoration after testing. [System Mode installation](system-mode/pr7-machine-qualification.md) ·
+[Lab procedure](device-qualification.md#mumu)
 
 ## Setup Environment
 
@@ -50,6 +50,20 @@ Standalone Gradle, Cargo and toolchain commands must use `scripts/env.py` (for e
 `../scripts/env.py ./gradlew :apk:lintDebug` from `app/`). `build.py` configures that environment
 itself. Keep `:apk-legacy` buildable when changing shared/core code; active UI work belongs in the
 Compose `:apk` module.
+
+## Contributing
+
+Target `next-system`. Describe the behavior before and after the change, the affected
+installation routes or users, and the evidence used to verify it. For historical
+features, compare the original release and legacy UI, record the affected ledger row,
+and explain any replacement or migration. [Feature ledger](port-ledger.md)
+
+From the repository root, run `scripts/env.py python3 -m unittest discover -s tests`.
+Build and lint the affected native or app modules and exercise the normal entry point.
+For a device-dependent change, include the APK variant, source, Android version, ABI,
+target and route, plus the observed outcome and recovery result. State which parts were
+tested on a virtual device or phone and which received source review.
+[Device qualification](device-qualification.md) · [Release checks](release.md)
 
 ## IDE Support
 

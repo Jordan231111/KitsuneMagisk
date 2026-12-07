@@ -1,12 +1,20 @@
 # Device testing
 
 The [compatibility table](../compatibility/TESTED.md) records exact tested targets and APKs.
-The [PR16 release record](release-pr16.json) identifies Release 31023; the
-[PR15 requirement audit](device-pr15/requirements-audit.md) covers the preceding implementation.
+The PR16 release record identifies the APKs and tests for release 31024.
+The PR15 audit covers the earlier candidate and its additional virtual targets.
+[Release 31024 evidence](release-pr16.json) · [PR15 requirement audit](device-pr15/requirements-audit.md)
 These are experimental results. Physical-phone qualification remains
 [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
 ## What a virtual device proves
+
+For the 31025 milestone, disposable AVDs and Cuttlefish are accepted as simulated
+phone targets. Report the actual installation and recovery route for each image.
+For example, patching an SDK ramdisk and completing Direct Install against a virtual
+`init_boot` exercise different workflows. A real OTA or recovery test requires that
+workflow to run on the recorded target. MuMu’s writable System Mode has its own
+acceptance record. [Runtime matrix](release-policy.json)
 
 An AVD profile changes simulated hardware settings. A profile named Pixel or Samsung still uses
 an emulator kernel and SDK image; it does not reproduce that phone's bootloader, partition layout,

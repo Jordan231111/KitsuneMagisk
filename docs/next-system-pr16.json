@@ -2,12 +2,14 @@
   "schema": 1,
   "extends": "next-system-pr15.json",
   "phase": "PR16",
-  "resolved_at": "2026-10-18",
+  "resolved_at": "2026-12-07",
+  "update_trust_sha256": "779a2344ba715566292d315f9edc5abb30415726e499d53cd4c9eb041c122e5e",
   "identity": {
-    "version_code": 31024
+    "version_code": 31025
   },
   "submodules": {
-    "native/src/external/cxx-rs": "598ccd932ffb9f758b359177ab3a2ba67aa7e021"
+    "native/src/external/cxx-rs": "598ccd932ffb9f758b359177ab3a2ba67aa7e021",
+    "native/src/external/lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5"
   },
   "dependency_contract": {
     "required": [
@@ -24,8 +26,38 @@
         "version": "0.11.3"
       },
       {
+        "name": "lz4-sys",
+        "version": "1.11.1+lz4-1.11.1"
+      },
+      {
         "name": "lzma-rust2",
-        "version": "0.23.0"
+        "version": "0.26.0"
+      },
+      {
+        "name": "nix",
+        "version": "0.32.0"
+      },
+      {
+        "name": "rsa",
+        "version": "0.10.0"
+      }
+    ],
+    "forbidden": [
+      {
+        "name": "anyhow",
+        "version": "1.0.102"
+      },
+      {
+        "name": "crypto-common",
+        "version": "0.2.0"
+      },
+      {
+        "name": "cxx",
+        "version": "1.0.189"
+      },
+      {
+        "name": "digest",
+        "version": "0.11.0"
       },
       {
         "name": "rsa",
@@ -34,20 +66,31 @@
     ]
   },
   "source_delta": [
+    ".agents/skills/magisk-app/SKILL.md",
+    ".agents/skills/magisk-git/SKILL.md",
+    ".agents/skills/magisk-native/SKILL.md",
     ".gitattributes",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
     ".github/actions/setup/sccache.sh",
     ".github/workflows/build.yml",
     ".gitignore",
     ".gitmodules",
+    "AGENTS.md",
     "DEVELOPMENT_ROADMAP.md",
     "README.MD",
+    "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/superuser/PolicyRvItem.kt",
+    "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserViewModel.kt",
+    "app/apk-legacy/src/main/res/layout/fragment_install_md2.xml",
     "app/apk/build.gradle.kts",
     "app/apk/src/main/java/com/topjohnwu/magisk/terminal/TerminalProcess.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/FlashIntentTest.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/ManagerContractTest.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/TerminalTest.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/ui/MagiskTheme.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/MainActivity.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/MainScreen.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/ui/component/AppMigrationDialog.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/deny/AppProcessInfo.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/deny/DenyListScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/deny/DenyListViewModel.kt",
@@ -61,10 +104,12 @@
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/log/LogViewModel.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/module/ActionScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/module/ActionViewModel.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/ui/module/ModuleScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/module/ModuleViewModel.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/navigation/Routes.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsViewModel.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserDetailScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserViewModel.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/surequest/SuRequestActivity.kt",
@@ -89,6 +134,7 @@
     "app/core/src/main/java/com/topjohnwu/magisk/core/base/BaseActivity.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/base/SplashScreen.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/data/RetrofitInterfaces.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/core/data/magiskdb/MagiskDB.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/data/magiskdb/PolicyDao.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/data/magiskdb/SettingsDao.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/data/magiskdb/StringDao.kt",
@@ -97,11 +143,13 @@
     "app/core/src/main/java/com/topjohnwu/magisk/core/download/DownloadEngine.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/download/DownloadProcessor.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/download/Subject.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/core/model/ColorMode.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/HidePolicy.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/ManagerDiagnostics.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/UpdateInfo.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/module/LocalModule.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/module/OnlineModule.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/core/model/su/SuPolicy.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/DBConfig.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/NetworkService.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/VerifiedUpdates.kt",
@@ -123,11 +171,15 @@
     "app/core/src/main/java/com/topjohnwu/magisk/test/VerifiedUpdatesTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/ZygiskProviderTest.kt",
     "app/core/src/main/res/drawable/ic_logo.xml",
+    "app/core/src/main/res/drawable/ic_magisk.xml",
+    "app/core/src/main/res/drawable/ic_magisk_outline.xml",
+    "app/core/src/main/res/drawable/ic_magisk_padded.xml",
     "app/core/src/main/res/values-ru/kitsune.xml",
     "app/core/src/main/res/values-tr/kitsune.xml",
     "app/core/src/main/res/values-vi/kitsune.xml",
     "app/core/src/main/res/values-zh-rCN/kitsune.xml",
     "app/core/src/main/res/values-zh-rTW/kitsune.xml",
+    "app/core/src/main/res/values/colors.xml",
     "app/core/src/main/res/values/resources.xml",
     "app/core/src/main/res/values/strings.xml",
     "app/gradle.properties",
@@ -359,6 +411,7 @@
     "docs/update-service.md",
     "docs/zygisk-pr11.json",
     "kitsune-build.json",
+    "native/src/Android.mk",
     "native/src/Cargo.lock",
     "native/src/Cargo.toml",
     "native/src/base/Android.mk",
@@ -366,6 +419,7 @@
     "native/src/base/base.cpp",
     "native/src/base/boot.cpp",
     "native/src/base/include/base.hpp",
+    "native/src/boot/Cargo.toml",
     "native/src/boot/bootimg.cpp",
     "native/src/boot/bootimg.hpp",
     "native/src/boot/compress.rs",
@@ -412,6 +466,8 @@
     "native/src/core/zygisk/module.hpp",
     "native/src/core/zygisk/provider.rs",
     "native/src/external/cxx-rs",
+    "native/src/external/lz4",
+    "native/src/external/lz4-sys/Cargo.toml",
     "native/src/include/codegen.rs",
     "native/src/include/consts.hpp",
     "native/src/include/consts.rs",

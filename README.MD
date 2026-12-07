@@ -15,10 +15,11 @@ is GitHub’s latest release. Its [acceptance record](docs/release-pr16.json) id
 follow-up work. [Compatibility records](compatibility/TESTED.md) retain their exact tested versions;
 virtual devices do not qualify physical phones. See the [roadmap](DEVELOPMENT_ROADMAP.md) for status.
 
-The manager package is `io.github.jordan231111.magisk`. Builds report their product version,
-source commit and upstream base separately. [Signed updates](docs/update-service.md) use the
-project certificate; historical, debug and previous-package installations require the documented
-[backup/reinstall transition](docs/build-info.md#pr15-namespace-migration).
+The manager package is `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
+expired on 2026-11-02. Its full manager APK remains available from the release above. The
+31025 candidate uses a different production certificate. Moving to that signer requires a
+clean manager reinstall and the matching backend. [Signing transition](docs/update-service.md#signer-transition) ·
+[Earlier package migrations](docs/build-info.md#pr15-namespace-migration)
 
 - [Installation guide](docs/install.md).
 - [Shamiko installation and the tested workaround](https://github.com/Jordan231111/KitsuneMagisk/issues/48).
