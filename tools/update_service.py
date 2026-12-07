@@ -275,7 +275,8 @@ def prepare(args, trust: dict) -> None:
     if args.channel == "stable":
         policy = strict_json((ROOT / "docs/release-policy.json").read_bytes())
         ledger = release.port_ledger.audit(ROOT, release.port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
-        if policy["production_blockers"] or not release.stable_history_passes(info, ledger, policy):
+        if (release.production_blockers(policy, trust["certificate_sha256"])
+                or not release.stable_history_passes(info, ledger, policy)):
             raise ValueError("Stable promotion still has unresolved release gates")
     manifest = baseline.read_manifest(release.MANIFEST)
     baseline.verify_source(ROOT, manifest)

@@ -187,6 +187,12 @@ class ReleaseQualificationTest(unittest.TestCase):
             with self.subTest(other=other):
                 self.assertFalse(release.stable_history_passes(info, {"passed": False, "gaps": gaps + [other]}, policy))
 
+    def test_recovery_evidence_is_specific_to_the_production_certificate(self):
+        policy = {"production_blockers": [], "signing_recovery": {"certificate_sha256": "1" * 64}}
+        self.assertEqual([], release.production_blockers(policy, "1" * 64))
+        self.assertTrue(release.production_blockers(policy, "2" * 64))
+        self.assertTrue(release.production_blockers(policy, None))
+
     def test_skipped_ci_jobs_do_not_pass_product_gate(self):
         run = {"event": "pull_request", "conclusion": "success", "status": "completed",
                "path": ".github/workflows/build.yml", "head_sha": self.info["source_commit"], "html_url": "test"}

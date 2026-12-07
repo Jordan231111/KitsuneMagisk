@@ -152,6 +152,16 @@ def stable_history_passes(info: dict, ledger: dict, policy: dict) -> bool:
                               for gap in gaps)
 
 
+def production_blockers(policy: dict, certificate_sha256: str | None) -> list[str]:
+    issues = list(policy["production_blockers"])
+    if (not certificate_sha256 or
+            policy.get("signing_recovery", {}).get("certificate_sha256") != certificate_sha256):
+        recovery_issue = "https://github.com/Jordan231111/KitsuneMagisk/issues/41"
+        if recovery_issue not in issues:
+            issues.append(recovery_issue)
+    return issues
+
+
 def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: str) -> None:
     if (receipt.get("schema") != "kitsune.release.v1" or receipt.get("source") != info
             or info["source_dirty"] is not False):
@@ -161,6 +171,7 @@ def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: st
     if channel == "stable":
         policy = json.loads((ROOT / "docs/release-policy.json").read_text())
         if (receipt.get("production_blockers") or
+                production_blockers(policy, receipt["artifacts"]["release"].get("certificate_sha256")) or
                 not stable_history_passes(info, receipt.get("historical_gate", {}), policy) or
                 not re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
             raise ValueError("Stable promotion still has unresolved gates")
@@ -191,7 +202,7 @@ def verify(args) -> None:
     verify_audits(acceptance, args.acceptance.parent)
     ci = verify_ci(acceptance["ci_run"], info, trust["repository"])
     ledger = port_ledger.audit(ROOT, port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
-    blockers = policy["production_blockers"]
+    blockers = production_blockers(policy, artifacts["release"]["certificate_sha256"])
     eligible = ["beta", "canary"]
     if (not blockers and stable_history_passes(info, ledger, policy)
             and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
