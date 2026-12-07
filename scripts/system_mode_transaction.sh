@@ -2148,13 +2148,14 @@ sm_append_current_original() {
 
 sm_check_clean_install() {
   local path real
-  for path in "$SM_SYSTEM_DIR" "$SM_SYSTEM_DIR.rc" "$SM_INIT_PATH" \
-    "$SM_RESCUE_RC" "$SM_RESCUE_DIR" /data/adb/magisk \
+  for path in "$SM_SYSTEM_DIR" /system/etc/init/magisk.rc /system/etc/init/hw/magisk.rc \
+    /system/etc/init/00-kitsune-magisk-rescue.rc /system/etc/init/hw/00-kitsune-magisk-rescue.rc \
+    /system/etc/init/.kitsune-system-mode-rescue /system/etc/init/hw/.kitsune-system-mode-rescue /data/adb/magisk \
     /system/addon.d/99-magisk.sh /system/addon.d/magisk \
     /system/etc/init/bootanim.rc.gz; do
     real="$(sm_real_path "$path")" || return 1
     if sm_path_present "$real"; then
-      sm_log "! Existing installation at $path; uninstall it with its original manager before a clean install"
+      sm_log "! Existing file at $path. Use its original uninstaller. If userdata was reset, restore the matching original system image before reinstalling."
       return 1
     fi
   done

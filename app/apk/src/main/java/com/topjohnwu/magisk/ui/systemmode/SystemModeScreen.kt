@@ -53,20 +53,25 @@ fun SystemModeScreen(onBack: () -> Unit) {
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(if (Info.isSystemMode) CoreR.string.system_mode_running else CoreR.string.system_mode_ordinary))
-            Text(stringResource(CoreR.string.system_mode_state, state ?: stringResource(CoreR.string.loading)))
-            Text(stringResource(CoreR.string.system_mode_install_summary))
+            val missingReceipt = state == ManagerDiagnostics.MISSING_RECEIPT
+            if (missingReceipt) {
+                Text(stringResource(CoreR.string.system_mode_missing_receipt))
+            } else {
+                Text(stringResource(if (Info.isSystemMode) CoreR.string.system_mode_running else CoreR.string.system_mode_ordinary))
+                Text(stringResource(CoreR.string.system_mode_state, state ?: stringResource(CoreR.string.loading)))
+                Text(stringResource(CoreR.string.system_mode_install_summary))
+            }
             Button(onClick = { scope.launch { state = ManagerDiagnostics.systemState() } }) {
                 Text(stringResource(CoreR.string.manager_refresh))
             }
-            if (Info.isRooted && state != null && state != "ABSENT") {
+            if (Info.isRooted && state != null && state != "ABSENT" && !missingReceipt) {
                 Button(onClick = { recovery.showConfirm(
                     title = resources.getString(CoreR.string.system_mode_recovery),
                     content = resources.getString(CoreR.string.system_mode_recovery_msg)) }) {
                     Text(stringResource(CoreR.string.system_mode_recovery))
                 }
             }
-            Text(stringResource(CoreR.string.system_mode_recovery_help))
+            if (!missingReceipt) Text(stringResource(CoreR.string.system_mode_recovery_help))
         }
     }
 }

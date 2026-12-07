@@ -8,6 +8,30 @@ run_delay() {
   (sleep $1; $2)&
 }
 
+system_mode_status() {
+  local state=/data/adb/kitsune/system-mode path
+  [ "$(id -u)" = 0 ] || return 1
+  [ ! -L "$state" ] && [ ! -L "$state/transaction.env" ] || return 1
+  if [ -f "$state/transaction.env" ]; then
+    head -c 65536 "$state/transaction.env"
+    return
+  fi
+  # Partial state and interrupted setup/rollback markers still need recovery.
+  [ ! -e "$state" ] || return 1
+  for path in /data/adb/.kitsune-system-mode-*.env /data/adb/.kitsune-system-mode-*.env.new; do
+    [ ! -e "$path" ] && [ ! -L "$path" ] || return 1
+  done
+  for path in /system/etc/init/magisk /system/etc/init/magisk.rc /system/etc/init/hw/magisk.rc \
+    /system/etc/init/00-kitsune-magisk-rescue.rc /system/etc/init/hw/00-kitsune-magisk-rescue.rc \
+    /system/etc/init/.kitsune-system-mode-rescue /system/etc/init/hw/.kitsune-system-mode-rescue; do
+    if [ -e "$path" ] || [ -L "$path" ]; then
+      echo MISSING_RECEIPT
+      return 0
+    fi
+  done
+  echo ABSENT
+}
+
 # $1 = version string
 # $2 = version code
 # $3 = protocol version (absent on pre-PR9 daemons)

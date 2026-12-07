@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 object ManagerDiagnostics {
+    const val MISSING_RECEIPT = "MISSING_RECEIPT"
     @Volatile var lastSystemOperation: String? = null
     @Volatile var lastSystemSuccess: Boolean? = null
 
@@ -17,6 +18,7 @@ object ManagerDiagnostics {
 
     fun parseTransaction(lines: List<String>): String {
         if (lines == listOf("ABSENT")) return "ABSENT"
+        if (lines == listOf(MISSING_RECEIPT)) return MISSING_RECEIPT
         val schema = lines.filter { it.startsWith("SCHEMA_VERSION=") }
         val states = lines.filter { it.startsWith("STATE=") }
         if (schema != listOf("SCHEMA_VERSION=1") || states.size != 1) return "UNKNOWN"
@@ -24,10 +26,7 @@ object ManagerDiagnostics {
     }
 
     suspend fun systemState(): String = withContext(Dispatchers.IO) {
-        val result = Shell.cmd(
-            "if [ ! -e /data/adb/kitsune/system-mode ]; then echo ABSENT; " +
-                "else head -c 65536 /data/adb/kitsune/system-mode/transaction.env; fi"
-        ).exec()
+        val result = Shell.cmd("system_mode_status").exec()
         if (result.isSuccess) parseTransaction(result.out) else "UNKNOWN"
     }
 

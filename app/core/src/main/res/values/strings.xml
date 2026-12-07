@@ -309,6 +309,7 @@
     <string name="system_mode_state">Recorded transaction: %1$s</string>
     <string name="system_mode_install_summary">Choose Install on the Home screen, then System Mode. Compatibility checks run automatically.</string>
     <string name="system_mode_recovery_help">Restart after recovery. For emulators, fully close and reopen the instance.</string>
+    <string name="system_mode_missing_receipt">Files remain in a System Mode installation path, but the installation record is missing. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
     <string name="manager_refresh">Refresh</string>
     <string name="manager_diagnostics">Export diagnostics</string>
     <string name="su_auth_migration">Legacy manager biometrics now use Android authentication. Keep a device screen lock configured.</string>
