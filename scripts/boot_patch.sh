@@ -135,13 +135,17 @@ case $STATUS in
   0 )
     # Stock boot
     ui_print "- Stock boot image detected"
-    STOCK_TEMP=$(mktemp ./stock_boot.XXXXXXXX) || abort "! Cannot stage stock boot image"
-    if ! cat "$BOOTIMAGE" > "$STOCK_TEMP" || [ ! -s "$STOCK_TEMP" ] ||
+    STOCK_STAGE=$(mktemp -d ./.stock_boot.XXXXXXXX) || abort "! Cannot stage stock boot image"
+    STOCK_TEMP="$STOCK_STAGE/stock_boot.img"
+    # Android 10 mv has no -T. Give mv the parent so it renames to the
+    # staged file's basename and never moves it inside a destination directory.
+    if ! (umask 077; cat "$BOOTIMAGE" > "$STOCK_TEMP") || [ ! -s "$STOCK_TEMP" ] ||
        ! SHA1=$(./magiskboot sha1 "$STOCK_TEMP") || [ -z "$SHA1" ] ||
-       ! mv -Tf "$STOCK_TEMP" stock_boot.img; then
-      rm -f "$STOCK_TEMP"
+       [ -d stock_boot.img ] || ! mv -f "$STOCK_TEMP" .; then
+      rm -rf "$STOCK_STAGE"
       abort "! Cannot save stock boot image"
     fi
+    rmdir "$STOCK_STAGE" || abort "! Cannot remove stock boot staging directory"
     cp -af $RAMDISK ramdisk.cpio.orig 2>/dev/null
     ;;
   1 )

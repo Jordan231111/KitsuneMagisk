@@ -407,9 +407,16 @@ find_boot_image() {
   fi
 }
 
+# Android 10 gzip -dc passes plain input through with status 0.
+check_gzip_header() {
+  local magic
+  magic=$(od -An -tx1 -N3) || return 1
+  [ "$(echo "$magic" | tr -d '[:space:]')" = 1f8b08 ]
+}
+
 # Return 1 for an oversized image, 2 for a read-only device, 3 for other failures.
 flash_image() (
-  local image="$1" target="$2" size capacity readonly written
+  local image="$1" target="$2" size capacity readonly written blocks tail
   [ -f "$image" ] && [ -s "$image" ] && [ -e "$target" ] &&
     [ ! "$image" -ef "$target" ] || return 3
   set -o pipefail || return 3
@@ -417,13 +424,14 @@ flash_image() (
   case "$image" in
     *.gz)
       # Validate the complete gzip stream before opening the destination or erasing NAND.
-      # Pin both reads to the same file even if a backup is republished during restore.
-      { [ /proc/self/fd/7 -ef /proc/self/fd/8 ] &&
-        size=$(gzip -dc <&7 | wc -c); } 7<"$image" || return 3
+      # The header, size check and flash must all read the same inode from offset zero.
+      { [ /proc/self/fd/6 -ef /proc/self/fd/8 ] && [ /proc/self/fd/7 -ef /proc/self/fd/8 ] &&
+        check_gzip_header <&6 && size=$(gzip -dc <&7 | wc -c); } 6<"$image" 7<"$image" || return 3
       set -- gzip -dc
       ;;
     *)
-      size=$(stat -Lc '%s' /proc/self/fd/8) || return 3
+      # mksh marks fd 8 close-on-exec; pass the pinned source as stat's stdin.
+      size=$(stat -Lc '%s' /proc/self/fd/0 <&8) || return 3
       set -- cat
       ;;
   esac
@@ -438,6 +446,7 @@ flash_image() (
       *) return 3 ;;
     esac
   elif [ -c "$target" ]; then
+    command -v nandwrite >/dev/null || return 3
     flash_eraseall "$target" >&2 && "$@" <&8 | nandwrite -p "$target" - >&2 || return 3
     return 0
   elif [ -f "$target" ]; then
@@ -447,10 +456,19 @@ flash_image() (
     return 3
   fi
 
-  # Write only the remaining bytes of the partition. An expected ENOSPC cannot
-  # be distinguished from an actual write error when padding with an unlimited stream.
+  # Probe the required tools before opening the destination for writing.
+  # Android 10 dd supports bs and count but lacks GNU byte-count options.
+  blocks=$(( (capacity - size) / 1048576 ))
+  tail=$(( (capacity - size) % 1048576 ))
+  if [ "$blocks" -gt 0 ] || [ "$tail" -gt 0 ]; then
+    dd if=/dev/zero bs=1048576 count=0 > /dev/null || return 3
+  fi
+  fsync "$target" || return 3
+
   { "$@" <&8 >&9 &&
-    dd if=/dev/zero bs=1048576 count="$((capacity - size))" iflag=count_bytes conv=fsync status=none >&9 &&
+    { [ "$blocks" -eq 0 ] || dd if=/dev/zero bs=1048576 count="$blocks" >&9; } &&
+    { [ "$tail" -eq 0 ] || dd if=/dev/zero bs="$tail" count=1 >&9; } &&
+    fsync /proc/self/fd/9 &&
     written=$(awk '$1 == "pos:" { print $2 }' /proc/self/fdinfo/9) &&
     [ "$written" -eq "$capacity" ]; } 9>"$target" || return 3
 )
@@ -575,10 +593,15 @@ check_data() {
   $DATA_DE && MAGISKBIN="/data/adb/magisk"
 }
 
+stock_gzip_contents() {
+  # Android 10 gzip has no -t. Read to EOF to verify the archive trailer.
+  check_gzip_header < "$1" && gzip -dc < "$1"
+}
+
 stock_boot_digest() (
   local digest
   set -o pipefail
-  digest=$(gzip -dc < "$1" | sha1sum) || return 1
+  digest=$(stock_gzip_contents "$1" | sha1sum) || return 1
   echo "${digest%% *}"
 )
 
@@ -602,7 +625,7 @@ find_stock_backup() (
 
 # $1 = backup directory, remaining arguments = stock images (boot last)
 publish_stock_backup() (
-  local target="$1" stage parent source name digest published= failed=false
+  local target="$1" stage archives parent source name digest published= failed=false
   local IFS=' '
   shift
   umask 077
@@ -615,34 +638,38 @@ publish_stock_backup() (
   fi
   stage=$(mktemp -d "$parent/.magisk-backup.XXXXXXXX") || return 1
   trap 'rm -rf "$stage"' EXIT
+  # Give staged entries their published basenames. Moving them to the
+  # parent directory works on older Android mv and addresses the exact leaf.
+  archives="$stage/${target##*/}"
+  mkdir "$archives" "$stage/previous" || return 1
   for source in "$@"; do
     case "$source" in
       *.gz)
         name=${source##*/}
         case "$name" in stock_boot*) name=boot.img.gz ;; esac
-        cp "$source" "$stage/$name" || return 1
+        cp "$source" "$archives/$name" || return 1
         ;;
       *)
         name=${source##*/stock_}.gz
-        [ -s "$source" ] && gzip -9c < "$source" > "$stage/$name" || return 1
+        [ -s "$source" ] && gzip -9c < "$source" > "$archives/$name" || return 1
         ;;
     esac
     if [ "$name" = boot.img.gz ]; then
-      digest=$(stock_boot_digest "$stage/$name") &&
+      digest=$(stock_boot_digest "$archives/$name") &&
         [ "$digest" = "${target##*/magisk_backup_}" ] || return 1
     else
-      gzip -t < "$stage/$name" || return 1
+      stock_gzip_contents "$archives/$name" > /dev/null || return 1
     fi
     [ ! -L "$target/$name" ] || return 1
     if [ -e "$target/$name" ]; then
-      [ -f "$target/$name" ] && ln "$target/$name" "$stage/$name.previous" || return 1
+      [ -f "$target/$name" ] && ln "$target/$name" "$stage/previous/$name" || return 1
     fi
   done
-  fsync "$stage"/*.gz "$stage" || return 1
+  fsync "$archives"/*.gz "$archives" || return 1
   if [ -d "$target" ]; then
-    for source in "$stage"/*.gz; do
+    for source in "$archives"/*.gz; do
       name=${source##*/}
-      if ! mv -Tf "$source" "$target/$name"; then
+      if ! mv -f "$source" "$target/"; then
         failed=true
         break
       fi
@@ -650,8 +677,8 @@ publish_stock_backup() (
     done
     if $failed || ! fsync "$target"; then
       for name in $published; do
-        if [ -f "$stage/$name.previous" ]; then
-          mv -Tf "$stage/$name.previous" "$target/$name" && continue
+        if [ -f "$stage/previous/$name" ]; then
+          mv -f "$stage/previous/$name" "$target/" && continue
         else
           rm -f "$target/$name" && continue
         fi
@@ -665,7 +692,7 @@ publish_stock_backup() (
     fi
   else
     # A first backup only becomes visible when every image is complete.
-    mv -T "$stage" "$target" && fsync "$parent" || return 1
+    mv -f "$archives" "$parent/" && fsync "$parent" || return 1
   fi
   for source in "$@"; do
     rm -f "$source" || return 1

@@ -3,7 +3,6 @@
 import gzip
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,11 +35,38 @@ cat() {
   command cat "$@"
 }
 dd() {
-  [[ $FAULT != write ]] || return 1
-  command "$DD" "$@"
+  [[ $FAULT != unsupported_dd ]] || return 1
+  if [[ $FAULT = write && " $* " != *" count=0 "* ]]; then return 1; fi
+  command dd "$@"
+}
+fsync() {
+  [[ $FAULT != unsupported_fsync ]] || return 1
+  if [[ $1 = */fd/9 ]]; then
+    [[ $FAULT != final_fsync ]] || return 1
+    "$PYTHON" -c 'import os; os.fsync(9)'
+  else
+    "$PYTHON" -c 'import os,sys; fd=os.open(sys.argv[1],os.O_RDONLY); os.fsync(fd); os.close(fd)' "$1"
+  fi
+}
+gzip() {
+  if [[ $FAULT = gzip_passthrough ]]; then command cat; else command gzip "$@"; fi
+}
+od() {
+  if [[ $FAULT = republish ]]; then command mv -f "$IMAGE.replacement" "$IMAGE" || return 1; fi
+  command od "$@"
 }
 flash_eraseall() { [[ $FAULT != erase ]] && : > "$1"; }
 nandwrite() { [[ $1 = -p && $3 = - && $FAULT != nand ]] && command cat > "$2"; }
+stat_bin=$(type -P stat)
+stat() {
+  # Android mksh's private fd 8 is closed when it execs stat.
+  if [[ $OSTYPE = darwin* ]]; then /usr/bin/stat -Lf %z "$3" 8<&-
+  else "$stat_bin" "$@" 8<&-; fi
+}
+if [[ $FAULT = missing_nandwrite ]]; then
+  unset -f nandwrite
+  PATH=
+fi
 flash_image "$IMAGE" "$TARGET"
 '''
 
@@ -62,7 +88,6 @@ awk() {
     "$PYTHON" -c 'import os; print(os.lseek(9, 0, os.SEEK_CUR))'
   else command awk "$@"; fi
 }
-stat() { /usr/bin/stat -Lf %z "$3"; }
 ''' + self.harness
         self.script.write_text(source)
         self.image = self.work / "boot 'image"
@@ -74,7 +99,7 @@ stat() { /usr/bin/stat -Lf %z "$3"; }
     def flash(self, kind="block", fault="", capacity=None):
         env = dict(os.environ, IMAGE=str(self.image), TARGET=str(self.target), KIND=kind,
                    FAULT=fault, CAPACITY=str(len(self.original) if capacity is None else capacity),
-                   DD=shutil.which("gdd") or "dd", PYTHON=sys.executable)
+                   PYTHON=sys.executable)
         return subprocess.run(["bash", "-c", self.harness, "flash-test", str(self.script)],
                               env=env, capture_output=True, text=True, timeout=10).returncode
 
@@ -104,11 +129,29 @@ stat() { /usr/bin/stat -Lf %z "$3"; }
         self.assertEqual(1, self.flash())
         self.assertEqual(self.original, self.target.read_bytes())
 
+    def test_non_gzip_rejected_before_opening_target_with_passthrough_reader(self):
+        self.image = self.image.with_suffix(".gz")
+        for contents in (b"", b"uncompressed data", b"\x1f\x8b", b"\x1f\x8b\x00invalid method"):
+            self.image.write_bytes(contents)
+            for kind in ("block", "nand", "file"):
+                with self.subTest(contents=contents, kind=kind):
+                    self.assertEqual(3, self.flash(kind=kind, fault="gzip_passthrough"))
+                    self.assertEqual(self.original, self.target.read_bytes())
+
+    def test_gzip_header_size_and_flash_use_the_same_inode(self):
+        self.image = self.image.with_suffix(".gz")
+        self.image.write_bytes(gzip.compress(self.payload))
+        replacement = self.image.with_suffix(".gz.replacement")
+        replacement.write_bytes(b"different image")
+        self.assertEqual(0, self.flash(kind="file", fault="republish"))
+        self.assertEqual(self.payload, self.target.read_bytes())
+        self.assertEqual(b"different image", self.image.read_bytes())
+
     def test_read_write_and_short_output_fail(self):
         self.image.write_bytes(self.payload)
         self.assertEqual(2, self.flash(fault="readonly"))
         self.assertEqual(self.original, self.target.read_bytes())
-        for fault in ("short", "read", "write"):
+        for fault in ("short", "read", "write", "final_fsync"):
             with self.subTest(fault=fault):
                 self.target.write_bytes(self.original)
                 self.assertEqual(3, self.flash(fault=fault))
@@ -116,6 +159,26 @@ stat() { /usr/bin/stat -Lf %z "$3"; }
         self.assertEqual(3, self.flash(kind="nand", fault="nand"))
         self.assertEqual(0, self.flash(kind="nand"))
         self.assertEqual(self.payload, self.target.read_bytes())
+
+    def test_unsupported_writer_preserves_target(self):
+        self.image.write_bytes(self.payload)
+        for kind, fault in (("block", "unsupported_dd"), ("block", "unsupported_fsync"),
+                            ("file", "unsupported_fsync"), ("nand", "missing_nandwrite")):
+            with self.subTest(kind=kind, fault=fault):
+                self.assertEqual(3, self.flash(kind=kind, fault=fault))
+                self.assertEqual(self.original, self.target.read_bytes())
+        # A file needs no zero padding, so a missing dd cannot spoil its write.
+        self.assertEqual(0, self.flash(kind="file", fault="unsupported_dd"))
+        self.assertEqual(self.payload, self.target.read_bytes())
+
+    def test_padding_covers_exact_blocks_and_one_partial_block(self):
+        self.image.write_bytes(self.payload)
+        for padding in (0, 1, 1048576, 2 * 1048576 + 23):
+            with self.subTest(padding=padding):
+                capacity = len(self.payload) + padding
+                self.target.write_bytes(b"x" * capacity)
+                self.assertEqual(0, self.flash(capacity=capacity))
+                self.assertEqual(self.payload + bytes(padding), self.target.read_bytes())
 
     def test_invalid_source_and_destination_are_rejected(self):
         self.assertEqual(3, self.flash())

@@ -44,9 +44,11 @@ for path in sys.argv[1:]:
 }
 is_mounted() { [ "$1" = "$CACHE" ]; }
 mv() {
-  case "$1" in -T|-Tf) shift;; esac
+  # Android 10 Toybox has -f but does not accept -T (including -Tf).
+  case "$1" in -*T*) echo "mv: Unknown option ${1#-}" >&2; return 1;; esac
   moves=$((moves + 1))
-  [ "$moves" != "${FAIL_RENAME_AT:-0}" ] && command mv -f "$@"
+  if [ "${CREATE_DIRECTORY_AT_RENAME:-0}" = 1 ]; then mkdir stock_boot.img || return 1; fi
+  [ "$moves" != "${FAIL_RENAME_AT:-0}" ] && command mv "$@"
 }
 if ! command -v sha1sum >/dev/null; then sha1sum() { shasum -a 1 "$@"; }; fi
 cp() {
@@ -54,6 +56,7 @@ cp() {
   command cp "$@"
 }
 gzip() {
+  if [ "$1" = -t ]; then echo "gzip: Unknown option t" >&2; return 1; fi
   if [ "$1" = -9c ]; then
     attempts=$((attempts + 1))
     if [ "$attempts" = "${FAIL_GZIP_AT:-0}" ]; then printf partial; return 1; fi
@@ -115,6 +118,45 @@ copy_preinit_files() { touch preinit-called; return "${PREINIT_STATUS:-0}"; }
         self.assert_success(self.shell())
         self.assertEqual(gzip.decompress((directory / "dtb.img.gz").read_bytes()), b"new dtb")
         self.assertFalse((self.runtime / "stock_boot.img").exists())
+
+    def test_existing_archive_directory_is_preserved_and_raw_image_kept(self):
+        raw = self.runtime / "stock_boot.img"
+        raw.write_bytes(b"boot")
+        target = self.backup_dir(b"boot")
+        target.mkdir()
+        conflict = target / "boot.img.gz"
+        conflict.mkdir()
+        self.assertNotEqual(self.shell().returncode, 0)
+        self.assertEqual(list(conflict.iterdir()), [])
+        self.assertEqual(list(target.iterdir()), [conflict])
+        self.assertEqual(raw.read_bytes(), b"boot")
+
+    def test_invalid_dtbo_archive_preserves_inputs_and_published_backup(self):
+        raw = self.runtime / "stock_boot.img"
+        raw.write_bytes(b"boot")
+        self.assert_success(self.shell())
+        target = self.backup_dir(b"boot")
+        published = target / "dtbo.img.gz"
+        previous = gzip.compress(b"old dtbo")
+        published.write_bytes(previous)
+        incoming = self.root / "dtbo.img.gz"
+        archive = gzip.compress(b"new dtbo")
+        wrong_crc = bytearray(archive)
+        wrong_crc[-8] ^= 1
+        for damaged in (wrong_crc, archive[:-4], b"plain bytes"):
+            with self.subTest(damaged=damaged):
+                incoming.write_bytes(damaged)
+                raw.write_bytes(b"boot")
+                result = self.shell('publish_stock_backup "$TARGET" dtbo.img.gz "$MAGISKBIN/stock_boot.img"',
+                                    TARGET=str(target), MAGISKBIN=str(self.runtime))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(incoming.read_bytes(), damaged)
+                self.assertEqual(raw.read_bytes(), b"boot")
+                self.assertEqual(published.read_bytes(), previous)
+        # Android 10's gzip -dc copies non-gzip input verbatim with status 0.
+        result = self.shell('gzip() { cat; }; stock_gzip_contents dtbo.img.gz')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
 
     def test_legacy_copy_and_integrity_failures_preserve_both_copies(self):
         digest = hashlib.sha1(b"boot").hexdigest()
@@ -181,7 +223,66 @@ cat() { if [ "$1" = input.img ]; then printf partial; return 1; fi; command cat 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Cannot save stock boot image", result.stdout)
         self.assertEqual((self.root / "stock_boot.img").read_bytes(), b"previous")
-        self.assertEqual(list(self.root.glob("stock_boot.*")), [self.root / "stock_boot.img"])
+        self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
+
+    def test_stock_capture_uses_old_android_mv_and_refuses_directories(self):
+        data = b"stock boot contents"
+        (self.root / "input.img").write_bytes(data)
+        backup = self.root / "stock_boot.img"
+        backup.write_bytes(b"previous")
+        previous = self.root / "previous"
+        os.link(backup, previous)
+        magiskboot = self.root / "magiskboot"
+        magiskboot.write_text("""#!/bin/sh
+if [ "$1" = sha1 ]; then
+  "$PYTHON" -c 'import hashlib, pathlib, sys; print(hashlib.sha1(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$2"
+fi
+""")
+        magiskboot.chmod(0o700)
+        patch = r'''
+SOURCEDMODE=true
+BOOTMODE=false
+ui_print() { :; }
+abort() { echo "$1"; exit 1; }
+. ./boot_patch.sh input.img
+'''
+        self.assertNotEqual(self.shell(patch, FAIL_RENAME_AT="1").returncode, 0)
+        self.assertEqual(backup.read_bytes(), b"previous")
+        self.assertTrue(backup.samefile(previous))
+        self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
+        self.assert_success(self.shell(patch))
+        self.assertEqual(backup.read_bytes(), data)
+        self.assertEqual(backup.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(previous.read_bytes(), b"previous")
+        self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
+        backup.unlink()
+        directory = self.root / "directory"
+        directory.mkdir()
+        for symlink in (False, True):
+            with self.subTest(symlink=symlink):
+                if symlink:
+                    backup.symlink_to(directory, target_is_directory=True)
+                else:
+                    backup.mkdir()
+                conflict = backup / "sentinel"
+                conflict.write_bytes(b"keep")
+                result = self.shell(patch)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Cannot save stock boot image", result.stdout)
+                self.assertEqual(list(backup.iterdir()), [conflict])
+                self.assertEqual(conflict.read_bytes(), b"keep")
+                self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
+                conflict.unlink()
+                if symlink:
+                    backup.unlink()
+                else:
+                    backup.rmdir()
+        # The destination can become a directory after the shell's type check.
+        result = self.shell(patch, CREATE_DIRECTORY_AT_RENAME="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot save stock boot image", result.stdout)
+        self.assertEqual(list(backup.iterdir()), [])
+        self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
 
     def test_restore_requires_the_expected_boot_content(self):
         digest = hashlib.sha1(b"boot").hexdigest()
