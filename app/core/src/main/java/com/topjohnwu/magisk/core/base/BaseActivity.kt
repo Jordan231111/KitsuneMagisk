@@ -53,8 +53,11 @@ class ActivityExtension(private val activity: ComponentActivity) {
 
     private var installCallback: ((Boolean) -> Unit)? = null
     private val requestInstall = activity.registerForActivityResult(RequestInstall()) {
-        installCallback?.invoke(it)
+        val callback = installCallback
         installCallback = null
+        // Android Settings can return RESULT_CANCELED after granting the app-op.
+        callback?.invoke(Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            activity.packageManager.canRequestPackageInstalls())
     }
 
     private var authenticateCallback: ((Boolean) -> Unit)? = null
@@ -101,7 +104,15 @@ class ActivityExtension(private val activity: ComponentActivity) {
         }
         if (permission == REQUEST_INSTALL_PACKAGES) {
             installCallback = callback
-            requestInstall.launch(Unit)
+            try {
+                requestInstall.launch(Unit)
+            } catch (_: ActivityNotFoundException) {
+                installCallback = null
+                callback(false)
+            } catch (_: SecurityException) {
+                installCallback = null
+                callback(false)
+            }
         } else {
             permissionCallback = callback
             requestPermission.launch(permission)

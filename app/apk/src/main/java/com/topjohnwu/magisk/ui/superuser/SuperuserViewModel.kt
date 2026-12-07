@@ -32,13 +32,10 @@ data class PolicyItem(
     val isSharedUid: Boolean,
     val icon: Drawable,
     val appName: String,
-    val policyValue: Int = policy.policy,
-    val notification: Boolean = policy.notification,
-    val logging: Boolean = policy.logging,
 ) {
     val title get() = appName
-    val isEnabled get() = policyValue >= SuPolicy.ALLOW
-    val isRestricted get() = policyValue == SuPolicy.RESTRICT
+    val isEnabled get() = policy.policy >= SuPolicy.ALLOW
+    val isRestricted get() = policy.policy == SuPolicy.RESTRICT
 }
 
 class SuperuserViewModel(
@@ -94,9 +91,6 @@ class SuperuserViewModel(
                                 isSharedUid = info.sharedUserId != null,
                                 icon = info.applicationInfo?.loadIcon(pm) ?: pm.defaultActivityIcon,
                                 appName = info.applicationInfo?.getLabel(pm) ?: info.packageName,
-                                policyValue = policy.policy,
-                                notification = policy.notification,
-                                logging = policy.logging,
                             )
                         } catch (_: PackageManager.NameNotFoundException) {
                             null
@@ -121,7 +115,7 @@ class SuperuserViewModel(
 
     private fun unresolvedPolicy(policy: SuPolicy) = PolicyItem(
         policy, "UID ${policy.uid}", false, AppContext.packageManager.defaultActivityIcon,
-        "UID ${policy.uid}", policy.policy, policy.notification, policy.logging
+        "UID ${policy.uid}"
     )
 
     fun refreshSuRestrict() {
@@ -151,62 +145,32 @@ class SuperuserViewModel(
         }
     }
 
-    fun updateNotify(item: PolicyItem) {
-        val newNotification = !item.notification
-        item.policy.notification = newNotification
-        editPolicy {
-            db.update(item.policy)
-            _uiState.update { state ->
-                state.copy(
-                    policies = state.policies.map {
-                        if (it.policy.uid == item.policy.uid) it.copy(notification = newNotification) else it
-                    }
-                )
-            }
-            val res = if (newNotification) R.string.su_snack_notif_on else R.string.su_snack_notif_off
-            showSnackbar(AppContext.getString(res, item.appName))
+    private fun update(item: PolicyItem, updated: SuPolicy, message: Int) = editPolicy {
+        db.edit(item.policy, updated)
+        _uiState.update { state ->
+            state.copy(policies = state.policies.map {
+                if (it.policy.uid == item.policy.uid) it.copy(policy = updated) else it
+            })
         }
+        showSnackbar(AppContext.getString(message, item.appName))
+    }
+
+    fun updateNotify(item: PolicyItem) {
+        val enabled = !item.policy.notification
+        update(item, item.policy.copy(notification = enabled),
+            if (enabled) R.string.su_snack_notif_on else R.string.su_snack_notif_off)
     }
 
     fun updateLogging(item: PolicyItem) {
-        val newLogging = !item.logging
-        item.policy.logging = newLogging
-        editPolicy {
-            db.update(item.policy)
-            _uiState.update { state ->
-                state.copy(
-                    policies = state.policies.map {
-                        if (it.policy.uid == item.policy.uid) it.copy(logging = newLogging) else it
-                    }
-                )
-            }
-            val res = if (newLogging) R.string.su_snack_log_on else R.string.su_snack_log_off
-            showSnackbar(AppContext.getString(res, item.appName))
-        }
+        val enabled = !item.policy.logging
+        update(item, item.policy.copy(logging = enabled),
+            if (enabled) R.string.su_snack_log_on else R.string.su_snack_log_off)
     }
 
     fun updatePolicy(item: PolicyItem, newPolicy: Int) {
-        fun updateState() {
-            editPolicy {
-                item.policy.policy = newPolicy
-                db.update(item.policy)
-                _uiState.update { state ->
-                    state.copy(
-                        policies = state.policies.map {
-                            if (it.policy.uid == item.policy.uid) it.copy(policyValue = newPolicy) else it
-                        }
-                    )
-                }
-                val res = if (newPolicy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny
-                showSnackbar(AppContext.getString(res, item.appName))
-            }
-        }
-
-        if (Config.suAuth) {
-            authenticate { updateState() }
-        } else {
-            updateState()
-        }
+        fun updateState() = update(item, item.policy.copy(policy = newPolicy),
+            if (newPolicy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny)
+        if (Config.suAuth) authenticate { updateState() } else updateState()
     }
 
     fun togglePolicy(item: PolicyItem) {

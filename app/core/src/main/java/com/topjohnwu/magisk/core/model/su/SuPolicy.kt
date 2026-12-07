@@ -1,13 +1,11 @@
 package com.topjohnwu.magisk.core.model.su
 
-import com.topjohnwu.magisk.core.data.magiskdb.MagiskDB
-
-class SuPolicy(
+data class SuPolicy(
     val uid: Int,
-    var policy: Int = QUERY,
-    var remain: Long = -1L,
-    var logging: Boolean = true,
-    var notification: Boolean = true,
+    val policy: Int = QUERY,
+    val until: Long = -1L,
+    val logging: Boolean = true,
+    val notification: Boolean = true,
 ) {
     companion object {
         const val QUERY = 0
@@ -17,11 +15,6 @@ class SuPolicy(
     }
 
     fun toMap(): MutableMap<String, Any> {
-        val until = if (remain <= 0) {
-            remain
-        } else {
-            MagiskDB.Literal("(strftime(\"%s\", \"now\") + $remain)")
-        }
         return mutableMapOf(
             "uid" to uid,
             "policy" to policy,

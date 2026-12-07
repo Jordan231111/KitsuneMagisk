@@ -17,22 +17,22 @@ enum class ColorMode(val value: Int) {
         MONET_SYSTEM, SYSTEM -> systemDark
     }
 
-    fun toUiIndex(isDynamicColorSupported: Boolean): Int {
-        return if (isDynamicColorSupported) {
-            value.coerceIn(0, 5)
-        } else {
-            (value - 3).coerceIn(0, 2)
+    val appearanceIndex: Int
+        get() = when (this) {
+            MONET_SYSTEM, SYSTEM -> 0
+            MONET_LIGHT, LIGHT -> 1
+            MONET_DARK, DARK -> 2
         }
-    }
 
     companion object {
         fun fromValue(value: Int): ColorMode {
             return entries.firstOrNull { it.value == value } ?: MONET_SYSTEM
         }
 
-        fun fromUiIndex(index: Int, isDynamicColorSupported: Boolean): ColorMode {
-            val targetValue = if (isDynamicColorSupported) index else index + 3
-            return fromValue(targetValue)
+        fun forAppearance(index: Int, monet: Boolean): ColorMode = when (index) {
+            1 -> if (monet) MONET_LIGHT else LIGHT
+            2 -> if (monet) MONET_DARK else DARK
+            else -> if (monet) MONET_SYSTEM else SYSTEM
         }
     }
 }

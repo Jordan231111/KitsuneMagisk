@@ -43,4 +43,7 @@
     <string name="system_mode_status_summary">安装状态与恢复</string>
     <string name="system_mode_install_summary">在主屏幕上选择“安装”，再选择“系统模式”。应用会自动检查兼容性。</string>
     <string name="system_mode_recovery_help">恢复后请重启。模拟器请完全关闭实例后重新打开。</string>
+    <string name="theme_system_colors">系统颜色</string>
+    <string name="module_enable_named">启用 %1$s</string>
+    <string name="su_access_named">%1$s 的超级用户权限</string>
 </resources>

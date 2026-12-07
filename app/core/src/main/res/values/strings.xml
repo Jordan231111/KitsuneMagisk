@@ -8,6 +8,9 @@
     <string name="install">Install</string>
     <string name="section_home">Home</string>
     <string name="section_theme">Themes</string>
+    <string name="theme_system_colors">System colors</string>
+    <string name="module_enable_named">Enable %1$s</string>
+    <string name="su_access_named">Superuser access for %1$s</string>
     <string name="denylist">DenyList</string>
 
     <!--Home-->

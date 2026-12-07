@@ -75,10 +75,10 @@ class MagiskAppTest : BaseTest {
             uid = 2000,
             logging = false,
             notification = false,
-            remain = 0L
+            until = 0L
         )
         runBlocking {
-            ServiceLocator.policyDB.update(policy)
+            ServiceLocator.policyDB.replace(policy)
         }
 
         val filter = IntentFilter(Intent.ACTION_VIEW)

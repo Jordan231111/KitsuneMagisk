@@ -32,14 +32,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.VMFactory
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.model.module.LocalModule
+import com.topjohnwu.magisk.ui.component.rememberAppMigrationAction
 import com.topjohnwu.magisk.ui.home.HomeScreen
 import com.topjohnwu.magisk.ui.home.HomeViewModel
 import com.topjohnwu.magisk.ui.install.InstallViewModel
@@ -75,6 +78,8 @@ fun MainScreen(
     superuserViewModel: SuperuserViewModel? = null,
     onAuthenticate: ((onSuccess: () -> Unit) -> Unit)? = null,
 ) {
+    val isHidden = LocalContext.current.packageName != BuildConfig.APP_PACKAGE_NAME
+    val onAppMigration = rememberAppMigrationAction(isHidden)
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val visibleTabs = remember {
@@ -156,7 +161,7 @@ fun MainScreen(
                     }
                     CollectNavEvents(vm, navigator)
                     CollectNavEvents(installVm, navigator)
-                    HomeScreen(vm, installVm,
+                    HomeScreen(vm, installVm, isHidden, onAppMigration,
                         openInstall = openInstall && isCurrentPage,
                         onInstallHandled = onInstallHandled,
                         onInstallManager = onInstallManager)
@@ -206,7 +211,7 @@ fun MainScreen(
                     }
                     LaunchedEffect(isCurrentPage) { if (isCurrentPage) vm.refreshHide() }
                     CollectNavEvents(vm, navigator)
-                    SettingsScreen(vm)
+                    SettingsScreen(vm, isHidden, onAppMigration)
                 }
             }
         }

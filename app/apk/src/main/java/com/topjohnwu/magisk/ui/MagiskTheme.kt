@@ -14,7 +14,8 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -94,10 +95,60 @@ fun dynamicColorScheme(
     )
 }
 
-val MagiskAccentColor = Color(0xFF00AF9C)
+// The original eight entries use the stored ordinals of the View-based manager.
+enum class ManagerPalette(
+    val label: String, val lightSeed: Color, val secondarySeed: Color = lightSeed,
+    val darkSeed: Color = lightSeed,
+) {
+    PIPLUP("Piplup", Color(0xFF4EAFF5), Color(0xFF3E78AF)),
+    AMOLED("AMOLED", Color(0xFF4EAFF5), Color(0xFF3E78AF)),
+    RAYQUAZA("Rayquaza", Color(0xFF68A17F), Color(0xFF2F6D43)),
+    ZAPDOS("Zapdos", Color(0xFFF2B90D), Color(0xFFB29667), Color(0xFFFBD179)),
+    CHARMELEON("Charmeleon", Color(0xFFDB7366), Color(0xFFB65247)),
+    MEW("Mew", Color(0xFFB3566C), Color(0xFFB5889B), Color(0xFFD9ADB7)),
+    SALAMENCE("Salamence", Color(0xFF70B2C6), Color(0xFFC06A75)),
+    FRAXURE("Fraxure (Legacy)", Color(0xFF009688), Color(0xFFCC0047)),
+    NEXT("KitsuneMagisk Next", Color(0xFF00AF9C));
+
+    fun colors(dark: Boolean): ColorScheme {
+        val base = dynamicColorScheme(if (dark) darkSeed else lightSeed, dark)
+        if (this == NEXT) return base
+        val accent = dynamicColorScheme(secondarySeed, dark)
+        val black = dark && (this == AMOLED || this == FRAXURE)
+        return base.copy(
+            secondary = accent.primary,
+            onSecondary = accent.onPrimary,
+            secondaryContainer = accent.primaryContainer,
+            onSecondaryContainer = accent.onPrimaryContainer,
+            background = if (black) Color.Black else base.background,
+            surface = if (black) Color.Black else base.surface,
+            surfaceDim = if (black) Color.Black else base.surfaceDim,
+            surfaceContainerLowest = if (black) Color.Black else base.surfaceContainerLowest,
+        )
+    }
+}
 
 object ThemeState {
-    var colorMode by mutableIntStateOf(Config.colorMode)
+    var palette by mutableStateOf(
+        ManagerPalette.entries.getOrNull(Config.prefs.getInt(Config.Key.THEME_ORDINAL, -1))
+            ?: ManagerPalette.NEXT
+    )
+        private set
+    var mode by mutableStateOf(
+        if (!Config.prefs.contains(Config.Key.COLOR_MODE) &&
+            (Config.prefs.contains(Config.Key.THEME_ORDINAL) || Config.prefs.contains(Config.Key.DARK_THEME))) {
+            // The legacy night-mode preference uses 1 for light and 2 for dark.
+            ColorMode.forAppearance(Config.darkTheme, monet = false)
+        } else ColorMode.fromValue(Config.colorMode)
+    )
+        private set
+
+    fun select(mode: ColorMode, palette: ManagerPalette = this.palette) {
+        Config.prefs.edit().putInt(Config.Key.COLOR_MODE, mode.value)
+            .putInt(Config.Key.THEME_ORDINAL, palette.ordinal).apply()
+        this.mode = mode
+        this.palette = palette
+    }
 }
 
 val MagiskShapes = Shapes(
@@ -185,7 +236,7 @@ fun MagiskTheme(
     content: @Composable () -> Unit
 ) {
     val isDark = isSystemInDarkTheme()
-    val mode = ColorMode.fromValue(ThemeState.colorMode)
+    val mode = ThemeState.mode
     val context = LocalContext.current
 
     val isDarkTheme = mode.isDark(isDark)
@@ -194,8 +245,7 @@ fun MagiskTheme(
     val colorScheme = when {
         useDynamicColor && isDarkTheme -> dynamicDarkColorScheme(context)
         useDynamicColor && !isDarkTheme -> dynamicLightColorScheme(context)
-        isDarkTheme -> dynamicColorScheme(MagiskAccentColor, isDark = true)
-        else -> dynamicColorScheme(MagiskAccentColor, isDark = false)
+        else -> remember(ThemeState.palette, isDarkTheme) { ThemeState.palette.colors(isDarkTheme) }
     }
 
     val activity = LocalActivity.current

@@ -50,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -78,13 +77,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.topjohnwu.magisk.R
-import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.toast
-import com.topjohnwu.magisk.core.tasks.AppMigration
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
@@ -103,6 +100,8 @@ import com.topjohnwu.magisk.core.R as CoreR
 fun HomeScreen(
     viewModel: HomeViewModel,
     installVm: InstallViewModel,
+    isHidden: Boolean,
+    onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier,
     openInstall: Boolean = false,
     onInstallHandled: () -> Unit = {},
@@ -118,8 +117,6 @@ fun HomeScreen(
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
     var showManagerDialog by rememberSaveable { mutableStateOf(false) }
     var showEnvFixDialog by rememberSaveable { mutableStateOf(false) }
-    var showHideDialog by rememberSaveable { mutableStateOf(false) }
-    var showRestoreDialog by rememberSaveable { mutableStateOf(false) }
     var showInstallDialog by rememberSaveable { mutableStateOf(false) }
     var envFixCode by remember { mutableIntStateOf(0) }
     LaunchedEffect(openInstall) {
@@ -148,14 +145,6 @@ fun HomeScreen(
             viewModel.onEnvFixConsumed()
         }
     }
-    LaunchedEffect(uiState.showHideRestore) {
-        if (uiState.showHideRestore) {
-            val hidden = context.packageName != BuildConfig.APP_PACKAGE_NAME
-            if (hidden) showRestoreDialog = true else showHideDialog = true
-            viewModel.onHideRestoreConsumed()
-        }
-    }
-
     if (showUninstallDialog) {
         UninstallComposableDialog(
             onDismiss = { showUninstallDialog = false },
@@ -211,34 +200,6 @@ fun HomeScreen(
                         @Suppress("DEPRECATION")
                         Handler(Looper.getMainLooper())
                             .postDelayed({ reboot() }, 5000)
-                    }
-                }
-            }
-        )
-    }
-
-    if (showHideDialog) {
-        HideAppDialog(
-            onDismiss = { showHideDialog = false },
-            onConfirm = { name ->
-                showHideDialog = false
-                scope.launch {
-                    loadingDialog.withLoading {
-                        AppMigration.patchAndHide(context, name)
-                    }
-                }
-            }
-        )
-    }
-
-    if (showRestoreDialog) {
-        RestoreAppDialog(
-            onDismiss = { showRestoreDialog = false },
-            onConfirm = {
-                showRestoreDialog = false
-                scope.launch {
-                    loadingDialog.withLoading {
-                        AppMigration.restoreApp(context)
                     }
                 }
             }
@@ -303,9 +264,9 @@ fun HomeScreen(
                     version = uiState.managerInstalledVersion,
                     remoteVersion = uiState.managerRemoteVersion,
                     progress = uiState.managerProgress,
-                    isHidden = context.packageName != BuildConfig.APP_PACKAGE_NAME,
+                    isHidden = isHidden,
                     onManagerPressed = viewModel::onManagerPressed,
-                    onHideRestorePressed = viewModel::onHideRestorePressed,
+                    onHideRestorePressed = onAppMigration,
                 )
             }
 
@@ -582,7 +543,7 @@ private fun AppCard(
     progress: Int,
     isHidden: Boolean,
     onManagerPressed: () -> Unit,
-    onHideRestorePressed: () -> Unit,
+    onHideRestorePressed: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val actionLabel = when (state) {
@@ -621,7 +582,7 @@ private fun AppCard(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (Info.env.isActive) {
+                    if (onHideRestorePressed != null) {
                         val hideRestoreIcon = if (isHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff
                         IconButton(onClick = onHideRestorePressed) {
                             Icon(
@@ -958,56 +919,5 @@ private fun EnvFixComposableDialog(
                 if (needsFullFix) CoreR.string.env_full_fix_msg else CoreR.string.env_fix_msg
             )
         )
-    }
-}
-
-@Composable
-private fun HideAppDialog(
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val defaultName = stringResource(CoreR.string.settings)
-    var appName by rememberSaveable { mutableStateOf(defaultName) }
-    val isError = appName.length > AppMigration.MAX_LABEL_LENGTH || appName.isBlank()
-
-    MagiskDialog(
-        modifier = modifier,
-        onDismissRequest = onDismiss,
-        title = stringResource(CoreR.string.settings_hide_app_title),
-        confirmText = stringResource(android.R.string.ok),
-        onConfirm = { if (!isError) onConfirm(appName) },
-        confirmEnabled = !isError,
-        dismissText = stringResource(android.R.string.cancel),
-        onDismiss = onDismiss,
-    ) {
-        Column(modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedTextField(
-                value = appName,
-                onValueChange = { appName = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(CoreR.string.settings_app_name_hint)) },
-                isError = isError
-            )
-        }
-    }
-}
-
-@Composable
-private fun RestoreAppDialog(
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    MagiskDialog(
-        modifier = modifier,
-        onDismissRequest = onDismiss,
-        title = stringResource(CoreR.string.settings_restore_app_title),
-        confirmText = stringResource(android.R.string.ok),
-        onConfirm = onConfirm,
-        dismissText = stringResource(android.R.string.cancel),
-        onDismiss = onDismiss,
-    ) {
-        Text(text = stringResource(CoreR.string.restore_app_confirmation))
     }
 }

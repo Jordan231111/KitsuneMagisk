@@ -1,6 +1,10 @@
 package com.topjohnwu.magisk.ui.settings
 
+import android.Manifest
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -40,9 +44,11 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.isRunningAsStub
+import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.SettingsArrow
@@ -56,6 +62,8 @@ import com.topjohnwu.magisk.core.R as CoreR
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    isHidden: Boolean,
+    onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
@@ -82,7 +90,7 @@ fun SettingsScreen(
             androidx.compose.runtime.key(configRevision) {
                 CustomizationSection(viewModel = viewModel)
                 Spacer(Modifier.height(16.dp))
-                AppSettingsSection()
+                AppSettingsSection(isHidden, onAppMigration)
                 if (Info.isRooted) {
                     SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
@@ -150,31 +158,36 @@ private fun CustomizationSection(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
 
-        // Color Mode
-        val isDynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val resources = LocalResources.current
-        val rawColorModeEntries = remember {
-            resources.getStringArray(CoreR.array.color_mode).toList()
-        }
-        val colorModeEntries = remember(isDynamicColorSupported) {
-            if (isDynamicColorSupported) {
-                rawColorModeEntries
-            } else {
-                rawColorModeEntries.drop(3)
-            }
-        }
-        var colorMode by remember { mutableIntStateOf(Config.colorMode) }
-        val selectedIndex = ColorMode.fromValue(colorMode).toUiIndex(isDynamicColorSupported)
-
+        val mode = ThemeState.mode
+        val supportsSystemColors = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_color_mode),
-            items = colorModeEntries,
-            selectedIndex = selectedIndex,
+            items = listOf(stringResource(CoreR.string.color_mode_system),
+                stringResource(CoreR.string.color_mode_light), stringResource(CoreR.string.color_mode_dark)),
+            selectedIndex = mode.appearanceIndex,
+            onSelectedIndexChange = { ThemeState.select(ColorMode.forAppearance(it, mode.isMonet)) }
+        )
+
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+        val palettes = remember(supportsSystemColors) {
+            buildList<ManagerPalette?> {
+                if (supportsSystemColors) add(null)
+                add(ManagerPalette.NEXT)
+                addAll(ManagerPalette.entries.filter { it != ManagerPalette.NEXT })
+            }
+        }
+        val selectedPalette = if (supportsSystemColors && mode.isMonet) null else ThemeState.palette
+        SettingsDropdown(
+            title = stringResource(CoreR.string.section_theme),
+            items = palettes.map { it?.label ?: stringResource(CoreR.string.theme_system_colors) },
+            selectedIndex = palettes.indexOf(selectedPalette),
             onSelectedIndexChange = { index ->
-                val newMode = ColorMode.fromUiIndex(index, isDynamicColorSupported)
-                colorMode = newMode.value
-                Config.colorMode = newMode.value
-                ThemeState.colorMode = newMode.value
+                val palette = palettes[index]
+                ThemeState.select(ColorMode.forAppearance(mode.appearanceIndex, palette == null),
+                    palette ?: ThemeState.palette)
             }
         )
 
@@ -196,6 +209,8 @@ private fun CustomizationSection(
 
 @Composable
 private fun AppSettingsSection(
+    isHidden: Boolean,
+    onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val resources = LocalResources.current
@@ -275,13 +290,23 @@ private fun AppSettingsSection(
 
         // Update Checker
         var checkUpdate by remember { mutableStateOf(Config.checkUpdate) }
+        val context = LocalContext.current
+        val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            checkUpdate = granted
+            Config.checkUpdate = granted
+            if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
+        }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
             summary = stringResource(CoreR.string.settings_check_update_summary),
             checked = checkUpdate,
             onCheckedChange = { newValue ->
-                checkUpdate = newValue
-                Config.checkUpdate = newValue
+                if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    checkUpdate = newValue
+                    Config.checkUpdate = newValue
+                }
             }
         )
 
@@ -310,7 +335,19 @@ private fun AppSettingsSection(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
 
-        // Random Package Name
+        if (onAppMigration != null) {
+            SettingsArrow(
+                title = stringResource(if (isHidden) CoreR.string.settings_restore_app_title else CoreR.string.settings_hide_app_title),
+                summary = stringResource(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary),
+                onClick = onAppMigration
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+        }
+
+        // Patched image filename
         var randName by remember { mutableStateOf(Config.randName) }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_random_name_title),

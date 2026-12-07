@@ -68,7 +68,8 @@ fun SuperuserDetailScreen(
     val scope = rememberCoroutineScope()
     val revokeDialog = rememberConfirmDialog()
     val revokeTitle = stringResource(CoreR.string.su_revoke_title)
-    val revokeMsg = item?.let { stringResource(CoreR.string.su_revoke_msg, it.appName) } ?: ""
+    val affectedApps = items.singleOrNull()?.appName ?: items.joinToString(", ") { it.packageName }
+    val revokeMsg = stringResource(CoreR.string.su_revoke_msg, affectedApps)
 
     LaunchedEffect(Unit) {
         viewModel.refreshSuRestrict()
@@ -130,39 +131,41 @@ fun SuperuserDetailScreen(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = rememberDrawablePainter(item.icon),
-                        contentDescription = item.appName,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            if (item.isSharedUid) {
-                                Spacer(Modifier.width(8.dp))
-                                SharedUidBadge()
+                items.forEach { app ->
+                    Row(
+                        modifier = Modifier.padding(18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = rememberDrawablePainter(app.icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = app.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (app.isSharedUid) {
+                                    Spacer(Modifier.width(8.dp))
+                                    SharedUidBadge()
+                                }
                             }
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = app.packageName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "UID: ${app.policy.uid}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = item.packageName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "UID: ${item.policy.uid}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
@@ -182,13 +185,13 @@ fun SuperuserDetailScreen(
                 }
                 SettingsSwitch(
                     title = stringResource(CoreR.string.superuser_toggle_notification),
-                    checked = item.notification,
+                    checked = item.policy.notification,
                     onCheckedChange = { viewModel.updateNotify(item) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 SettingsSwitch(
                     title = stringResource(CoreR.string.logs),
-                    checked = item.logging,
+                    checked = item.policy.logging,
                     onCheckedChange = { viewModel.updateLogging(item) }
                 )
             }

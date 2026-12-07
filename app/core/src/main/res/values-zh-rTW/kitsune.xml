@@ -43,4 +43,7 @@
     <string name="system_mode_status_summary">安裝狀態與復原</string>
     <string name="system_mode_install_summary">在主畫面選擇「安裝」，再選擇「系統模式」。應用程式會自動檢查相容性。</string>
     <string name="system_mode_recovery_help">復原後請重新啟動。模擬器請完全關閉執行個體後重新開啟。</string>
+    <string name="theme_system_colors">系統色彩</string>
+    <string name="module_enable_named">啟用 %1$s</string>
+    <string name="su_access_named">%1$s 的超級使用者權限</string>
 </resources>

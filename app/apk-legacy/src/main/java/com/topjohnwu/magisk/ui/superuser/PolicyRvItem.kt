@@ -14,7 +14,7 @@ import com.topjohnwu.magisk.core.R as CoreR
 
 class PolicyRvItem(
     private val viewModel: SuperuserViewModel,
-    override val item: SuPolicy,
+    override var item: SuPolicy,
     val packageName: String,
     private val isSharedUid: Boolean,
     val icon: Drawable,
@@ -67,16 +67,14 @@ class PolicyRvItem(
     var shouldNotify
         get() = item.notification
         private set(value) = setImpl(value, shouldNotify) {
-            item.notification = it
-            viewModel.updateNotify(this)
+            viewModel.updateNotify(this, it)
         }
 
     @get:Bindable
     var shouldLog
         get() = item.logging
         private set(value) = setImpl(value, shouldLog) {
-            item.logging = it
-            viewModel.updateLogging(this)
+            viewModel.updateLogging(this, it)
         }
 
     fun toggleExpand() {
@@ -97,6 +95,6 @@ class PolicyRvItem(
 
     override fun itemSameAs(other: PolicyRvItem) = packageName == other.packageName
 
-    override fun contentSameAs(other: PolicyRvItem) = item.policy == other.item.policy
+    override fun contentSameAs(other: PolicyRvItem) = item == other.item
 
 }
