@@ -321,6 +321,7 @@
     "docs/port-history/asset-scripts/R65A8DA99-kitsune-lite-manager.sh",
     "docs/port-history/asset-scripts/R65B92427-kitsune-lite-manager.sh",
     "docs/port-history/assets.json",
+    "docs/port-history/clean-reinstall.json",
     "docs/port-history/fork-provenance.json",
     "docs/port-history/lite-source-bindings.json",
     "docs/port-history/metadata-index.json",
