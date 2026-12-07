@@ -64,7 +64,7 @@ BOOTIMAGE="$1"
 
 # Dump image for MTD/NAND character device boot partitions
 if [ -c "$BOOTIMAGE" ]; then
-  nanddump -f boot.img "$BOOTIMAGE"
+  nanddump -f boot.img "$BOOTIMAGE" || abort "! Cannot read stock boot image"
   BOOTNAND="$BOOTIMAGE"
   BOOTIMAGE=boot.img
 fi
@@ -135,8 +135,13 @@ case $STATUS in
   0 )
     # Stock boot
     ui_print "- Stock boot image detected"
-    SHA1=$(./magiskboot sha1 "$BOOTIMAGE" 2>/dev/null)
-    cat $BOOTIMAGE > stock_boot.img
+    STOCK_TEMP=$(mktemp ./stock_boot.XXXXXXXX) || abort "! Cannot stage stock boot image"
+    if ! cat "$BOOTIMAGE" > "$STOCK_TEMP" || [ ! -s "$STOCK_TEMP" ] ||
+       ! SHA1=$(./magiskboot sha1 "$STOCK_TEMP") || [ -z "$SHA1" ] ||
+       ! mv -Tf "$STOCK_TEMP" stock_boot.img; then
+      rm -f "$STOCK_TEMP"
+      abort "! Cannot save stock boot image"
+    fi
     cp -af $RAMDISK ramdisk.cpio.orig 2>/dev/null
     ;;
   1 )

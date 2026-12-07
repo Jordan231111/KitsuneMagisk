@@ -109,10 +109,12 @@ fix_env() (
     if [ -d "$work/previous" ] && [ ! -L "$work/previous" ] && [ ! -e "$MAGISKBIN" ]; then
       mv -T "$work/previous" "$MAGISKBIN" || return 1
     fi
-    rm -rf "$work/next" "$work/previous" || return 1
   else
     mkdir -m 700 "$work" && echo kitsune-runtime-repair-v1 > "$work/format" || return 1
   fi
+  migrate_stock_backups "$work/previous" "$work/next" "$MAGISKBIN" ||
+    { echo "! Cannot migrate existing stock images"; return 1; }
+  rm -rf "$work/next" "$work/previous" || return 1
   mkdir "$work/next" || return 1
   if ! cp_readlink "$1" "$work/next" || ! chown -R 0:0 "$work/next"; then
     rm -rf "$work"
@@ -147,9 +149,11 @@ fix_env() (
 # $1 = install dir
 # $2 = boot partition
 direct_install() {
+  migrate_stock_backups "$MAGISKBIN" "$1" || { echo "! Cannot save stock images"; return 1; }
   echo "- Flashing new boot image"
-  flash_image $1/new-boot.img $2
+  flash_image "$1/new-boot.img" "$2"
   case $? in
+    0) ;;
     1)
       echo "! Insufficient partition size"
       return 1
@@ -158,11 +162,15 @@ direct_install() {
       echo "! $2 is read only"
       return 2
       ;;
+    *)
+      echo "! Could not write the boot image to $2"
+      return 1
+      ;;
   esac
 
   rm -f $1/new-boot.img
   fix_env "$1" || { echo "! Boot image written, but runtime update failed. Repair the runtime before restarting."; return 1; }
-  run_migrations
+  copy_preinit_files
 
   return 0
 }
@@ -177,33 +185,48 @@ run_uninstaller() {
 
 # $1 = boot partition
 restore_imgs() {
-  local SHA1=$(grep_prop SHA1 $MAGISKTMP/.magisk/config)
-  local BACKUPDIR=/data/magisk_backup_$SHA1
-  [ -d $BACKUPDIR ] || return 1
-  [ -f $BACKUPDIR/boot.img.gz ] || return 1
-  flash_image $BACKUPDIR/boot.img.gz $1
+  local SHA1 BACKUPDIR
+  SHA1=$(grep_prop SHA1 "$MAGISKTMP/.magisk/config") || return 1
+  BACKUPDIR=$(find_stock_backup "$SHA1") || { echo "! No verified stock boot image backup"; return 1; }
+  flash_image "$BACKUPDIR/boot.img.gz" "$1" || {
+    echo "! Could not restore the stock boot image to $1"
+    return 1
+  }
 }
 
-post_ota() {
-  cd /data/adb
-  cp -f $MAGISKBIN/bootctl bootctl
-  rm -f $MAGISKBIN/bootctl
-  chmod 755 bootctl
-  if ! ./bootctl hal-info; then
-    rm -f bootctl
-    return
-  fi
-  SLOT_NUM=0
-  [ $(./bootctl get-current-slot) -eq 0 ] && SLOT_NUM=1
-  ./bootctl set-active-boot-slot $SLOT_NUM
-  cat << EOF > post-fs-data.d/post_ota.sh
-/data/adb/bootctl mark-boot-successful
-rm -f /data/adb/bootctl
-rm -f /data/adb/post-fs-data.d/post_ota.sh
-EOF
-  chmod 755 post-fs-data.d/post_ota.sh
-  cd /
+# $1 = bootctl, $2 = target slot suffix
+check_ota_slot() {
+  local current
+  "$1" hal-info >/dev/null || return 1
+  current=$("$1" get-current-slot) || return 1
+  case "$current:$2" in 0:_b|1:_a) return 0 ;; *) return 1 ;; esac
 }
+
+# $1 = target slot suffix
+post_ota() (
+  local ctl="$MAGISKBIN/bootctl" dest=/data/adb/post-fs-data.d/post_ota.sh tmp slot
+  check_ota_slot "$ctl" "$1" || return 1
+  case "$1" in _a) slot=0 ;; _b) slot=1 ;; *) return 1 ;; esac
+  mkdir -p /data/adb/post-fs-data.d || return 1
+  tmp=$(mktemp /data/adb/.post-ota.XXXXXX) || return 1
+  trap 'rm -f "$tmp"' EXIT
+  # The bootloader may fall back. Mark success only on the requested slot.
+  cat > "$tmp" <<EOF || return 1
+#!/system/bin/sh
+current=\$("$ctl" get-current-slot) || exit 1
+case "\$current" in
+  $slot) "$ctl" mark-boot-successful || exit 1 ;;
+  0|1) ;;
+  *) exit 1 ;;
+esac
+rm -f "\$0"
+EOF
+  chmod 755 "$tmp" && mv -fT "$tmp" "$dest" || return 1
+  if ! fsync "$dest" "${dest%/*}" || ! "$ctl" set-active-boot-slot "$slot"; then
+    rm -f "$dest"
+    return 1
+  fi
+)
 
 # $1 = APK
 # $2 = package name

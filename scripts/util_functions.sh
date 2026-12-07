@@ -378,7 +378,11 @@ find_boot_image() {
   if $VENDORBOOT; then
     BOOTIMAGE="/dev/block/by-name/vendor_boot$SLOT"
   elif $RECOVERYMODE; then
-    BOOTIMAGE=$(find_block "recovery$SLOT" "sos")
+    if [ "${1:-}" = --inactive ]; then
+      BOOTIMAGE=$(find_block "recovery$SLOT" "sos$SLOT")
+    else
+      BOOTIMAGE=$(find_block "recovery$SLOT" sos)
+    fi
   elif [ -e "/dev/block/by-name/init_boot$SLOT" ] && is_gt_gki_13; then
     # init_boot is only used with GKI 13+. It is possible that some devices with init_boot
     # partition still uses Android 12 GKI or previous kernels, so we need to explicitly detect that scenario.
@@ -393,59 +397,93 @@ find_boot_image() {
     # Fallback for all legacy and non-standard devices
     BOOTIMAGE=$(find_block ramdisk kern-a android_boot kernel bootimg boot lnx boot_a)
   fi
-  if [ -z $BOOTIMAGE ]; then
+  if [ "${1:-}" = --inactive ]; then
+    # An unslotted fstab entry can refer to the running slot.
+    case "$SLOT" in _a|_b) ;; *) BOOTIMAGE= ;; esac
+    [ -b "$BOOTIMAGE" ] || [ -c "$BOOTIMAGE" ] || BOOTIMAGE=
+  elif [ -z "$BOOTIMAGE" ]; then
     # Lets see what fstabs tells me
     BOOTIMAGE=$(grep -v '#' /etc/*fstab* | grep -E '/boot(img)?[^a-zA-Z]' | grep -oE '/dev/[a-zA-Z0-9_./-]*' | head -n 1)
   fi
 }
 
-flash_image() {
-  local CMD1
-  case "$1" in
-    *.gz) CMD1="gzip -d < '$1' 2>/dev/null";;
-    *)    CMD1="cat '$1'";;
+# Return 1 for an oversized image, 2 for a read-only device, 3 for other failures.
+flash_image() (
+  local image="$1" target="$2" size capacity readonly written
+  [ -f "$image" ] && [ -s "$image" ] && [ -e "$target" ] &&
+    [ ! "$image" -ef "$target" ] || return 3
+  set -o pipefail || return 3
+  exec 8<"$image" || return 3
+  case "$image" in
+    *.gz)
+      # Validate the complete gzip stream before opening the destination or erasing NAND.
+      # Pin both reads to the same file even if a backup is republished during restore.
+      { [ /proc/self/fd/7 -ef /proc/self/fd/8 ] &&
+        size=$(gzip -dc <&7 | wc -c); } 7<"$image" || return 3
+      set -- gzip -dc
+      ;;
+    *)
+      size=$(stat -Lc '%s' /proc/self/fd/8) || return 3
+      set -- cat
+      ;;
   esac
-  if [ -b "$2" ]; then
-    local img_sz=$(stat -c '%s' "$1")
-    local blk_sz=$(blockdev --getsize64 "$2")
-    [ "$img_sz" -gt "$blk_sz" ] && return 1
-    blockdev --setrw "$2"
-    local blk_ro=$(blockdev --getro "$2")
-    [ "$blk_ro" -eq 1 ] && return 2
-    eval "$CMD1" | cat - /dev/zero > "$2" 2>/dev/null
-  elif [ -c "$2" ]; then
-    flash_eraseall "$2" >&2
-    eval "$CMD1" | nandwrite -p "$2" - >&2
-  else
+  [ "$size" -gt 0 ] || return 3
+  if [ -b "$target" ]; then
+    capacity=$(blockdev --getsize64 "$target") && [ "$capacity" -gt 0 ] || return 3
+    [ "$size" -le "$capacity" ] || return 1
+    readonly=$(blockdev --getro "$target") || return 3
+    case "$readonly" in
+      0) ;;
+      1) blockdev --setrw "$target" && [ "$(blockdev --getro "$target")" = 0 ] || return 2 ;;
+      *) return 3 ;;
+    esac
+  elif [ -c "$target" ]; then
+    flash_eraseall "$target" >&2 && "$@" <&8 | nandwrite -p "$target" - >&2 || return 3
+    return 0
+  elif [ -f "$target" ]; then
     ui_print "- Not block or char device, storing image"
-    eval "$CMD1" > "$2" 2>/dev/null
+    capacity=$size
+  else
+    return 3
   fi
-  return 0
-}
+
+  # Write only the remaining bytes of the partition. An expected ENOSPC cannot
+  # be distinguished from an actual write error when padding with an unlimited stream.
+  { "$@" <&8 >&9 &&
+    dd if=/dev/zero bs=1048576 count="$((capacity - size))" iflag=count_bytes conv=fsync status=none >&9 &&
+    written=$(awk '$1 == "pos:" { print $2 }' /proc/self/fdinfo/9) &&
+    [ "$written" -eq "$capacity" ]; } 9>"$target" || return 3
+)
 
 # Common installation script for flash_script.sh and addon.d.sh
 install_magisk() {
+  migrate_stock_backups "$MAGISKBIN" || abort "! Cannot migrate existing stock images"
   cd $MAGISKBIN
 
   # Source the boot patcher
   SOURCEDMODE=true
   . ./boot_patch.sh "$BOOTIMAGE"
 
+  migrate_stock_backups "$MAGISKBIN" || abort "! Cannot save stock images"
   ui_print "- Flashing new boot image"
   flash_image new-boot.img "$BOOTIMAGE"
   case $? in
+    0) ;;
     1)
       abort "! Insufficient partition size"
       ;;
     2)
       abort "! $BOOTIMAGE is read only"
       ;;
+    *)
+      abort "! Could not write the boot image to $BOOTIMAGE"
+      ;;
   esac
 
   ./magiskboot cleanup
   rm -f new-boot.img
 
-  run_migrations
+  copy_preinit_files
 }
 
 sign_chromeos() {
@@ -537,41 +575,154 @@ check_data() {
   $DATA_DE && MAGISKBIN="/data/adb/magisk"
 }
 
-run_migrations() {
-  local SHA1
-  local TARGET
-  # Legacy app installation
-  local BACKUP=$MAGISKBIN/stock_boot*.gz
-  if [ -f $BACKUP ]; then
-    cp $BACKUP /data
-    rm -f $BACKUP
+stock_boot_digest() (
+  local digest
+  set -o pipefail
+  digest=$(gzip -dc < "$1" | sha1sum) || return 1
+  echo "${digest%% *}"
+)
+
+# Print the verified backup directory. Status 1 permits an old image's
+# internal-ramdisk fallback. Status 2 means a recorded backup is invalid.
+find_stock_backup() (
+  local dir digest result=1
+  [ -n "$1" ] || return 1
+  [ "${#1}" -eq 40 ] || return 2
+  case "$1" in *[!0-9a-f]*) return 2 ;; esac
+  for dir in "/data/magisk_backup_$1" "/cache/magisk_backup_$1"; do
+    [ -e "$dir" ] || [ -L "$dir" ] || continue
+    result=2
+    [ ! -L "$dir" ] && [ -f "$dir/boot.img.gz" ] && [ ! -L "$dir/boot.img.gz" ] || continue
+    digest=$(stock_boot_digest "$dir/boot.img.gz") && [ "$digest" = "$1" ] || continue
+    echo "$dir"
+    return 0
+  done
+  return "$result"
+)
+
+# $1 = backup directory, remaining arguments = stock images (boot last)
+publish_stock_backup() (
+  local target="$1" stage parent source name digest published= failed=false
+  local IFS=' '
+  shift
+  umask 077
+  [ ! -L "$target" ] || return 1
+  parent=${target%/*}
+  if [ -d "$target" ]; then
+    parent=$target
+  else
+    [ ! -e "$target" ] || return 1
   fi
-
-  # Legacy backup
-  for gz in /data/stock_boot*.gz; do
-    [ -f $gz ] || break
-    SHA1=$(basename $gz | sed -e 's/stock_boot_//' -e 's/.img.gz//')
-    [ -z $SHA1 ] && break
-    mkdir /data/magisk_backup_${SHA1} 2>/dev/null
-    mv $gz /data/magisk_backup_${SHA1}/boot.img.gz
-  done
-
-  # Stock backups
-  SHA1=
-  for name in boot dtb dtbo dtbs; do
-    BACKUP=$MAGISKBIN/stock_${name}.img
-    [ -f $BACKUP ] || continue
-    if [ $name = 'boot' ]; then
-      SHA1=$($MAGISKBIN/magiskboot sha1 $BACKUP)
-      mkdir /data/magisk_backup_${SHA1} 2>/dev/null
+  stage=$(mktemp -d "$parent/.magisk-backup.XXXXXXXX") || return 1
+  trap 'rm -rf "$stage"' EXIT
+  for source in "$@"; do
+    case "$source" in
+      *.gz)
+        name=${source##*/}
+        case "$name" in stock_boot*) name=boot.img.gz ;; esac
+        cp "$source" "$stage/$name" || return 1
+        ;;
+      *)
+        name=${source##*/stock_}.gz
+        [ -s "$source" ] && gzip -9c < "$source" > "$stage/$name" || return 1
+        ;;
+    esac
+    if [ "$name" = boot.img.gz ]; then
+      digest=$(stock_boot_digest "$stage/$name") &&
+        [ "$digest" = "${target##*/magisk_backup_}" ] || return 1
+    else
+      gzip -t < "$stage/$name" || return 1
     fi
-    [ -z $SHA1 ] && break
-    TARGET=/data/magisk_backup_${SHA1}/${name}.img
-    cp $BACKUP $TARGET
-    rm -f $BACKUP
-    gzip -9f $TARGET
+    [ ! -L "$target/$name" ] || return 1
+    if [ -e "$target/$name" ]; then
+      [ -f "$target/$name" ] && ln "$target/$name" "$stage/$name.previous" || return 1
+    fi
   done
+  fsync "$stage"/*.gz "$stage" || return 1
+  if [ -d "$target" ]; then
+    for source in "$stage"/*.gz; do
+      name=${source##*/}
+      if ! mv -Tf "$source" "$target/$name"; then
+        failed=true
+        break
+      fi
+      published="$name $published"
+    done
+    if $failed || ! fsync "$target"; then
+      for name in $published; do
+        if [ -f "$stage/$name.previous" ]; then
+          mv -Tf "$stage/$name.previous" "$target/$name" && continue
+        else
+          rm -f "$target/$name" && continue
+        fi
+        # Keep any remaining previous versions if storage also fails during rollback.
+        trap - EXIT
+        ui_print "! Previous stock backup retained in $stage"
+        return 1
+      done
+      fsync "$target"
+      return 1
+    fi
+  else
+    # A first backup only becomes visible when every image is complete.
+    mv -T "$stage" "$target" && fsync "$parent" || return 1
+  fi
+  for source in "$@"; do
+    rm -f "$source" || return 1
+  done
+)
 
+# $@ = directories that may contain stock images from a previous installation
+migrate_stock_backups() (
+  local dir source name digest root=/data
+  # Recovery may only have persistent storage on the cache partition.
+  if [ "${DATA:-true}" = false ]; then
+    is_mounted /cache || mount /cache || return 1
+    root=/cache
+  fi
+  umask 077
+  exec 8<"$root" && flock -x 8 || return 1
+  for dir in /cache/magisk_backup_* "$root" "$@"; do
+    case "$dir" in
+      /cache/magisk_backup_*)
+        [ "$root" = /data ] && [ -f "$dir/boot.img.gz" ] || continue
+        [ ! -L "$dir" ] || return 1
+        set --
+        for name in dtb dtbo dtbs boot; do
+          source="$dir/$name.img.gz"
+          [ ! -f "$source" ] || set -- "$@" "$source"
+        done
+        publish_stock_backup "/data/${dir##*/}" "$@" || return 1
+        rmdir "$dir" || return 1
+        continue
+        ;;
+    esac
+    for source in "$dir"/stock_boot*.gz; do
+      [ -f "$source" ] || continue
+      # Some older backups omitted the digest from the filename.
+      digest=$(stock_boot_digest "$source") || return 1
+      case "${source##*/}" in
+        stock_boot_"$digest".img.gz|stock_boot_.img.gz|stock_boot.img.gz) ;;
+        *) return 1 ;;
+      esac
+      publish_stock_backup "$root/magisk_backup_$digest" "$source" || return 1
+    done
+
+    set --
+    for name in dtb dtbo dtbs boot; do
+      source="$dir/stock_$name.img"
+      [ ! -f "$source" ] || set -- "$@" "$source"
+    done
+    [ "$#" -gt 0 ] || continue
+    [ -s "$dir/stock_boot.img" ] || return 1
+    digest=$(sha1sum < "$dir/stock_boot.img") || return 1
+    publish_stock_backup "$root/magisk_backup_${digest%% *}" "$@" || return 1
+  done
+  return 0
+)
+
+run_migrations() {
+  migrate_stock_backups "$MAGISKBIN" || return 1
   copy_preinit_files
 }
 

@@ -37,6 +37,7 @@ mv() {
   command mv "$@"
 }
 cp() { [ "${fail_copy:-0}" != 1 ] && command cp "$@"; }
+migrate_stock_backups() { :; }
 fail_copy=1
 if fix_env "$source"; then exit 1; fi
 test "$(cat "$MAGISKBIN/magisk")" = old && test -f "$source/magisk"
@@ -58,6 +59,74 @@ test ! -e "$source" && test ! -e "$MAGISKBIN.repair"
 '''
             result = subprocess.run(['sh', '-c', script, 'repair', str(root)], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_ota_slot_switch_and_boot_confirmation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            runtime = root / 'magisk'
+            runtime.mkdir()
+            bootctl = runtime / 'bootctl'
+            bootctl.write_text("""#!/bin/sh
+case "$1" in
+  hal-info) exit "${HAL_ERROR:-0}" ;;
+  get-current-slot) echo "$CURRENT_SLOT" ;;
+  set-active-boot-slot) echo "$2" > "$EVENTS/activated"; exit "${SET_ERROR:-0}" ;;
+  mark-boot-successful) echo "$CURRENT_SLOT" > "$EVENTS/marked" ;;
+  *) exit 1 ;;
+esac
+""")
+            bootctl.chmod(0o755)
+            source = (ROOT / 'scripts/app_functions.sh').read_text()
+            (root / 'app.sh').write_text(source.replace('/data/adb', str(root)))
+            script = r'''
+set -eu
+. "$1/app.sh"
+MAGISKBIN="$1/magisk"
+export EVENTS="$1" CURRENT_SLOT=0
+hook="$1/post-fs-data.d/post_ota.sh"
+mv() { [ "$1" != -fT ] || shift; command mv "$@"; }
+fsync() { :; }
+if post_ota _a || (export HAL_ERROR=1; post_ota _b) || (export CURRENT_SLOT=unknown; post_ota _a); then exit 1; fi
+test ! -e "$EVENTS/activated" && test ! -e "$hook"
+if (export SET_ERROR=1; post_ota _b); then exit 1; fi
+test ! -e "$hook"
+post_ota _b
+test "$(cat "$EVENTS/activated")" = 1
+sh "$hook"
+test ! -e "$EVENTS/marked" && test ! -e "$hook"
+post_ota _b
+CURRENT_SLOT=1 sh "$hook"
+test "$(cat "$EVENTS/marked")" = 1 && test ! -e "$hook"
+export CURRENT_SLOT=1
+post_ota _a
+test "$(cat "$EVENTS/activated")" = 0
+'''
+            result = subprocess.run(['sh', '-c', script, 'ota', str(root)], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_inactive_slot_lookup_refuses_unslotted_recovery(self):
+        script = r'''
+. "$1"
+find_block() {
+  for name in "$@"; do
+    if [ "$name" = sos ]; then echo /dev/null; return 0; fi
+  done
+  return 1
+}
+VENDORBOOT=false
+RECOVERYMODE=true
+SLOT=_b
+find_boot_image
+test "$BOOTIMAGE" = /dev/null || exit 1
+find_boot_image --inactive
+test -z "$BOOTIMAGE" || exit 1
+find_block() { test "$1" = recovery_b && echo /dev/null; }
+find_boot_image --inactive
+test "$BOOTIMAGE" = /dev/null
+'''
+        result = subprocess.run(['sh', '-c', script, 'slot', str(ROOT / 'scripts/util_functions.sh')],
+                                capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
 
     def test_installer_only_sets_supported_app_op_after_success(self):
         script = r'''

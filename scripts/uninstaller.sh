@@ -109,18 +109,17 @@ case $((STATUS & 3)) in
       SHA1=$(grep_prop SHA1 config.orig)
       rm config.orig
     fi
-    BACKUPDIR=/data/magisk_backup_$SHA1
-    if [ -d $BACKUPDIR ]; then
+    if BACKUPDIR=$(find_stock_backup "$SHA1"); then
       ui_print "- Restoring stock boot image"
-      flash_image $BACKUPDIR/boot.img.gz $BOOTIMAGE
+      flash_image "$BACKUPDIR/boot.img.gz" "$BOOTIMAGE" || abort "! Could not restore the stock boot image"
       for name in dtb dtbo dtbs; do
         [ -f $BACKUPDIR/${name}.img.gz ] || continue
-        IMAGE=$(find_block $name$SLOT)
-        [ -z $IMAGE ] && continue
+        IMAGE=$(find_block "$name$SLOT")
+        [ -n "$IMAGE" ] || abort "! Cannot find the stock $name restore target"
         ui_print "- Restoring stock $name image"
-        flash_image $BACKUPDIR/${name}.img.gz $IMAGE
+        flash_image "$BACKUPDIR/${name}.img.gz" "$IMAGE" || abort "! Could not restore the stock $name image"
       done
-    else
+    elif [ "$?" = 1 ]; then
       ui_print "! Boot image backup unavailable"
       ui_print "- Restoring ramdisk with internal backup"
       ./magiskboot cpio ramdisk.cpio restore
@@ -132,7 +131,9 @@ case $((STATUS & 3)) in
       # Sign chromeos boot
       $CHROMEOS && sign_chromeos
       ui_print "- Flashing restored boot image"
-      flash_image new-boot.img $BOOTIMAGE || abort "! Insufficient partition size"
+      flash_image new-boot.img "$BOOTIMAGE" || abort "! Could not write the restored boot image"
+    else
+      abort "! Stock boot image backup failed verification"
     fi
     ;;
   2 )  # Unsupported
@@ -149,6 +150,7 @@ fi
 ui_print "- Removing Magisk files"
 rm -rf \
 /cache/*magisk* /cache/unblock /data/*magisk* /data/cache/*magisk* /data/property/*magisk* \
+/cache/.magisk-backup.lock /data/.magisk-backup.lock \
 /data/Magisk.apk /data/busybox /data/custom_ramdisk_patch.sh /data/adb/*magisk* \
 /data/adb/post-fs-data.d /data/adb/service.d /data/adb/modules* \
 /data/unencrypted/magisk /metadata/magisk /metadata/watchdog/magisk /persist/magisk /mnt/vendor/persist/magisk
