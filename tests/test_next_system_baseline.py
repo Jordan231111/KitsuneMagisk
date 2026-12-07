@@ -355,6 +355,21 @@ int main() {
                 copy_apk.assert_called_once_with(target, Path("out/test.apk"))
                 self.assertEqual(release, fake_args.release)
 
+    def test_partial_native_build_cleans_only_selected_elfs(self):
+        with (
+            mock.patch.object(build, "args", SimpleNamespace(verbose=0), create=True),
+            mock.patch.object(build, "build_abis", {"arm64-v8a": "aarch64-linux-android"}, create=True),
+            mock.patch.object(build, "run_ndk_build"),
+            mock.patch.object(build, "collect_ndk_build"),
+            mock.patch.object(build, "ensure_cargo"),
+            mock.patch.object(build, "execv") as execute,
+        ):
+            build.build_cpp_src({"magiskpolicy"})
+
+        execute.assert_called_once()
+        command = execute.call_args.args[0]
+        self.assertEqual(command[command.index("--") + 1:], [Path("native/out/arm64-v8a/magiskpolicy")])
+
     def test_test_native_cache_cleanup_is_absent_safe_and_link_safe(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(
             build,

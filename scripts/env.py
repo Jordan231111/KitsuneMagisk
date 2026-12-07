@@ -90,7 +90,7 @@ def ensure_toolchain():
         "aarch64-linux-android": "aarch64-linux-android23",
         "i686-linux-android": "i686-linux-android23",
         "x86_64-linux-android": "x86_64-linux-android23",
-        "riscv64-linux-android": "riscv64-linux-android35",
+        "riscv64-linux-android": "riscv64-linux-android36",
     }.items():
         normalized = triple.replace("-", "_")
         suffix = ".cmd" if is_windows else ""

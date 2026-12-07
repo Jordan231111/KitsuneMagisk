@@ -247,7 +247,7 @@ def strip_cargo_cxx_runtime(archive: Path):
 ###############
 
 
-def clean_elf():
+def clean_elf(targets: set[str]):
     ensure_cargo()
     cargo_toml = Path("tools", "elf-cleaner", "Cargo.toml")
     cmds = ["cargo", "run", "--locked", "--release", "--manifest-path", cargo_toml]
@@ -256,8 +256,9 @@ def clean_elf():
     elif args.verbose > 1:
         cmds.append("--verbose")
     cmds.append("--")
-    cmds.extend(glob.glob("native/out/*/magisk"))
-    cmds.extend(glob.glob("native/out/*/magiskpolicy"))
+    for abi in build_abis:
+        for target in sorted(targets):
+            cmds.append(Path("native", "out", abi, target))
     execv(cmds)
 
 
@@ -288,15 +289,12 @@ def run_ndk_build(cmds: list[str]):
 
 def build_cpp_src(targets: set[str]):
     cmds = []
-    clean = False
 
     if "magisk" in targets:
         cmds.append("B_MAGISK=1")
-        clean = True
 
     if "magiskpolicy" in targets:
         cmds.append("B_POLICY=1")
-        clean = True
 
     if "magiskinit" in targets:
         cmds.append("B_PRELOAD=1")
@@ -321,8 +319,8 @@ def build_cpp_src(targets: set[str]):
         run_ndk_build(cmds)
         collect_ndk_build()
 
-    if clean:
-        clean_elf()
+    if clean_targets := targets & {"magisk", "magiskpolicy"}:
+        clean_elf(clean_targets)
 
 
 def build_rust_src(targets: set[str]):

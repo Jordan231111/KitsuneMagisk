@@ -18,7 +18,7 @@ use rsa::pkcs8::SubjectPublicKeyInfoRef;
 use rsa::pkcs8::spki::DynSignatureAlgorithmIdentifier;
 use rsa::signature::SignatureEncoding;
 use rsa::signature::hazmat::{PrehashSigner, PrehashVerifier};
-use rsa::{RsaPrivateKey, RsaPublicKey};
+use rsa::{PrivateKey as RsaPrivateKey, PublicKey as RsaPublicKey};
 use sha1::Sha1;
 use sha2::{Sha256, Sha384, Sha512};
 use x509_cert::Certificate;
