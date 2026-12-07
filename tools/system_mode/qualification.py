@@ -279,6 +279,54 @@ def stable_target_digest(report: Mapping[str, Any]) -> str:
     return _sha256(_canonical_bytes(stable_target_contract(report)))
 
 
+def _changed_contract_fields(baseline: Mapping[str, Any], observed: Mapping[str, Any]) -> list[str]:
+    """Compare stable fields using only field names from the checked-in doctor schema."""
+    before = stable_target_contract(baseline)
+    after = stable_target_contract(observed)
+    schema = json.loads(_SCHEMA.with_name("doctor-v1.schema.json").read_bytes())
+    changed = []
+    for section, old in before.items():
+        new = after[section]
+        if old == new:
+            continue
+        if section in ("mounts", "init_candidates"):
+            # Compare the same row positions used by the digest, without exporting
+            # target paths or device-specific keys. A length change names the list.
+            properties = (schema["properties"]["mounts"]["items"] if section == "mounts"
+                          else schema["$defs"]["pathRecord"])["properties"]
+            pairs = zip(old, new) if len(old) == len(new) else ()
+        else:
+            properties = schema["properties"][section]["properties"]
+            pairs = [(old, new)]
+        missing = object()
+        fields = {field for prior, current in pairs for field in properties
+                  if prior.get(field, missing) != current.get(field, missing)}
+        changed.extend([f"{section}.{field}" for field in sorted(fields)] or [section])
+    return changed
+
+
+def _report_contract_drift(stage: str, commit: str, artifact: str | None,
+                           baseline: Mapping[str, Any] | None, observed: Mapping[str, Any]) -> None:
+    # Publish at the point of refusal so a later recovery error cannot obscure it.
+    # A sealed record contains only the baseline digest, so live verification has
+    # no before-values from which to determine which fields changed.
+    fields = None
+    if baseline is not None:
+        try:
+            fields = _changed_contract_fields(baseline, observed) or None
+        except (OSError, ValueError, KeyError, AttributeError, TypeError):
+            # Keep the original refusal and its recovery path even if the report
+            # or the optional field-name schema cannot be read for diagnostics.
+            pass
+    print(json.dumps({
+        "event": "qualification_contract_drift", "stage": stage,
+        "source_commit": commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None,
+        "artifact_sha256": artifact if artifact and re.fullmatch(r"[0-9a-f]{64}", artifact) else None,
+        "changed_fields": fields[:8] if fields is not None else None,
+        "fields_truncated": fields is not None and len(fields) > 8,
+    }), file=sys.stderr)
+
+
 def instance_identity(path: Path, kind: str = "file") -> dict[str, Any]:
     """Bind qualification to one stable host-owned instance metadata file."""
 
@@ -1526,6 +1574,8 @@ def verify_report_qualification_evidence(
     if report["init"]["selected_directory"] != record["init"]["directory"]:
         raise ValueError("qualification init directory differs from the live report")
     if stable_target_digest(report) != record["target"]["baseline_contract_sha256"]:
+        _report_contract_drift("live verification", record["source"]["repository_commit"],
+                               record["init"].get("artifact_sha256"), None, report)
         raise ValueError("qualified target changed after its restore exercise")
     return dict(record)
 
@@ -1682,6 +1732,10 @@ def qualify_target(
     elif not baseline["existing_install"].get("system_mode"):
         raise ValueError("clean-install qualification requires --artifact with the exact candidate APK")
     baseline_digest = stable_target_digest(baseline)
+
+    def report_drift(stage: str, observed: Mapping[str, Any]) -> None:
+        _report_contract_drift(stage, baseline["source"]["repository_commit"], artifact_digest, baseline, observed)
+
     selected_init = baseline["init"].get("selected_directory")
     if selected_init not in {"/system/etc/init", "/system/etc/init/hw"}:
         raise ValueError("target has no supported writable init directory")
@@ -1874,6 +1928,7 @@ def qualify_target(
             raise ProbeError("backup lifecycle changed the pre-backup /data recovery anchor")
         after_backup = candidate_report()
         if stable_target_digest(after_backup) != baseline_digest:
+            report_drift("challenge backup creation", after_backup)
             raise ProbeError("backup lifecycle changed the qualified target contract")
 
         anchor_mutated = _replace_probe(
@@ -1954,6 +2009,7 @@ def qualify_target(
                              + ", ".join(changed[:8]))
         clean_report = candidate_report()
         if stable_target_digest(clean_report) != baseline_digest:
+            report_drift("challenge cleanup", clean_report)
             raise ProbeError("challenge cleanup did not return the baseline target contract")
         challenge_verified = True
         live_dirty = False
@@ -1970,6 +2026,7 @@ def qualify_target(
             raise ProbeError("clean backup lifecycle changed boot-critical state")
         after_clean_backup = candidate_report()
         if stable_target_digest(after_clean_backup) != baseline_digest:
+            report_drift("clean backup creation", after_clean_backup)
             raise ProbeError("clean backup lifecycle changed the baseline target contract")
         final_verified = True
         live_dirty = False
@@ -1999,6 +2056,7 @@ def qualify_target(
         restored_report = candidate_report()
         restored_digest = stable_target_digest(restored_report)
         if restored_digest != baseline_digest:
+            report_drift("clean external restore", restored_report)
             raise ValueError("clean external restore did not return the baseline target contract")
         restored_inventory = _boot_critical_inventory(client, selected_init)
         if _inventory_digest(restored_inventory) != baseline_inventory_sha256:
@@ -2027,6 +2085,7 @@ def qualify_target(
                     raise ProbeError(f"failure recovery {label} inventory mismatch")
                 recovery_report = candidate_report()
                 if stable_target_digest(recovery_report) != baseline_digest:
+                    report_drift(f"failure recovery {label}", recovery_report)
                     raise ProbeError(f"failure recovery {label} contract mismatch")
 
             def recover_candidate(recovery: tuple[str, Path, str]) -> None:
