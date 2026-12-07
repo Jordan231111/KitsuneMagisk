@@ -119,6 +119,13 @@ class MetadataSchemaTest(unittest.TestCase):
 
 
 class PublishedAssetsTest(unittest.TestCase):
+    def test_stable_rejects_a_prerelease(self):
+        release = {"immutable": True, "draft": False, "prerelease": True}
+        with mock.patch.object(update, "fetch", return_value=json.dumps(release).encode()):
+            with self.assertRaisesRegex(ValueError, "regular public"):
+                update.published_release({"channel": "stable", "tag": "kitsune-v0.1.0"},
+                                         {"repository": "example/project"})
+
     def setUp(self):
         self.trust, self.metadata = fixture()
         self.release = {"prerelease": True, "assets": [{"name": "manager.apk"}, {"name": "stub.apk"}]}

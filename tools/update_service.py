@@ -334,6 +334,8 @@ def published_release(metadata: dict, trust: dict) -> dict:
     release = strict_json(fetch(f'{api}/releases/tags/{metadata["tag"]}', MAX_METADATA))
     if release.get("immutable") is not True or release.get("draft") is not False:
         raise ValueError("Feed must point to a published immutable GitHub release")
+    if metadata["channel"] == "stable" and release.get("prerelease") is not False:
+        raise ValueError("Stable requires a regular public GitHub release")
     ref = strict_json(fetch(f'{api}/git/ref/tags/{metadata["tag"]}', MAX_METADATA))["object"]
     for _ in range(4):
         if ref.get("type") != "tag":
