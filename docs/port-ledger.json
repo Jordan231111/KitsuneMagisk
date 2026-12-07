@@ -740,10 +740,10 @@
     {
       "id": "original-stable",
       "kind": "archive",
-      "label": "Recovered stable 26.4-kitsune-2 APK and companion source archive",
+      "label": "Stable 26.4-kitsune-2 manager/stub endpoint captures and mirrored companion source archive",
       "path": "docs/port-history/original-stable.json",
-      "sha256": "268136c8a614e2433362689ae29d722b5f9a3bbc3e47ae01af5221a5564ff15b",
-      "size": 3380,
+      "sha256": "cd197905e10c751b6aab7a22df453d37a97c3fc5bbe72ef13d93249323aac8bf",
+      "size": 5381,
       "origin": "https://github.com/find-xposed-magisk/Magisk/releases/tag/delta_v26.4-kitsune-2"
     },
     {
@@ -784,8 +784,8 @@
       "kind": "archive",
       "label": "Original Lite shell-component source bindings and observed channel names",
       "path": "docs/port-history/lite-source-bindings.json",
-      "sha256": "50353330280a04c19a7cfbfd975c70497f5df2e7a2121c72b878492b3fd06094",
-      "size": 1997,
+      "sha256": "8096df321682b131f79f80dbccf7c92430e81f89fb4188a198d902c6ac3b5b1e",
+      "size": 2504,
       "origin": "https://github.com/Bemly/kokoro-no-kitsune/tree/60e879a05b08b6d2bcf63f62227b8321d77042fb"
     },
     {
@@ -838,9 +838,9 @@
       "kind": "archive",
       "label": "Complete immutable metadata-to-asset reference inventory",
       "path": "docs/port-history/asset-references.json",
-      "origin": "GitHub immutable tree API and exact archived bytes; failed original endpoints recorded separately",
-      "size": 120964,
-      "sha256": "adf1e2ac43276c4bb6a326088c5b354adbbfb95a7f6d445ef4f2a28e20c98eb2"
+      "origin": "GitHub trees, dated endpoint captures and exact archived bytes",
+      "size": 115120,
+      "sha256": "c4571b285b30d999413a97f63f72c8b00c0d7b00d86ed921a1f2bba1543705a8"
     },
     {
       "id": "retirement-review",
@@ -13873,23 +13873,8 @@
         "original-stable",
         "lite-source-bindings"
       ],
-      "finding": "Fork-network IDs, immutable metadata, full byte digests and signer checks establish the retained observations. They do not authenticate the original publisher or bind every compiled member to a source tree. A historical Lite rebuild did not reproduce native text sections.",
+      "finding": "The original stable download repository and dated captures bind the stable manager and stub bytes. The remaining Full/Lite publisher and compiled-source relationships are unverified. The mirrored stable companion source matches two packaged scripts, and a historical Lite rebuild did not reproduce native text sections.",
       "disposition": "Archive as evidence only. Build future managers/stubs from owned pinned source and signing keys; do not redistribute these bytes as a verified product. PR10 supplies owned signed distribution; historical signer/state transition qualification remains PR13/PR16."
-    },
-    {
-      "id": "stable-mutable-stub",
-      "features": [
-        "APP-005",
-        "APP-006",
-        "DIST-003"
-      ],
-      "owner_pr": 10,
-      "evidence": [
-        "original-stable",
-        "metadata-index"
-      ],
-      "finding": "The original stable manager/stub download URLs return 404. The recovered stable APK and its independently signature-verified embedded stub have exact digests. The lost standalone stub URL is not byte-bound to that embedded member.",
-      "disposition": "Retire the dead endpoint. Use the owned PR10 clean-stub download contract with verified full-manager bytes and an explicit migration path; never label the embedded member as a recovered endpoint download."
     },
     {
       "id": "moved-k4-compiled-source",

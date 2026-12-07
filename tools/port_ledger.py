@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -265,6 +266,37 @@ def history(root: Path, ledger: dict[str, Any]) -> list[dict[str, Any]]:
     return result
 
 
+def endpoint_snapshot_matches(stable: dict, ref: dict) -> bool:
+    """Bind a dated raw-URL capture to the separate download repository and APK."""
+    repo = stable.get("download_repository", {})
+    url = ref["advertised_url"]
+    prefix = f"https://github.com/{repo.get('parent')}/raw/{repo.get('branch')}/"
+    if (ref.get("evidence") != "original-stable" or not url.startswith(prefix)
+            or not SHA1.fullmatch(repo.get("commit", ""))):
+        return False
+    endpoints = [entry for entry in stable.get("dead_endpoints", []) if entry["url"] == url]
+    if len(endpoints) != 1:
+        return False
+    capture = endpoints[0].get("capture", {})
+    stamp = capture.get("timestamp", "")
+    try:
+        captured = datetime.strptime(stamp, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+        committed = datetime.fromisoformat(repo["commit_time"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError):
+        return False
+    path = url.removeprefix(prefix)
+    original = f"https://raw.githubusercontent.com/{repo['parent']}/{repo['branch']}/{path}"
+    if (len(stamp) != 14 or committed.tzinfo is None or captured < committed
+            or capture.get("url") != f"https://web.archive.org/web/{stamp}id_/{original}"
+            or not SHA1.fullmatch(ref.get("git_blob", "")) or capture.get("git_blob") != ref["git_blob"]):
+        return False
+    artifacts = ([stable.get("embedded_stub", {})] if ref["role"] == "stub" else
+                 [a for a in stable["artifacts"] if a["name"] == path.rsplit("/", 1)[-1]])
+    return (len(artifacts) == 1 and SHA256.fullmatch(capture.get("sha256", "")) is not None
+            and type(capture.get("size")) is int and capture["size"] > 0
+            and all(capture[key] == artifacts[0].get(key) for key in ("sha256", "size")))
+
+
 def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[str, Any]]:
     """Check referenced bytes and failed retrievals, not just an archive's wrapper hash."""
     observations = {o["id"]: o for o in ledger["observations"]}
@@ -350,6 +382,10 @@ def audit_assets(root: Path, ledger: dict[str, Any], roadmap: str) -> list[dict[
             if ref is None or ref.get("advertised_url") != url:
                 gaps.append({"kind": "unaccounted-asset-reference", "commit": commit,
                              "path": name, "role": role})
+                continue
+            if ref["status"] == "archived-endpoint-snapshot":
+                if not endpoint_snapshot_matches(stable, ref):
+                    gaps.append({"kind": "unbound-endpoint-snapshot", "url": url})
                 continue
             if ref["status"] == "lost-mutable-endpoint":
                 witness = [r for r in stable.get("dead_endpoints", []) if r["url"] == url]
@@ -475,6 +511,10 @@ def render_markdown(ledger: dict[str, Any], report: dict[str, Any]) -> str:
         "git fetch --no-tags docs/port-history/original-lite.bundle refs/audit/pr8/original-lite:refs/audit/pr8/original-lite",
         "```", "",
         "## Archive dispositions", "",
+        "The `stable-mutable-stub` disposition is resolved. Two forks of the January 2024 download commit",
+        "and March 2025 endpoint captures identify the same manager and standalone stub. The stub",
+        "matches the signed manager's embedded copy. The [capture record](port-history/original-stable.json)",
+        "gives the observed dates and digests. The maintained updater uses the project's signed feeds.", "",
     ]
     lines.extend(f"- {gap}" for gap in ledger.get("provenance_gaps", []))
     for limit in ledger.get("archive_limits", []):

@@ -304,6 +304,30 @@ class AssetInventoryTest(unittest.TestCase):
         }]})
         self.assertEqual(set(), self.gaps())
 
+    def test_stable_stub_endpoint_requires_dated_matching_bytes(self) -> None:
+        record = read_json(Path(__file__).resolve().parents[1] / "docs/port-history/original-stable.json")
+        endpoint = next(e for e in record["dead_endpoints"] if e["url"].endswith("/stub-release.apk"))
+        metadata = json.loads((self.root / self.metadata_path).read_text())
+        metadata["stub"]["link"] = endpoint["url"]
+        self.write("metadata", metadata, self.metadata_path)
+        obs = self.ledger["observations"][-1]
+        self.index[0].update(size=obs["size"], sha256=obs["sha256"])
+        self.write("metadata-index", self.index)
+        self.refs[1].update(status="archived-endpoint-snapshot", evidence="original-stable",
+                            advertised_url=endpoint["url"], git_blob=endpoint["capture"]["git_blob"])
+        self.write("asset-references", self.references)
+        self.write("original-stable", record)
+        self.assertEqual(set(), self.gaps())
+
+        capture = endpoint["capture"]
+        for key, value in (("timestamp", "20240330005536"), ("timestamp", "20250230005536"),
+                           ("url", capture["url"].replace("stub-release", "stub-debug")),
+                           ("sha256", "0" * 64), ("size", capture["size"] + 1), ("git_blob", "0" * 40)):
+            with self.subTest(key=key, value=value):
+                endpoint["capture"] = dict(capture, **{key: value})
+                self.write("original-stable", record)
+                self.assertEqual({"unbound-endpoint-snapshot"}, self.gaps())
+
     def test_metadata_absence_must_agree_with_the_immutable_tree(self) -> None:
         self.index.append({"commit": self.commit, "path": "app.apk", "status": "absent-at-commit",
                            "http_status": 404})

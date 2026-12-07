@@ -2,7 +2,7 @@
   "schema": 1,
   "release_metadata": "https://api.github.com/repos/find-xposed-magisk/Magisk/releases/136518586",
   "mirror": true,
-  "original_publisher_binding": "unverified",
+  "original_publisher_binding": "The stable manager and standalone stub are bound to the original download repository and the dated endpoint captures below. Publisher identity and the source-to-binary relationship for the companion source ZIP remain unverified.",
   "artifacts": [
     {
       "name": "26.4-kitsune-2.apk",
@@ -59,13 +59,50 @@
       "url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
       "http_status": 404,
       "observed_at": "2026-10-08",
-      "recovery": "Digested mirror APK above; original mutable endpoint bytes are not independently authenticated."
+      "recovery": "Archived raw endpoint and Git blob match the mirrored stable APK.",
+      "capture": {
+        "timestamp": "20250330005536",
+        "url": "https://web.archive.org/web/20250330005536id_/https://raw.githubusercontent.com/HuskyDG/download/main/magisk/26.4-kitsune-2.apk",
+        "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80",
+        "sha256": "00977cf637bafa9e3c01020e10869451614eec5099b337dd2f3a55e0452b0412",
+        "size": 12776249
+      }
     },
     {
       "url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
       "http_status": 404,
       "observed_at": "2026-10-08",
-      "recovery": "The stable manager embeds a verified stub, recorded separately. It is not asserted to be identical to the lost mutable download."
+      "recovery": "Archived raw endpoint and Git blob match the signed stable manager\u2019s embedded stub.",
+      "capture": {
+        "timestamp": "20250330005536",
+        "url": "https://web.archive.org/web/20250330005536id_/https://raw.githubusercontent.com/HuskyDG/download/main/magisk/stub-release.apk",
+        "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06",
+        "sha256": "c34b2b23fc85f3f4baf79f342ec4dae705e4f1deabdcda1bd617562407b85b58",
+        "size": 29063
+      }
     }
-  ]
+  ],
+  "download_repository": {
+    "parent": "HuskyDG/download",
+    "parent_id": 725529521,
+    "branch": "main",
+    "commit": "ae47bf4b8a79c39ba15e2f99e8adbb7fc21eb367",
+    "commit_time": "2024-01-04T04:37:57Z",
+    "tree": "6486d12f72b4fccc30bf52730875ad2303a94766",
+    "magisk_tree": "85be279f22f6dbaca8b5e935c6e3447ffa819bf2",
+    "forks": [
+      {
+        "repository": "wcwtfhvk/Kitsune-Mask-download",
+        "repository_id": 741753683,
+        "created_at": "2024-01-11T03:20:18Z"
+      },
+      {
+        "repository": "emtee40/KitsuneMagisk-download",
+        "repository_id": 862255509,
+        "created_at": "2024-09-24T09:46:57Z"
+      }
+    ],
+    "tree_url": "https://api.github.com/repos/wcwtfhvk/Kitsune-Mask-download/git/trees/ae47bf4b8a79c39ba15e2f99e8adbb7fc21eb367?recursive=1",
+    "scope": "Both direct forks report the same parent repository ID and preserve the same GitHub-verified commit. Downloads from both pinned revisions and the March 2025 captures match the digests below. Each snapshot describes the bytes observed at that revision or date."
+  }
 }

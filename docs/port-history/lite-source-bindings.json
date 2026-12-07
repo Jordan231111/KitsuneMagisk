@@ -46,5 +46,13 @@
       ]
     }
   ],
-  "limits": "These matches bind the stated shell components. They do not prove that every compiled native/app member came from this source tip. The later Lite manager contains a real artifact-only change."
+  "limits": "These matches bind the stated shell components. They do not prove that every compiled native/app member came from this source tip. The later Lite manager contains a real artifact-only change.",
+  "original_origin_snapshot": {
+    "origin": "https://github.com/KitsuneMagisk/Magisk",
+    "visit_date": "2025-02-18T06:34:20.841000Z",
+    "snapshot_url": "https://archive.softwareheritage.org/api/1/snapshot/255045203a51a4ca61021c62362df6e7b68c4559/",
+    "branch": "refs/heads/lite",
+    "revision": "60e879a05b08b6d2bcf63f62227b8321d77042fb",
+    "scope": "Software Heritage recorded the same Lite tip as the surviving source fork. This snapshot supplies no source for the later APK-only change."
+  }
 }
