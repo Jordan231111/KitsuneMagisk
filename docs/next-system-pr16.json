@@ -91,6 +91,7 @@
     "app/apk/build.gradle.kts",
     "app/apk/src/main/java/com/topjohnwu/magisk/terminal/TerminalProcess.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/FlashIntentTest.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/test/HomeUpdateTest.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/ManagerContractTest.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/SettingsRow.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/TerminalTest.kt",

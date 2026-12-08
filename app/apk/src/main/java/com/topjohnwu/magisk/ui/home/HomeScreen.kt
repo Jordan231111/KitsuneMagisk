@@ -52,6 +52,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -595,7 +596,11 @@ private fun AppCard(
                         }
                     }
 
-                    if (actionLabel != null) {
+                    if (state == HomeViewModel.State.INVALID) {
+                        TextButton(onClick = onManagerPressed) {
+                            Text(stringResource(CoreR.string.manager_refresh))
+                        }
+                    } else if (actionLabel != null) {
                         Spacer(Modifier.width(4.dp))
                         InstallButton(
                             label = actionLabel,
@@ -607,7 +612,14 @@ private fun AppCard(
 
             Spacer(Modifier.height(16.dp))
 
-            if (state != HomeViewModel.State.LOADING) {
+            if (state == HomeViewModel.State.INVALID) {
+                Text(
+                    text = stringResource(CoreR.string.update_unavailable),
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (state != HomeViewModel.State.LOADING) {
                 AppDetailRow(label = stringResource(CoreR.string.home_latest_version), value = remoteVersion)
             }
             AppDetailRow(label = stringResource(CoreR.string.home_installed_version), value = version)

@@ -128,7 +128,7 @@ class HomeViewModel(
     fun onManagerPressed() {
         when (_uiState.value.appState) {
             State.LOADING -> showSnackbar(CoreR.string.loading)
-            State.INVALID -> showSnackbar(CoreR.string.update_unavailable)
+            State.INVALID -> startLoading()
             else -> _uiState.update { it.copy(showManagerInstall = true) }
         }
     }
