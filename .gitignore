@@ -30,4 +30,9 @@ native/out
 .idea
 .cursor
 
-/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/magisk-app/
+!/.agents/skills/magisk-git/
+!/.agents/skills/magisk-native/
