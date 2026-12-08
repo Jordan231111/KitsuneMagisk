@@ -1,9 +1,11 @@
+import hashlib
 import json
 import os
 from pathlib import Path
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from types import SimpleNamespace
@@ -784,9 +786,75 @@ fi
         self.assertIn('adb -s "$serial" get-state', cuttlefish)
         self.assertNotIn("ANDROID_SERIAL= adb wait-for-device", cuttlefish)
 
+    def test_cuttlefish_rejects_changed_host_package_before_install(self):
+        source = Path("scripts/cuttlefish.sh").read_text().split('if [[ -z "${CF_HOME:-}" ]]; then')[0]
+        with tempfile.TemporaryDirectory() as directory:
+            runner = source + r'''
+cd "$TEST_DIR"
+curl() { printf 'wrong package' > "${!#}"; }
+sudo() { touch invoked-sudo; return 1; }
+setup_env
+'''
+            result = subprocess.run(["bash", "-c", runner], env=dict(os.environ, TEST_DIR=directory),
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((Path(directory) / "invoked-sudo").exists())
+
+    def test_cuttlefish_qualified_download_verifies_both_archives_before_replacing_home(self):
+        source = Path("scripts/cuttlefish.sh").read_text().split('if [[ -z "${CF_HOME:-}" ]]; then')[0]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            host = root / "fixture.tar.gz"
+            image = root / "fixture.zip"
+            (root / "host-tool").write_bytes(b"test host tool")
+            with tarfile.open(host, "w:gz") as archive:
+                archive.add(root / "host-tool", arcname="host-tool")
+            with zipfile.ZipFile(image, "w") as archive:
+                archive.writestr("init_boot.img", b"test stock image")
+            env = dict(os.environ, TEST_DIR=directory, CF_HOME=str(root / "cf home"),
+                       AVD_QUALIFICATION_DIR=str(root / "evidence"),
+                       HOST_SHA=hashlib.sha256(host.read_bytes()).hexdigest(),
+                       IMAGE_SHA=hashlib.sha256(image.read_bytes()).hexdigest())
+            runner = source + r'''
+cd "$TEST_DIR"
+cvd_host_sha=$HOST_SHA
+cvd_image_sha=$IMAGE_SHA
+curl() {
+    case "$4" in
+        https://ci.android.com/builds/submitted/16644040/aosp_cf_x86_64_only_phone-userdebug/latest/raw/cvd-host_package.tar.gz)
+            cp fixture.tar.gz "$6" ;;
+        https://ci.android.com/builds/submitted/16644040/aosp_cf_x86_64_only_phone-userdebug/latest/raw/aosp_cf_x86_64_only_phone-img-16644040.zip)
+            cp fixture.zip "$6" ;;
+        *) return 2 ;;
+    esac
+}
+download_cf
+'''
+            result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((root / "cf home/host-tool").is_file())
+            self.assertEqual((root / "cf home/init_boot.img").read_bytes(), b"test stock image")
+            evidence = (root / "evidence/cuttlefish-archives.txt").read_text()
+            self.assertIn("build_id=16644040", evidence)
+            self.assertIn(env["HOST_SHA"], evidence)
+            self.assertIn(env["IMAGE_SHA"], evidence)
+            marker = root / "cf home/keep"
+            marker.touch()
+            result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("must be a new or empty directory", result.stderr)
+            self.assertTrue(marker.exists())
+            for artifact in (host, image):
+                original = artifact.read_bytes()
+                artifact.write_bytes(original + b"changed")
+                result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(marker.exists())
+                artifact.write_bytes(original)
+
     def test_cuttlefish_named_group_lifecycle(self):
         source = Path("scripts/cuttlefish.sh").read_text()
-        functions, dispatch = source.split('if [ -z $CF_HOME ]; then', 1)
+        functions, dispatch = source.split('if [[ -z "${CF_HOME:-}" ]]; then', 1)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             builder = root / "build.py"
@@ -806,7 +874,7 @@ adb() { :; }
 run_setup() { :; }
 am_instrument() { :; }
 run_tests() { return "$FAIL_TESTS"; }
-''' + 'if [ -z $CF_HOME ]; then' + dispatch
+''' + 'if [[ -z "${CF_HOME:-}" ]]; then' + dispatch
             for fail in (False, True):
                 with self.subTest(fail=fail):
                     log = root / "commands"
@@ -825,6 +893,8 @@ run_tests() { return "$FAIL_TESTS"; }
                         "create", *cycle, *cycle, "rm"
                     ]
                     self.assertEqual(expected, [call[1] for call in calls])
+                    self.assertIn(f"--host_path={env['CF_HOME']}", calls[0])
+                    self.assertIn(f"--product_path={env['CF_HOME']}", calls[0])
                     boots = [call[2:] for call in calls if call[1] in ("create", "start")]
                     for index, args in enumerate(boots):
                         self.assertIn("--daemon=true", args)

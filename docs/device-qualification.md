@@ -28,6 +28,17 @@ those results belong in the [module matrix](module-compatibility.md).
 
 ## Reproducing the checks
 
+Cuttlefish CI uses the Android 17 `aosp_cf_x86_64_only_phone-userdebug` image and host
+archive from build `16644040`, with Debian `cuttlefish-base` 1.2.0. Set `CF_HOME` to
+a new or empty directory when running `scripts/cuttlefish.sh download`. The harness verifies
+all three SHA-256 digests and retains their source URLs with the qualification records.
+A stock control confirmed three distinct boots with the same fingerprint. The live group
+configuration selected the original `init_boot.img` for the first boot and a separately
+named, byte-identical copy for the clean restart and resume. The 17087704/1.57.15 pair
+booted stock but rejected the per-image override used by Direct Install.
+[Stock control](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47949465602/job/147083442563) ·
+[Override failure](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47949465602/job/147083442215)
+
 Use `scripts/env.py` for standalone tools. `scripts/avd.sh test API TYPE` patches a copy of the
 SDK ramdisk and runs debug/release setup, SU, modules, Hide/SuList, providers, manager migration
 and recovery. It closes and restarts the owned emulator process without overwriting the SDK ramdisk.

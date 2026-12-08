@@ -368,7 +368,7 @@ jobs:
             anr-failure.log
 
   cf-test:
-    name: Test ${{ matrix.device }}
+    name: Test aosp_cf_x86_64_only_phone
     runs-on: ubuntu-24.04
     needs: build
     if: ${{ github.event_name != 'push' }}
@@ -377,12 +377,6 @@ jobs:
       AVD_INSTRUMENT_TIMEOUT: 240
       AVD_QUALIFICATION_DIR: out/device-qualification
       AVD_TIMEOUT_DIAGNOSTICS: 1
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - branch: "aosp-android-latest-release"
-            device: "aosp_cf_x86_64_only_phone"
 
     steps:
       - name: Check out
@@ -400,7 +394,7 @@ jobs:
       - name: Setup Cuttlefish environment
         run: |
           scripts/cuttlefish.sh setup
-          scripts/cuttlefish.sh download ${{ matrix.branch }} ${{ matrix.device }}
+          scripts/cuttlefish.sh download
 
       - name: Run Cuttlefish test
         timeout-minutes: 30
@@ -410,7 +404,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: "device-${{ matrix.device }}"
+          name: "device-aosp_cf_x86_64_only_phone"
           path: out/device-qualification
           if-no-files-found: warn
 
@@ -418,7 +412,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@v6
         with:
-          name: "cvd-logs-${{ matrix.device }}"
+          name: "cvd-logs-aosp_cf_x86_64_only_phone"
           path: cvd-host-bugreport.zip
 
   product-gate:
