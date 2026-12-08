@@ -70,7 +70,7 @@ of the UTF-8 JSON bytes. The RSA PKCS#1 SHA-256 signature covers the domain sepa
 malformed UTF-8, noncanonical base64, invalid numbers, excess nesting and oversized input.
 
 The signed payload separates its distribution channel (`beta`/`stable`/`canary`) from the APK
-build channel (`next-system-experimental`). It records monotonic sequence, issue/expiry times, product and Android
+build channel (`next-system` for code 31025). It records monotonic sequence, issue/expiry times, product and Android
 versions, minimum Android API, package, exact source/upstream commits, dirty state, build ID, protocol,
 variant, signer, inline release/migration notes, release tag, and separate manager/stub URL/size/SHA-256
 descriptors. The publisher derives the minimum API from both APK manifests; clients reject unsupported

@@ -124,8 +124,8 @@ app to check the running target and select the correct boot strategy after an im
 Ordinary Magisk recovery and `addon.d` remain separate routes.
 
 Physical GrapheneOS (`ZYG-003-device`), legacy Sony (`BOOT-006`), A/B OTA (`ORD-003`) and recovery
-ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) preserves
-their implementation and blocks stable promotion. A Mac host reboot and commercial-emulator
+ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) tracks
+these physical claims separately from the code 31025 simulated-device qualification. A Mac host reboot and commercial-emulator
 version upgrade also remain unqualified.
 
 ## CI controls and unresolved failures
