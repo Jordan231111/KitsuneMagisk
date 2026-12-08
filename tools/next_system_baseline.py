@@ -793,6 +793,42 @@ def expected_source_version(root: Path, release: str = "v30.7") -> str:
     return f"{release.removeprefix('v')}-kitsune-next.{commit[:8]}"
 
 
+def variant_payload(apk: Path) -> tuple[list[str], dict[str, str | None]]:
+    payload = {}
+    with zipfile.ZipFile(apk) as archive:
+        info = json.loads(archive.read("assets/build-info.json"))
+        for name in archive.namelist():
+            if name.endswith("/") or not name.startswith(("assets/", "lib/", "META-INF/com/google/android/")):
+                continue
+            if name in {"assets/dexopt/baseline.prof", "assets/dexopt/baseline.profm"}:
+                continue
+            digest = None
+            if name.endswith(".sh") or name.startswith("META-INF/com/google/android/"):
+                data = archive.read(name)
+                if name == "assets/util_functions.sh":
+                    # inspect_apk already checked the generated identity against this variant.
+                    build_id = f"KITSUNE_BUILD_ID='{info['build_id']}'".encode()
+                    data = data.replace(build_id, b"KITSUNE_BUILD_ID", 1)
+                digest = hashlib.sha256(data).hexdigest()
+            payload[name] = digest
+    return sorted(info["capabilities"]), payload
+
+
+def verify_variant_parity(debug_apk: Path, release_apk: Path) -> dict:
+    debug_features, debug_files = variant_payload(debug_apk)
+    release_features, release_files = variant_payload(release_apk)
+    if debug_features != release_features:
+        raise BaselineError(f"Debug and release advertise different capabilities: {debug_features} / {release_features}")
+    if debug_files.keys() != release_files.keys():
+        unmatched = sorted(debug_files.keys() ^ release_files.keys())
+        raise BaselineError(f"APK payload entries differ between variants: {unmatched}")
+    changed_scripts = sorted(name for name in debug_files if debug_files[name] != release_files[name])
+    if changed_scripts:
+        raise BaselineError(f"Installer scripts differ between variants: {changed_scripts}")
+    return {"capabilities": release_features, "matched_entries": len(release_files),
+            "matched_scripts": sorted(name for name, digest in release_files.items() if digest is not None)}
+
+
 def verify_artifacts(
     root: Path,
     outdir: Path,
@@ -848,7 +884,7 @@ def verify_artifacts(
         raise BaselineError("debug instrumentation APK does not match the debug manager signer")
     if test_release["certificate_sha256"] != release["certificate_sha256"]:
         raise BaselineError("release instrumentation APK does not match the release manager signer")
-    return {
+    report = {
         "debug": debug,
         "release": release,
         "stub_debug": stub_debug,
@@ -859,6 +895,9 @@ def verify_artifacts(
         "stub_payloads_and_signers_match": True,
         "instrumentation_signers_match": True,
     }
+    if manifest.get("require_variant_parity"):
+        report["variant_parity"] = verify_variant_parity(outdir / "app-debug.apk", outdir / "app-release.apk")
+    return report
 
 
 def parse_args() -> argparse.Namespace:

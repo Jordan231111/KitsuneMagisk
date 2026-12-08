@@ -2,6 +2,7 @@
   "schema": 1,
   "extends": "next-system-pr15.json",
   "phase": "PR16",
+  "require_variant_parity": true,
   "resolved_at": "2026-12-07",
   "update_trust_sha256": "53ec546fea81082a63b31280ce2dd8a6e4580a374ed6c63fde3fc3e34879abb6",
   "identity": {

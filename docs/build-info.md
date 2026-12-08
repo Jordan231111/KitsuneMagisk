@@ -49,7 +49,13 @@ without uninstalling the manager or deleting its data; it is distinct from a sig
 The feature list identifies capabilities compiled into the installed binary. Release and debug
 builds both provide transactional System Mode from code 31023 and direct in-app installation
 from 31024. An installation still requires clean source, user consent and a supported target.
-The build specification lists all capability identifiers for the current source.
+The artifact gate compares the capabilities embedded in both APKs, their native and asset inventories,
+and their installer and recovery scripts. The generated build ID differs by variant. Release also
+ships Android startup profiles. UI and device testing verify behavior beyond these packaging checks.
+Both managers expose ordinary user logs, settings and consent controls. Debug adds developer tracing
+and a signed local manager-loading path for stub development. The production daemon enforces its
+manager certificate checks. The original project also ran its device tests on both variants.
+[Original device harness](https://github.com/Jordan231111/KitsuneMagisk/blob/8e854f378ebabe427f02d65615ddee57af5b53d0/scripts/avd_test.sh)
 [Build specification](../kitsune-build.json) · [System Mode](system-mode/pr7-machine-qualification.md)
 
 Module authors can test for an exact identifier in the output of `magisk --features`. An

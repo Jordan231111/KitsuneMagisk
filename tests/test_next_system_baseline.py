@@ -26,6 +26,34 @@ from tools.next_system_baseline import (
 
 
 class NextSystemManifestTest(unittest.TestCase):
+    def test_release_requires_the_same_features_and_install_scripts_as_debug(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            debug, release = root / "debug.apk", root / "release.apk"
+
+            def write(apk, capabilities, files):
+                with zipfile.ZipFile(apk, "w") as archive:
+                    archive.writestr("assets/build-info.json", json.dumps({
+                        "build_id": apk.stem, "capabilities": capabilities}))
+                    archive.writestr("assets/util_functions.sh", f"KITSUNE_BUILD_ID='{apk.stem}'\n")
+                    for name, data in files.items():
+                        archive.writestr(name, data)
+
+            caps = ["kitsune.system-mode.direct.v1"]
+            files = {"assets/installer.sh": "install", "lib/arm64-v8a/libtool.so": "native"}
+            write(debug, caps, files)
+            write(release, caps, {**files, "assets/dexopt/baseline.prof": "profile"})
+            self.assertEqual(baseline.verify_variant_parity(debug, release)["capabilities"], caps)
+            for features, contents, expected in (
+                ([], files, "capabilities"),
+                (caps, {"assets/installer.sh": "install"}, "libtool.so"),
+                (caps, {**files, "assets/installer.sh": "exit 1"}, "installer.sh"),
+            ):
+                with self.subTest(expected=expected):
+                    write(release, features, contents)
+                    with self.assertRaisesRegex(BaselineError, expected):
+                        baseline.verify_variant_parity(debug, release)
+
     @unittest.skipUnless(sys.platform == "linux", "Requires Linux proc cmdline")
     def test_busybox_handoff_preserves_arguments_and_status(self):
         source = Path("scripts/util_functions.sh").read_text()
