@@ -18,7 +18,10 @@ private class ClickableRow(val node: AccessibilityNodeInfo, val bounds: Rect)
 
 private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
 
-private fun Rect.fullyContains(row: Rect) = contains(row) && row.top > top && row.bottom < bottom
+// Android clips accessibility bounds at the viewport. Check the labels themselves:
+// a row may lose its padding while all of its text remains visible.
+private fun Rect.showsText(text: Rect?) =
+    text != null && !text.isEmpty && contains(text) && text.top > top && text.bottom < bottom
 
 private fun AccessibilityNodeInfo.isVerticalList() = className == "android.widget.ScrollView" ||
     actionList.contains(AccessibilityAction.ACTION_SCROLL_UP) || actionList.contains(AccessibilityAction.ACTION_SCROLL_DOWN)
@@ -58,6 +61,7 @@ private fun UiAutomation.visitList(pkg: String, action: (AccessibilityNodeInfo, 
 private fun UiAutomation.viewport(pkg: String, title: String, summary: String?, needsButton: Boolean): ListViewport? {
     var viewport: Rect? = null
     var titleBounds: Rect? = null
+    var summaryBounds: Rect? = null
     var titleRow: Rect? = null
     var summaryRow: Rect? = null
     val labels = mutableListOf<Pair<String, Int>>()
@@ -71,18 +75,20 @@ private fun UiAutomation.viewport(pkg: String, title: String, summary: String?, 
                 titleBounds = bounds
                 titleRow = row?.bounds
             }
-            if (text == summary && summaryRow == null) summaryRow = row?.bounds
+            if (text == summary && summaryBounds == null) {
+                summaryBounds = bounds
+                summaryRow = row?.bounds
+            }
         }
         false
     }
     val bounds = viewport ?: return null
-    val target = when {
-        summary != null -> titleRow?.takeIf { it === summaryRow }
-        needsButton -> titleRow
-        else -> titleBounds
+    val readable = bounds.showsText(titleBounds) && when {
+        summary != null -> titleRow != null && titleRow === summaryRow && bounds.showsText(summaryBounds)
+        needsButton -> titleRow != null
+        else -> true
     }
-    return ListViewport(bounds, labels, target != null && bounds.fullyContains(target),
-        titleBounds != null || summaryRow != null)
+    return ListViewport(bounds, labels, readable, titleBounds != null || summaryBounds != null)
 }
 
 private fun UiAutomation.scrollList(pkg: String, forward: Boolean): Boolean {
