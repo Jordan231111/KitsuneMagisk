@@ -5,7 +5,6 @@ import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
@@ -32,25 +31,15 @@ class HomeUpdateTest : BaseTest {
             // Discard a warm Home view model and any lookup already running under the previous channel.
             val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             val result = AutoCloseInputStream(uiAutomation.executeShellCommand(
-                "am start -W -f $flags -n $component -a ${Intent.ACTION_MAIN} -c ${Intent.CATEGORY_LAUNCHER} " +
+                "am start -f $flags -n $component -a ${Intent.ACTION_MAIN} -c ${Intent.CATEGORY_LAUNCHER} " +
                     "--es ${Const.Key.OPEN_SECTION} ${Const.Nav.HOME}"
             )).reader().use { it.readText() }
             val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
             assertTrue("Could not open Home: $result", device.wait(Until.hasObject(home), 30000))
-            fun reveal(resource: Int): UiObject2 {
-                val text = appContext.getString(resource)
-                val label = By.text(text)
-                for (i in 0 until 12) {
-                    device.wait(Until.findObject(label), 500)?.let { return it }
-                    val bounds = device.findObjects(By.pkg(appContext.packageName).scrollable(true))
-                        .map { it.visibleBounds }.minByOrNull { it.height() } ?: break
-                    device.swipe(bounds.centerX(), bounds.centerY() + bounds.height() / 4,
-                        bounds.centerX(), bounds.centerY(), 24)
-                }
-                return requireNotNull(device.wait(Until.findObject(label), 5000)) { "Home is missing '$text'" }
-            }
-            reveal(CoreR.string.manager_refresh).click()
-            reveal(CoreR.string.update_unavailable)
+            val refresh = appContext.getString(CoreR.string.manager_refresh)
+            val unavailable = appContext.getString(CoreR.string.update_unavailable)
+            assertHomeLabel(device, uiAutomation, appContext.packageName, refresh, click = true)
+            assertHomeLabel(device, uiAutomation, appContext.packageName, unavailable)
         } finally {
             val edit = prefs.edit()
             if (channel == null) edit.remove(Config.Key.RELEASE_CHANNEL)

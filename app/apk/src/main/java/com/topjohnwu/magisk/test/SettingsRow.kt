@@ -2,98 +2,163 @@ package com.topjohnwu.magisk.test
 
 import android.app.UiAutomation
 import android.graphics.Rect
-import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import androidx.test.uiautomator.UiDevice
 import java.io.ByteArrayOutputStream
-import kotlin.math.roundToInt
 
-private data class SettingsViewport(val bounds: Rect, val labels: List<Pair<String, Int>>, val rowVisible: Boolean)
+private data class ListViewport(
+    val bounds: Rect, val labels: List<Pair<String, Int>>, val readable: Boolean, val partial: Boolean,
+)
 
-@Suppress("DEPRECATION") // Accessibility nodes must be recycled before API 33.
-private fun UiAutomation.settingsViewport(pkg: String, title: String, summary: String): SettingsViewport? {
-    val root = rootInActiveWindow ?: return null
-    var viewport: Rect? = null
-    val labels = mutableListOf<Pair<String, Int>>()
-    var titleRow: Rect? = null
-    var summaryRow: Rect? = null
+private class ClickableRow(val node: AccessibilityNodeInfo, val bounds: Rect)
 
-    fun read(node: AccessibilityNodeInfo, inList: Boolean, enclosingRow: Rect?) {
-        if (!node.isVisibleToUser || node.packageName?.toString() != pkg) return
-        val isList = node.className == "android.widget.ScrollView" && node.isScrollable && viewport == null
-        if (isList) viewport = Rect().also(node::getBoundsInScreen)
-        val inside = inList || isList
-        var row = enclosingRow
-        if (inside) {
-            if (node.isClickable) row = if (node.isEnabled) Rect().also(node::getBoundsInScreen) else null
-            val text = node.text?.toString()
-            if (!text.isNullOrEmpty()) {
-                val bounds = Rect().also(node::getBoundsInScreen)
-                if (Rect.intersects(viewport!!, bounds)) {
-                    labels.add(text to bounds.bottom)
-                    if (text == title) titleRow = row
-                    if (text == summary) summaryRow = row
-                }
-            }
-        }
-        for (i in 0 until node.childCount) {
-            val child = node.getChild(i) ?: continue
-            try { read(child, inside, row) } finally { child.recycle() }
-        }
+private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
+
+private fun Rect.fullyContains(row: Rect) = contains(row) && row.top > top && row.bottom < bottom
+
+private fun AccessibilityNodeInfo.isVerticalList() = className == "android.widget.ScrollView" ||
+    actionList.contains(AccessibilityAction.ACTION_SCROLL_UP) || actionList.contains(AccessibilityAction.ACTION_SCROLL_DOWN)
+
+@Suppress("DEPRECATION") // Nodes need recycling on older releases.
+private fun AccessibilityNodeInfo.visit(pkg: String, parentRow: ClickableRow? = null,
+    action: (AccessibilityNodeInfo, ClickableRow?) -> Boolean): Boolean {
+    if (!isVisibleToUser || packageName?.toString() != pkg) return false
+    val row = if (isClickable) takeIf { it.isEnabled }?.let { ClickableRow(it, it.bounds()) } else parentRow
+    if (action(this, row)) return true
+    for (i in 0 until childCount) {
+        val child = getChild(i) ?: continue
+        try { if (child.visit(pkg, row, action)) return true } finally { child.recycle() }
     }
-    try { read(root, false, null) } finally { root.recycle() }
-    val bounds = viewport ?: return null
-    val row = titleRow
-    val visible = row != null && row === summaryRow && bounds.contains(row) &&
-        row.top > bounds.top && row.bottom < bounds.bottom
-    return SettingsViewport(bounds, labels, visible)
+    return false
 }
 
-internal fun assertSettingsRow(
+@Suppress("DEPRECATION")
+private fun UiAutomation.visitList(pkg: String, action: (AccessibilityNodeInfo, ClickableRow?) -> Boolean): Boolean {
+    // Compose can finish scrolling without invalidating cached node bounds on the automation client.
+    if (Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo = serviceInfo
+    val root = rootInActiveWindow ?: return false
+    var list: AccessibilityNodeInfo? = null
+    try {
+        root.visit(pkg) { node, _ ->
+            if (node.isVerticalList()) list = AccessibilityNodeInfo.obtain(node)
+            list != null
+        }
+        // On a large display a fully visible list may expose no scroll actions.
+        return (list ?: root).visit(pkg, action = action)
+    } finally {
+        list?.recycle()
+        root.recycle()
+    }
+}
+
+private fun UiAutomation.viewport(pkg: String, title: String, summary: String?, needsButton: Boolean): ListViewport? {
+    var viewport: Rect? = null
+    var titleBounds: Rect? = null
+    var titleRow: Rect? = null
+    var summaryRow: Rect? = null
+    val labels = mutableListOf<Pair<String, Int>>()
+    visitList(pkg) { node, row ->
+        if (viewport == null) viewport = node.bounds()
+        val text = node.text?.toString()
+        if (!text.isNullOrEmpty()) {
+            val bounds = node.bounds()
+            labels.add(text to bounds.bottom)
+            if (text == title && titleBounds == null) {
+                titleBounds = bounds
+                titleRow = row?.bounds
+            }
+            if (text == summary && summaryRow == null) summaryRow = row?.bounds
+        }
+        false
+    }
+    val bounds = viewport ?: return null
+    val target = when {
+        summary != null -> titleRow?.takeIf { it === summaryRow }
+        needsButton -> titleRow
+        else -> titleBounds
+    }
+    return ListViewport(bounds, labels, target != null && bounds.fullyContains(target),
+        titleBounds != null || summaryRow != null)
+}
+
+private fun UiAutomation.scrollList(pkg: String, forward: Boolean): Boolean {
+    val direction = if (forward) AccessibilityAction.ACTION_SCROLL_DOWN else AccessibilityAction.ACTION_SCROLL_UP
+    val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+    val arguments = Bundle().apply {
+        if (Build.VERSION.SDK_INT >= 35) putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_SCROLL_AMOUNT_FLOAT, 0.4f)
+    }
+    return visitList(pkg) { node, _ ->
+        node.actionList.contains(direction) && node.performAction(action, arguments)
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun UiAutomation.actOnLabel(pkg: String, title: String, summary: String?, action: AccessibilityAction): Boolean =
+    visitList(pkg) { node, row ->
+        val text = node.text?.toString()
+        if (text == null || (text != title && text != summary)) return@visitList false
+        if (row != null) return@visitList row.node.performAction(action.id)
+        if (action != AccessibilityAction.ACTION_SHOW_ON_SCREEN) return@visitList false
+        // Bringing a clipped text node into view can leave it flush with the viewport.
+        // The containing card includes the full label and its padding.
+        val card = node.parent ?: return@visitList false
+        try { card.performAction(action.id) } finally { card.recycle() }
+    }
+
+private fun findListItem(
     device: UiDevice, automation: UiAutomation, pkg: String, title: String,
-    summary: String, firstSection: String, density: Float,
+    summary: String? = null, firstSection: String? = null, click: Boolean = false,
 ) {
     val deadline = SystemClock.uptimeMillis() + 10000
     var towardsTop = true
-    var view = automation.settingsViewport(pkg, title, summary)
+    var view = automation.viewport(pkg, title, summary, click)
     while (SystemClock.uptimeMillis() < deadline) {
         val before = view
         if (before == null) {
             SystemClock.sleep(75)
-            view = automation.settingsViewport(pkg, title, summary)
+            view = automation.viewport(pkg, title, summary, click)
             continue
         }
-        if (before.rowVisible) return
+        if (before.readable) {
+            if (!click || automation.actOnLabel(pkg, title, null, AccessibilityAction.ACTION_CLICK)) return
+        }
         if (before.labels.any { it.first == firstSection }) towardsTop = false
-
-        // Rewind a lower, restored viewport towards the known heading, then search in small steps.
-        val bounds = before.bounds
-        val distance = if (towardsTop) minOf((280 * density).roundToInt(), bounds.height() * 2 / 3)
-            else minOf((140 * density).roundToInt(), bounds.height() / 3)
-        val duration = if (towardsTop) 350 else 650
-        val start = if (towardsTop) bounds.top + bounds.height() / 4 else bounds.bottom - bounds.height() / 4
-        val end = if (towardsTop) start + distance else start - distance
-        AutoCloseInputStream(automation.executeShellCommand(
-            "input swipe ${bounds.centerX()} $start ${bounds.centerX()} $end $duration"
-        )).use { it.readBytes() }
-
-        // Compose can omit scroll events. Wait for the visible labels and their positions to settle.
+        if (before.partial && automation.actOnLabel(pkg, title, summary, AccessibilityAction.ACTION_SHOW_ON_SCREEN)) {
+            val settleBy = minOf(deadline, SystemClock.uptimeMillis() + 800)
+            do {
+                SystemClock.sleep(70)
+                view = automation.viewport(pkg, title, summary, click)
+            } while (view?.readable != true && SystemClock.uptimeMillis() < settleBy)
+            if (view?.readable == true) continue
+        }
+        if (!automation.scrollList(pkg, !towardsTop)) {
+            if (towardsTop) {
+                towardsTop = false
+                continue
+            }
+            break
+        }
         val settleBy = minOf(deadline, SystemClock.uptimeMillis() + 800)
-        var previous: SettingsViewport? = null
+        var previous: ListViewport? = null
         do {
-            view = automation.settingsViewport(pkg, title, summary)
+            SystemClock.sleep(70)
+            view = automation.viewport(pkg, title, summary, click)
             if (view != null && view == previous && view.labels != before.labels) break
             previous = view
-            SystemClock.sleep(70)
         } while (SystemClock.uptimeMillis() < settleBy)
-        if (view?.rowVisible == true) return
-        if (view?.labels == before.labels) {
-            if (!towardsTop) break
-            towardsTop = false
-        }
     }
     val hierarchy = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }
-    throw AssertionError("Missing fully visible Settings row '$title' with summary '$summary'; " +
-        "viewport=${view?.bounds}, visible=${view?.labels}: ${hierarchy.toString("UTF-8")}")
+    throw AssertionError("Missing fully visible '$title' (summary=$summary); viewport=${view?.bounds}, " +
+        "visible=${view?.labels}: ${hierarchy.toString("UTF-8")}")
 }
+
+internal fun assertSettingsRow(device: UiDevice, automation: UiAutomation, pkg: String,
+    title: String, summary: String, firstSection: String) =
+    findListItem(device, automation, pkg, title, summary, firstSection)
+
+internal fun assertHomeLabel(device: UiDevice, automation: UiAutomation, pkg: String, label: String, click: Boolean = false) =
+    findListItem(device, automation, pkg, label, click = click)

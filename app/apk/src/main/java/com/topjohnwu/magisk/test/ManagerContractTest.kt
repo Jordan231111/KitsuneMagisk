@@ -189,12 +189,12 @@ class ManagerContractTest : BaseTest {
         val summary = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary)
         try {
             AutoCloseInputStream(uiAutomation.executeShellCommand(
-                "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+                "am start -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
             assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 10000))
             assertSettingsRow(device, uiAutomation, appContext.packageName, title, summary,
-                appContext.getString(CoreR.string.settings_customization), appContext.resources.displayMetrics.density)
+                appContext.getString(CoreR.string.settings_customization))
         } finally { device.pressHome() }
     }
 
