@@ -22,7 +22,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "Jordan231111/KitsuneMagisk"
-TAG_REF = "refs/tags/kitsune-feed-publisher-v1"
+TAG_REF = "refs/tags/kitsune-feed-publisher-v2"
 
 
 def checked_context(operation, root):

@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '19 5 * * *'
   push:
-    tags: [kitsune-feed-publisher-v1]
+    tags: [kitsune-feed-publisher-v2]
   workflow_dispatch:
     inputs:
       operation:
@@ -33,13 +33,13 @@ jobs:
         run: |
           gh api --method POST repos/Jordan231111/KitsuneMagisk/actions/workflows/feed-publisher.yml/dispatches \
             --input - <<'JSON'
-          {"ref":"kitsune-feed-publisher-v1","inputs":{"operation":"renew"}}
+          {"ref":"kitsune-feed-publisher-v2","inputs":{"operation":"renew"}}
           JSON
 
   challenge:
     if: >-
       github.repository == 'Jordan231111/KitsuneMagisk' &&
-      github.ref == 'refs/tags/kitsune-feed-publisher-v1' && github.ref_protected &&
+      github.ref == 'refs/tags/kitsune-feed-publisher-v2' && github.ref_protected &&
       ((github.event_name == 'push' && github.event.created && !github.event.deleted) ||
        (github.event_name == 'workflow_dispatch' && inputs.operation == 'challenge'))
     environment: release-publisher
@@ -77,7 +77,7 @@ jobs:
   renew:
     if: >-
       github.repository == 'Jordan231111/KitsuneMagisk' &&
-      github.ref == 'refs/tags/kitsune-feed-publisher-v1' && github.ref_protected &&
+      github.ref == 'refs/tags/kitsune-feed-publisher-v2' && github.ref_protected &&
       github.event_name == 'workflow_dispatch' && inputs.operation == 'renew'
     environment: release-publisher
     concurrency:

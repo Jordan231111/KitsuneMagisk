@@ -397,6 +397,19 @@ class MetadataSignatureTest(unittest.TestCase):
             stack.enter_context(mock.patch.object(update.build_info, "signing_profile",
                                                   side_effect=lambda path: real_reader(path, project)))
             original = renewal.revision(remote, "rev-parse", renewal.FEED_REF)
+            stable = dict(metadata, channel="stable")
+            with mock.patch.dict(receipt, eligible_channels=["beta", "stable"]), mock.patch.object(
+                    update, "inspect_published", wraps=update.inspect_published) as inspect:
+                cache = {}
+                with mock.patch.dict(release, prerelease=True):
+                    renewal.check_artifacts(metadata, metadata["issued_at"], trust, cache)
+                    with self.assertRaisesRegex(ValueError, "regular public"):
+                        renewal.check_artifacts(stable, stable["issued_at"], trust, cache)
+                with mock.patch.dict(release, prerelease=False):
+                    renewal.check_artifacts(stable, stable["issued_at"], trust, cache)
+                    with self.assertRaisesRegex(ValueError, "qualification window"):
+                        renewal.check_artifacts(stable, 900 + 7 * renewal.DAY + 1, trust, cache)
+                self.assertEqual(inspect.call_count, 1)
             args = SimpleNamespace(feed=state, channel=None, config=profile, publish=False,
                                    days=14, renew_before_days=5, anchor=original)
             renewal.run(args, trust)

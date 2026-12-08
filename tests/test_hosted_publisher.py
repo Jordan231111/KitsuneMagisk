@@ -102,7 +102,7 @@ class HostedPublisherTest(unittest.TestCase):
 
     def test_wrong_reference_repository_workflow_or_operation_cannot_load_credentials(self):
         cases = [
-            ("challenge", {"GITHUB_REF": "refs/heads/kitsune-feed-publisher-v1"}),
+            ("challenge", {"GITHUB_REF": "refs/heads/kitsune-feed-publisher-v2"}),
             ("challenge", {"GITHUB_REPOSITORY": "fork/KitsuneMagisk"}),
             ("challenge", {"GITHUB_WORKFLOW_REF": f"{publisher.REPOSITORY}/.github/workflows/other.yml@{publisher.TAG_REF}"}),
             ("challenge", {"GITHUB_REF_PROTECTED": "false"}),

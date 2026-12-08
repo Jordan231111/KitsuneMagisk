@@ -99,7 +99,8 @@ def check_qualification(metadata, receipt, first_issued, published_at):
     update.verify_published_build(update.build_info.variant_info(source, "release"), metadata)
     checked = datetime.fromisoformat(receipt["verified_at"])
     published = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
-    if (checked.tzinfo is None or published.tzinfo is None or first_issued + 1 < checked.timestamp()
+    if (checked.tzinfo is None or published.tzinfo is None
+            or not -1 < first_issued - checked.timestamp() <= 7 * DAY
             or not -1 < (published - checked).total_seconds() <= 7 * DAY):
         raise ValueError("Immutable release publication was outside its initial qualification window")
     for name, kind in (("release", "manager"), ("stub_release", "stub")):
@@ -111,13 +112,14 @@ def check_qualification(metadata, receipt, first_issued, published_at):
 
 def check_artifacts(metadata, first_issued, trust, verified):
     tag = metadata["tag"]
+    # Release eligibility depends on the channel, even when the APKs are shared.
+    release = update.published_release(metadata, trust)
     if tag in verified:
-        receipt, identity, published_at = verified[tag]
+        receipt, identity = verified[tag]
         if identity != artifact_identity(metadata):
             raise ValueError("Channels disagree about the same immutable release")
-        check_qualification(metadata, receipt, first_issued, published_at)
+        check_qualification(metadata, receipt, first_issued, release["published_at"])
         return
-    release = update.published_release(metadata, trust)
     names = [a["name"] for a in release["assets"]]
     if (release.get("tag_name") != tag or names.count("release-info.json") != 1 or
             len(names) != len(set(names))):
@@ -132,7 +134,7 @@ def check_artifacts(metadata, first_issued, trust, verified):
     debug = receipt["artifacts"]["debug"]["sha256"] if "app-debug.apk" in names else None
     with tempfile.TemporaryDirectory(prefix="kitsune-verify-release-") as tmp:
         update.inspect_published(release, metadata, trust, Path(tmp), debug)
-    verified[tag] = (receipt, artifact_identity(metadata), release["published_at"])
+    verified[tag] = (receipt, artifact_identity(metadata))
 
 
 def artifact_identity(metadata):
