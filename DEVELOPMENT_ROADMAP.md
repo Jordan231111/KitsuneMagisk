@@ -4,7 +4,7 @@ KitsuneMagisk Next maintains ordinary Magisk installation, root authorization an
 
 ## Release status
 
-**Release 31024 is published. Version 0.1.0 (code 31025) is under Stable qualification.** Roadmap PR16 delivered the release pipeline and its original available-lab acceptance. Stable requires a passing candidate-specific release record and verified public downloads. [PR16 acceptance](docs/release-pr16.json) · [Promotion policy](docs/release-policy.json)
+**Release 31024 is published. Version 0.1.0 (code 31025) is under Stable qualification.** PR16 delivered the release pipeline and the 31024 acceptance record. Stable still needs a complete MuMu suite result for the exact production APK and a passing CI matrix. The shared-signer feed has yet to serve its first public manager upgrade or clean-stub installation. [PR16 acceptance](docs/release-pr16.json) · [Promotion policy](docs/release-policy.json) · [Feed qualification](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
 Code 31025 uses the maintainer’s shared Android signer. Moving from 31024 requires a clean reinstall and the matching backend. Both the manager and the clean stub select Stable by default. The publisher can renew the lifetime of an existing signed release after rechecking its immutable downloads. [Signing transition](docs/build-info.md#production-signer-transition) · [Update and renewal protocol](docs/update-service.md)
 

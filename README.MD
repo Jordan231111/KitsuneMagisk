@@ -32,12 +32,14 @@ clean manager reinstall and the matching backend. [Signing transition](docs/upda
 
 ## Building
 
-Follow this branch's [build and development guide](docs/build.md), then run:
+Follow the build guide to set up the toolchain. For a release build, set
+`ANDROID_SIGNING_PROFILE` to the path of the external Android signing profile.
+[Build guide](docs/build.md) · [Signing profile](docs/release.md#prepare-a-candidate)
 
 ```sh
 ./build.py -v all
-./build.py -vr -c /path/to/external-signing-config.prop all
-python3 tools/next_system_baseline.py --manifest docs/next-system-pr16.json --source --artifacts out
+./build.py -vr -c "$ANDROID_SIGNING_PROFILE" all
+scripts/env.py python3 tools/next_system_baseline.py --manifest docs/next-system-pr16.json --source --artifacts out
 ```
 
 A release test build must use an external, disposable or production-controlled signing key. The
