@@ -170,6 +170,18 @@ class Runner:
             self.boot("verify-module-zip", "module.zip", ok=(1,))
             self.check(f"module-zip:{form}:corrupt-stored-rejected", True)
 
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr("data.txt", sample)
+        original = stream.getvalue()
+        flags = original.index(b"PK\x01\x02") + 8
+        for label, mask in (("encryption", 1), ("descriptor", 8)):
+            damaged = bytearray(original)
+            damaged[flags] ^= mask
+            self.put("module.zip", damaged)
+            self.boot("verify-module-zip", "module.zip", ok=(1,))
+            self.check(f"module-zip:contradictory-{label}-flag", True)
+
         # Info-ZIP "zip -X -0 -P fixture" output. An optional encrypted member
         # has a plaintext CRC and a larger on-disk size due to its encryption header.
         optional = io.BytesIO(base64.b64decode(

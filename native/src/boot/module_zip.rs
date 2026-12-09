@@ -19,6 +19,8 @@ pub(crate) fn verify_module_zip(path: &str) -> Result<(), Box<dyn Error>> {
         let header = entry.local_header(&mut local)?;
         if header.compression_method() != record.compression_method()
             || header.file_path().as_ref() != record.file_path().as_ref()
+            || header.flags().is_encrypted() != record.flags().is_encrypted()
+            || header.flags().has_data_descriptor() != record.flags().has_data_descriptor()
             || entry.compressed_data_range().1 > zip.directory_offset()
         {
             return Err("inconsistent ZIP entry header".into());
