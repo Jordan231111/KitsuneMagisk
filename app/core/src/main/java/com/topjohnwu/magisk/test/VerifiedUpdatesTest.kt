@@ -1,8 +1,19 @@
 package com.topjohnwu.magisk.test
 
+import android.app.job.JobScheduler
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Const
+import com.topjohnwu.magisk.core.JobService
+import com.topjohnwu.magisk.core.model.UpdateInfo
+import com.topjohnwu.magisk.core.repository.UpdateCache
 import com.topjohnwu.magisk.core.repository.VerifiedUpdates
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import okhttp3.Call
 import okhttp3.EventListener
 import okhttp3.MediaType
@@ -14,6 +25,8 @@ import okio.Buffer
 import okio.ForwardingSource
 import okio.buffer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +37,52 @@ import java.net.URL
 @Keep
 @RunWith(AndroidJUnit4::class)
 class VerifiedUpdatesTest {
+    @Test fun backgroundChecksStayScheduledAcrossBootUntilDisabled() {
+        val scheduler = checkNotNull(AppContext.getSystemService(JobScheduler::class.java))
+        val original = Config.checkUpdate
+        fun scheduled() = scheduler.allPendingJobs.find { it.id == Const.ID.CHECK_UPDATE_JOB_ID }
+        try {
+            Config.checkUpdate = true
+            JobService.schedule(AppContext)
+            assertEquals(true, scheduled()?.isPersisted)
+            Config.checkUpdate = false
+            assertNull(scheduled())
+        } finally {
+            Config.checkUpdate = original
+        }
+    }
+
+    @Test fun channelSwitchDuringLookupKeepsTheNewSelection() = runBlocking {
+        val cache = UpdateCache()
+        val beta = CompletableDeferred<UpdateInfo>()
+        val pending = async(start = CoroutineStart.UNDISPATCHED) {
+            cache.fetch(false) { beta.await() }
+        }
+
+        cache.clear()
+        val stable = UpdateInfo(channel = "stable", expiresAt = Long.MAX_VALUE)
+        assertSame(stable, cache.fetch(false) { stable })
+        beta.complete(stable.copy(channel = "beta"))
+        assertSame(stable, pending.await())
+        assertSame(stable, cache.current)
+    }
+
+    @Test fun freshChecksSeeANewerReleaseAndDoNotNotifyFromCacheOnFailure() = runBlocking {
+        val cache = UpdateCache()
+        val previous = UpdateInfo(versionCode = 31024, expiresAt = Long.MAX_VALUE)
+        val next = previous.copy(versionCode = 31025)
+        cache.fetch(false) { previous }
+        assertSame(previous, cache.fetch(false) { error("Unexpected cache miss") })
+        assertSame(next, cache.fetch(true) { next })
+        assertNull(cache.fetch(true) { null })
+        assertSame(next, cache.current)
+
+        cache.clear()
+        cache.fetch(false) { next.copy(expiresAt = 1) }
+        assertNull(cache.current)
+        assertSame(next, cache.fetch(false) { next })
+    }
+
     private fun checkResponseCleanup(consume: Boolean, interrupted: Boolean = false) {
         var cancellations = 0
         var closes = 0

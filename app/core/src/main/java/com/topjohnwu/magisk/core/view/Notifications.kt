@@ -11,11 +11,14 @@ import android.os.Build.VERSION.SDK_INT
 import androidx.core.content.getSystemService
 import androidx.core.os.postDelayed
 import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.ktx.getBitmap
 import com.topjohnwu.magisk.core.ktx.selfLaunchIntent
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.superuser.internal.UiThreadHandler
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -70,9 +73,11 @@ object Notifications {
         }
     }
 
-    fun updateAvailable() {
+    @Synchronized
+    fun updateAvailable(update: UpdateInfo) {
+        if (!Config.checkUpdate || Info.update !== update) return
         AppContext.apply {
-            val intent = DownloadEngine.getPendingIntent(this, Subject.App())
+            val intent = DownloadEngine.getPendingIntent(this, Subject.App(update))
             val bitmap = getBitmap(R.drawable.ic_magisk_outline)
             val builder = if (SDK_INT >= Build.VERSION_CODES.O) {
                 Notification.Builder(this, UPDATE_CHANNEL)
@@ -90,6 +95,9 @@ object Notifications {
             mgr.notify(APP_UPDATE_AVAILABLE_ID, builder.build())
         }
     }
+
+    @Synchronized
+    fun cancelUpdateAvailable() = mgr.cancel(APP_UPDATE_AVAILABLE_ID)
 
     fun startProgress(title: CharSequence): Notification.Builder {
         val builder = if (SDK_INT >= Build.VERSION_CODES.O) {

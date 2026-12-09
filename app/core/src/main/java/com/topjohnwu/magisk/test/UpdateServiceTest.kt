@@ -12,6 +12,7 @@ import com.topjohnwu.magisk.update.UpdateFiles
 import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
+import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
 import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.DownloadSession
 import com.topjohnwu.magisk.core.download.Subject
@@ -188,8 +189,13 @@ class UpdateServiceTest : BaseTest {
 
             Config.updateChannel = Config.Value.BETA_CHANNEL
             assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
-            assertEquals("beta", fetchUpdateMetadata(manager).channel)
+            val beta = fetchUpdateMetadata(manager)
+            assertEquals("beta", beta.channel)
             assertEquals(manager.metadataBase + "beta.json", requests.last())
+
+            Config.updateChannel = Config.Value.STABLE_CHANNEL
+            rejects { manager.accept(beta.envelope, selectedUpdateChannel(manager)) }
+            assertEquals("stable", manager.accept(candidate.envelope, selectedUpdateChannel(manager)).channel)
 
             Config.updateChannel = Config.Value.CUSTOM_CHANNEL
             Config.customChannelUrl = "https://example.org/custom/beta.json"

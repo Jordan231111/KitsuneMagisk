@@ -7,6 +7,7 @@ import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.update.UpdateClient
 import com.topjohnwu.magisk.update.UpdateFiles
 import com.topjohnwu.magisk.core.repository.VerifiedUpdates
+import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.cachedFile
 import com.topjohnwu.magisk.core.ktx.copyAll
@@ -41,11 +42,14 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
 
     suspend fun handleApp(subject: Subject.App, progress: UpdateClient.Progress) {
         val client = VerifiedUpdates.client(context)
-        val metadata = client.accept(subject.json.signedMetadata, subject.json.channel)
+        val metadata = client.accept(subject.json.signedMetadata, selectedUpdateChannel(client))
         val downloaded = File.createTempFile("verified-update-", ".apk", context.cacheDir)
         try {
             runInterruptible {
                 client.download(metadata, downloaded, progress)
+                if (metadata.channel != selectedUpdateChannel(client)) {
+                    throw IOException("The selected update channel changed during download")
+                }
                 downloaded.inputStream().use { input ->
                     subject.file.outputStream().use { input.copyTo(it) }
                 }

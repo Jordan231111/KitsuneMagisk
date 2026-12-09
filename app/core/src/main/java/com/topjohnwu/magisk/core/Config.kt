@@ -7,6 +7,7 @@ import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.repository.DBConfig
 import com.topjohnwu.magisk.core.repository.PreferenceConfig
 import com.topjohnwu.magisk.core.utils.LocaleSetting
+import com.topjohnwu.magisk.view.Notifications
 import kotlinx.coroutines.GlobalScope
 
 object Config : PreferenceConfig, DBConfig {
@@ -120,13 +121,28 @@ object Config : PreferenceConfig, DBConfig {
     private var updateChannelPrefs by preference(Key.RELEASE_CHANNEL, Value.DEFAULT_CHANNEL)
     var updateChannel: Int
         get() = if (updateChannelPrefs == Value.DEBUG_CHANNEL) Value.DEFAULT_CHANNEL else updateChannelPrefs
-        set(value) { updateChannelPrefs = if (value == Value.DEBUG_CHANNEL) Value.DEFAULT_CHANNEL else value }
+        set(value) {
+            updateChannelPrefs = if (value == Value.DEBUG_CHANNEL) Value.DEFAULT_CHANNEL else value
+            invalidateSelectedUpdate()
+        }
     val updateChannelIndex get() = when (val channel = updateChannel) {
         Value.DEFAULT_CHANNEL -> if (BuildConfig.DEFAULT_UPDATE_CHANNEL == "stable")
             Value.STABLE_CHANNEL else Value.BETA_CHANNEL
         else -> channel
     }
-    var customChannelUrl by preference(Key.CUSTOM_CHANNEL, "")
+    private var customChannelUrlPrefs by preference(Key.CUSTOM_CHANNEL, "")
+    var customChannelUrl: String
+        get() = customChannelUrlPrefs
+        set(value) {
+            customChannelUrlPrefs = value
+            if (updateChannel == Value.CUSTOM_CHANNEL) invalidateSelectedUpdate()
+        }
+
+    private fun invalidateSelectedUpdate() {
+        Info.resetUpdate()
+        Notifications.cancelUpdateAvailable()
+    }
+
     var downloadDir by preference(Key.DOWNLOAD_DIR, "")
     var randName by preference(Key.RAND_NAME, true)
     var checkUpdate
@@ -135,6 +151,7 @@ object Config : PreferenceConfig, DBConfig {
             if (checkUpdatePrefs != value) {
                 checkUpdatePrefs = value
                 JobService.schedule(AppContext)
+                if (!value) Notifications.cancelUpdateAvailable()
             }
         }
     var locale

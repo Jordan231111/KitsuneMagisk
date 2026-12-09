@@ -16,6 +16,7 @@ import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.repository.NetworkService
 import com.topjohnwu.magisk.utils.asFlow
 import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +47,7 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    private var envCheckJob: Job? = null
 
     val magiskState get() = _uiState.value.magiskState
     val magiskInstalledVersion get() = _uiState.value.magiskInstalledVersion
@@ -90,6 +92,9 @@ class HomeViewModel(
                 managerInstalledVersion = computeManagerInstalledVersion(),
             )
         }
+        if (!checkedEnv && magiskState != State.INVALID && envCheckJob?.isActive != true) {
+            envCheckJob = viewModelScope.launch { ensureEnv() }
+        }
         Info.fetchUpdate(svc)?.apply {
             val isDebug = Config.updateChannel == Config.Value.DEBUG_CHANNEL
             _uiState.update {
@@ -101,7 +106,6 @@ class HomeViewModel(
         } ?: run {
             _uiState.update { it.copy(appState = State.INVALID, managerRemoteVersion = "") }
         }
-        ensureEnv()
     }
 
     // Browser links do not target the private ACTION_VIEW root-request activity.
@@ -147,7 +151,6 @@ class HomeViewModel(
     }
 
     private suspend fun ensureEnv() {
-        if (magiskState == State.INVALID || checkedEnv) return
         val version = "'" + Info.env.versionString.replace("'", "'\\''") + "'"
         val identity = Info.env.identity
         val cmd = "env_check $version ${Info.env.versionCode}" +

@@ -23,7 +23,9 @@ The files immediately under `v1/` belong to the earlier `io.github.huskydg.magis
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
 Fresh managers and clean stubs use the `stable` channel from the trust file packaged in their APK.
-Opening Home checks that channel. Background notifications have a separate opt-in setting.
+Opening Home checks that channel. Enabling background notifications schedules a fresh check
+every twelve hours when the device is idle and connected. Android retains the job across
+restarts. Turning the setting off cancels it.
 Explicit Stable, Beta and Custom choices persist across same-signer upgrades. Old Debug selections
 follow the packaged default. Custom URLs require HTTPS, the project signature and a filename of
 `stable.json`, `beta.json` or `canary.json`. Publication to Stable requires the [production gates](release.md).

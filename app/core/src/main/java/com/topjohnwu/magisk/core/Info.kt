@@ -7,6 +7,7 @@ import com.topjohnwu.magisk.StubApk
 import com.topjohnwu.magisk.core.ktx.getProperty
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
+import com.topjohnwu.magisk.core.repository.UpdateCache
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
@@ -20,19 +21,14 @@ object Info {
     var stub: StubApk.Data? = null
 
     private val EMPTY_UPDATE = UpdateInfo()
-    var update = EMPTY_UPDATE
-        private set
+    private val updateCache = UpdateCache()
+    val update get() = updateCache.current ?: EMPTY_UPDATE
 
-    suspend fun fetchUpdate(svc: NetworkService): UpdateInfo? {
-        if (update.expiresAt > 0 && update.expiresAt <= System.currentTimeMillis() / 1000)
-            update = EMPTY_UPDATE
-        return if (update === EMPTY_UPDATE) {
-            svc.fetchUpdate()?.apply { update = this }
-        } else update
-    }
+    suspend fun fetchUpdate(svc: NetworkService, refresh: Boolean = false): UpdateInfo? =
+        updateCache.fetch(refresh) { svc.fetchUpdate() }
 
     fun resetUpdate() {
-        update = EMPTY_UPDATE
+        updateCache.clear()
     }
 
     var isRooted = false

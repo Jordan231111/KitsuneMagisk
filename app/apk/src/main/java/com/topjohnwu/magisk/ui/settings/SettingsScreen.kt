@@ -249,7 +249,6 @@ private fun AppSettingsSection(
             onSelectedIndexChange = { index ->
                 updateChannel = updateChannelValues[index]
                 Config.updateChannel = updateChannel
-                Info.resetUpdate()
                 if (updateChannel == Config.Value.CUSTOM_CHANNEL && Config.customChannelUrl.isBlank()) {
                     showUrlDialog = true
                 }
@@ -711,7 +710,6 @@ private fun UpdateChannelUrlDialog(
         confirmEnabled = valid,
         onConfirm = {
             Config.customChannelUrl = url.trim()
-            Info.resetUpdate()
             onDismiss()
         },
         dismissText = stringResource(android.R.string.cancel),
