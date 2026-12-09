@@ -547,6 +547,7 @@
     "scripts/kitsune_system_launcher.sh",
     "scripts/kitsune_system_rescue.sh",
     "scripts/live_setup.sh",
+    "scripts/module_installer.sh",
     "scripts/release.sh",
     "scripts/system_mode_transaction.sh",
     "scripts/system_mode_verify.sh",
