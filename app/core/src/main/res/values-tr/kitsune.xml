@@ -7,7 +7,7 @@
     <string name="hide_restart_required">Kaydedilen modu veya sağlayıcıyı uygulamak için yeniden başlatın. O zamana kadar liste salt okunurdur.</string>
     <string name="hide_invalid_name">Süreç adı geçersiz. Listeyi yenileyip tekrar deneyin.</string>
     <string name="hide_namespace_error">Bağlama ad alanı kullanılamıyor. Yeniden başlatıp tekrar deneyin.</string>
-    <string name="hide_provider_error">Sağlayıcı bu modu uygulayamıyor. Çakışan sağlayıcıları kapatın veya uyumlu bağdaştırıcı kullanın.</string>
+    <string name="hide_provider_error">Geçerli sağlayıcı yapılandırması bu değişikliği desteklemiyor. Önceki ayarınız geçerliliğini koruyor.</string>
     <string name="hide_operation_error">Çekirdek işlemi tamamlayamadı. Yenileyin veya uygulamayla çekirdeği birlikte güncelleyin.</string>
     <string name="hide_provider">Gizleme sağlayıcısı</string>
     <string name="hide_provider_core">Yerleşik / enjeksiyon yok</string>

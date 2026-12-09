@@ -447,7 +447,7 @@ private fun MagiskSection(
                     title = stringResource(CoreR.string.hide_provider),
                     items = listOf(stringResource(CoreR.string.hide_provider_core), stringResource(CoreR.string.hide_provider_external)),
                     selectedIndex = if (current.configuredProvider == "external") 1 else 0,
-                    summary = stringResource(CoreR.string.hide_engine, current.engine),
+                    summary = if (current.enabled) stringResource(CoreR.string.hide_engine, current.engine) else null,
                     enabled = !busy && current.ready,
                     onSelectedIndexChange = { viewModel.configureHide("provider", if (it == 1) "external" else "core") }
                 )

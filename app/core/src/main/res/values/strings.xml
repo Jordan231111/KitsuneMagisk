@@ -292,7 +292,7 @@
     <string name="hide_restart_required">Restart to apply the saved mode or provider. The current list is read-only until then.</string>
     <string name="hide_invalid_name">The process name is invalid. Refresh the list and try again.</string>
     <string name="hide_namespace_error">The mount namespace is unavailable. Restart and try again.</string>
-    <string name="hide_provider_error">The provider cannot enforce this mode. Disable conflicting providers or use the compatible adapter.</string>
+    <string name="hide_provider_error">The current provider configuration does not support this change. Your previous setting is still in effect.</string>
     <string name="hide_operation_error">The core could not complete this operation. Refresh or update the app and core together.</string>
     <string name="hide_provider">Hide provider</string>
     <string name="hide_provider_core">Built-in / no injection</string>
