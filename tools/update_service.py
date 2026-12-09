@@ -158,7 +158,7 @@ def fixtures(args, trust: dict) -> None:
     now = int(time.time())
     valid = make_payload(args.apk, args.stub, info, trust["certificate_sha256"], trust,
                           "beta", 2, now, 1, "Local verifier fixture. This is not a published release.")
-    cases = {"valid": valid, "default-channel": dict(valid, channel=trust["default_channel"])}
+    cases = {"valid": valid, "stable-channel": dict(valid, channel="stable")}
     for name, modifications in {
         "replay": {"sequence": 1}, "equivocation": {"release_notes": "Conflicting signed metadata"},
         "downgrade": {"channel": "stable", "sequence": 3, "app_version_code": info["app_version_code"] - 1},
@@ -263,6 +263,32 @@ def make_payload(apk: Path, stub: Path, info: dict, certificate: str, trust: dic
     return fields
 
 
+def artifact_identity(metadata: dict) -> dict:
+    return {key: value for key, value in metadata.items()
+            if key not in {"channel", "sequence", "issued_at", "expires_at", "release_notes"}}
+
+
+def check_channel_tips(candidate: dict, trust: dict, now: int) -> None:
+    code = candidate["app_version_code"]
+    identity = artifact_identity(candidate)
+    for channel in sorted(CHANNELS):
+        try:
+            raw = fetch(trust["metadata_base"] + channel + ".json", MAX_METADATA)
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        previous = verify_envelope(raw, trust, channel=channel, now=now, historical=True)
+        if previous["source_dirty"] or previous["issued_at"] > now + 300:
+            raise ValueError(f"{channel} has a dirty or future-dated publication")
+        if previous["app_version_code"] == code and artifact_identity(previous) != identity:
+            raise ValueError(f"Android code {code} is already bound to a different release on {channel}")
+        if channel == candidate["channel"] and (
+                candidate["sequence"] <= previous["sequence"] or code < previous["app_version_code"] or
+                candidate["issued_at"] < previous["issued_at"]):
+            raise ValueError("Publication would replay or downgrade the current channel")
+
+
 def prepare(args, trust: dict) -> None:
     config = args.config.resolve(strict=True)
     if config.is_relative_to(ROOT) or (os.name != "nt" and config.stat().st_mode & 0o077):
@@ -287,19 +313,9 @@ def prepare(args, trust: dict) -> None:
     if record["certificate_sha256"] != trust["certificate_sha256"]:
         raise ValueError("Candidate is not signed by the project production identity")
     now = int(time.time())
-    try:
-        previous = verify_envelope(fetch(trust["metadata_base"] + args.channel + ".json", MAX_METADATA), trust,
-                                   channel=args.channel, now=now, historical=True)
-    except urllib.error.HTTPError as error:
-        if error.code != 404:
-            raise
-        previous = None
-    if previous and (args.sequence <= previous["sequence"] or info["app_version_code"] < previous["app_version_code"]):
-        raise ValueError("Publication would replay or downgrade the current channel")
-    if previous and info["app_version_code"] == previous["app_version_code"] and record["sha256"] != previous["manager"]["sha256"]:
-        raise ValueError("Different candidate bytes require a new Android upgrade code")
     payload = make_payload(args.apk, args.stub, info, record["certificate_sha256"], trust,
                            args.channel, args.sequence, now, args.days, args.notes.read_text())
+    check_channel_tips(payload, trust, now)
     signed = envelope(payload, config, trust)
     verify_envelope(signed, trust, channel=args.channel, now=now)
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -22,7 +22,8 @@ The package-specific directory immediately under `v1/` belongs to the 31024 sign
 The files immediately under `v1/` belong to the earlier `io.github.huskydg.magisk.next`
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
-Fresh managers and clean stubs use the `stable` channel from the trust file packaged in their APK.
+Fresh managers and clean stubs use the channel in their packaged trust file. Version
+`0.1.0-rc.1` defaults to Beta. The preceding 31025 Stable candidate defaults to Stable.
 Opening Home checks that channel. Enabling background notifications schedules a fresh check
 every twelve hours when the device is idle and connected. Android retains the job across
 restarts. Turning the setting off cancels it.
@@ -113,6 +114,9 @@ requires the legacy flag to collect and verify certificates even when modern sig
 Use the [release guide](release.md) to prepare, qualify and publish a candidate.
 Publish the exact tested APKs before their signed feed, preserve the channel sequence floor,
 and keep production and debug signing identities separate.
+Before signing, `prepare` verifies the current envelopes on all project channels, including
+expired ones. Promoting an existing Android version code requires the same release artifacts
+and build identity. Sequence numbers advance independently on each channel.
 
 ### Renew an existing publication
 
@@ -162,17 +166,18 @@ If the release includes `app-debug.apk`, supply `--debug-apk-sha256` with its te
 The verifier rejects extra APKs unless explicitly pinned. Then test a clean production stub
 and confirm that its installed manager matches the published APK.
 
-For Stable acceptance, verify the public `stable.json` and its immutable APKs with
-`verify-published --channel stable`. Start each check on a fresh unrooted guest.
+Verify the public metadata and immutable APKs for the release's default channel with
+`verify-published --channel beta` for this RC or `--channel stable` for a Stable release.
+Start each check on a fresh unrooted guest.
 
-1. Install a lower-code full manager with the same signer and Stable default. A lab-only
+1. Install a lower-code full manager with the same signer and channel default. A lab-only
    predecessor may exercise the first release under a new signer. Set a non-channel app
    preference, leave the channel untouched and open Home. Confirm the offered version
    exceeds the installed code. Accept the update through the Android package installer,
    then verify the installed APK SHA-256, version, retained preference and displayed channel.
 2. On the second guest, install only the published stock stub, open it and accept its
    download and Android installation prompts. Confirm the installed package, signer,
-   version and APK SHA-256 match the full manager in the signed Stable metadata.
+   version and APK SHA-256 match the full manager in the signed channel metadata.
 
 CI uses a disposable signer. `tools/update_service.py test-fixtures --config /path/to/config.prop`
 prepares failure cases for `UpdateServiceTest`; it does not need the production key.

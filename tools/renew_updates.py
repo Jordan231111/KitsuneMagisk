@@ -74,7 +74,7 @@ def history(repo, tip, channel, trust, now, identities):
         if current["source_dirty"] or current["issued_at"] > now + 300:
             raise ValueError(f"{channel} has a dirty or future-dated publication")
         code = current["app_version_code"]
-        identity = artifact_identity(current)
+        identity = update.artifact_identity(current)
         if identities.setdefault(code, identity) != identity:
             raise ValueError(f"Different releases claim Android code {code}")
         payload_bytes = update.strict_json(raw)["payload"]
@@ -116,7 +116,7 @@ def check_artifacts(metadata, first_issued, trust, verified):
     release = update.published_release(metadata, trust)
     if tag in verified:
         receipt, identity = verified[tag]
-        if identity != artifact_identity(metadata):
+        if identity != update.artifact_identity(metadata):
             raise ValueError("Channels disagree about the same immutable release")
         check_qualification(metadata, receipt, first_issued, release["published_at"])
         return
@@ -134,12 +134,7 @@ def check_artifacts(metadata, first_issued, trust, verified):
     debug = receipt["artifacts"]["debug"]["sha256"] if "app-debug.apk" in names else None
     with tempfile.TemporaryDirectory(prefix="kitsune-verify-release-") as tmp:
         update.inspect_published(release, metadata, trust, Path(tmp), debug)
-    verified[tag] = (receipt, artifact_identity(metadata))
-
-
-def artifact_identity(metadata):
-    return {k: v for k, v in metadata.items()
-            if k not in {"channel", "sequence", "issued_at", "expires_at", "release_notes"}}
+    verified[tag] = (receipt, update.artifact_identity(metadata))
 
 
 def renewed(metadata, now, days):

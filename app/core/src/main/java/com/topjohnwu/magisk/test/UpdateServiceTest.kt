@@ -121,7 +121,7 @@ class UpdateServiceTest : BaseTest {
                 }
                 override fun getInputStream(): InputStream {
                     if (url.path.endsWith(".json")) {
-                        val fixture = if (url.path.endsWith("/stable.json")) "default-channel" else "valid"
+                        val fixture = if (url.path.endsWith("/stable.json")) "stable-channel" else "valid"
                         return ByteArrayInputStream(envelope(fixture).toByteArray())
                     }
                     val input = FileInputStream(file)
@@ -159,7 +159,7 @@ class UpdateServiceTest : BaseTest {
         assertEquals(metadata.manager.size, target.length())
     }
 
-    @Test fun defaultManagerAndStubFetchTheSameVerifiedStableApk() {
+    @Test fun defaultManagerAndStubFetchTheSameVerifiedApk() {
         val prefs = Config.prefs
         val key = Config.Key.RELEASE_CHANNEL
         val previous = prefs.all[key] as Int?
@@ -168,22 +168,27 @@ class UpdateServiceTest : BaseTest {
             prefs.edit().remove(key).commit()
             val packagedTrust = UpdateMetadata.parse(UpdateMetadata.utf8(
                 UpdateFiles.ownAsset(appContext, "update-trust.json", 16384)))
-            assertEquals("stable", packagedTrust["default_channel"])
+            val channel = packagedTrust["default_channel"] as String
+            val index = when (channel) {
+                "stable" -> Config.Value.STABLE_CHANNEL
+                "beta" -> Config.Value.BETA_CHANNEL
+                else -> error("Unsupported default channel: $channel")
+            }
             assertEquals(Config.Value.DEFAULT_CHANNEL, Config.updateChannel)
-            assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
+            assertEquals(index, Config.updateChannelIndex)
             val requests = mutableListOf<String>()
             val manager = client(fresh = true) { requests += it.toString() }
             val candidate = fetchUpdateMetadata(manager)
-            assertEquals(listOf(manager.metadataBase + "stable.json"), requests)
-            assertEquals("stable", candidate.channel)
+            assertEquals(listOf(manager.metadataBase + "$channel.json"), requests)
+            assertEquals(channel, candidate.channel)
             assertTrue(candidate.versionCode > 31001)
             assertFalse(prefs.contains(key))
 
             val stub = client(fresh = true) { requests += it.toString() }
             val bootstrap = stub.fetchDefault()
-            assertEquals(manager.metadataBase + "stable.json", requests.last())
+            assertEquals(manager.metadataBase + "$channel.json", requests.last())
             assertEquals(candidate.envelope, bootstrap.envelope)
-            val target = File(root, "stable-manager.apk")
+            val target = File(root, "default-manager.apk")
             stub.download(bootstrap, target, null)
             assertEquals(candidate.manager.sha256, UpdateFiles.digest(target))
 
@@ -194,8 +199,11 @@ class UpdateServiceTest : BaseTest {
             assertEquals(manager.metadataBase + "beta.json", requests.last())
 
             Config.updateChannel = Config.Value.STABLE_CHANNEL
+            assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
+            val stable = fetchUpdateMetadata(manager)
+            assertEquals(manager.metadataBase + "stable.json", requests.last())
             rejects { manager.accept(beta.envelope, selectedUpdateChannel(manager)) }
-            assertEquals("stable", manager.accept(candidate.envelope, selectedUpdateChannel(manager)).channel)
+            assertEquals("stable", manager.accept(stable.envelope, selectedUpdateChannel(manager)).channel)
 
             Config.updateChannel = Config.Value.CUSTOM_CHANNEL
             Config.customChannelUrl = "https://example.org/custom/beta.json"

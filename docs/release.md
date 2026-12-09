@@ -12,6 +12,11 @@ The beta and canary metadata for 31024 expired on 2026-11-02. The existing accep
 records the successful update at publication. Signed-feed recovery is tracked separately.
 [#57](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
+The next prerelease candidate is `0.1.0-rc.1` (code 31026, tag `kitsune-v0.1.0-rc.1`).
+Publish the qualified APKs as a GitHub prerelease and publish its signed Beta feed.
+To deliver the final version to RC users automatically, use a higher Android code and publish
+those same qualified final bytes to Beta as well as Stable.
+
 For code 31025, temporary AVDs and Cuttlefish count as simulated phones for Stable qualification.
 Report the routes exercised on each image and the separate MuMu System Mode results. Physical
 GrapheneOS QPR2, legacy Sony boot, inactive-slot OTA and recovery ZIP behavior remain unverified.

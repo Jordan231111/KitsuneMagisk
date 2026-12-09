@@ -194,6 +194,22 @@ class ReleaseQualificationTest(unittest.TestCase):
             with self.subTest(other=other):
                 self.assertFalse(release.stable_history_passes(info, {"passed": False, "gaps": gaps + [other]}, policy))
 
+    def test_qualified_rc_cannot_be_relabelled_stable(self):
+        apk, stub = self.root / "manager.apk", self.root / "stub.apk"
+        apk.write_bytes(b"tested manager")
+        stub.write_bytes(b"tested stub")
+        source = dict(self.info, product_version="1.0.0-rc.1")
+        cert = json.loads((release.ROOT / "updates/trust.json").read_text())["certificate_sha256"]
+        receipt = {"schema": "kitsune.release.v1", "source": source,
+                   "eligible_channels": ["beta", "stable"], "production_blockers": [],
+                   "historical_gate": {"passed": True},
+                   "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   "artifacts": {"release": {"sha256": release.baseline.sha256(apk), "certificate_sha256": cert},
+                                 "stub_release": {"sha256": release.baseline.sha256(stub)}}}
+        release.verify_receipt(receipt, source, apk, stub, "beta")
+        with self.assertRaisesRegex(ValueError, "Stable promotion"):
+            release.verify_receipt(receipt, source, apk, stub, "stable")
+
     def test_recovery_evidence_is_specific_to_the_production_certificate(self):
         policy = {"production_blockers": [], "signing_recovery": {"certificate_sha256": "1" * 64}}
         self.assertEqual([], release.production_blockers(policy, "1" * 64))

@@ -54,7 +54,8 @@ class MetadataSchemaTest(unittest.TestCase):
 
     def test_current_signer_has_a_distinct_feed_namespace(self):
         trust = json.loads((update.ROOT / "updates/trust.json").read_bytes())
-        self.assertEqual(trust["default_channel"], "stable")
+        version = update.build_info.read_spec(update.ROOT)["product_version"]
+        self.assertEqual(trust["default_channel"], "beta" if "-" in version else "stable")
         release = json.loads((update.ROOT / "docs/release-pr16.json").read_bytes())
         pin = hashlib.sha256(base64.b64decode(trust["certificate"], validate=True)).hexdigest()
         self.assertEqual(trust["certificate_sha256"], pin)
@@ -228,6 +229,38 @@ class MetadataSignatureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             update.verify_envelope(self.signed, self.trust, channel="beta", now=3000)
         self.assertEqual(update.verify_envelope(self.signed, self.trust, channel="beta", now=3000, historical=True), self.data)
+
+    def test_publication_checks_all_signed_channels_before_reusing_a_code(self):
+        trust = dict(self.trust, metadata_base="https://example.invalid/feeds/")
+
+        def current(url, maximum):
+            if url == trust["metadata_base"] + "beta.json":
+                return self.signed
+            raise urllib.error.HTTPError(url, 404, "Missing", {}, None)
+
+        stable = dict(self.data, channel="stable", sequence=1, issued_at=3000, expires_at=4000)
+        with mock.patch.object(update, "fetch", side_effect=current) as fetch:
+            update.check_channel_tips(stable, trust, now=3000)
+            self.assertEqual({call.args[0] for call in fetch.call_args_list},
+                             {trust["metadata_base"] + channel + ".json" for channel in update.CHANNELS})
+            for kind in ("manager", "stub"):
+                changed = copy.deepcopy(stable)
+                changed[kind]["sha256"] = "f" * 64
+                with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "different release on beta"):
+                    update.check_channel_tips(changed, trust, now=3000)
+            # Each channel can advance at its own pace, even with a newer Beta available.
+            older = dict(stable, app_version_code=stable["app_version_code"] - 1)
+            update.check_channel_tips(older, trust, now=3000)
+            with self.assertRaisesRegex(ValueError, "replay or downgrade"):
+                update.check_channel_tips(dict(stable, channel="beta"), trust, now=3000)
+
+    def test_publication_refuses_an_unverifiable_sibling_channel(self):
+        trust = dict(self.trust, metadata_base="https://example.invalid/feeds/")
+        with mock.patch.object(update, "fetch", return_value=b"{}"), self.assertRaisesRegex(ValueError, "envelope"):
+            update.check_channel_tips(dict(self.data, channel="stable"), trust, now=3000)
+        error = urllib.error.HTTPError(trust["metadata_base"] + "beta.json", 503, "Unavailable", {}, None)
+        with mock.patch.object(update, "fetch", side_effect=error), self.assertRaises(urllib.error.HTTPError):
+            update.check_channel_tips(dict(self.data, channel="stable"), trust, now=3000)
 
     def test_shared_profile_signing_checks_the_live_certificate(self):
         project = self.root / "project"
