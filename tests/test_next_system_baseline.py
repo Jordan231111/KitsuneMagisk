@@ -497,9 +497,9 @@ int main() {
         self.assertIn('["shell", "pm", "path", "android"]', waiter)
         self.assertNotIn("adb wait-for-device", waiter)
 
-    def test_avd_waiter_connects_a_forgotten_owned_tcp_transport(self):
+    def test_avd_waiter_connects_the_owned_transport_and_checks_the_framework_package(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
-        waiter = source.split("python3 - <<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
+        waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fake_adb = root / "adb"
@@ -517,18 +517,36 @@ elif not marker.exists():
 elif args == ['exec-out', 'getprop', 'sys.boot_completed']:
     print('1')
 elif args == ['shell', 'pm', 'path', 'android']:
+    if os.environ['TEST_API'] != '23':
+        raise SystemExit(1)
     print('package:/system/framework/framework-res.apk')
+elif args == ['shell', 'cmd', 'package', 'list', 'packages', '-f', '--user', '0', 'android']:
+    if os.environ['TEST_API'] == '23':
+        raise SystemExit(1)
+    partial = marker.with_suffix('.partial')
+    print('package:/system/app/Settings.apk=com.android.settings')
+    print('package:/=android')
+    print('package:=android')
+    print('package:/system/app/Other.apk=android.overlay')
+    if partial.exists():
+        print('package:/system/framework/framework-res.apk=android')
+        marker.with_suffix('.exact').touch()
+    partial.touch()
 else:
     raise SystemExit(1)
 """)
             fake_adb.chmod(0o700)
             env = dict(os.environ, ANDROID_SERIAL="127.0.0.1:5557",
-                       CONNECTED_MARKER=str(root / "connected"),
                        PATH=str(root) + os.pathsep + os.environ["PATH"])
-            result = subprocess.run([sys.executable, "-c", waiter], env=env,
-                                    capture_output=True, text=True, timeout=15)
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertTrue((root / "connected").exists())
+            for api in ("23", "24"):
+                with self.subTest(api=api):
+                    marker = root / f"connected-{api}"
+                    result = subprocess.run([sys.executable, "-c", waiter, api],
+                                            env=dict(env, TEST_API=api, CONNECTED_MARKER=str(marker)),
+                                            capture_output=True, text=True, timeout=15)
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertTrue(marker.exists())
+                    self.assertEqual(marker.with_suffix(".exact").exists(), api == "24")
 
     def test_avd_boot_waiter_reaps_a_hung_adb_process_group(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
@@ -574,7 +592,7 @@ while True:
             runner.write_text(
                 "#!/bin/bash\nset -eu\n"
                 + waiter
-                + '\nstart_boot_waiter\nprintf "%s\\n" "$wait_pid" '
+                + '\nstart_boot_waiter 24\nprintf "%s\\n" "$wait_pid" '
                 + '>"$WAITER_PID_FILE"\n'
                 + 'wait "$wait_pid"\n',
                 encoding="utf-8",
