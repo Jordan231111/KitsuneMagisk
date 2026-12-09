@@ -150,7 +150,7 @@ class Runner:
             self.shell(f"mkdir -m 700 {self.guest}")
             for name in ("magiskboot", "magiskinit", "magisk", "init-ld"):
                 self.put(name, archive.read(f"lib/{abi}/lib{name}.so"))
-            for name in ("stub.apk", "boot_patch.sh"):
+            for name in ("stub.apk", "boot_patch.sh", "util_functions.sh"):
                 self.put(name, archive.read(f"assets/{name}"))
         self.shell(f"chmod 755 {self.guest}/magiskboot")
 
@@ -239,7 +239,7 @@ class Runner:
             self.boot("cleanup")
             image = boot_image(version, gzip.compress(kernel, mtime=0) if kernel else b"", ramdisk, vendor=vendor)
             self.put("stock.img", image)
-            self.shell(f"cd {self.guest} && SOURCEDMODE=1; BOOTMODE=false; "
+            self.shell(f"cd {self.guest} && SOURCEDMODE=1; BOOTMODE=false; . ./util_functions.sh; "
                        "ui_print() { echo \"$*\"; }; abort() { echo \"$*\" >&2; exit 1; }; "
                        ". ./boot_patch.sh stock.img")
             patched = self.get("new-boot.img")

@@ -366,6 +366,18 @@ get_flags() {
   [ -z $VENDORBOOT ] && VENDORBOOT=false
 }
 
+# Paths produced by magiskboot unpack, in boot patching order.
+find_boot_ramdisk() {
+  local path
+  for path in ramdisk.cpio vendor_ramdisk/init_boot.cpio vendor_ramdisk/ramdisk.cpio; do
+    if [ -f "$path" ]; then
+      echo "$path"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # Returns whether the device is GKI 13+
 is_gt_gki_13() {
   [ "$(uname -r | cut -d. -f1)" -ge 5 ] && uname -r | grep -Evq "android12-|^5\.4"
@@ -475,14 +487,14 @@ flash_image() (
 
 # Common installation script for flash_script.sh and addon.d.sh
 install_magisk() {
-  migrate_stock_backups "$MAGISKBIN" || abort "! Cannot migrate existing stock images"
+  migrate_stock_backups --preserve "$MAGISKBIN" || abort "! Cannot migrate existing stock images"
   cd $MAGISKBIN
 
   # Source the boot patcher
   SOURCEDMODE=true
   . ./boot_patch.sh "$BOOTIMAGE"
 
-  migrate_stock_backups "$MAGISKBIN" || abort "! Cannot save stock images"
+  migrate_stock_backups --flash "${SHA1:-}" "${STATUS:-}" "$MAGISKBIN" || abort "! Cannot save stock images"
   ui_print "- Flashing new boot image"
   flash_image new-boot.img "$BOOTIMAGE"
   case $? in
@@ -507,13 +519,13 @@ install_magisk() {
 sign_chromeos() {
   ui_print "- Signing ChromeOS boot image"
 
-  echo > empty
+  echo > empty || return 1
   ./chromeos/futility vbutil_kernel --pack new-boot.img.signed \
   --keyblock ./chromeos/kernel.keyblock --signprivate ./chromeos/kernel_data_key.vbprivk \
-  --version 1 --vmlinuz new-boot.img --config empty --arch arm --bootloader empty --flags 0x1
+  --version 1 --vmlinuz new-boot.img --config empty --arch arm --bootloader empty --flags 0x1 || return 1
 
-  rm -f empty new-boot.img
-  mv new-boot.img.signed new-boot.img
+  rm -f empty
+  [ -s new-boot.img.signed ] && mv -f new-boot.img.signed new-boot.img
 }
 
 remove_system_su() {
@@ -595,7 +607,7 @@ check_data() {
 
 stock_gzip_contents() {
   # Android 10 gzip has no -t. Read to EOF to verify the archive trailer.
-  check_gzip_header < "$1" && gzip -dc < "$1"
+  [ ! -L "$1" ] && [ -f "$1" ] && check_gzip_header < "$1" && gzip -dc < "$1"
 }
 
 stock_boot_digest() (
@@ -643,6 +655,7 @@ publish_stock_backup() (
   archives="$stage/${target##*/}"
   mkdir "$archives" "$stage/previous" || return 1
   for source in "$@"; do
+    [ ! -L "$source" ] && [ -f "$source" ] || return 1
     case "$source" in
       *.gz)
         name=${source##*/}
@@ -699,9 +712,42 @@ publish_stock_backup() (
   done
 )
 
-# $@ = directories that may contain stock images from a previous installation
+# Preserve an unimportable archive before its containing runtime is replaced.
+# Persistent /data and /cache sources can simply stay where they are.
+retain_stock_images() (
+  local mode="$1" root="$2" dir="$3" retained source
+  shift 3
+  [ "$mode" != strict ] || return 1
+  if [ "$mode" = scan ] || [ "$dir" = "$root" ] || [ "${dir%/magisk_backup_*}" = /cache ]; then
+    ui_print "! Stock backup left for manual inspection: $1"
+    return 0
+  fi
+  retained=$(mktemp -d "$root/magisk_unmigrated_XXXXXXXX") || return 1
+  ui_print "! Retaining unimportable stock files in $retained"
+  for source in "$@"; do
+    # Keep the entry itself, including broken links. Never open a special file.
+    if [ -L "$source" ] || [ -f "$source" ]; then
+      mv "$source" "$retained/" || return 1
+    else
+      # A cross-filesystem mv can fall back to copying. A hard link either
+      # preserves the node or leaves the original in place for inspection.
+      ln "$source" "$retained/" && rm -f "$source" || return 1
+    fi
+    source="$retained/${source##*/}"
+    [ -L "$source" ] || [ ! -f "$source" ] || fsync "$source" || return 1
+  done
+  fsync "$retained" "$root"
+)
+
+# --scan leaves bad inputs in place. --preserve moves them out of runtimes
+# about to be replaced. --flash also checks the patched target's stock identity.
 migrate_stock_backups() (
-  local dir source name digest root=/data
+  local dir source name digest root=/data mode=strict current= active= patch_status= suspect=false
+  case "${1:-}" in
+    --scan) mode=scan; shift ;;
+    --preserve) mode=replace; shift ;;
+    --flash) mode=replace; active=$2; patch_status=$3; current=$4; shift 4 ;;
+  esac
   # Recovery may only have persistent storage on the cache partition.
   if [ "${DATA:-true}" = false ]; then
     is_mounted /cache || mount /cache || return 1
@@ -709,47 +755,93 @@ migrate_stock_backups() (
   fi
   umask 077
   exec 8<"$root" && flock -x 8 || return 1
-  for dir in /cache/magisk_backup_* "$root" "$@"; do
+  # Handle the current capture last so historical companions cannot replace it.
+  for dir in /cache/magisk_backup_* "$root" "$@" "$current"; do
+    [ -n "$dir" ] || continue
+    if [ -L "$dir" ]; then
+      case "$dir" in
+        /cache/magisk_backup_*) [ "$mode" != strict ] || return 1
+          ui_print "! Ignoring stock backup directory symlink: $dir"; continue ;;
+        *) return 1 ;;
+      esac
+    fi
     case "$dir" in
       /cache/magisk_backup_*)
-        [ "$root" = /data ] && [ -f "$dir/boot.img.gz" ] || continue
-        [ ! -L "$dir" ] || return 1
+        [ "$root" = /data ] && { [ -e "$dir/boot.img.gz" ] || [ -L "$dir/boot.img.gz" ]; } || continue
         set --
         for name in dtb dtbo dtbs boot; do
           source="$dir/$name.img.gz"
-          [ ! -f "$source" ] || set -- "$@" "$source"
+          if [ -e "$source" ] || [ -L "$source" ]; then set -- "$@" "$source"; fi
         done
-        publish_stock_backup "/data/${dir##*/}" "$@" || return 1
-        rmdir "$dir" || return 1
+        if publish_stock_backup "/data/${dir##*/}" "$@"; then
+          rmdir "$dir" || ui_print "! Retained other files in $dir"
+        else
+          retain_stock_images "$mode" "$root" "$dir" "$@" || return 1
+        fi
         continue
         ;;
     esac
     for source in "$dir"/stock_boot*.gz; do
-      [ -f "$source" ] || continue
+      [ -e "$source" ] || [ -L "$source" ] || continue
       # Some older backups omitted the digest from the filename.
-      digest=$(stock_boot_digest "$source") || return 1
-      case "${source##*/}" in
-        stock_boot_"$digest".img.gz|stock_boot_.img.gz|stock_boot.img.gz) ;;
-        *) return 1 ;;
-      esac
-      publish_stock_backup "$root/magisk_backup_$digest" "$source" || return 1
+      if digest=$(stock_boot_digest "$source"); then
+        case "${source##*/}" in
+          stock_boot_"$digest".img.gz|stock_boot_.img.gz|stock_boot.img.gz)
+            publish_stock_backup "$root/magisk_backup_$digest" "$source" && continue ;;
+        esac
+      fi
+      if [ -n "$active" ] && [ "${source##*/}" = "stock_boot_$active.img.gz" ]; then
+        # Another source may still supply this image. Keep the evidence in
+        # place until the pre-flash check verifies an alternative.
+        suspect=true
+        ui_print "! Could not import matching stock backup: $source"
+      else
+        retain_stock_images "$mode" "$root" "$dir" "$source" || return 1
+      fi
     done
 
     set --
     for name in dtb dtbo dtbs boot; do
       source="$dir/stock_$name.img"
-      [ ! -f "$source" ] || set -- "$@" "$source"
+      if [ -e "$source" ] || [ -L "$source" ]; then set -- "$@" "$source"; fi
     done
     [ "$#" -gt 0 ] || continue
-    [ -s "$dir/stock_boot.img" ] || return 1
-    digest=$(sha1sum < "$dir/stock_boot.img") || return 1
-    publish_stock_backup "$root/magisk_backup_${digest%% *}" "$@" || return 1
+    source="$dir/stock_boot.img"
+    if [ ! -L "$source" ] && [ -f "$source" ] && [ -s "$source" ] && digest=$(sha1sum < "$source"); then
+      digest=${digest%% *}
+      if [ "$dir" = "$current" ] && [ -n "$active" ] && [ "$active" != "$digest" ]; then
+        ui_print "! Stock capture does not match the image being installed"
+        return 1
+      fi
+      if [ "$dir" = "$current" ] && [ "$#" = 1 ] &&
+         [ "$(find_stock_backup "$digest")" = "$root/magisk_backup_$digest" ]; then
+        # Reuse a verified complete copy. No extra space is needed to flash.
+        rm -f "$1"
+        return
+      fi
+      if publish_stock_backup "$root/magisk_backup_$digest" "$@"; then
+        [ "$dir" != "$current" ] || return 0
+        continue
+      fi
+    fi
+    [ "$dir" != "$current" ] && retain_stock_images "$mode" "$root" "$dir" "$@" || return 1
   done
+  if [ -n "$active" ]; then
+    find_stock_backup "$active" >/dev/null || {
+      # Old patched images may have only an internal ramdisk backup.
+      if [ "$?" != 1 ] || [ "$patch_status" = 0 ] || $suspect; then
+        ui_print "! Cannot verify the recorded stock backup for $active"
+        return 1
+      fi
+    }
+  elif [ "$patch_status" = 0 ]; then
+    return 1
+  fi
   return 0
 )
 
 run_migrations() {
-  migrate_stock_backups "$MAGISKBIN" || return 1
+  migrate_stock_backups "$@" "$MAGISKBIN" || return 1
   copy_preinit_files
 }
 

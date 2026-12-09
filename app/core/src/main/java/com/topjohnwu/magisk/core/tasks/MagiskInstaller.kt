@@ -535,7 +535,7 @@ abstract class MagiskInstallImpl protected constructor(
         return true
     }
 
-    private fun patchBoot(): Boolean {
+    private fun patchBoot(direct: Boolean = false): Boolean {
         val newBoot = installDir.getChildFile("new-boot.img")
         if (!useRootDir) {
             // Create output files before hand
@@ -550,7 +550,7 @@ abstract class MagiskInstallImpl protected constructor(
             "PATCHVBMETAFLAG=${Info.patchBootVbmeta} " +
             "RECOVERYMODE=${Config.recovery} " +
             "LEGACYSAR=${Info.legacySAR} " +
-            "sh boot_patch.sh $srcBoot")
+                "sh boot_patch.sh $srcBoot" + if (direct) " --direct" else "")
         val isSuccess = cmds.sh().isSuccess
 
         shell.newJob().add("./magiskboot cleanup", "cd /").exec()
@@ -708,7 +708,7 @@ abstract class MagiskInstallImpl protected constructor(
     }
 
     protected suspend fun direct() =
-        !rejectOrdinaryInstallOverSystemMode() && findImage() && extractFiles() && patchBoot() && flashBoot()
+        !rejectOrdinaryInstallOverSystemMode() && findImage() && extractFiles() && patchBoot(direct = true) && flashBoot()
 
     protected suspend fun directSystem(consent: String?): Boolean {
         if (!SystemModeConsent.consume(consent)) {
@@ -762,7 +762,7 @@ abstract class MagiskInstallImpl protected constructor(
             console.add("! Boot control could not confirm the inactive slot")
             return false
         }
-        return patchBoot() && flashBoot() && postOTA(slot)
+        return patchBoot(direct = true) && flashBoot() && postOTA(slot)
     }
 
     protected suspend fun fixEnv() =

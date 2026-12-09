@@ -104,7 +104,8 @@ cp_readlink() (
 
 # $1 = install dir
 fix_env() (
-  local parent="${MAGISKBIN%/*}" work="$MAGISKBIN.repair" source file
+  local parent="${MAGISKBIN%/*}" work="$MAGISKBIN.repair" source file size
+  local format=kitsune-runtime-repair-v1
   case "$MAGISKBIN" in /data/adb/magisk|/data/magisk|/cache/data_adb/magisk) ;; *) return 1 ;; esac
   [ -d "$1" ] && [ ! -L "$1" ] || return 1
   source=$(readlink -f "$1") && [ -n "$source" ] && [ "$source" != / ] || return 1
@@ -114,17 +115,25 @@ fix_env() (
   mkdir -p "$parent" || return 1
   if [ "$parent" = /data/adb ]; then chmod 700 "$parent" || return 1; fi
   exec 9<"$parent" && flock -x 9 || return 1
-  if [ -e "$work" ]; then
-    [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
-      [ -f "$work/format" ] && [ ! -L "$work/format" ] &&
-      [ "$(cat "$work/format")" = kitsune-runtime-repair-v1 ] || return 1
-    if [ -d "$work/previous" ] && [ ! -L "$work/previous" ] && [ ! -e "$MAGISKBIN" ]; then
-      mv -T "$work/previous" "$MAGISKBIN" || return 1
-    fi
-  else
-    mkdir -m 700 "$work" && echo kitsune-runtime-repair-v1 > "$work/format" || return 1
+  [ -e "$work" ] || mkdir -m 700 "$work" || return 1
+  [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
+    [ ! -L "$work/format" ] || return 1
+  if [ ! -f "$work/format" ] || ! printf '%s\n' "$format" | cmp -s - "$work/format"; then
+    # A failed first write can leave just a prefix of the marker. A journal
+    # containing any payload must already have a complete, recognized marker.
+    for file in "$work"/* "$work"/.[!.]* "$work"/..?*; do
+      [ -e "$file" ] || [ -L "$file" ] || continue
+      [ "$file" = "$work/format" ] && [ -f "$file" ] || return 1
+      size=$(wc -c < "$file") && [ "$size" -le "${#format}" ] &&
+        printf '%s' "$format" | head -c "$size" | cmp -s - "$file" || return 1
+    done
+    rm -f "$work/format" && (set -C; printf '%s\n' "$format" > "$work/format") &&
+      printf '%s\n' "$format" | cmp -s - "$work/format" || return 1
   fi
-  migrate_stock_backups "$work/previous" "$work/next" "$MAGISKBIN" ||
+  if [ -d "$work/previous" ] && [ ! -L "$work/previous" ] && [ ! -e "$MAGISKBIN" ]; then
+    mv -T "$work/previous" "$MAGISKBIN" || return 1
+  fi
+  migrate_stock_backups --preserve "$work/previous" "$work/next" "$MAGISKBIN" "$1" ||
     { echo "! Cannot migrate existing stock images"; return 1; }
   rm -rf "$work/next" "$work/previous" || return 1
   mkdir "$work/next" || return 1
@@ -161,7 +170,14 @@ fix_env() (
 # $1 = install dir
 # $2 = boot partition
 direct_install() {
-  migrate_stock_backups "$MAGISKBIN" "$1" || { echo "! Cannot save stock images"; return 1; }
+  local stock_id= patch_status=
+  if [ -e "$1/stock_boot.id" ] || [ -L "$1/stock_boot.id" ]; then
+    [ ! -L "$1/stock_boot.id" ] && [ -f "$1/stock_boot.id" ] &&
+      IFS=' ' read -r patch_status stock_id < "$1/stock_boot.id" || return 1
+    case "$patch_status" in 0|1) ;; *) return 1 ;; esac
+  fi
+  migrate_stock_backups --flash "$stock_id" "$patch_status" "$1" "$MAGISKBIN" ||
+    { echo "! Cannot save stock images"; return 1; }
   echo "- Flashing new boot image"
   flash_image "$1/new-boot.img" "$2"
   case $? in
@@ -180,7 +196,7 @@ direct_install() {
       ;;
   esac
 
-  rm -f $1/new-boot.img
+  rm -f "$1/new-boot.img" "$1/stock_boot.id"
   fix_env "$1" || { echo "! Boot image written, but runtime update failed. Repair the runtime before restarting."; return 1; }
   copy_preinit_files
 
@@ -216,14 +232,17 @@ check_ota_slot() {
 
 # $1 = target slot suffix
 post_ota() (
-  local ctl="$MAGISKBIN/bootctl" dest=/data/adb/post-fs-data.d/post_ota.sh tmp slot
+  local ctl="$MAGISKBIN/bootctl" dir=/data/adb/post-fs-data.d stage slot dest
+  dest="$dir/post_ota.sh"
   check_ota_slot "$ctl" "$1" || return 1
   case "$1" in _a) slot=0 ;; _b) slot=1 ;; *) return 1 ;; esac
-  mkdir -p /data/adb/post-fs-data.d || return 1
-  tmp=$(mktemp /data/adb/.post-ota.XXXXXX) || return 1
-  trap 'rm -f "$tmp"' EXIT
+  [ ! -L "$dir" ] && mkdir -p "$dir" || return 1
+  exec 9<"$dir" && flock -x 9 || return 1
+  [ ! -L "$dest" ] || return 1
+  stage=$(mktemp -d /data/adb/.post-ota.XXXXXX) || return 1
+  trap 'rm -rf "$stage"' EXIT
   # The bootloader may fall back. Mark success only on the requested slot.
-  cat > "$tmp" <<EOF || return 1
+  cat > "$stage/next" <<EOF || return 1
 #!/system/bin/sh
 current=\$("$ctl" get-current-slot) || exit 1
 case "\$current" in
@@ -233,9 +252,26 @@ case "\$current" in
 esac
 rm -f "\$0"
 EOF
-  chmod 755 "$tmp" && mv -fT "$tmp" "$dest" || return 1
-  if ! fsync "$dest" "${dest%/*}" || ! "$ctl" set-active-boot-slot "$slot"; then
-    rm -f "$dest"
+  if [ -e "$dest" ]; then
+    [ -f "$dest" ] || return 1
+    if [ -x "$dest" ] && cmp -s "$stage/next" "$dest"; then
+      fsync "$dest" "$dir" && "$ctl" set-active-boot-slot "$slot"
+      return $?
+    fi
+    ln "$dest" "$stage/previous" || return 1
+  fi
+  chmod 755 "$stage/next" && mv -fT "$stage/next" "$dest" || return 1
+  if ! fsync "$dest" "$dir" || ! "$ctl" set-active-boot-slot "$slot"; then
+    if [ -f "$stage/previous" ]; then
+      if ! mv -fT "$stage/previous" "$dest"; then
+        trap - EXIT
+        echo "! Previous OTA hook retained in $stage"
+        return 1
+      fi
+    else
+      rm -f "$dest" || return 1
+    fi
+    fsync "$dir" || return 1
     return 1
   fi
 )
@@ -353,7 +389,7 @@ app_init() {
   RAMDISKEXIST=false
   check_boot_ramdisk && RAMDISKEXIST=true
   get_flags >/dev/null
-  run_migrations >/dev/null
+  run_migrations --scan >/dev/null
   check_encryption
 
   # Dump variables

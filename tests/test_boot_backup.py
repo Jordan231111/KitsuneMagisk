@@ -80,7 +80,7 @@ copy_preinit_files() { touch preinit-called; return "${PREINIT_STATUS:-0}"; }
         original = self.root / "read only image"
         original.write_bytes(b"raw boot")
         original.chmod(0o444)
-        (self.runtime / "stock_boot.img").symlink_to(original)
+        os.link(original, self.runtime / "stock_boot.img")
         for name in ("dtb", "dtbo", "dtbs"):
             (self.runtime / f"stock_{name}.img").write_bytes(name.encode())
         for index, directory in enumerate((self.data, self.runtime, self.runtime)):
@@ -192,6 +192,103 @@ copy_preinit_files() { touch preinit-called; return "${PREINIT_STATUS:-0}"; }
         self.assertFalse(self.backup_dir(b"boot").exists())
         self.assertFalse((self.root / "runtime-replaced").exists())
 
+    def direct_install(self, **env):
+        return self.shell(r'''
+flash_image() { command cp "$1" "$2"; }
+fix_env() { migrate_stock_backups --preserve "$MAGISKBIN" "$1" && rm -rf "$MAGISKBIN" "$1"; }
+direct_install "$PWD/install" "$PWD/partition"
+''', **env)
+
+    def test_direct_install_keeps_unrelated_damaged_backups(self):
+        incoming = self.root / "install"
+        incoming.mkdir()
+        raw = b"current stock"
+        digest = hashlib.sha1(raw).hexdigest()
+        (incoming / "stock_boot.id").write_text(f"0 {digest}\n")
+        (incoming / "stock_boot.img").write_bytes(raw)
+        (incoming / "new-boot.img").write_bytes(b"patched")
+        (self.root / "partition").write_bytes(raw)
+        canonical = self.backup_dir(raw)
+        canonical.mkdir()
+        archive = canonical / "boot.img.gz"
+        archive.write_bytes(gzip.compress(raw))
+        previous_inode = archive.stat().st_ino
+        unrelated = f"stock_boot_{hashlib.sha1(b'old').hexdigest()}.img.gz"
+        damaged = self.data / unrelated
+        damaged.write_bytes(b"truncated")
+        wrong = gzip.compress(b"digest mismatch")
+        (self.runtime / unrelated).write_bytes(wrong)
+        cached = self.backup_dir(b"another slot", self.cache)
+        cached.mkdir()
+        (cached / "boot.img.gz").write_bytes(b"bad archive")
+
+        result = self.direct_install(FAIL_GZIP_AT="1")
+        self.assert_success(result)
+        self.assertIn("manual inspection", result.stdout)
+        self.assertEqual((self.root / "partition").read_bytes(), b"patched")
+        self.assertEqual(damaged.read_bytes(), b"truncated")
+        self.assertEqual((cached / "boot.img.gz").read_bytes(), b"bad archive")
+        self.assertEqual([p.read_bytes() for p in self.data.glob(f"magisk_unmigrated_*/{unrelated}")], [wrong])
+        self.assertEqual(archive.stat().st_ino, previous_inode)
+
+    def test_repatch_checks_its_own_recorded_backup(self):
+        target = self.root / "partition"
+        incoming = self.root / "install"
+        incoming.mkdir()
+        target.write_bytes(b"previously patched")
+        (incoming / "new-boot.img").write_bytes(b"repatched")
+        digest = hashlib.sha1(b"other slot stock").hexdigest()
+        marker = incoming / "stock_boot.id"
+        marker.write_text(f"0 {digest}\n")
+        self.assertNotEqual(self.direct_install().returncode, 0)
+        self.assertEqual(target.read_bytes(), b"previously patched")
+        marker.write_text(f"1 {digest}\n")
+        saved = self.data / f"magisk_backup_{digest}"
+        saved.mkdir()
+        canonical = saved / "boot.img.gz"
+        canonical.write_bytes(gzip.compress(b"wrong image"))
+        self.assertNotEqual(self.direct_install().returncode, 0)
+        self.assertEqual(target.read_bytes(), b"previously patched")
+        canonical.unlink()
+        saved.rmdir()
+        claimed = self.runtime / f"stock_boot_{digest}.img.gz"
+        claimed.write_bytes(b"damaged")
+        for _ in range(2):
+            self.assert_success(self.shell("run_migrations --scan"))
+            self.assertNotEqual(self.direct_install().returncode, 0)
+            self.assertEqual(target.read_bytes(), b"previously patched")
+            self.assertEqual(claimed.read_bytes(), b"damaged")
+        # Old patched images can legitimately have only an internal ramdisk backup.
+        claimed.unlink()
+        self.assert_success(self.direct_install())
+        self.assertEqual(target.read_bytes(), b"repatched")
+
+    def test_untrusted_backup_entries_are_never_opened(self):
+        pipe = self.root / "pipe"
+        os.mkfifo(pipe)
+        legacy = self.runtime / "stock_boot.img.gz"
+        legacy.symlink_to(pipe)
+        special = self.runtime / "stock_boot.stale.gz"
+        os.mkfifo(special)
+        self.assert_success(self.shell('migrate_stock_backups --preserve "$MAGISKBIN"'))
+        saved_link, = self.data.glob(f"magisk_unmigrated_*/{legacy.name}")
+        saved_fifo, = self.data.glob(f"magisk_unmigrated_*/{special.name}")
+        self.assertEqual(saved_link.readlink(), pipe)
+        self.assertTrue(saved_fifo.is_fifo())
+        incoming = self.root / "install"
+        incoming.mkdir()
+        (incoming / "new-boot.img").write_bytes(b"patched")
+        target = self.root / "partition"
+        target.write_bytes(b"stock")
+        for name in ("stock_boot.img", "stock_boot.id"):
+            with self.subTest(name=name):
+                link = incoming / name
+                link.symlink_to(pipe)
+                self.assertNotEqual(self.direct_install().returncode, 0)
+                self.assertEqual(link.readlink(), pipe)
+                self.assertEqual(target.read_bytes(), b"stock")
+                link.unlink()
+
     def test_recovery_cache_backup_migrates_after_data_is_available(self):
         runtime = self.cache / "data_adb/magisk"
         runtime.mkdir(parents=True)
@@ -255,6 +352,10 @@ abort() { echo "$1"; exit 1; }
         self.assertEqual(backup.stat().st_mode & 0o777, 0o600)
         self.assertEqual(previous.read_bytes(), b"previous")
         self.assertEqual(list(self.root.glob(".stock_boot.*")), [])
+        self.assertFalse((self.root / "stock_boot.id").exists())
+        direct = patch.replace(". ./boot_patch.sh input.img", ". ./boot_patch.sh input.img --direct")
+        self.assert_success(self.shell(direct))
+        self.assertEqual((self.root / "stock_boot.id").read_text(), f"0 {hashlib.sha1(data).hexdigest()}\n")
         backup.unlink()
         directory = self.root / "directory"
         directory.mkdir()
