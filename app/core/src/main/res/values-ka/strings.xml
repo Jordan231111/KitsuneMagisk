@@ -113,6 +113,9 @@
     <string name="settings_dark_mode_light">ღია თემა</string>
     <string name="settings_dark_mode_system">სისტემაზე დაფუძნებული</string>
     <string name="settings_dark_mode_dark">მუქი თემა</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">გადმოწერის ლოკაცია</string>
     <string name="settings_download_path_message">ფაილები შეინახება %1$s-ში</string>
     <string name="settings_hide_app_title">Magisk-ის აპის დამალვა</string>

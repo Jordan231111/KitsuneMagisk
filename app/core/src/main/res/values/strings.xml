@@ -310,7 +310,7 @@
     <string name="system_mode_status_unauthorized">Root access is required to read the System Mode installation record.</string>
     <string name="system_mode_install_summary">Open the installation options on the Home screen and choose System Mode. Compatibility checks run automatically.</string>
     <string name="system_mode_emulator_install">Open the installation options on the Home screen and choose %1$s to refresh the installed files.</string>
-    <string name="system_mode_unverified_files">System Mode files are visible on the system partition. The manager needs root access to check the installation record. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
+    <string name="system_mode_unverified_files">System Mode files are present, but the manager needs root access to check the installation record. If an update was interrupted, restart the device once and refresh this screen. On an emulator, fully close and reopen it. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
     <string name="system_mode_recovery_help">Restart after recovery. For emulators, fully close and reopen the instance.</string>
     <string name="system_mode_missing_receipt">Files remain in a System Mode installation path, but the installation record is missing. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
     <string name="manager_refresh">Refresh</string>

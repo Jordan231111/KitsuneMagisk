@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.ui
 
 import android.annotation.SuppressLint
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -110,6 +111,14 @@ enum class ManagerPalette(
     FRAXURE("Fraxure (Legacy)", Color(0xFF009688), Color(0xFFCC0047)),
     NEXT("KitsuneMagisk Next", Color(0xFF00AF9C));
 
+    companion object {
+        fun fromPreferences(prefs: SharedPreferences): ManagerPalette {
+            val legacyAppearance = prefs.contains(Config.Key.DARK_THEME) && !prefs.contains(Config.Key.COLOR_MODE)
+            val default = if (legacyAppearance) PIPLUP else NEXT
+            return entries.getOrNull(prefs.getInt(Config.Key.THEME_ORDINAL, default.ordinal)) ?: NEXT
+        }
+    }
+
     fun colors(dark: Boolean): ColorScheme {
         val base = dynamicColorScheme(if (dark) darkSeed else lightSeed, dark)
         if (this == NEXT) return base
@@ -129,10 +138,7 @@ enum class ManagerPalette(
 }
 
 object ThemeState {
-    var palette by mutableStateOf(
-        ManagerPalette.entries.getOrNull(Config.prefs.getInt(Config.Key.THEME_ORDINAL, -1))
-            ?: ManagerPalette.NEXT
-    )
+    var palette by mutableStateOf(ManagerPalette.fromPreferences(Config.prefs))
         private set
     var mode by mutableStateOf(
         if (!Config.prefs.contains(Config.Key.COLOR_MODE) &&

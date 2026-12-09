@@ -123,6 +123,9 @@
     <string name="settings_dark_mode_light">Həmişə Açıq</string>
     <string name="settings_dark_mode_system">Sistemə Uyğun</string>
     <string name="settings_dark_mode_dark">Həmişə Qaranlıq</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">Endirmə yolu</string>
     <string name="settings_download_path_message">Fayllar %1$s\'a yerləşdiriləcək</string>
     <string name="settings_hide_app_title">Magisk tətbiqini gizlət</string>

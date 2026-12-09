@@ -121,6 +121,9 @@
     <string name="settings_dark_mode_light">Винаги светло</string>
     <string name="settings_dark_mode_system">Според системата</string>
     <string name="settings_dark_mode_dark">Винаги тъмно</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">Папка за изтегляния</string>
     <string name="settings_download_path_message">Файловете ще бъдат запазвани в %1$s</string>
     <string name="settings_hide_app_title">Скриване на приложението на Magisk</string>

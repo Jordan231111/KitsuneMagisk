@@ -44,7 +44,9 @@
     <string name="system_mode_install_summary">Trên màn hình chính, mở các tùy chọn cài đặt rồi chọn “Chế độ hệ thống”. Ứng dụng sẽ tự động kiểm tra khả năng tương thích.</string>
     <string name="system_mode_emulator_install">Để cập nhật các tệp đã cài đặt, hãy mở các tùy chọn cài đặt trên màn hình chính rồi chọn “%1$s”.</string>
     <string name="system_mode_status_unauthorized">Cần có quyền root để đọc bản ghi cài đặt Chế độ hệ thống.</string>
-    <string name="system_mode_unverified_files">Trên phân vùng hệ thống có các tệp của Chế độ hệ thống. Ứng dụng quản lý cần quyền root để kiểm tra bản ghi cài đặt. Nếu dữ liệu người dùng đã bị đặt lại, hãy khôi phục ảnh hệ thống gốc tương ứng trước khi cài lại Chế độ hệ thống.</string>
+    <string name="system_mode_unverified_files">Có tệp của Chế độ hệ thống, nhưng ứng dụng quản lý cần quyền root để kiểm tra bản ghi cài đặt. Nếu quá trình cập nhật bị gián đoạn, hãy khởi động lại thiết bị một lần rồi làm mới màn hình này. Nếu dùng trình giả lập, hãy đóng hẳn rồi mở lại. Nếu đã đặt lại dữ liệu người dùng, hãy khôi phục ảnh hệ thống gốc tương ứng trước khi cài lại.</string>
+    <string name="system_mode_missing_receipt">Vẫn còn tệp của Chế độ hệ thống nhưng không còn bản ghi cài đặt. Nếu đã đặt lại dữ liệu người dùng, hãy khôi phục ảnh hệ thống gốc tương ứng trước khi cài lại Chế độ hệ thống.</string>
+    <string name="update_unavailable">Chưa có bản cập nhật đã xác minh. Hãy kiểm tra kết nối và giờ trên thiết bị hoặc cài thủ công bản phát hành có chữ ký phù hợp.</string>
     <string name="system_mode_recovery_help">Khởi động lại sau khi khôi phục. Với trình giả lập, hãy đóng hoàn toàn rồi mở lại phiên máy.</string>
     <string name="theme_system_colors">Màu hệ thống</string>
     <string name="module_enable_named">Bật %1$s</string>

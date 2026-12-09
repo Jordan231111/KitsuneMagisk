@@ -44,7 +44,9 @@
     <string name="system_mode_install_summary">在主畫面開啟安裝選項，然後選擇「系統模式」。應用程式會自動檢查相容性。</string>
     <string name="system_mode_emulator_install">若要更新已安裝的檔案，請在主畫面開啟安裝選項，然後選擇「%1$s」。</string>
     <string name="system_mode_status_unauthorized">讀取系統模式安裝記錄需要 root 權限。</string>
-    <string name="system_mode_unverified_files">系統分割區中可以看到系統模式的檔案。管理程式需要 root 權限才能檢查安裝記錄。如果使用者資料已重設，請先還原與裝置相符的原始系統映像檔，再重新安裝系統模式。</string>
+    <string name="system_mode_unverified_files">偵測到系統模式檔案，管理程式需要 root 權限才能檢查安裝記錄。如果更新曾中斷，請重新啟動裝置一次，然後重新整理此畫面。如果使用模擬器，請將其完全關閉後重新開啟。如果使用者資料已重設，請先還原與裝置相符的原始系統映像檔，再重新安裝系統模式。</string>
+    <string name="system_mode_missing_receipt">系統模式的檔案仍然存在，但缺少安裝記錄。如果使用者資料已重設，請先還原與裝置相符的原始系統映像檔，再重新安裝系統模式。</string>
+    <string name="update_unavailable">目前沒有可用的已驗證更新。請檢查網路連線和裝置時間，或手動安裝相符的已簽署版本。</string>
     <string name="system_mode_recovery_help">復原後請重新啟動。模擬器請完全關閉執行個體後重新開啟。</string>
     <string name="theme_system_colors">系統色彩</string>
     <string name="module_enable_named">啟用 %1$s</string>

@@ -119,6 +119,9 @@
     <string name="settings_dark_mode_light">Πάντα Light</string>
     <string name="settings_dark_mode_system">Ακολούθησε το σύστημα</string>
     <string name="settings_dark_mode_dark">Πάντα Dark</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">Διαδρομή λήψης</string>
     <string name="settings_download_path_message">Τα αρχεία θα αποθηκευτούν στο %1$s</string>
     <string name="settings_hide_app_title">Απόκρυψη της εφαρμογής Magisk</string>

@@ -119,6 +119,9 @@
     <string name="settings_dark_mode_light">എപ്പോഴും ലൈറ്റ്</string>
     <string name="settings_dark_mode_system">സിസ്റ്റം തീം</string>
     <string name="settings_dark_mode_dark">എപ്പോഴും ഡാർക്ക്</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">ഡൗൺലോഡ് സ്ഥലം</string>
     <string name="settings_download_path_message">ഫയലുകൾ %1$s-ലേക്ക് സേവ് ചെയ്യപ്പെടും</string>
     <string name="settings_hide_app_title">മജിസ്‌ക് ആപ്പ് മറയ്ക്കുക</string>
