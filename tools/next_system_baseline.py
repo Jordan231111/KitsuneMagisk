@@ -37,10 +37,10 @@ LABEL_PATTERN = re.compile(r"^application-label:'([^']+)'$", re.MULTILINE)
 UTILITY_VERSION_PATTERN = re.compile(rb"(?m)^MAGISK_VER='([^'\r\n]+)'\r?$")
 UTILITY_CODE_PATTERN = re.compile(rb"(?m)^MAGISK_VER_CODE=([0-9]+)\r?$")
 DAEMON_MODE_PATTERN = re.compile(
-    rb"(?<![0-9A-Za-z._+-])([0-9A-Za-z._+-]+):MAGISK:([DR])\x00"
+    rb"(?<![0-9A-Za-z._+-])([0-9A-Za-z._+-]+):MAGISK:([DR])"
 )
 DAEMON_FULL_VERSION_PATTERN = re.compile(
-    rb"(?<![0-9A-Za-z._+-])([0-9A-Za-z._+-]+)\(([0-9]+)\)\x00"
+    rb"(?<![0-9A-Za-z._+-])([0-9A-Za-z._+-]+)\(([0-9]+)\)"
 )
 VERSION_PATTERN = re.compile(r"^[0-9]+\.[0-9]+-kitsune-next\.[0-9a-f]{8}$")
 ABI_ELF_IDENTITIES = {
@@ -451,14 +451,28 @@ def parse_utility_identity(data: bytes) -> tuple[str, int]:
     return versions[0].decode("ascii"), int(codes[0])
 
 
+def daemon_identity_strings(data: bytes, pattern: re.Pattern[bytes]) -> Iterable[re.Match[bytes]]:
+    # Rust's concatcp! buffer stores a target-sized length before its bytes.
+    # A word-aligned string can be followed immediately by the next ELF literal.
+    word_size = {b"\x01": 4, b"\x02": 8}.get(data[4:5]) if data.startswith(b"\x7fELF") else None
+    byteorder = {b"\x01": "little", b"\x02": "big"}.get(data[5:6])
+    for match in pattern.finditer(data):
+        start, end = match.span()
+        if data.startswith(b"\x00", end):
+            yield match
+        elif word_size and byteorder and start >= word_size:
+            if data[start - word_size:start] == (end - start).to_bytes(word_size, byteorder):
+                yield match
+
+
 def parse_daemon_identity(data: bytes) -> tuple[str, int, str]:
     modes = {
         (match.group(1).decode("ascii"), match.group(2).decode("ascii"))
-        for match in DAEMON_MODE_PATTERN.finditer(data)
+        for match in daemon_identity_strings(data, DAEMON_MODE_PATTERN)
     }
     full_versions = {
         (match.group(1).decode("ascii"), int(match.group(2)))
-        for match in DAEMON_FULL_VERSION_PATTERN.finditer(data)
+        for match in daemon_identity_strings(data, DAEMON_FULL_VERSION_PATTERN)
     }
     if len(modes) != 1 or len(full_versions) != 1:
         raise BaselineError(

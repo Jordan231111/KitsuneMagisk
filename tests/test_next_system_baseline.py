@@ -342,6 +342,35 @@ int main() {
             with self.assertRaisesRegex(BaselineError, "current source commit"):
                 baseline.expected_source_version(Path("."))
 
+    def test_daemon_identity_accepts_complete_rust_and_legacy_strings(self):
+        for version in (b"31.0", b"31.0-kitsune-next.01234567",
+                        b"0.1.0-kitsune.01234567", b"0.1.0-dev-kitsune.01234567-dirty",
+                        b"0.1.0-rc.1-kitsune.98c637c8", b"0.1.0-rc.1-kitsune.98c637c8-dirty"):
+            mode = version + b":MAGISK:R"
+            full = version + b"(31000)"
+            expected = (version.decode(), 31000, "R")
+            with self.subTest(version=version, representation="legacy"):
+                self.assertEqual(expected, baseline.parse_daemon_identity(mode + b"\0" + full + b"\0"))
+            for elf_class, width in ((1, 4), (2, 8)):
+                with self.subTest(version=version, elf_class=elf_class):
+                    data = (b"\x7fELF" + bytes((elf_class, 1)) + b"\0" * 10
+                            + len(mode).to_bytes(width, "little") + mode + b"/next-literal\0"
+                            + len(full).to_bytes(width, "little") + full + b"/another-literal\0")
+                    self.assertEqual(expected, baseline.parse_daemon_identity(data))
+
+    def test_daemon_identity_rejects_partial_ambiguous_and_inconsistent_strings(self):
+        version = b"0.1.0-rc.1-kitsune.11223344"
+        mode = version + b":MAGISK:R"
+        full = version + b"(31000)"
+        prefix = b"\x7fELF\x01\x01" + b"\0" * 10
+        good = len(mode).to_bytes(4, "little") + mode + b"/next-literal\0"
+        bad = (len(mode) + 1).to_bytes(4, "little") + mode + b"X\0"
+        for content in (bad + full + b"\0", good + full + b"extra\0",
+                        good + version + b":MAGISK:D\0" + full + b"\0",
+                        good + full.replace(b"rc.1", b"rc.2") + b"\0"):
+            with self.subTest(content=content), self.assertRaises(BaselineError):
+                baseline.parse_daemon_identity(prefix + content)
+
     def test_zygisk_fixture_contract_is_exact_and_exclusive(self):
         resident = b"resident\0"
         unload = b"unload\0"
