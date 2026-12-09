@@ -2,23 +2,43 @@ package com.topjohnwu.magisk.test
 
 import android.content.Intent
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.view.ViewGroup
 import androidx.annotation.Keep
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
+import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.update.UpdateClient
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import timber.log.Timber
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import com.topjohnwu.magisk.core.R as CoreR
 
 @Keep
 @RunWith(AndroidJUnit4::class)
 class HomeUpdateTest : BaseTest {
+    private fun SemanticsNode.scrollToAppCard(): Boolean {
+        val index = config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("app") ?: -1
+        if (index >= 0) return config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index) == true
+        return children.any { it.scrollToAppCard() }
+    }
+
     @Test fun failedCheckExplainsRecoveryAndOffersRefresh() {
         val prefs = Config.prefs
         val channel = prefs.all[Config.Key.RELEASE_CHANNEL] as Int?
@@ -38,7 +58,33 @@ class HomeUpdateTest : BaseTest {
             assertTrue("Could not open Home: $result", device.wait(Until.hasObject(home), 30000))
             val refresh = appContext.getString(CoreR.string.manager_refresh)
             val unavailable = appContext.getString(CoreR.string.update_unavailable)
-            assertHomeLabel(device, uiAutomation, appContext.packageName, refresh, click = true)
+            var anchored = false
+            instrumentation.runOnMainSync {
+                val content = AppContext.foregroundActivity?.findViewById<ViewGroup>(android.R.id.content)
+                    ?: return@runOnMainSync
+                anchored = content.descendants.filterIsInstance<RootForTest>().any {
+                    it.semanticsOwner.rootSemanticsNode.scrollToAppCard()
+                }
+            }
+            assertTrue("Home has no App list item", anchored)
+            assertHomeLabel(device, uiAutomation, appContext.packageName, unavailable)
+            // A distinct validation failure proves that Refresh checked the newly selected URL.
+            val retryUrl = "https://home-update.invalid/unknown.json"
+            val retryError = assertThrows(IOException::class.java) { UpdateClient.channelForUrl(retryUrl) }
+            val failed = CountDownLatch(1)
+            val observer = object : Timber.Tree() {
+                override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                    if (t is IOException && t.message == retryError.message) failed.countDown()
+                }
+            }
+            Timber.plant(observer)
+            try {
+                Config.customChannelUrl = retryUrl
+                assertHomeLabel(device, uiAutomation, appContext.packageName, refresh, click = true)
+                assertTrue("Refresh did not recheck the selected URL", failed.await(10, TimeUnit.SECONDS))
+            } finally {
+                Timber.uproot(observer)
+            }
             assertHomeLabel(device, uiAutomation, appContext.packageName, unavailable)
         } finally {
             val edit = prefs.edit()

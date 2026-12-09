@@ -141,7 +141,8 @@ private fun findListItem(
             } while (view?.readable != true && SystemClock.uptimeMillis() < settleBy)
             if (view?.readable == true) continue
         }
-        if (!automation.scrollList(pkg, !towardsTop)) {
+        // Home is anchored at its App item. During a retry its status text briefly disappears.
+        if (firstSection != null && !automation.scrollList(pkg, !towardsTop)) {
             if (towardsTop) {
                 towardsTop = false
                 continue
