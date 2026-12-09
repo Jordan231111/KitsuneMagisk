@@ -8,9 +8,11 @@ OpenSSL is an independent AVB1 signature oracle; no production keys are used.
 from __future__ import annotations
 
 import argparse
+import base64
 import bz2
 import gzip
 import hashlib
+import io
 import json
 import lzma
 from pathlib import Path
@@ -143,6 +145,43 @@ class Runner:
             raise RuntimeError(f"fixture failed: {name}")
         self.checks[name] = "passed"
         print(name + ": passed", flush=True)
+
+    def module_archives(self) -> None:
+        class StreamingOutput(io.BytesIO):
+            def seek(self, *args):
+                raise io.UnsupportedOperation("non-seekable ZIP output")
+
+        sample = b"stored module fixture"
+        for stream, form in ((io.BytesIO(), "seekable"), (StreamingOutput(), "descriptor")):
+            with zipfile.ZipFile(stream, "w") as archive:
+                archive.comment = b"x" * 65535
+                archive.writestr("module.prop", b"id=sample\n", zipfile.ZIP_DEFLATED)
+                archive.writestr("empty.txt", b"")
+                with archive.open("data/first.txt", "w", force_zip64=True) as output:
+                    output.write(sample)
+                archive.writestr("data/other.txt", b"another stored entry")
+            # Two independently stored entries with the same path must both be checked.
+            data = stream.getvalue().replace(b"data/other.txt", b"data/first.txt")
+            self.put("module.zip", data)
+            self.boot("verify-module-zip", "module.zip")
+            self.check(f"module-zip:{form}:valid", True)
+            damaged = data.replace(sample, b"X" + sample[1:], 1)
+            self.put("module.zip", damaged)
+            self.boot("verify-module-zip", "module.zip", ok=(1,))
+            self.check(f"module-zip:{form}:corrupt-stored-rejected", True)
+
+        # Info-ZIP "zip -X -0 -P fixture" output. An optional encrypted member
+        # has a plaintext CRC and a larger on-disk size due to its encryption header.
+        optional = io.BytesIO(base64.b64decode(
+            "UEsDBAoACQAAAK+0iF02D2yBGwAAAA8AAAAIAAAAb3B0aW9uYWztPz9TTeE3on/2bfTcN3Bx7xIA"
+            "wOKpwaMb2y5QSwcINg9sgRsAAAAPAAAAUEsBAh4DCgAJAAAAr7SIXTYPbIEbAAAADwAAAAgAAAAA"
+            "AAAAAAAAAKSBAAAAAG9wdGlvbmFsUEsFBgAAAAABAAEANgAAAFEAAAAAAA=="))
+        with zipfile.ZipFile(optional, "a") as archive:
+            assert archive.read("optional", pwd=b"fixture") == b"private fixture"
+            archive.writestr("module.prop", b"id=sample\n")
+        self.put("module.zip", optional.getvalue())
+        self.boot("verify-module-zip", "module.zip")
+        self.check("module-zip:optional-encrypted-member", True)
 
     def setup(self) -> None:
         abi = self.shell("getprop ro.product.cpu.abi").decode().strip()
@@ -390,6 +429,7 @@ def main() -> None:
         runner = Runner(args.adb, args.serial, args.apk, Path(temp))
         try:
             runner.setup()
+            runner.module_archives()
             runner.signatures()
             runner.patch_images()
             runner.damaged_compression()

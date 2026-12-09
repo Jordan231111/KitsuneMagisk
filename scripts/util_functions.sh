@@ -845,11 +845,14 @@ run_migrations() {
   copy_preinit_files
 }
 
-has_module_runtime() {
+has_module_runtime() (
   # Use the runtime roots recognized by get_magisk_tmp(). Never create .magisk here.
-  case "${MAGISKTMP:-}" in /debug_ramdisk|/sbin) ;; *) return 1 ;; esac
-  [ ! -L "$MAGISKTMP" ] && [ -d "$MAGISKTMP/.magisk" ] && [ ! -L "$MAGISKTMP/.magisk" ]
-}
+  case "$1" in /debug_ramdisk|/sbin) ;; *) return 1 ;; esac
+  # Keep working directory aliases, but never use the filesystem root as state.
+  [ -d "$1/.magisk" ] || return 1
+  cd -P "$1" && [ "$PWD" != / ] && cd -P .magisk || return 1
+  [ "$PWD" != / ] && [ "$PWD" != /.magisk ]
+)
 
 copy_preinit_files() (
   # customize.sh may change IFS. Budget and df output contain space-separated
@@ -857,8 +860,9 @@ copy_preinit_files() (
   local IFS=' '
   # Serialize manager toggles and installers. A crash releases the descriptor;
   # a directory lock would strand future refreshes after SIGKILL or power loss.
-  has_module_runtime || { ui_print "! Kitsune runtime directory unavailable; skipping pre-init refresh"; return 1; }
-  local PREINITDIR=$MAGISKTMP/.magisk/preinit
+  local runtime="${1-${MAGISKTMP:-}}"
+  has_module_runtime "$runtime" || { ui_print "! Kitsune runtime directory unavailable; skipping pre-init refresh"; return 1; }
+  local PREINITDIR=$runtime/.magisk/preinit
   if [ ! -d "$PREINITDIR" ] && grep -qxF 'SYSTEMMODE=true' /data/adb/magisk/config 2>/dev/null; then
     # The managed launcher already runs after /data is available. This file is
     # in its existing transaction contract; it is not raw pre-init storage.
@@ -866,8 +870,8 @@ copy_preinit_files() (
   fi
   [ -d "$PREINITDIR" ] || { ui_print "- Unable to find preinit dir"; return 1; }
   umask 077
-  local EARLY=false STATE="$MAGISKTMP/.magisk/module-policy" POLICY=
-  if [ "$(cat "$MAGISKTMP/.magisk/early-mount-api" 2>/dev/null)" = 2 ]; then
+  local EARLY=false STATE="$runtime/.magisk/module-policy" POLICY=
+  if [ "$(cat "$runtime/.magisk/early-mount-api" 2>/dev/null)" = 2 ]; then
     [ -L "$PREINITDIR" ] || { ui_print "! Pre-init storage is not mapped"; return 1; }
     EARLY=true
     STATE="$PREINITDIR/kitsune-v2"
@@ -1045,7 +1049,7 @@ boot_actions() { return; }
 
 # Require ZIPFILE to be set
 is_legacy_script() {
-  unzip -l "$ZIPFILE" install.sh | grep -q install.sh
+  unzip -l "${1:-$ZIPFILE}" install.sh | grep -q install.sh
   return $?
 }
 
@@ -1061,7 +1065,12 @@ set_default_perm() {
 # Require OUTFD, ZIPFILE to be set
 install_module() {
   local installer_runtime="${MAGISKTMP:-}"
-  local MAGISKTMP="$installer_runtime"
+  if [ -z "$installer_runtime" ] && [ "${BOOTMODE:-false}" = true ]; then
+    # A caller can export an empty value even while the installed runtime is up.
+    if ! installer_runtime=$(magisk --path 2>/dev/null) || ! has_module_runtime "$installer_runtime"; then
+      installer_runtime=
+    fi
+  fi
   local TMPDIR completion="- Done"
   TMPDIR=$(mktemp -d /dev/kitsune-install.XXXXXXXX) || {
     ui_print "! Cannot create installer work directory"
@@ -1085,8 +1094,15 @@ install_module() {
     recovery_actions
   fi
 
+  # A rename of a selected file must not substitute a different archive after
+  # verification. Keep ZIPFILE unchanged for module-defined callbacks.
+  local archive=/proc/self/fd/7
+  [ -f "$ZIPFILE" ] || abort "! Module ZIP is not a regular file"
+  exec 7<"$ZIPFILE" || abort "! Cannot open module ZIP"
+  "$MAGISKBIN/magiskboot" verify-module-zip "$archive" || abort "! Module ZIP is damaged or unreadable"
+
   # Extract prop file
-  unzip -o "$ZIPFILE" module.prop -d "$TMPDIR" >&2 || abort "! Cannot extract module.prop"
+  unzip -o "$archive" module.prop -d "$TMPDIR" >&2 || abort "! Cannot extract module.prop"
   [ ! -f $TMPDIR/module.prop ] && abort "! This zip is not a Magisk module!"
 
   local MODDIRNAME=modules
@@ -1112,8 +1128,9 @@ install_module() {
   trap 'rm -rf "$INSTALL_STAGE" "$TMPDIR"' EXIT
   chcon u:object_r:system_file:s0 "$MODPATH"
 
-  if is_legacy_script; then
-    unzip -oj "$ZIPFILE" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR >&2
+  if is_legacy_script "$archive"; then
+    unzip -oj "$archive" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR >&2
+    exec 7<&-
 
     # Load install script
     . $TMPDIR/install.sh
@@ -1135,23 +1152,20 @@ install_module() {
     print_title "$MODNAME" "by $MODAUTH"
     print_title "Powered by Magisk"
 
-    if ! unzip -o "$ZIPFILE" customize.sh -d "$MODPATH" >&2 && [ -f "$MODPATH/customize.sh" ]; then
+    if ! unzip -o "$archive" customize.sh -d "$MODPATH" >&2 && [ -f "$MODPATH/customize.sh" ]; then
       abort "! Cannot extract customize.sh"
     fi
 
     if ! grep -q '^SKIPUNZIP=1$' $MODPATH/customize.sh 2>/dev/null; then
       ui_print "- Extracting module files"
-      unzip -o "$ZIPFILE" -x 'META-INF/*' -d "$MODPATH" >&2 || abort "! Cannot extract module files"
+      unzip -o "$archive" -x 'META-INF/*' -d "$MODPATH" >&2 || abort "! Cannot extract module files"
       set_default_perm $MODPATH
     fi
 
+    exec 7<&-
     # Load customization script
     [ -f $MODPATH/customize.sh ] && . $MODPATH/customize.sh
   fi
-
-  # Use the caller's runtime for privileged finalization even when a customization
-  # script changed or unset its shell variable.
-  MAGISKTMP=$installer_runtime
 
   # Handle replace folders
   for TARGET in $REPLACE; do
@@ -1174,8 +1188,8 @@ install_module() {
     # pending. A failed refresh leaves a recoverable safe-mode boundary.
     (
       umask 077
-      has_module_runtime || exit 1
-      state=$MAGISKTMP/.magisk/preinit/kitsune-v2
+      has_module_runtime "$installer_runtime" || exit 1
+      state=$installer_runtime/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
       exec 9>"$state/lock" || exit 1
       flock -x 9 && touch "$state/disabled" && sync -f "$state"
@@ -1206,7 +1220,7 @@ install_module() {
   fi
 
   # Removing rules or early files in an update also invalidates the old snapshot.
-  copy_preinit_files || completion="! Module files installed. Pre-init refresh did not complete."
+  copy_preinit_files "$installer_runtime" || completion="! Module files installed. Pre-init refresh did not complete."
 
   # Remove stuff that doesn't belong to modules and clean up any empty directories
   rm -rf \

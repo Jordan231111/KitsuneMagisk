@@ -79,14 +79,21 @@ mkdir() { echo "unexpected mkdir $*"; return 1; }
                     self.assertIn("runtime directory unavailable", result.stdout)
                     self.assertNotIn("unexpected mkdir", result.stdout)
             def valid_runtime():
-                result = subprocess.run(["bash", "-c", script + "has_module_runtime"],
+                result = subprocess.run(["bash", "-c", script + 'has_module_runtime "$MAGISKTMP"'],
                                         env=dict(os.environ, MAGISKTMP=str(runtime)), timeout=5)
                 return result.returncode == 0
 
             (runtime / ".magisk").symlink_to(other / ".magisk", target_is_directory=True)
+            self.assertTrue(valid_runtime())
+            (runtime / ".magisk").unlink()
+            (runtime / ".magisk").symlink_to("/", target_is_directory=True)
             self.assertFalse(valid_runtime())
             (runtime / ".magisk").unlink()
             (runtime / ".magisk").mkdir()
+            self.assertTrue(valid_runtime())
+            (runtime / ".magisk").rmdir()
+            runtime.rmdir()
+            runtime.symlink_to(other, target_is_directory=True)
             self.assertTrue(valid_runtime())
 
 

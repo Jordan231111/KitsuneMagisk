@@ -58,7 +58,7 @@ fn publication_and_recovery() {{
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 class ModuleTemplateTest(unittest.TestCase):
-    def run_installer(self, archive, *, overrides="", cli=False):
+    def run_installer(self, archive, *, overrides="", cli=False, after_verify=""):
         root = archive.parent
         # Keep the manager's shell entry point, extraction and publication.
         # Substitute host paths and Android-only operations for this fixture.
@@ -67,6 +67,12 @@ class ModuleTemplateTest(unittest.TestCase):
         utilities.parent.mkdir(parents=True, exist_ok=True)
         helpers = (ROOT / "scripts/util_functions.sh").read_text()
         helpers = helpers.replace("/data/adb", str(data)).replace("/dev/kitsune-install.", f"{root}/install.")
+        helpers = helpers.replace("/proc/self/fd/7", "/dev/fd/7")
+        # Native checksum behavior is exercised separately on MagiskBoot.
+        verifier = utilities.with_name("magiskboot")
+        verifier.write_text('#!/bin/sh\n[ "$1" = verify-module-zip ] && unzip -tqq "$2" || exit 1\n'
+                            + after_verify)
+        verifier.chmod(0o755)
         # The stock macOS shell cannot parse the pre-init snapshot routine.
         # Its Android-specific work is outside this packaging regression.
         start = helpers.index("copy_preinit_files() (")
@@ -127,11 +133,19 @@ mv() { if [ "$1" = -T ]; then shift; fi; command mv "$@"; }
             archive = Path(directory) / "module.zip"
             with zipfile.ZipFile(archive, "w") as z:
                 z.writestr("module.prop", "id=demo\nname=Demo\n")
-                z.writestr("customize.sh", "unset MAGISKTMP\n")
-            overrides = 'MAGISKTMP=/debug_ramdisk\ncopy_preinit_files() { echo "refresh=$MAGISKTMP"; }\n'
-            result = self.run_installer(archive, overrides=overrides)
-            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            self.assertIn("refresh=/debug_ramdisk", result.stdout)
+                z.writestr("customize.sh", "unset MAGISKTMP\nreadonly MAGISKTMP=''\n")
+            for initial, reported, expected in (("/debug_ramdisk", "/", "/debug_ramdisk"),
+                                                ("", "/sbin", "/sbin"), ("", "/", "")):
+                with self.subTest(initial=initial, reported=reported):
+                    overrides = f"""
+MAGISKTMP='{initial}'
+magisk() {{ [ "$1" = --path ] && echo '{reported}'; }}
+has_module_runtime() {{ [ "$1" = /sbin ]; }}
+copy_preinit_files() {{ echo "refresh=[$1]"; }}
+"""
+                    result = self.run_installer(archive, overrides=overrides)
+                    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                    self.assertIn(f"refresh=[{expected}]", result.stdout)
 
     def test_corrupt_payload_preserves_previous_installation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -147,9 +161,28 @@ mv() { if [ "$1" = -T ]; then shift; fi; command mv "$@"; }
             archive.write_bytes(archive.read_bytes().replace(payload, b"X" * len(payload)))
             result = self.run_installer(archive)
             self.assertNotEqual(0, result.returncode)
-            self.assertIn("extract module files", result.stdout)
+            self.assertIn("Module ZIP is damaged or unreadable", result.stdout)
             self.assertEqual("id=demo\nversion=old\n", (pending / "module.prop").read_text())
             self.assertEqual([pending], list(pending.parent.iterdir()))
+
+    def test_local_file_remains_pinned_across_rename(self):
+        for cli in (False, True):
+            with self.subTest(cli=cli), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                selected = root / "selected file.zip"
+                original = root / "original.zip"
+                selected.symlink_to(original)
+                for path, data in ((original, "verified bytes"), (root / "replacement.zip", "other bytes")):
+                    with zipfile.ZipFile(path, "w") as z:
+                        z.writestr("module.prop", "id=demo\n")
+                        z.writestr("payload.txt", data)
+                        z.writestr("customize.sh", 'printf "%s" "$ZIPFILE" > "$MODPATH/source.txt"\n')
+                result = self.run_installer(selected, cli=cli,
+                                            after_verify='mv "${ZIPFILE%/*}/replacement.zip" "$ZIPFILE"\n')
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                installed = root / "data/modules_update/demo"
+                self.assertEqual("verified bytes", (installed / "payload.txt").read_text())
+                self.assertEqual(str(selected), (installed / "source.txt").read_text())
 
     def test_refresh_failure_preserves_install_and_reports_partial_result(self):
         with tempfile.TemporaryDirectory() as directory:

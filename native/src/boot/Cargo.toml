@@ -33,6 +33,7 @@ fdt = { workspace = true }
 bytemuck = { workspace = true, features = ["derive", "min_const_generics"] }
 num-traits = { workspace = true }
 flate2 = { workspace = true, features = ["zlib-rs"] }
+rawzip = { workspace = true }
 bzip2 = { workspace = true }
 lz4 = { workspace = true }
 lzma-rust2 = { workspace = true, features = ["xz", "std", "encoder", "optimization"] }
