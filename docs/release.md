@@ -3,16 +3,33 @@
 [PR16](https://github.com/Jordan231111/KitsuneMagisk/pull/44) is merged. The
 [Release 31024 acceptance](release-pr16.json) records the tested APKs, public updates and cleanup.
 [PR #51](https://github.com/Jordan231111/KitsuneMagisk/pull/51) restores direct System Mode
-installation without host authorization or full user-data snapshots. Release 31024 is a regular
-GitHub release and Latest.
+installation without host authorization or full user-data snapshots. Release 31024 was published as a regular
+GitHub release. Code 31025 uses a different production certificate. It requires qualification of its own APKs and a clean
+reinstall from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
+[Reinstall procedure](update-service.md#signer-transition)
 
-Builds use the maintained `next-system` branch. The current release gate is
-[`next-system-pr16.json`](next-system-pr16.json). The upstream base remains official
-Magisk v31.0 prerelease; v30.7 remains official stable as checked on 2026-10-18.
+The beta and canary metadata for 31024 expired on 2026-11-02. The existing acceptance
+records the successful update at publication. Signed-feed recovery is tracked separately.
+[#57](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-Stable update-feed promotion is blocked by [physical qualification](https://github.com/Jordan231111/KitsuneMagisk/issues/39),
-[historical archive dispositions](https://github.com/Jordan231111/KitsuneMagisk/issues/40), and
-[independent signing-key recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41).
+The next prerelease candidate is `0.1.0-rc.1` (code 31026, tag `kitsune-v0.1.0-rc.1`).
+Publish the qualified APKs as a GitHub prerelease and publish its signed Beta feed.
+To deliver the final version to RC users automatically, use a higher Android code and publish
+those same qualified final bytes to Beta as well as Stable.
+
+For code 31025, temporary AVDs and Cuttlefish count as simulated phones for Stable qualification.
+Report the routes exercised on each image and the separate MuMu System Mode results. Physical
+GrapheneOS QPR2, legacy Sony boot, inactive-slot OTA and recovery ZIP behavior remain unverified.
+The full historical ledger keeps these four physical claims open. [Physical device tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/39) · [Device qualification](device-qualification.md) ·
+[Release policy](release-policy.json)
+
+Builds use the maintained `next-system` branch and the pinned Magisk v31.0 prerelease
+base. Official v31.1 became stable on 2026-10-25. The project reviews later changes
+individually. [Source and artifact gate](next-system-pr16.json) ·
+[Upstream v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) ·
+[Upstream tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/49)
+
+The release ledger records tested replacement or migration decisions for the three unresolved historical source relationships. Independent recovery of the shared signer was verified on 2026-12-07. A different signer needs its own recovery proof. [Historical archives](https://github.com/Jordan231111/KitsuneMagisk/issues/40) · [Signing recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41) · [Publisher operation](publisher.md)
 System Mode is available in both variants from code 31023, with direct app installation from code 31024.
 The release matrix must exercise
 the actual production-signed APK; debug tests alone do not qualify it. The implementation and existing qualification
@@ -23,8 +40,8 @@ records remain available. Candidate releases claim only their exact tested targe
 1. Increase the Android upgrade code in `kitsune-build.json`, review the source and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
 2. Build both variants with `./build.py all` and
-   `./build.py -r -c /external/production.prop all`. Release signing requires the existing external
-   production key. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
+   `./build.py -r -c "$ANDROID_SIGNING_PROFILE" all`. Set `ANDROID_SIGNING_PROFILE` to the external shared Android JSON profile.
+   Its private keystore and password file stay outside the checkout. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
 3. Run the host suite, both Clippy profiles, app lint and the full PR workflow. Run the local
    matrix in `release-policy.json`, including 4/16 KiB AVDs and MuMu Device-1. Preserve the exact
    APKs, test logs and `kitsune.device-qualification.v1` records. MuMu requires full CLI close/open,
@@ -32,10 +49,8 @@ records remain available. Candidate releases claim only their exact tested targe
    Set `AVD_STRESS_ITERATIONS=8` and `AVD_STRESS_PARALLEL=6` for 48 root requests per variant;
    the concurrency-only runs also execute `MagiskAppTest#testSuRequest` to authorize the lab shell.
 4. Audit all three owned Rust lockfiles with `scripts/env.py cargo audit --file PATH --json`.
-   Retain the raw reports and current lockfile digests. The only accepted finding is
-   [RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html) for native `rsa`:
-   local boot signing still has a timing limitation, tracked in
-   [#42](https://github.com/Jordan231111/KitsuneMagisk/issues/42). New findings fail qualification.
+   Retain the raw reports and current lockfile digests. Every lockfile must pass without
+   vulnerabilities or dependency warnings.
 5. Assemble `acceptance.json` beside its evidence files. Schema `1` includes `source_commit`,
    `ci_run`, `checks` (`host`, `clippy`, `lint`, `build-debug`, `build-release`), `runtime` keyed by
    the policy's target IDs, `mumu_lifecycle`, and `audits` keyed by the three Cargo.lock paths.
@@ -48,7 +63,7 @@ records remain available. Candidate releases claim only their exact tested targe
 scripts/release.sh verify --acceptance /path/to/evidence/acceptance.json
 scripts/release.sh inventory
 scripts/env.py python3 tools/update_service.py prepare \
-  --config /external/production.prop --qualification out/release-info.json \
+  --config "$ANDROID_SIGNING_PROFILE" --qualification out/release-info.json \
   --channel beta --sequence NEXT_SEQUENCE --notes /path/to/release-notes.md \
   --output /path/to/feed/beta.json
 ```
@@ -66,8 +81,8 @@ matching stub, checksums, release receipt, Rust inventory and reviewed notes. An
 debug manager may accompany the release for diagnostics; it uses a different signer
 and never enters the update feed. Exclude instrumentation APKs, private signing files and fault fixtures.
 
-Publish the immutable release, then update the package-specific channel on `update-feed`, preserving
-the previous sequence floor. Do not rebuild, replace assets or overwrite an old-package feed.
+Publish the immutable release, then publish metadata to the signer-specific namespace in
+`updates/trust.json`. Preserve the sequence floor within that channel and the historical feed files.
 Use `tools/update_service.py verify-published` and a clean production stub to check public downloads,
 signer, embedded stub and manager startup. See [the update protocol](update-service.md).
 
@@ -75,8 +90,8 @@ Historical-public-key, debug-key and previous-package installations require back
 reinstallation as described in [namespace migration](build-info.md#pr15-namespace-migration).
 Never disable certificate checks to make an upgrade succeed.
 
-Stable metadata additionally requires an empty production-blocker list, a passing complete historical
-ledger and a final semantic product version. Closing an issue alone does not qualify a target.
+Stable metadata additionally requires an empty production-blocker list, a passing historical audit for the
+declared device scope, and a final semantic product version. Closing an issue alone does not qualify a target.
 Known intermittent lab failures remain tracked in [#43](https://github.com/Jordan231111/KitsuneMagisk/issues/43).
 
 The Android 16.1 acceptance used an explicit temporary `-kernel` override matching the official

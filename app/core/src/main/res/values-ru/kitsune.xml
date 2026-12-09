@@ -30,7 +30,7 @@
     <string name="system_mode_uninstall_msg">Удалить эту установку системного режима. Модули, правила root и скрипты сохраняются. По завершении перезапустите устройство.</string>
     <string name="system_mode_recovery">Восстановить системный режим</string>
     <string name="system_mode_recovery_msg">Восстановить прерванную установку системного режима по сохранённой транзакции. По завершении перезапустите устройство.</string>
-    <string name="kitsune_notice">Экспериментальная сборка KitsuneMagisk на основе Magisk. Обновляйтесь из проверенных выпусков этого проекта.</string>
+    <string name="kitsune_notice">KitsuneMagisk основан на Magisk. Для обновления используйте проверенные выпуски этого проекта.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk основан на Magisk. Эти ссылки на пожертвования поддерживают разработчиков исходного Magisk.</string>
     <string name="kitsune_credits">Участники Kitsune и Magisk</string>
     <string name="sulist_disable_required">Чтобы выключить SuList, выберите MagiskHide и перезапустите устройство.</string>
@@ -41,6 +41,16 @@
     <string name="direct_install_system_mode">Системный режим</string>
     <string name="system_mode_warning">Установить Magisk в системный раздел? Приложение автоматически проверит совместимость. После установки перезапустите устройство.</string>
     <string name="system_mode_status_summary">Состояние установки и восстановление</string>
-    <string name="system_mode_install_summary">На главном экране выберите «Установить», затем «Системный режим». Совместимость проверяется автоматически.</string>
+    <string name="system_mode_install_summary">На главном экране откройте варианты установки и выберите «Системный режим». Совместимость проверяется автоматически.</string>
+    <string name="system_mode_emulator_install">Чтобы обновить установленные файлы, на главном экране откройте варианты установки и выберите «%1$s».</string>
+    <string name="system_mode_status_unauthorized">Для чтения записи об установке системного режима необходимы права суперпользователя.</string>
+    <string name="system_mode_unverified_files">В системном разделе есть файлы системного режима. Чтобы проверить запись об установке, приложению нужны права root. Если обновление прервалось, перезапустите устройство один раз и обновите этот экран. Если это эмулятор, полностью закройте и снова откройте его. Если данные пользователя были сброшены, перед повторной установкой восстановите соответствующий исходный образ системы.</string>
+    <string name="system_mode_missing_receipt">Файлы системного режима сохранились, но запись об установке отсутствует. Если данные пользователя были сброшены, перед повторной установкой системного режима восстановите соответствующий исходный образ системы.</string>
+    <string name="update_unavailable">Нет проверенного обновления. Проверьте подключение к сети и время на устройстве или вручную установите подходящую подписанную версию.</string>
     <string name="system_mode_recovery_help">После восстановления перезапустите устройство. Для эмулятора полностью закройте и снова откройте экземпляр.</string>
+    <string name="theme_system_colors">Системные цвета</string>
+    <string name="module_enable_named">Включить %1$s</string>
+    <string name="su_access_named">Права суперпользователя для %1$s</string>
+    <string name="emulator_update_runtime">Обновить файлы Magisk в эмуляторе</string>
+    <string name="emulator_update_runtime_summary">Обновить установленные файлы Magisk и сохранить текущий загрузочный образ.</string>
 </resources>

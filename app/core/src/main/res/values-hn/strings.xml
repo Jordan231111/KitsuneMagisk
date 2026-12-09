@@ -123,6 +123,9 @@
     <string name="settings_dark_mode_light">Hamesha light theme</string>
     <string name="settings_dark_mode_system">System ke saath follow karo</string>
     <string name="settings_dark_mode_dark">Hamesha dark theme</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">Download path</string>
     <string name="settings_download_path_message">Files yahan save hongi: %1$s</string>
     <string name="settings_hide_app_title">Magisk app ko hide karo</string>

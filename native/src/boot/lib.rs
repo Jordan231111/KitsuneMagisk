@@ -13,6 +13,7 @@ mod compress;
 mod cpio;
 mod dtb;
 mod format;
+mod module_zip;
 mod patch;
 mod payload;
 // Suppress warnings in generated code

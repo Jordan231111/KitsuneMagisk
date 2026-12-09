@@ -21,34 +21,36 @@ cfg-if = "1.0.5"
 num-traits = "0.2.19"
 num-derive = "0.5.1"
 thiserror = "2.0.21"
-byteorder = "1.5.0"
+byteorder = "1.5.1"
 size = "0.6.0"
 bytemuck = "1.25.2"
+# DTBs embedded at arbitrary offsets require the fallible unaligned parser in 0.2.
 fdt = "0.2.0-alpha3"
-const_format = "0.2.36"
+const_format = "0.2.37"
 bit-set = "0.11.1"
-syn = "3.0.9"
+syn = "3.0.10"
 quote = "1.0.47"
 proc-macro2 = "1.0.107"
 pb-rs = { version = "0.10.0", default-features = false }
 quick-protobuf = "0.8.1"
-flate2 = { version = "1.1.10", default-features = false }
+flate2 = { version = "1.1.11", default-features = false }
+rawzip = "0.5.3"
 bzip2 = "0.6.1"
 lz4 = "1.28.1"
-lzma-rust2 = { version = "0.23.0", default-features = false }
-nix = "0.31.3"
+lzma-rust2 = { version = "0.26.0", default-features = false }
+nix = "0.32.0"
 bitflags = "2.13.2"
 
 # Rust crypto crates are tied together
 sha1 = "0.11.0"
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 digest = "0.11.3"
 p256 = "0.14.0"
 p384 = "0.14.0"
 p521 = "0.14.0"
-rsa = "0.10.0-rc.19"
-x509-cert = "0.3.0"
-der = "0.8.2"
+rsa = "0.10.0"
+x509-cert = "0.3.1"
+der = "0.8.3"
 
 [patch.crates-io]
 pb-rs = { git = "https://github.com/topjohnwu/quick-protobuf.git" }

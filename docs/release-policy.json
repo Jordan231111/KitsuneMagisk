@@ -1,10 +1,16 @@
 {
   "schema": 1,
-  "production_blockers": [
-    "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
-    "https://github.com/Jordan231111/KitsuneMagisk/issues/40",
-    "https://github.com/Jordan231111/KitsuneMagisk/issues/41"
-  ],
+  "simulated_device_milestone": {
+    "app_version_code": 31025,
+    "physical_validation_issue": "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
+    "unverified_physical_features": [
+      "ZYG-003-device",
+      "BOOT-006",
+      "ORD-003",
+      "ORD-004"
+    ]
+  },
+  "production_blockers": [],
   "runtime": {
     "avd-29-4k-debug": {
       "variant": "debug",
@@ -106,5 +112,12 @@
       },
       "cold_boots": 3
     }
+  },
+  "signing_recovery": {
+    "certificate_sha256": "5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1",
+    "verified_on": "2026-12-07",
+    "local_challenge_sha256": "4813337b2ba71af95276de1887d2883abb88dd5f3be4c6df80b25149ef454dbb",
+    "hosted_challenge_sha256": "55816df42c6a70b82a3c1132f430eb6b158787bbcbcd69e4851b8684cebcf4cc",
+    "hosted_run": "https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47937298675/attempts/2"
   }
 }

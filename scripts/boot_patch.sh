@@ -64,7 +64,7 @@ BOOTIMAGE="$1"
 
 # Dump image for MTD/NAND character device boot partitions
 if [ -c "$BOOTIMAGE" ]; then
-  nanddump -f boot.img "$BOOTIMAGE"
+  nanddump -f boot.img "$BOOTIMAGE" || abort "! Cannot read stock boot image"
   BOOTNAND="$BOOTIMAGE"
   BOOTIMAGE=boot.img
 fi
@@ -110,16 +110,8 @@ esac
 # Ramdisk Checks
 #################
 
-unset RAMDISK
-for path in ramdisk.cpio vendor_ramdisk/init_boot.cpio vendor_ramdisk/ramdisk.cpio; do
-  if [ -e $path ]; then
-    RAMDISK=$path
-    break
-  fi
-done
-
 ui_print "- Checking ramdisk status"
-if [ -n "$RAMDISK" ]; then
+if RAMDISK=$(find_boot_ramdisk); then
   ./magiskboot cpio $RAMDISK test
   STATUS=$?
   SKIP_BACKUP=""
@@ -135,8 +127,17 @@ case $STATUS in
   0 )
     # Stock boot
     ui_print "- Stock boot image detected"
-    SHA1=$(./magiskboot sha1 "$BOOTIMAGE" 2>/dev/null)
-    cat $BOOTIMAGE > stock_boot.img
+    STOCK_STAGE=$(mktemp -d ./.stock_boot.XXXXXXXX) || abort "! Cannot stage stock boot image"
+    STOCK_TEMP="$STOCK_STAGE/stock_boot.img"
+    # Android 10 mv has no -T. Give mv the parent so it renames to the
+    # staged file's basename and never moves it inside a destination directory.
+    if ! (umask 077; cat "$BOOTIMAGE" > "$STOCK_TEMP") || [ ! -s "$STOCK_TEMP" ] ||
+       ! SHA1=$(./magiskboot sha1 "$STOCK_TEMP") || [ -z "$SHA1" ] ||
+       [ -d stock_boot.img ] || ! mv -f "$STOCK_TEMP" .; then
+      rm -rf "$STOCK_STAGE"
+      abort "! Cannot save stock boot image"
+    fi
+    rmdir "$STOCK_STAGE" || abort "! Cannot remove stock boot staging directory"
     cp -af $RAMDISK ramdisk.cpio.orig 2>/dev/null
     ;;
   1 )
@@ -264,10 +265,16 @@ ui_print "- Repacking boot image"
 ./magiskboot repack "$BOOTIMAGE" || abort "! Unable to repack boot image"
 
 # Sign chromeos boot
-$CHROMEOS && sign_chromeos
+if $CHROMEOS; then sign_chromeos || abort "! Cannot sign ChromeOS boot image"; fi
 
 # Restore the original boot partition path
 [ -e "$BOOTNAND" ] && BOOTIMAGE="$BOOTNAND"
+
+if [ "${2:-}" = --direct ]; then
+  [ ! -e stock_boot.id ] && [ ! -L stock_boot.id ] &&
+    (umask 077; set -C; printf '%s %s\n' "$STATUS" "${SHA1:-}" > stock_boot.id) ||
+    abort "! Cannot record the stock boot identity"
+fi
 
 # Reset any error code
 true

@@ -92,14 +92,21 @@ class ReleaseQualificationTest(unittest.TestCase):
         data = json.loads(release.read_evidence(entry, self.root))
         data["original_disks_restored"] = False
         self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
-        with self.assertRaisesRegex(ValueError, "restoration"):
+        with self.assertRaisesRegex(ValueError, "original_disks_restored"):
             self.verify()
 
     def test_debug_lifecycle_cannot_qualify_release_system_mode(self):
         data = json.loads(release.read_evidence(self.acceptance["mumu_lifecycle"], self.root))
         data["apk_sha256"] = self.artifacts["debug"]["sha256"]
         self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
-        with self.assertRaisesRegex(ValueError, "MuMu installation"):
+        with self.assertRaisesRegex(ValueError, "different source or release APK"):
+            self.verify()
+
+    def test_a_scoped_suite_does_not_qualify_the_complete_suite(self):
+        data = json.loads(release.read_evidence(self.acceptance["mumu_lifecycle"], self.root))
+        data.update(suite_passed=False, ordinary_lifecycle_and_instrumentation_passed=True)
+        self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", data)
+        with self.assertRaisesRegex(ValueError, "suite_passed$"):
             self.verify()
 
     def test_old_source_and_missing_runtime_are_rejected(self):
@@ -140,15 +147,13 @@ class ReleaseQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "predates"):
             release.verify_audits(evidence, self.root, self.root)
 
-    def test_audit_exception_is_limited_to_native_rsa(self):
+    def test_audit_rejects_a_regression_to_vulnerable_rsa(self):
         evidence = self.audit_fixture()
         report = {"vulnerabilities": {"count": 1, "found": True, "list": [
             {"advisory": {"id": "RUSTSEC-2023-0071"}, "package": {"name": "rsa"}}]}, "warnings": {}}
         entry = self.save("rsa.json", report)
         evidence["audits"][release.LOCKFILES[0]]["report"] = entry
-        release.verify_audits(evidence, self.root, self.root)
-        evidence["audits"][release.LOCKFILES[1]]["report"] = entry
-        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+        with self.assertRaisesRegex(ValueError, "Security advisory"):
             release.verify_audits(evidence, self.root, self.root)
 
     def test_stale_audit_is_rejected(self):
@@ -174,6 +179,43 @@ class ReleaseQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different|differ"):
             release.verify_receipt(receipt, self.info, apk, stub, "beta")
 
+    def test_simulated_milestone_leaves_physical_claims_open(self):
+        policy = {"simulated_device_milestone": {
+            "app_version_code": 31025, "unverified_physical_features": ["ORD-003", "BOOT-006"]}}
+        info = {"app_version_code": 31025}
+        gaps = [{"kind": "unqualified-target", "feature": "ORD-003"}]
+        report = {"passed": False, "gaps": gaps}
+        self.assertTrue(release.stable_history_passes(info, report, policy))
+        self.assertFalse(report["passed"])
+        self.assertFalse(release.stable_history_passes({"app_version_code": 31026}, report, policy))
+        for other in ({"kind": "unqualified-target", "feature": "new-target"},
+                      {"kind": "unresolved-archive-disposition", "limit": "original-binary-source"},
+                      {"kind": "missing-qualification-blocker", "feature": "ORD-003"}):
+            with self.subTest(other=other):
+                self.assertFalse(release.stable_history_passes(info, {"passed": False, "gaps": gaps + [other]}, policy))
+
+    def test_qualified_rc_cannot_be_relabelled_stable(self):
+        apk, stub = self.root / "manager.apk", self.root / "stub.apk"
+        apk.write_bytes(b"tested manager")
+        stub.write_bytes(b"tested stub")
+        source = dict(self.info, product_version="1.0.0-rc.1")
+        cert = json.loads((release.ROOT / "updates/trust.json").read_text())["certificate_sha256"]
+        receipt = {"schema": "kitsune.release.v1", "source": source,
+                   "eligible_channels": ["beta", "stable"], "production_blockers": [],
+                   "historical_gate": {"passed": True},
+                   "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   "artifacts": {"release": {"sha256": release.baseline.sha256(apk), "certificate_sha256": cert},
+                                 "stub_release": {"sha256": release.baseline.sha256(stub)}}}
+        release.verify_receipt(receipt, source, apk, stub, "beta")
+        with self.assertRaisesRegex(ValueError, "Stable promotion"):
+            release.verify_receipt(receipt, source, apk, stub, "stable")
+
+    def test_recovery_evidence_is_specific_to_the_production_certificate(self):
+        policy = {"production_blockers": [], "signing_recovery": {"certificate_sha256": "1" * 64}}
+        self.assertEqual([], release.production_blockers(policy, "1" * 64))
+        self.assertTrue(release.production_blockers(policy, "2" * 64))
+        self.assertTrue(release.production_blockers(policy, None))
+
     def test_skipped_ci_jobs_do_not_pass_product_gate(self):
         run = {"event": "pull_request", "conclusion": "success", "status": "completed",
                "path": ".github/workflows/build.yml", "head_sha": self.info["source_commit"], "html_url": "test"}
@@ -182,6 +224,25 @@ class ReleaseQualificationTest(unittest.TestCase):
         with mock.patch.object(release.subprocess, "check_output", side_effect=[json.dumps(run), json.dumps(jobs)]):
             with self.assertRaisesRegex(ValueError, "skipped"):
                 release.verify_ci(1, self.info, "test/repository")
+
+    def test_ci_merge_must_match_candidate_tree(self):
+        candidate = self.info["source_commit"]
+        tested = "b" * 40
+        run = {"event": "pull_request", "conclusion": "success", "status": "completed",
+               "path": ".github/workflows/build.yml", "head_sha": candidate, "html_url": "test"}
+        jobs = {"total_count": 1, "jobs": [{"name": "Product gate", "conclusion": "success"}]}
+        artifacts = {"total_count": 1, "artifacts": [{"name": tested}]}
+        for tree, parent in (("tree", candidate), ("newer-base-tree", candidate), ("tree", "other-head")):
+            merge = {"parents": [{"sha": parent}], "tree": {"sha": tree}}
+            responses = map(json.dumps, (run, jobs, artifacts, merge))
+            with self.subTest(tree=tree, parent=parent), mock.patch.object(
+                release.subprocess, "check_output", side_effect=responses
+            ), mock.patch.object(release.baseline, "run", return_value="tree\n"):
+                if tree == "tree" and parent == candidate:
+                    self.assertEqual(release.verify_ci(1, self.info, "test/repository")["tested_sha"], tested)
+                else:
+                    with self.assertRaisesRegex(ValueError, "different source tree"):
+                        release.verify_ci(1, self.info, "test/repository")
 
 
 if __name__ == "__main__":

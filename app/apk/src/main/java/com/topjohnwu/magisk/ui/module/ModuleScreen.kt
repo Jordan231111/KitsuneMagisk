@@ -62,6 +62,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -296,7 +298,9 @@ private fun ModuleCard(
                             textDecoration = strikeThrough,
                         )
                     }
+                    val switchLabel = stringResource(CoreR.string.module_enable_named, item.module.name)
                     Switch(
+                        modifier = Modifier.semantics { contentDescription = switchLabel },
                         checked = item.isEnabled,
                         onCheckedChange = { viewModel.toggleEnabled(item) }
                     )

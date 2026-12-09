@@ -90,7 +90,8 @@ LOCAL_LDFLAGS := -static
 
 ifdef B_CRT0
 LOCAL_STATIC_LIBRARIES += crt0
-LOCAL_LDFLAGS += -lm -Wl,--defsym=vfprintf=musl_vfprintf
+# getrandom probes bionic with dlsym and falls back to /dev/urandom in a static binary.
+LOCAL_LDFLAGS += -ldl -lm -Wl,--defsym=vfprintf=musl_vfprintf
 endif
 
 include $(BUILD_EXECUTABLE)

@@ -28,10 +28,11 @@ class BuildInfoTest(unittest.TestCase):
         self.assertEqual(before["compat_version_code"], after["compat_version_code"])
         self.assertEqual(before["protocol_version"], after["protocol_version"])
 
-    def test_variant_capabilities_and_build_ids_are_distinct(self):
+    def test_variants_share_product_capabilities_and_have_distinct_build_ids(self):
         debug = build_info.variant_info(self.data, "debug")
         release = build_info.variant_info(self.data, "release")
         self.assertNotEqual(debug["build_id"], release["build_id"])
+        self.assertEqual(debug["capabilities"], release["capabilities"])
         self.assertIn("kitsune.system-mode.transaction.v1", debug["capabilities"])
         self.assertIn("kitsune.system-mode.transaction.v1", release["capabilities"])
         self.assertIn("kitsune.early-mount.v2", debug["capabilities"])

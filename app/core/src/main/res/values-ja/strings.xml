@@ -119,6 +119,9 @@
     <string name="settings_dark_mode_light">ライトモード</string>
     <string name="settings_dark_mode_system">システムに合わせる</string>
     <string name="settings_dark_mode_dark">ダークモード</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">ファイルの保存場所</string>
     <string name="settings_download_path_message">ファイルは %1$s に保存されます</string>
     <string name="settings_hide_app_title">Magisk アプリを隠す</string>

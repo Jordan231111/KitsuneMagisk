@@ -8,6 +8,9 @@
     <string name="install">Install</string>
     <string name="section_home">Home</string>
     <string name="section_theme">Themes</string>
+    <string name="theme_system_colors">System colors</string>
+    <string name="module_enable_named">Enable %1$s</string>
+    <string name="su_access_named">Superuser access for %1$s</string>
     <string name="denylist">DenyList</string>
 
     <!--Home-->
@@ -304,14 +307,18 @@
     <string name="system_mode_running">System Mode is active.</string>
     <string name="system_mode_ordinary">Use ordinary boot-image installation when supported.</string>
     <string name="system_mode_state">Recorded transaction: %1$s</string>
-    <string name="system_mode_install_summary">Choose Install on the Home screen, then System Mode. Compatibility checks run automatically.</string>
+    <string name="system_mode_status_unauthorized">Root access is required to read the System Mode installation record.</string>
+    <string name="system_mode_install_summary">Open the installation options on the Home screen and choose System Mode. Compatibility checks run automatically.</string>
+    <string name="system_mode_emulator_install">Open the installation options on the Home screen and choose %1$s to refresh the installed files.</string>
+    <string name="system_mode_unverified_files">System Mode files are present, but the manager needs root access to check the installation record. If an update was interrupted, restart the device once and refresh this screen. On an emulator, fully close and reopen it. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
     <string name="system_mode_recovery_help">Restart after recovery. For emulators, fully close and reopen the instance.</string>
+    <string name="system_mode_missing_receipt">Files remain in a System Mode installation path, but the installation record is missing. If userdata was reset, restore the matching original system image before reinstalling System Mode.</string>
     <string name="manager_refresh">Refresh</string>
     <string name="manager_diagnostics">Export diagnostics</string>
     <string name="su_auth_migration">Legacy manager biometrics now use Android authentication. Keep a device screen lock configured.</string>
     <string name="lite_migration">For the former Lite setup, select SuList, leave Zygisk off, and disable modules before upgrading.</string>
     <string name="ota_restart">Installation complete. Finish the update with Restart in Android System Updates.</string>
-    <string name="kitsune_notice">Experimental KitsuneMagisk build based on Magisk. Use this project’s verified releases for updates.</string>
+    <string name="kitsune_notice">KitsuneMagisk is based on Magisk. Get updates from this project’s verified releases.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk builds on Magisk. These donation links support Magisk’s upstream maintainers.</string>
     <string name="kitsune_credits">Kitsune and Magisk contributors</string>
     <string name="sulist_disable_required">To turn off SuList, select MagiskHide and restart.</string>
@@ -320,4 +327,6 @@
     <string name="su_prompt_protection_summary">Block obscured touches and screen-reader control of root prompts. Turn off for assistive services you trust.</string>
     <string name="hidden_restore_defaults">App preferences return to their defaults when the full app is restored.</string>
     <string name="module_update_failed">Module settings could not be fully updated. Refresh the list and try again.</string>
+    <string name="emulator_update_runtime">Update emulator runtime files</string>
+    <string name="emulator_update_runtime_summary">Refresh the installed Magisk files and keep the current boot image.</string>
 </resources>

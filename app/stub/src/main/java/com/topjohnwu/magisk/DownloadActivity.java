@@ -132,7 +132,7 @@ public class DownloadActivity extends Activity {
             File downloaded = null;
             try {
                 var client = UpdateClient.create(this, BuildConfig.MANAGER_VERSION_CODE);
-                var metadata = client.fetch(client.metadataBase + client.defaultChannel + ".json", client.defaultChannel);
+                var metadata = client.fetchDefault();
                 downloaded = File.createTempFile("verified-manager-", ".apk", getCacheDir());
                 client.download(metadata, downloaded, null);
                 if (dynLoad) {

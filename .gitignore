@@ -30,8 +30,9 @@ native/out
 .idea
 .cursor
 
-# Ignore all skills by default, as random skills may be installed
+/.agents/*
+!/.agents/skills/
 /.agents/skills/*
-
-# Keep Magisk custom skills in repository
-!/.agents/skills/magisk-*/
+!/.agents/skills/magisk-app/
+!/.agents/skills/magisk-git/
+!/.agents/skills/magisk-native/

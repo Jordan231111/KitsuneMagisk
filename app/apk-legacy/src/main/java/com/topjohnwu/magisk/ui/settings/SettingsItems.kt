@@ -146,7 +146,6 @@ object UpdateChannel : BaseSettingsItem.Selector() {
         get() = Config.updateChannelIndex
         set(value) {
             Config.updateChannel = value
-            Info.resetUpdate()
         }
 
     override val title = CoreR.string.settings_update_channel_title.asText()
@@ -160,7 +159,6 @@ object UpdateChannelUrl : BaseSettingsItem.Input() {
         get() = Config.customChannelUrl
         set(value) {
             Config.customChannelUrl = value
-            Info.resetUpdate()
             notifyPropertyChanged(BR.description)
         }
 

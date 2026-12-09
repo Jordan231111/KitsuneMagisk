@@ -124,57 +124,43 @@ class SuperuserViewModel(
         }
     }
 
-    fun updateNotify(item: PolicyRvItem) {
+    private fun update(item: PolicyRvItem, updated: SuPolicy, message: Int) {
+        val current = item.item
         viewModelScope.launch {
-            db.update(item.item)
-            val res = when {
-                item.item.notification -> R.string.su_snack_notif_on
-                else -> R.string.su_snack_notif_off
-            }
-            itemsPolicies.forEach {
-                if (it.item.uid == item.item.uid) {
-                    it.notifyPropertyChanged(BR.shouldNotify)
+            try {
+                db.edit(current, updated)
+                itemsPolicies.filter { it.item.uid == current.uid }.forEach {
+                    it.item = updated
+                    it.notifyChange()
                 }
+                SnackbarEvent(message.asText(item.appName)).publish()
+            } catch (_: java.io.IOException) {
+                SnackbarEvent(R.string.failure).publish()
+                startLoading()
             }
-            SnackbarEvent(res.asText(item.appName)).publish()
         }
     }
 
-    fun updateLogging(item: PolicyRvItem) {
-        viewModelScope.launch {
-            db.update(item.item)
-            val res = when {
-                item.item.logging -> R.string.su_snack_log_on
-                else -> R.string.su_snack_log_off
-            }
-            itemsPolicies.forEach {
-                if (it.item.uid == item.item.uid) {
-                    it.notifyPropertyChanged(BR.shouldLog)
-                }
-            }
-            SnackbarEvent(res.asText(item.appName)).publish()
-        }
+    fun updateNotify(item: PolicyRvItem, enabled: Boolean) {
+        update(item, item.item.copy(notification = enabled),
+            if (enabled) R.string.su_snack_notif_on else R.string.su_snack_notif_off)
+    }
+
+    fun updateLogging(item: PolicyRvItem, enabled: Boolean) {
+        update(item, item.item.copy(logging = enabled),
+            if (enabled) R.string.su_snack_log_on else R.string.su_snack_log_off)
     }
 
     fun updatePolicy(item: PolicyRvItem, policy: Int) {
-        val items = itemsPolicies.filter { it.item.uid == item.item.uid }
+        val current = item.item
         fun updateState() {
-            viewModelScope.launch {
-                val res = if (policy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny
-                item.item.policy = policy
-                db.update(item.item)
-                items.forEach {
-                    it.notifyPropertyChanged(BR.enabled)
-                    it.notifyPropertyChanged(BR.sliderValue)
-                }
-                SnackbarEvent(res.asText(item.appName)).publish()
+            if (item.item != current) {
+                startLoading()
+                return
             }
+            update(item, current.copy(policy = policy),
+                if (policy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny)
         }
-
-        if (Config.suAuth) {
-            AuthEvent { updateState() }.publish()
-        } else {
-            updateState()
-        }
+        if (Config.suAuth) AuthEvent { updateState() }.publish() else updateState()
     }
 }

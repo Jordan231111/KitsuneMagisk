@@ -5,14 +5,16 @@ Hide/SuList, module APIs and experimental System Mode. See the
 [current source contract](next-system-pr16.json), [build identity](build-info.md) and
 [release qualification](release.md). Physical-device support requires matching runtime and recovery evidence.
 
+For pull request requirements and bug reports, see [Contributing to KitsuneMagisk](../CONTRIBUTING.md).
+
 System Mode supports clean installs and current-format upgrades. Remove older installations with
 their original manager before installing; modules and user settings left by a successful uninstall
 can be retained. Unsupported newer databases are preserved and refused, never reset automatically.
 
-For MuMu System Mode testing, follow the [machine qualification guide](system-mode/pr7-machine-qualification.md).
-Use the verified instance's ADB port and fully close/reopen MuMu for cold boots; do not use
-`adb reboot` or delete the user's VM. Keep external recovery evidence even when the user elects to
-leave the tested build installed.
+For MuMu System Mode testing, verify the intended instance and its ADB port, then use MuMu’s
+CLI to fully close and reopen that instance for cold boots. Retain the original instance and
+verify its restoration after testing. [System Mode installation](system-mode/pr7-machine-qualification.md) ·
+[Lab procedure](device-qualification.md#mumu)
 
 ## Setup Environment
 
@@ -50,6 +52,22 @@ Standalone Gradle, Cargo and toolchain commands must use `scripts/env.py` (for e
 `../scripts/env.py ./gradlew :apk:lintDebug` from `app/`). `build.py` configures that environment
 itself. Keep `:apk-legacy` buildable when changing shared/core code; active UI work belongs in the
 Compose `:apk` module.
+
+## Reviewing translations
+
+Run `python3 tools/check_translations.py --base HEAD` to review working-tree changes to
+the core and stub string catalogs. For committed changes, replace `HEAD` with the
+release tag or merge-base commit you want to compare. Use `--locale zh-rTW --all-missing`
+to list every missing key for one Android locale, including earlier gaps.
+
+A `review` line marks a translation whose wording stayed the same while the default
+changed. Check whether the existing translation still conveys the updated meaning.
+`obsolete` marks a translation without a translatable default. `missing` marks a new
+or changed default with no translation, or a translation removed since the base.
+The totals include all fallback entries. These findings are advisory and return
+success. An unreadable revision, invalid XML or duplicate string key returns an error.
+The manager contract test also checks key coverage and format arguments for the five
+maintained Kitsune translations. [Manager contract](manager-contract.md)
 
 ## IDE Support
 
@@ -97,3 +115,91 @@ rustup +nightly component add rust-src clippy
 - To do any development on Magisk itself, install a **matching Kitsune debug manager and daemon** to turn off the signature check.
 - To distribute your own Magisk builds signed with your own keys, set your signing configs in `config.prop`.
 - Check [Google's Documentation](https://developer.android.com/studio/publish/app-signing.html#generate-key) for more details on generating your own key.
+
+## Independent release verification
+
+For archived release 31024, download `app-release.apk` and `stub-release.apk` from the tag
+in the [acceptance record](release-pr16.json). From a trusted checkout containing that record,
+run the following with `ANDROID_HOME` set and the Android SDK Build Tools installed. The
+record pins each file's SHA-256 and the certificate used for that specific release.
+
+```sh
+python3 - /path/to/downloads <<'PY'
+import json, sys
+from pathlib import Path
+from zipfile import ZipFile
+from tools import next_system_baseline as baseline
+
+directory = Path(sys.argv[1])
+record = json.loads(Path("docs/release-pr16.json").read_text())
+digests = {asset["name"]: asset["sha256"] for asset in record["release"]["assets"]}
+apksigner = baseline.find_build_tool("apksigner", None)
+for name in ("app-release.apk", "stub-release.apk"):
+    apk = directory / name
+    if baseline.sha256(apk) != digests[name]:
+        raise SystemExit(f"SHA-256 mismatch for {name}")
+    if baseline.signer_certificate(apksigner, apk) != record["production_certificate_sha256"]:
+        raise SystemExit(f"Signer mismatch for {name}")
+with ZipFile(directory / "app-release.apk") as manager:
+    if manager.read("assets/stub.apk") != (directory / "stub-release.apk").read_bytes():
+        raise SystemExit("Embedded stub differs from the standalone stub")
+print("Manager, stub and signing certificate verified")
+PY
+```
+
+For an active signed update feed, `tools/update_service.py verify-published` checks its
+signed metadata, expiry, release tag, downloads and embedded stub together.
+Use the trust record for that release's signer. [Feed verification command](update-service.md#publication-and-verification)
+
+### Comparing local rebuilds
+
+Use two clean checkouts at the same full commit with the pinned submodules initialized.
+Use the same SDK, ONDK and JDK in both. Set `TEST_CONFIG` to the absolute path of a
+private `.prop` file outside both checkouts. Set its four signing fields to one disposable
+RSA keystore. Omit `abiList` to build all four packaged ABIs. The manager and stub both
+embed the signer's certificate. [Signing properties](../config.prop.sample) · [CI key generation](../.github/workflows/build.yml)
+
+On macOS or Linux, run this in each checkout. The temporary compiler launcher maps the
+checkout path in native debug information to `/kitsune-src` before the linker calculates
+GNU build IDs. The two builds must use the same logical path. `CI=1` sets the stub seed to 42.
+
+```sh
+(
+    set -eu
+    export CI=1 PYTHONHASHSEED=0 REBUILD_CHECKOUT="$(pwd -P)"
+    export GRADLE_OPTS="-Dorg.gradle.caching=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.daemon=false"
+    scratch=$(mktemp -d /tmp/kitsune-rebuild.XXXXXXXX)
+    trap 'rm -rf "$scratch"' EXIT
+    cat > "$scratch/compiler" <<'SH'
+#!/bin/sh
+compiler=$1
+shift
+exec "$compiler" "-fdebug-prefix-map=$REBUILD_CHECKOUT=/kitsune-src" "$@"
+SH
+    chmod 700 "$scratch/compiler"
+    export MAKEFLAGS="-- NDK_CCACHE=$scratch/compiler"
+    export SCCACHE_DIR="$scratch/sccache" CCACHE_DIR="$scratch/ccache"
+    ./build.py -r -c "$TEST_CONFIG" native
+    ./build.py -r -c "$TEST_CONFIG" app
+    shasum -a 256 out/app-release.apk out/stub-release.apk
+)
+```
+
+Compare both whole-file hashes. To investigate a difference, `unzip -v FILE.apk` lists
+the members and their CRCs. Hash an individual member with
+`unzip -p FILE.apk classes.dex | shasum -a 256`. Reading the ZIP directly preserves
+case-sensitive Android resource names. Repeated local builds test the selected inputs.
+Verifying a published release also requires its recorded signer and digest.
+
+On one Apple Silicon Mac, two clean checkouts of
+`6ca9000243736a68d93e8aaddf5bc2314f5ceb25` at different absolute paths produced
+byte-identical four-ABI managers and stubs with this recipe. All 107 manager members
+matched, including 28 native files, both DEX files and the embedded stub. The builds
+used ONDK r30.1, JDK 21.0.12.1, Build Tools 37.0.0, Gradle 9.7.1, shared downloaded
+dependencies and one disposable RSA signer. Cross-host repeatability remains untested.
+
+Without path mapping, two arm64 managers differed in the 20-byte GNU build IDs of
+`libmagisk.so`, `libmagiskboot.so`, `libmagiskinit.so` and `libmagiskpolicy.so`,
+plus three JAR signature records. Rebuilding at the original path reproduced the
+original APK. Remapping only the C/C++ debug path reproduced even the unstripped ELF
+files and the signed manager from the other path.

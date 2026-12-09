@@ -1,36 +1,33 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: KitsuneMagisk bug report
+about: Report a boot, installation, app, policy, module or update problem.
 title: ""
 labels: ""
 assignees: ""
 ---
 
-<!--
+## Expected and observed behavior
 
-## READ BEFORE OPENING ISSUES
+<!-- Include the exact error or the control you expected to find. -->
 
-All bug reports require you to **USE DEBUG BUILDS**. Please include the version name and version code in the bug report.
+## Steps to reproduce
 
-If you experience a bootloop, attach a `dmesg` (kernel logs) when the device refuse to boot. This may very likely require a custom kernel on some devices as `last_kmsg` or `pstore ramoops` are usually not enabled by default. In addition, please also upload the result of `cat /proc/mounts` when your device is working correctly **WITHOUT MAGISK**.
+<!-- Start from the app screen or device state that led to the problem. -->
 
-If you experience issues during installation, in recovery, upload the recovery logs, or in Magisk, upload the install logs. Please also upload the `boot.img` or `recovery.img` that you are using for patching.
+## Environment
 
-If you experience a crash of Magisk app, dump the full `logcat` **when the crash happens**.
+- Manager and installed core versions (include version codes and release or debug variant, if known)
+- Device model or emulator name and version
+- Android version and build
+- Installation route and previous version, if this followed an upgrade
 
-If you experience other issues related to Magisk, upload `magisk.log`, and preferably also include a boot `logcat` (start dumping `logcat` when the device boots up)
+## Details for the affected area
 
-**DO NOT** open issues regarding root detection.
+<!-- Fill in whichever lines apply. A screenshot, diagnostic export or short log
+     excerpt can help. Redact personal information and device identifiers. -->
 
-**DO NOT** ask for instructions.
-
-**DO NOT** report issues if you have any modules installed.
-
-Without following the rules above, your issue will be closed without explanation.
-
--->
-
-Device:
-Android version:
-Magisk version name:
-Magisk version code:
+- Boot or installation — image or partition involved, last successful step, behavior on restart and any recovery result.
+- Manager app — screen, control or action, and the message or behavior you saw.
+- SU or Hide/SuList policy — affected mode, decision or selection, provider version if relevant, and what the manager showed after reopening or rebooting.
+- Module — module ID and version, failing step (install, enable, update, action or remove) and whether the symptom persisted with it disabled, if tested.
+- Release or update — download source or channel, current and offered versions, and the exact installation or update error.

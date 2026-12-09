@@ -14,13 +14,22 @@ public final class UpdateSigner {
     private static final byte[] DOMAIN = "KitsuneMagisk update v1\n".getBytes(StandardCharsets.UTF_8);
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 4) throw new IllegalArgumentException("sign CONFIG PAYLOAD SIGNATURE | verify CERT PAYLOAD SIGNATURE");
+        boolean profile = args.length == 6 && args[0].equals("sign-profile");
+        if (!profile && args.length != 4) throw new IllegalArgumentException("Invalid signer arguments");
         byte[] payload = Files.readAllBytes(Path.of(args[2]));
         if (payload.length > 131072) throw new IllegalArgumentException("Metadata too large");
         Signature signature = Signature.getInstance("SHA256withRSA");
-        if (args[0].equals("sign")) {
+        if (profile || args[0].equals("sign")) {
             Properties config = new Properties();
-            try (var in = new FileInputStream(args[1])) { config.load(in); }
+            if (profile) {
+                String password = Files.readAllLines(Path.of(args[5])).get(0);
+                config.setProperty("keyStore", args[1]);
+                config.setProperty("keyAlias", args[4]);
+                config.setProperty("keyStorePass", password);
+                config.setProperty("keyPass", password);
+            } else {
+                try (var in = new FileInputStream(args[1])) { config.load(in); }
+            }
             char[] password = config.getProperty("keyStorePass").toCharArray();
             KeyStore store = KeyStore.getInstance(new File(config.getProperty("keyStore")), password);
             PrivateKey key = (PrivateKey) store.getKey(config.getProperty("keyAlias"), config.getProperty("keyPass").toCharArray());

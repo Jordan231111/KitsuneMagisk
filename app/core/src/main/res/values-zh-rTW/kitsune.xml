@@ -30,7 +30,7 @@
     <string name="system_mode_uninstall_msg">移除此系統模式安裝。保留模組、root 政策與指令碼。完成後請重新啟動裝置。</string>
     <string name="system_mode_recovery">復原系統模式</string>
     <string name="system_mode_recovery_msg">使用已儲存的交易復原中斷的系統模式安裝。完成後請重新啟動裝置。</string>
-    <string name="kitsune_notice">基於 Magisk 的實驗性 KitsuneMagisk 組建。請使用本專案已驗證的發行版本更新。</string>
+    <string name="kitsune_notice">KitsuneMagisk 以 Magisk 為基礎。請使用本專案已驗證的發行版本更新。</string>
     <string name="kitsune_upstream_support">KitsuneMagisk 基於 Magisk。這些捐款連結用於支持 Magisk 上游維護者。</string>
     <string name="kitsune_credits">Kitsune 與 Magisk 貢獻者</string>
     <string name="sulist_disable_required">若要關閉 SuList，請選擇 MagiskHide 並重新啟動。</string>
@@ -41,6 +41,16 @@
     <string name="direct_install_system_mode">系統模式</string>
     <string name="system_mode_warning">將 Magisk 安裝到系統分割區？應用程式會自動檢查相容性。安裝完成後請重新啟動。</string>
     <string name="system_mode_status_summary">安裝狀態與復原</string>
-    <string name="system_mode_install_summary">在主畫面選擇「安裝」，再選擇「系統模式」。應用程式會自動檢查相容性。</string>
+    <string name="system_mode_install_summary">在主畫面開啟安裝選項，然後選擇「系統模式」。應用程式會自動檢查相容性。</string>
+    <string name="system_mode_emulator_install">若要更新已安裝的檔案，請在主畫面開啟安裝選項，然後選擇「%1$s」。</string>
+    <string name="system_mode_status_unauthorized">讀取系統模式安裝記錄需要 root 權限。</string>
+    <string name="system_mode_unverified_files">偵測到系統模式檔案，管理程式需要 root 權限才能檢查安裝記錄。如果更新曾中斷，請重新啟動裝置一次，然後重新整理此畫面。如果使用模擬器，請將其完全關閉後重新開啟。如果使用者資料已重設，請先還原與裝置相符的原始系統映像檔，再重新安裝系統模式。</string>
+    <string name="system_mode_missing_receipt">系統模式的檔案仍然存在，但缺少安裝記錄。如果使用者資料已重設，請先還原與裝置相符的原始系統映像檔，再重新安裝系統模式。</string>
+    <string name="update_unavailable">目前沒有可用的已驗證更新。請檢查網路連線和裝置時間，或手動安裝相符的已簽署版本。</string>
     <string name="system_mode_recovery_help">復原後請重新啟動。模擬器請完全關閉執行個體後重新開啟。</string>
+    <string name="theme_system_colors">系統色彩</string>
+    <string name="module_enable_named">啟用 %1$s</string>
+    <string name="su_access_named">%1$s 的超級使用者權限</string>
+    <string name="emulator_update_runtime">更新模擬器執行階段檔案</string>
+    <string name="emulator_update_runtime_summary">更新已安裝的 Magisk 檔案並保留目前的開機映像檔。</string>
 </resources>

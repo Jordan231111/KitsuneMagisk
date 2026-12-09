@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Every manager/stub reference in the frozen metadata. Git tree/blob equality binds repeated references to retained byte observations. Original stable mutable endpoints have explicit failed retrieval records and no inferred replacement-byte identity.",
+  "scope": "Every manager/stub reference in the frozen metadata. Tree and blob IDs bind files hosted in the metadata repository. The separate stable download repository has its own fixed Git revision and dated raw-endpoint captures in original-stable.json.",
   "trees": [
     {
       "commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
@@ -1425,44 +1425,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "bb4af859f1ac6ed8a500ccbaf587411fa00f0bc8",
@@ -1517,44 +1509,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "51fad676c48c855d8e94ce054487dc4f00e4446a",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "51fad676c48c855d8e94ce054487dc4f00e4446a",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "51fad676c48c855d8e94ce054487dc4f00e4446a",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "51fad676c48c855d8e94ce054487dc4f00e4446a",
@@ -1609,44 +1593,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "02ba306efeb85827c83effa13b01ef0510192391",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "02ba306efeb85827c83effa13b01ef0510192391",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "02ba306efeb85827c83effa13b01ef0510192391",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "02ba306efeb85827c83effa13b01ef0510192391",
@@ -1701,44 +1677,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "7fd85617f9a71d744ff49e8de4dcd8a9e33e53ce",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "7fd85617f9a71d744ff49e8de4dcd8a9e33e53ce",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "7fd85617f9a71d744ff49e8de4dcd8a9e33e53ce",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "7fd85617f9a71d744ff49e8de4dcd8a9e33e53ce",
@@ -1841,44 +1809,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "29aaacaa07f74e1838d7c199f4c437aeeeed4702",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "29aaacaa07f74e1838d7c199f4c437aeeeed4702",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "29aaacaa07f74e1838d7c199f4c437aeeeed4702",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "29aaacaa07f74e1838d7c199f4c437aeeeed4702",
@@ -1981,44 +1941,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "c5d500af33e829314c05e6a3f722061a0257f6b3",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "c5d500af33e829314c05e6a3f722061a0257f6b3",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "c5d500af33e829314c05e6a3f722061a0257f6b3",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "c5d500af33e829314c05e6a3f722061a0257f6b3",
@@ -2121,44 +2073,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "2976a6f5ef29cac693764875dd4d68f1a19f6af6",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "2976a6f5ef29cac693764875dd4d68f1a19f6af6",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "2976a6f5ef29cac693764875dd4d68f1a19f6af6",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "2976a6f5ef29cac693764875dd4d68f1a19f6af6",
@@ -2261,44 +2205,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "05003cd38adc7613cbfe089bbfd233edd22debfc",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "05003cd38adc7613cbfe089bbfd233edd22debfc",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "05003cd38adc7613cbfe089bbfd233edd22debfc",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "05003cd38adc7613cbfe089bbfd233edd22debfc",
@@ -2401,44 +2337,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "96724b2ee26f7ac537c37fb5298c2a7579a3d322",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "96724b2ee26f7ac537c37fb5298c2a7579a3d322",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "96724b2ee26f7ac537c37fb5298c2a7579a3d322",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "96724b2ee26f7ac537c37fb5298c2a7579a3d322",
@@ -2541,44 +2469,36 @@
       "metadata_path": "stable.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "6440334763236cdc7ed30fbc6a98de13d324b5ea",
       "metadata_path": "stable.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "6440334763236cdc7ed30fbc6a98de13d324b5ea",
       "metadata_path": "beta.json",
       "role": "magisk",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/26.4-kitsune-2.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "ba7c034562d95152e8a7b8cee959ea3717599c80"
     },
     {
       "metadata_commit": "6440334763236cdc7ed30fbc6a98de13d324b5ea",
       "metadata_path": "beta.json",
       "role": "stub",
       "advertised_url": "https://github.com/HuskyDG/download/raw/main/magisk/stub-release.apk",
-      "status": "lost-mutable-endpoint",
-      "http_status": 404,
+      "status": "archived-endpoint-snapshot",
       "evidence": "original-stable",
-      "owner_pr": 10,
-      "disposition": "Retire endpoint; recovered manager and embedded stub remain separately digested observations, without asserting lost endpoint byte identity."
+      "git_blob": "186ad0ab8cafedc6b11682fccdf806d78058ee06"
     },
     {
       "metadata_commit": "6440334763236cdc7ed30fbc6a98de13d324b5ea",

@@ -1,6 +1,10 @@
 package com.topjohnwu.magisk.ui.settings
 
+import android.Manifest
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,9 +45,13 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.isRunningAsStub
+import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.ColorMode
+import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.core.utils.RootUtils
+import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.SettingsArrow
@@ -56,11 +65,18 @@ import com.topjohnwu.magisk.core.R as CoreR
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    isHidden: Boolean,
+    onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
+    val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
+    val canCheckSystemMode = Info.isRooted || serviceConnected
+    val showSystemMode by produceState(canCheckSystemMode, canCheckSystemMode) {
+        value = canCheckSystemMode || ManagerDiagnostics.hasVisibleSystemModeFiles()
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -82,8 +98,8 @@ fun SettingsScreen(
             androidx.compose.runtime.key(configRevision) {
                 CustomizationSection(viewModel = viewModel)
                 Spacer(Modifier.height(16.dp))
-                AppSettingsSection()
-                if (Info.isRooted) {
+                AppSettingsSection(isHidden, onAppMigration)
+                if (showSystemMode) {
                     SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
                         summary = stringResource(CoreR.string.system_mode_status_summary),
@@ -150,31 +166,36 @@ private fun CustomizationSection(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
 
-        // Color Mode
-        val isDynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val resources = LocalResources.current
-        val rawColorModeEntries = remember {
-            resources.getStringArray(CoreR.array.color_mode).toList()
-        }
-        val colorModeEntries = remember(isDynamicColorSupported) {
-            if (isDynamicColorSupported) {
-                rawColorModeEntries
-            } else {
-                rawColorModeEntries.drop(3)
-            }
-        }
-        var colorMode by remember { mutableIntStateOf(Config.colorMode) }
-        val selectedIndex = ColorMode.fromValue(colorMode).toUiIndex(isDynamicColorSupported)
-
+        val mode = ThemeState.mode
+        val supportsSystemColors = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_color_mode),
-            items = colorModeEntries,
-            selectedIndex = selectedIndex,
+            items = listOf(stringResource(CoreR.string.color_mode_system),
+                stringResource(CoreR.string.color_mode_light), stringResource(CoreR.string.color_mode_dark)),
+            selectedIndex = mode.appearanceIndex,
+            onSelectedIndexChange = { ThemeState.select(ColorMode.forAppearance(it, mode.isMonet)) }
+        )
+
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+        val palettes = remember(supportsSystemColors) {
+            buildList<ManagerPalette?> {
+                if (supportsSystemColors) add(null)
+                add(ManagerPalette.NEXT)
+                addAll(ManagerPalette.entries.filter { it != ManagerPalette.NEXT })
+            }
+        }
+        val selectedPalette = if (supportsSystemColors && mode.isMonet) null else ThemeState.palette
+        SettingsDropdown(
+            title = stringResource(CoreR.string.section_theme),
+            items = palettes.map { it?.label ?: stringResource(CoreR.string.theme_system_colors) },
+            selectedIndex = palettes.indexOf(selectedPalette),
             onSelectedIndexChange = { index ->
-                val newMode = ColorMode.fromUiIndex(index, isDynamicColorSupported)
-                colorMode = newMode.value
-                Config.colorMode = newMode.value
-                ThemeState.colorMode = newMode.value
+                val palette = palettes[index]
+                ThemeState.select(ColorMode.forAppearance(mode.appearanceIndex, palette == null),
+                    palette ?: ThemeState.palette)
             }
         )
 
@@ -196,6 +217,8 @@ private fun CustomizationSection(
 
 @Composable
 private fun AppSettingsSection(
+    isHidden: Boolean,
+    onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val resources = LocalResources.current
@@ -226,7 +249,6 @@ private fun AppSettingsSection(
             onSelectedIndexChange = { index ->
                 updateChannel = updateChannelValues[index]
                 Config.updateChannel = updateChannel
-                Info.resetUpdate()
                 if (updateChannel == Config.Value.CUSTOM_CHANNEL && Config.customChannelUrl.isBlank()) {
                     showUrlDialog = true
                 }
@@ -275,13 +297,23 @@ private fun AppSettingsSection(
 
         // Update Checker
         var checkUpdate by remember { mutableStateOf(Config.checkUpdate) }
+        val context = LocalContext.current
+        val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            checkUpdate = granted
+            Config.checkUpdate = granted
+            if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
+        }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
             summary = stringResource(CoreR.string.settings_check_update_summary),
             checked = checkUpdate,
             onCheckedChange = { newValue ->
-                checkUpdate = newValue
-                Config.checkUpdate = newValue
+                if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    checkUpdate = newValue
+                    Config.checkUpdate = newValue
+                }
             }
         )
 
@@ -310,7 +342,19 @@ private fun AppSettingsSection(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
 
-        // Random Package Name
+        if (onAppMigration != null) {
+            SettingsArrow(
+                title = stringResource(if (isHidden) CoreR.string.settings_restore_app_title else CoreR.string.settings_hide_app_title),
+                summary = stringResource(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary),
+                onClick = onAppMigration
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
+        }
+
+        // Patched image filename
         var randName by remember { mutableStateOf(Config.randName) }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_random_name_title),
@@ -403,7 +447,7 @@ private fun MagiskSection(
                     title = stringResource(CoreR.string.hide_provider),
                     items = listOf(stringResource(CoreR.string.hide_provider_core), stringResource(CoreR.string.hide_provider_external)),
                     selectedIndex = if (current.configuredProvider == "external") 1 else 0,
-                    summary = stringResource(CoreR.string.hide_engine, current.engine),
+                    summary = if (current.enabled) stringResource(CoreR.string.hide_engine, current.engine) else null,
                     enabled = !busy && current.ready,
                     onSelectedIndexChange = { viewModel.configureHide("provider", if (it == 1) "external" else "core") }
                 )
@@ -666,7 +710,6 @@ private fun UpdateChannelUrlDialog(
         confirmEnabled = valid,
         onConfirm = {
             Config.customChannelUrl = url.trim()
-            Info.resetUpdate()
             onDismiss()
         },
         dismissText = stringResource(android.R.string.cancel),

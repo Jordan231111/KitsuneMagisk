@@ -1,0 +1,127 @@
+name: Signed update feed publisher
+
+on:
+  schedule:
+    - cron: '19 5 * * *'
+  push:
+    tags: [kitsune-feed-publisher-v2]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publisher operation
+        type: choice
+        required: true
+        default: challenge
+        options: [challenge, renew]
+
+permissions: {}
+
+jobs:
+  schedule-renewal:
+    if: >-
+      github.event_name == 'schedule' &&
+      github.repository == 'Jordan231111/KitsuneMagisk' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the protected publisher tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST repos/Jordan231111/KitsuneMagisk/actions/workflows/feed-publisher.yml/dispatches \
+            --input - <<'JSON'
+          {"ref":"kitsune-feed-publisher-v2","inputs":{"operation":"renew"}}
+          JSON
+
+  challenge:
+    if: >-
+      github.repository == 'Jordan231111/KitsuneMagisk' &&
+      github.ref == 'refs/tags/kitsune-feed-publisher-v2' && github.ref_protected &&
+      ((github.event_name == 'push' && github.event.created && !github.event.deleted) ||
+       (github.event_name == 'workflow_dispatch' && inputs.operation == 'challenge'))
+    environment: release-publisher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Prove possession of the pinned signer
+        env:
+          PUBLISHER_KEYSTORE_B64: ${{ secrets.PUBLISHER_KEYSTORE_B64 }}
+          PUBLISHER_KEYSTORE_PASSWORD: ${{ secrets.PUBLISHER_KEYSTORE_PASSWORD }}
+          PUBLISHER_KEY_ALIAS: ${{ secrets.PUBLISHER_KEY_ALIAS }}
+        run: |
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          /usr/bin/python3.12 tools/hosted_publisher.py challenge
+      - name: Remove private publisher files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/kitsune-publisher-private"
+      - name: Retain the public recovery proof
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recovery-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/kitsune-recovery-proof/recovery.csr
+            ${{ runner.temp }}/kitsune-recovery-proof/certificate.der
+          if-no-files-found: error
+          retention-days: 90
+
+  renew:
+    if: >-
+      github.repository == 'Jordan231111/KitsuneMagisk' &&
+      github.ref == 'refs/tags/kitsune-feed-publisher-v2' && github.ref_protected &&
+      github.event_name == 'workflow_dispatch' && inputs.operation == 'renew'
+    environment: release-publisher
+    concurrency:
+      group: signed-update-feed-renewal
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select Android SDK Build Tools 36.1.0
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.1.0"
+          sdk="$RUNNER_TEMP/publisher-sdk/build-tools"
+          mkdir -p "$sdk"
+          if [[ -x "$tools/apksigner" && -x "$tools/aapt" ]] && grep -Fxq 'Pkg.Revision=36.1.0' "$tools/source.properties"; then
+            ln -s "$tools" "$sdk/36.1.0"
+          else
+            archive="$RUNNER_TEMP/build-tools_r36.1_linux.zip"
+            curl --proto '=https' --fail --silent --show-error --location --retry 3 \
+              https://dl.google.com/android/repository/build-tools_r36.1_linux.zip -o "$archive"
+            echo "a7b5889e4a79fcf3b0976bef40d401f4240fb1eed891d9d91169da1111e11d78  $archive" | sha256sum -c -
+            unzip -q "$archive" -d "$sdk"
+            mv "$sdk/android-16" "$sdk/36.1.0"
+            rm "$archive"
+          fi
+          test -x "$sdk/36.1.0/apksigner" && test -x "$sdk/36.1.0/aapt"
+          grep -Fxq 'Pkg.Revision=36.1.0' "$sdk/36.1.0/source.properties"
+      - name: Renew previously published channels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHER_FEED_ANCHOR: ${{ vars.PUBLISHER_FEED_ANCHOR }}
+          PUBLISHER_KEYSTORE_B64: ${{ secrets.PUBLISHER_KEYSTORE_B64 }}
+          PUBLISHER_KEYSTORE_PASSWORD: ${{ secrets.PUBLISHER_KEYSTORE_PASSWORD }}
+          PUBLISHER_KEY_ALIAS: ${{ secrets.PUBLISHER_KEY_ALIAS }}
+        run: |
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export ANDROID_HOME="$RUNNER_TEMP/publisher-sdk"
+          /usr/bin/python3.12 tools/hosted_publisher.py renew
+      - name: Remove private publisher files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/kitsune-publisher-private"

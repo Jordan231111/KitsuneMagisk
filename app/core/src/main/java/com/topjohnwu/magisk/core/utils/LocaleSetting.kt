@@ -5,6 +5,7 @@ import android.app.LocaleConfig
 import android.app.LocaleManager
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
@@ -19,6 +20,14 @@ import com.topjohnwu.magisk.core.base.relaunch
 import com.topjohnwu.magisk.core.isRunningAsStub
 import org.xmlpull.v1.XmlPullParser
 import java.util.Locale
+
+fun migrateLegacyLocale(prefs: SharedPreferences, current: Locale?, select: (Locale) -> Unit) {
+    val tag = prefs.getString(Config.Key.LOCALE, null) ?: return
+    val legacy = Locale.forLanguageTag(tag)
+    if (current == null && legacy.language.isNotEmpty()) select(legacy)
+    // Android now owns the choice, including a later reset to the system default.
+    prefs.edit().remove(Config.Key.LOCALE).apply()
+}
 
 interface LocaleSetting {
     // The locale that is manually overridden, null if system default
@@ -100,6 +109,10 @@ interface LocaleSetting {
 
         override val appLocale: Locale?
             get() = lm.applicationLocales.let { if (it.isEmpty) null else it[0] }
+
+        init {
+            migrateLegacyLocale(Config.prefs, appLocale) { lm.applicationLocales = LocaleList(it) }
+        }
 
         override val currentLocale: Locale
             get() = appLocale ?: lm.systemLocales[0]

@@ -366,6 +366,18 @@ get_flags() {
   [ -z $VENDORBOOT ] && VENDORBOOT=false
 }
 
+# Paths produced by magiskboot unpack, in boot patching order.
+find_boot_ramdisk() {
+  local path
+  for path in ramdisk.cpio vendor_ramdisk/init_boot.cpio vendor_ramdisk/ramdisk.cpio; do
+    if [ -f "$path" ]; then
+      echo "$path"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # Returns whether the device is GKI 13+
 is_gt_gki_13() {
   [ "$(uname -r | cut -d. -f1)" -ge 5 ] && uname -r | grep -Evq "android12-|^5\.4"
@@ -378,7 +390,11 @@ find_boot_image() {
   if $VENDORBOOT; then
     BOOTIMAGE="/dev/block/by-name/vendor_boot$SLOT"
   elif $RECOVERYMODE; then
-    BOOTIMAGE=$(find_block "recovery$SLOT" "sos")
+    if [ "${1:-}" = --inactive ]; then
+      BOOTIMAGE=$(find_block "recovery$SLOT" "sos$SLOT")
+    else
+      BOOTIMAGE=$(find_block "recovery$SLOT" sos)
+    fi
   elif [ -e "/dev/block/by-name/init_boot$SLOT" ] && is_gt_gki_13; then
     # init_boot is only used with GKI 13+. It is possible that some devices with init_boot
     # partition still uses Android 12 GKI or previous kernels, so we need to explicitly detect that scenario.
@@ -393,71 +409,123 @@ find_boot_image() {
     # Fallback for all legacy and non-standard devices
     BOOTIMAGE=$(find_block ramdisk kern-a android_boot kernel bootimg boot lnx boot_a)
   fi
-  if [ -z $BOOTIMAGE ]; then
+  if [ "${1:-}" = --inactive ]; then
+    # An unslotted fstab entry can refer to the running slot.
+    case "$SLOT" in _a|_b) ;; *) BOOTIMAGE= ;; esac
+    [ -b "$BOOTIMAGE" ] || [ -c "$BOOTIMAGE" ] || BOOTIMAGE=
+  elif [ -z "$BOOTIMAGE" ]; then
     # Lets see what fstabs tells me
     BOOTIMAGE=$(grep -v '#' /etc/*fstab* | grep -E '/boot(img)?[^a-zA-Z]' | grep -oE '/dev/[a-zA-Z0-9_./-]*' | head -n 1)
   fi
 }
 
-flash_image() {
-  local CMD1
-  case "$1" in
-    *.gz) CMD1="gzip -d < '$1' 2>/dev/null";;
-    *)    CMD1="cat '$1'";;
-  esac
-  if [ -b "$2" ]; then
-    local img_sz=$(stat -c '%s' "$1")
-    local blk_sz=$(blockdev --getsize64 "$2")
-    [ "$img_sz" -gt "$blk_sz" ] && return 1
-    blockdev --setrw "$2"
-    local blk_ro=$(blockdev --getro "$2")
-    [ "$blk_ro" -eq 1 ] && return 2
-    eval "$CMD1" | cat - /dev/zero > "$2" 2>/dev/null
-  elif [ -c "$2" ]; then
-    flash_eraseall "$2" >&2
-    eval "$CMD1" | nandwrite -p "$2" - >&2
-  else
-    ui_print "- Not block or char device, storing image"
-    eval "$CMD1" > "$2" 2>/dev/null
-  fi
-  return 0
+# Android 10 gzip -dc passes plain input through with status 0.
+check_gzip_header() {
+  local magic
+  magic=$(od -An -tx1 -N3) || return 1
+  [ "$(echo "$magic" | tr -d '[:space:]')" = 1f8b08 ]
 }
+
+# Return 1 for an oversized image, 2 for a read-only device, 3 for other failures.
+flash_image() (
+  local image="$1" target="$2" size capacity readonly written blocks tail
+  [ -f "$image" ] && [ -s "$image" ] && [ -e "$target" ] &&
+    [ ! "$image" -ef "$target" ] || return 3
+  set -o pipefail || return 3
+  exec 8<"$image" || return 3
+  case "$image" in
+    *.gz)
+      # Validate the complete gzip stream before opening the destination or erasing NAND.
+      # The header, size check and flash must all read the same inode from offset zero.
+      { [ /proc/self/fd/6 -ef /proc/self/fd/8 ] && [ /proc/self/fd/7 -ef /proc/self/fd/8 ] &&
+        check_gzip_header <&6 && size=$(gzip -dc <&7 | wc -c); } 6<"$image" 7<"$image" || return 3
+      set -- gzip -dc
+      ;;
+    *)
+      # mksh marks fd 8 close-on-exec; pass the pinned source as stat's stdin.
+      size=$(stat -Lc '%s' /proc/self/fd/0 <&8) || return 3
+      set -- cat
+      ;;
+  esac
+  [ "$size" -gt 0 ] || return 3
+  if [ -b "$target" ]; then
+    capacity=$(blockdev --getsize64 "$target") && [ "$capacity" -gt 0 ] || return 3
+    [ "$size" -le "$capacity" ] || return 1
+    readonly=$(blockdev --getro "$target") || return 3
+    case "$readonly" in
+      0) ;;
+      1) blockdev --setrw "$target" && [ "$(blockdev --getro "$target")" = 0 ] || return 2 ;;
+      *) return 3 ;;
+    esac
+  elif [ -c "$target" ]; then
+    command -v nandwrite >/dev/null || return 3
+    flash_eraseall "$target" >&2 && "$@" <&8 | nandwrite -p "$target" - >&2 || return 3
+    return 0
+  elif [ -f "$target" ]; then
+    ui_print "- Not block or char device, storing image"
+    capacity=$size
+  else
+    return 3
+  fi
+
+  # Probe the required tools before opening the destination for writing.
+  # Android 10 dd supports bs and count but lacks GNU byte-count options.
+  blocks=$(( (capacity - size) / 1048576 ))
+  tail=$(( (capacity - size) % 1048576 ))
+  if [ "$blocks" -gt 0 ] || [ "$tail" -gt 0 ]; then
+    dd if=/dev/zero bs=1048576 count=0 > /dev/null || return 3
+  fi
+  fsync "$target" || return 3
+
+  { "$@" <&8 >&9 &&
+    { [ "$blocks" -eq 0 ] || dd if=/dev/zero bs=1048576 count="$blocks" >&9; } &&
+    { [ "$tail" -eq 0 ] || dd if=/dev/zero bs="$tail" count=1 >&9; } &&
+    fsync /proc/self/fd/9 &&
+    written=$(awk '$1 == "pos:" { print $2 }' /proc/self/fdinfo/9) &&
+    [ "$written" -eq "$capacity" ]; } 9>"$target" || return 3
+)
 
 # Common installation script for flash_script.sh and addon.d.sh
 install_magisk() {
+  migrate_stock_backups --preserve "$MAGISKBIN" || abort "! Cannot migrate existing stock images"
   cd $MAGISKBIN
 
   # Source the boot patcher
   SOURCEDMODE=true
   . ./boot_patch.sh "$BOOTIMAGE"
 
+  migrate_stock_backups --flash "${SHA1:-}" "${STATUS:-}" "$MAGISKBIN" || abort "! Cannot save stock images"
   ui_print "- Flashing new boot image"
   flash_image new-boot.img "$BOOTIMAGE"
   case $? in
+    0) ;;
     1)
       abort "! Insufficient partition size"
       ;;
     2)
       abort "! $BOOTIMAGE is read only"
       ;;
+    *)
+      abort "! Could not write the boot image to $BOOTIMAGE"
+      ;;
   esac
 
   ./magiskboot cleanup
   rm -f new-boot.img
 
-  run_migrations
+  copy_preinit_files
 }
 
 sign_chromeos() {
   ui_print "- Signing ChromeOS boot image"
 
-  echo > empty
+  echo > empty || return 1
   ./chromeos/futility vbutil_kernel --pack new-boot.img.signed \
   --keyblock ./chromeos/kernel.keyblock --signprivate ./chromeos/kernel_data_key.vbprivk \
-  --version 1 --vmlinuz new-boot.img --config empty --arch arm --bootloader empty --flags 0x1
+  --version 1 --vmlinuz new-boot.img --config empty --arch arm --bootloader empty --flags 0x1 || return 1
 
-  rm -f empty new-boot.img
-  mv new-boot.img.signed new-boot.img
+  rm -f empty
+  [ -s new-boot.img.signed ] && mv -f new-boot.img.signed new-boot.img
 }
 
 remove_system_su() {
@@ -537,43 +605,254 @@ check_data() {
   $DATA_DE && MAGISKBIN="/data/adb/magisk"
 }
 
-run_migrations() {
-  local SHA1
-  local TARGET
-  # Legacy app installation
-  local BACKUP=$MAGISKBIN/stock_boot*.gz
-  if [ -f $BACKUP ]; then
-    cp $BACKUP /data
-    rm -f $BACKUP
+stock_gzip_contents() {
+  # Android 10 gzip has no -t. Read to EOF to verify the archive trailer.
+  [ ! -L "$1" ] && [ -f "$1" ] && check_gzip_header < "$1" && gzip -dc < "$1"
+}
+
+stock_boot_digest() (
+  local digest
+  set -o pipefail
+  digest=$(stock_gzip_contents "$1" | sha1sum) || return 1
+  echo "${digest%% *}"
+)
+
+# Print the verified backup directory. Status 1 permits an old image's
+# internal-ramdisk fallback. Status 2 means a recorded backup is invalid.
+find_stock_backup() (
+  local dir digest result=1
+  [ -n "$1" ] || return 1
+  [ "${#1}" -eq 40 ] || return 2
+  case "$1" in *[!0-9a-f]*) return 2 ;; esac
+  for dir in "/data/magisk_backup_$1" "/cache/magisk_backup_$1"; do
+    [ -e "$dir" ] || [ -L "$dir" ] || continue
+    result=2
+    [ ! -L "$dir" ] && [ -f "$dir/boot.img.gz" ] && [ ! -L "$dir/boot.img.gz" ] || continue
+    digest=$(stock_boot_digest "$dir/boot.img.gz") && [ "$digest" = "$1" ] || continue
+    echo "$dir"
+    return 0
+  done
+  return "$result"
+)
+
+# $1 = backup directory, remaining arguments = stock images (boot last)
+publish_stock_backup() (
+  local target="$1" stage archives parent source name digest published= failed=false
+  local IFS=' '
+  shift
+  umask 077
+  [ ! -L "$target" ] || return 1
+  parent=${target%/*}
+  if [ -d "$target" ]; then
+    parent=$target
+  else
+    [ ! -e "$target" ] || return 1
   fi
-
-  # Legacy backup
-  for gz in /data/stock_boot*.gz; do
-    [ -f $gz ] || break
-    SHA1=$(basename $gz | sed -e 's/stock_boot_//' -e 's/.img.gz//')
-    [ -z $SHA1 ] && break
-    mkdir /data/magisk_backup_${SHA1} 2>/dev/null
-    mv $gz /data/magisk_backup_${SHA1}/boot.img.gz
-  done
-
-  # Stock backups
-  SHA1=
-  for name in boot dtb dtbo dtbs; do
-    BACKUP=$MAGISKBIN/stock_${name}.img
-    [ -f $BACKUP ] || continue
-    if [ $name = 'boot' ]; then
-      SHA1=$($MAGISKBIN/magiskboot sha1 $BACKUP)
-      mkdir /data/magisk_backup_${SHA1} 2>/dev/null
+  stage=$(mktemp -d "$parent/.magisk-backup.XXXXXXXX") || return 1
+  trap 'rm -rf "$stage"' EXIT
+  # Give staged entries their published basenames. Moving them to the
+  # parent directory works on older Android mv and addresses the exact leaf.
+  archives="$stage/${target##*/}"
+  mkdir "$archives" "$stage/previous" || return 1
+  for source in "$@"; do
+    [ ! -L "$source" ] && [ -f "$source" ] || return 1
+    case "$source" in
+      *.gz)
+        name=${source##*/}
+        case "$name" in stock_boot*) name=boot.img.gz ;; esac
+        cp "$source" "$archives/$name" || return 1
+        ;;
+      *)
+        name=${source##*/stock_}.gz
+        [ -s "$source" ] && gzip -9c < "$source" > "$archives/$name" || return 1
+        ;;
+    esac
+    if [ "$name" = boot.img.gz ]; then
+      digest=$(stock_boot_digest "$archives/$name") &&
+        [ "$digest" = "${target##*/magisk_backup_}" ] || return 1
+    else
+      stock_gzip_contents "$archives/$name" > /dev/null || return 1
     fi
-    [ -z $SHA1 ] && break
-    TARGET=/data/magisk_backup_${SHA1}/${name}.img
-    cp $BACKUP $TARGET
-    rm -f $BACKUP
-    gzip -9f $TARGET
+    [ ! -L "$target/$name" ] || return 1
+    if [ -e "$target/$name" ]; then
+      [ -f "$target/$name" ] && ln "$target/$name" "$stage/previous/$name" || return 1
+    fi
   done
+  fsync "$archives"/*.gz "$archives" || return 1
+  if [ -d "$target" ]; then
+    for source in "$archives"/*.gz; do
+      name=${source##*/}
+      if ! mv -f "$source" "$target/"; then
+        failed=true
+        break
+      fi
+      published="$name $published"
+    done
+    if $failed || ! fsync "$target"; then
+      for name in $published; do
+        if [ -f "$stage/previous/$name" ]; then
+          mv -f "$stage/previous/$name" "$target/" && continue
+        else
+          rm -f "$target/$name" && continue
+        fi
+        # Keep any remaining previous versions if storage also fails during rollback.
+        trap - EXIT
+        ui_print "! Previous stock backup retained in $stage"
+        return 1
+      done
+      fsync "$target"
+      return 1
+    fi
+  else
+    # A first backup only becomes visible when every image is complete.
+    mv -f "$archives" "$parent/" && fsync "$parent" || return 1
+  fi
+  for source in "$@"; do
+    rm -f "$source" || return 1
+  done
+)
 
+# Preserve an unimportable archive before its containing runtime is replaced.
+# Persistent /data and /cache sources can simply stay where they are.
+retain_stock_images() (
+  local mode="$1" root="$2" dir="$3" retained source
+  shift 3
+  [ "$mode" != strict ] || return 1
+  if [ "$mode" = scan ] || [ "$dir" = "$root" ] || [ "${dir%/magisk_backup_*}" = /cache ]; then
+    ui_print "! Stock backup left for manual inspection: $1"
+    return 0
+  fi
+  retained=$(mktemp -d "$root/magisk_unmigrated_XXXXXXXX") || return 1
+  ui_print "! Retaining unimportable stock files in $retained"
+  for source in "$@"; do
+    # Keep the entry itself, including broken links. Never open a special file.
+    if [ -L "$source" ] || [ -f "$source" ]; then
+      mv "$source" "$retained/" || return 1
+    else
+      # A cross-filesystem mv can fall back to copying. A hard link either
+      # preserves the node or leaves the original in place for inspection.
+      ln "$source" "$retained/" && rm -f "$source" || return 1
+    fi
+    source="$retained/${source##*/}"
+    [ -L "$source" ] || [ ! -f "$source" ] || fsync "$source" || return 1
+  done
+  fsync "$retained" "$root"
+)
+
+# --scan leaves bad inputs in place. --preserve moves them out of runtimes
+# about to be replaced. --flash also checks the patched target's stock identity.
+migrate_stock_backups() (
+  local dir source name digest root=/data mode=strict current= active= patch_status= suspect=false
+  case "${1:-}" in
+    --scan) mode=scan; shift ;;
+    --preserve) mode=replace; shift ;;
+    --flash) mode=replace; active=$2; patch_status=$3; current=$4; shift 4 ;;
+  esac
+  # Recovery may only have persistent storage on the cache partition.
+  if [ "${DATA:-true}" = false ]; then
+    is_mounted /cache || mount /cache || return 1
+    root=/cache
+  fi
+  umask 077
+  exec 8<"$root" && flock -x 8 || return 1
+  # Handle the current capture last so historical companions cannot replace it.
+  for dir in /cache/magisk_backup_* "$root" "$@" "$current"; do
+    [ -n "$dir" ] || continue
+    if [ -L "$dir" ]; then
+      case "$dir" in
+        /cache/magisk_backup_*) [ "$mode" != strict ] || return 1
+          ui_print "! Ignoring stock backup directory symlink: $dir"; continue ;;
+        *) return 1 ;;
+      esac
+    fi
+    case "$dir" in
+      /cache/magisk_backup_*)
+        [ "$root" = /data ] && { [ -e "$dir/boot.img.gz" ] || [ -L "$dir/boot.img.gz" ]; } || continue
+        set --
+        for name in dtb dtbo dtbs boot; do
+          source="$dir/$name.img.gz"
+          if [ -e "$source" ] || [ -L "$source" ]; then set -- "$@" "$source"; fi
+        done
+        if publish_stock_backup "/data/${dir##*/}" "$@"; then
+          rmdir "$dir" || ui_print "! Retained other files in $dir"
+        else
+          retain_stock_images "$mode" "$root" "$dir" "$@" || return 1
+        fi
+        continue
+        ;;
+    esac
+    for source in "$dir"/stock_boot*.gz; do
+      [ -e "$source" ] || [ -L "$source" ] || continue
+      # Some older backups omitted the digest from the filename.
+      if digest=$(stock_boot_digest "$source"); then
+        case "${source##*/}" in
+          stock_boot_"$digest".img.gz|stock_boot_.img.gz|stock_boot.img.gz)
+            publish_stock_backup "$root/magisk_backup_$digest" "$source" && continue ;;
+        esac
+      fi
+      if [ -n "$active" ] && [ "${source##*/}" = "stock_boot_$active.img.gz" ]; then
+        # Another source may still supply this image. Keep the evidence in
+        # place until the pre-flash check verifies an alternative.
+        suspect=true
+        ui_print "! Could not import matching stock backup: $source"
+      else
+        retain_stock_images "$mode" "$root" "$dir" "$source" || return 1
+      fi
+    done
+
+    set --
+    for name in dtb dtbo dtbs boot; do
+      source="$dir/stock_$name.img"
+      if [ -e "$source" ] || [ -L "$source" ]; then set -- "$@" "$source"; fi
+    done
+    [ "$#" -gt 0 ] || continue
+    source="$dir/stock_boot.img"
+    if [ ! -L "$source" ] && [ -f "$source" ] && [ -s "$source" ] && digest=$(sha1sum < "$source"); then
+      digest=${digest%% *}
+      if [ "$dir" = "$current" ] && [ -n "$active" ] && [ "$active" != "$digest" ]; then
+        ui_print "! Stock capture does not match the image being installed"
+        return 1
+      fi
+      if [ "$dir" = "$current" ] && [ "$#" = 1 ] &&
+         [ "$(find_stock_backup "$digest")" = "$root/magisk_backup_$digest" ]; then
+        # Reuse a verified complete copy. No extra space is needed to flash.
+        rm -f "$1"
+        return
+      fi
+      if publish_stock_backup "$root/magisk_backup_$digest" "$@"; then
+        [ "$dir" != "$current" ] || return 0
+        continue
+      fi
+    fi
+    [ "$dir" != "$current" ] && retain_stock_images "$mode" "$root" "$dir" "$@" || return 1
+  done
+  if [ -n "$active" ]; then
+    find_stock_backup "$active" >/dev/null || {
+      # Old patched images may have only an internal ramdisk backup.
+      if [ "$?" != 1 ] || [ "$patch_status" = 0 ] || $suspect; then
+        ui_print "! Cannot verify the recorded stock backup for $active"
+        return 1
+      fi
+    }
+  elif [ "$patch_status" = 0 ]; then
+    return 1
+  fi
+  return 0
+)
+
+run_migrations() {
+  migrate_stock_backups "$@" "$MAGISKBIN" || return 1
   copy_preinit_files
 }
+
+has_module_runtime() (
+  # Use the runtime roots recognized by get_magisk_tmp(). Never create .magisk here.
+  case "$1" in /debug_ramdisk|/sbin) ;; *) return 1 ;; esac
+  # Keep working directory aliases, but never use the filesystem root as state.
+  [ -d "$1/.magisk" ] || return 1
+  cd -P "$1" && [ "$PWD" != / ] && cd -P .magisk || return 1
+  [ "$PWD" != / ] && [ "$PWD" != /.magisk ]
+)
 
 copy_preinit_files() (
   # customize.sh may change IFS. Budget and df output contain space-separated
@@ -581,7 +860,9 @@ copy_preinit_files() (
   local IFS=' '
   # Serialize manager toggles and installers. A crash releases the descriptor;
   # a directory lock would strand future refreshes after SIGKILL or power loss.
-  local PREINITDIR=$MAGISKTMP/.magisk/preinit
+  local runtime="${1-${MAGISKTMP:-}}"
+  has_module_runtime "$runtime" || { ui_print "! Kitsune runtime directory unavailable; skipping pre-init refresh"; return 1; }
+  local PREINITDIR=$runtime/.magisk/preinit
   if [ ! -d "$PREINITDIR" ] && grep -qxF 'SYSTEMMODE=true' /data/adb/magisk/config 2>/dev/null; then
     # The managed launcher already runs after /data is available. This file is
     # in its existing transaction contract; it is not raw pre-init storage.
@@ -589,8 +870,8 @@ copy_preinit_files() (
   fi
   [ -d "$PREINITDIR" ] || { ui_print "- Unable to find preinit dir"; return 1; }
   umask 077
-  local EARLY=false STATE="$MAGISKTMP/.magisk/module-policy" POLICY=
-  if [ "$(cat "$MAGISKTMP/.magisk/early-mount-api" 2>/dev/null)" = 2 ]; then
+  local EARLY=false STATE="$runtime/.magisk/module-policy" POLICY=
+  if [ "$(cat "$runtime/.magisk/early-mount-api" 2>/dev/null)" = 2 ]; then
     [ -L "$PREINITDIR" ] || { ui_print "! Pre-init storage is not mapped"; return 1; }
     EARLY=true
     STATE="$PREINITDIR/kitsune-v2"
@@ -768,7 +1049,7 @@ boot_actions() { return; }
 
 # Require ZIPFILE to be set
 is_legacy_script() {
-  unzip -l "$ZIPFILE" install.sh | grep -q install.sh
+  unzip -l "${1:-$ZIPFILE}" install.sh | grep -q install.sh
   return $?
 }
 
@@ -783,10 +1064,24 @@ set_default_perm() {
 
 # Require OUTFD, ZIPFILE to be set
 install_module() {
-  local TMPDIR
-  TMPDIR=$(mktemp -d /dev/kitsune-install.XXXXXXXX) || return 1
+  local installer_runtime="${MAGISKTMP:-}"
+  if [ -z "$installer_runtime" ] && [ "${BOOTMODE:-false}" = true ]; then
+    # A caller can export an empty value even while the installed runtime is up.
+    if ! installer_runtime=$(magisk --path 2>/dev/null) || ! has_module_runtime "$installer_runtime"; then
+      installer_runtime=
+    fi
+  fi
+  local TMPDIR completion="- Done"
+  TMPDIR=$(mktemp -d /dev/kitsune-install.XXXXXXXX) || {
+    ui_print "! Cannot create installer work directory"
+    return 1
+  }
   chcon u:object_r:system_file:s0 "$TMPDIR"
-  cd "$TMPDIR" || return 1
+  cd "$TMPDIR" || {
+    rm -rf "$TMPDIR"
+    ui_print "! Cannot open installer work directory"
+    return 1
+  }
 
   setup_flashable
   mount_partitions
@@ -799,8 +1094,15 @@ install_module() {
     recovery_actions
   fi
 
+  # A rename of a selected file must not substitute a different archive after
+  # verification. Keep ZIPFILE unchanged for module-defined callbacks.
+  local archive=/proc/self/fd/7
+  [ -f "$ZIPFILE" ] || abort "! Module ZIP is not a regular file"
+  exec 7<"$ZIPFILE" || abort "! Cannot open module ZIP"
+  "$MAGISKBIN/magiskboot" verify-module-zip "$archive" || abort "! Module ZIP is damaged or unreadable"
+
   # Extract prop file
-  unzip -o "$ZIPFILE" module.prop -d $TMPDIR >&2
+  unzip -o "$archive" module.prop -d "$TMPDIR" >&2 || abort "! Cannot extract module.prop"
   [ ! -f $TMPDIR/module.prop ] && abort "! This zip is not a Magisk module!"
 
   local MODDIRNAME=modules
@@ -826,8 +1128,9 @@ install_module() {
   trap 'rm -rf "$INSTALL_STAGE" "$TMPDIR"' EXIT
   chcon u:object_r:system_file:s0 "$MODPATH"
 
-  if is_legacy_script; then
-    unzip -oj "$ZIPFILE" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR >&2
+  if is_legacy_script "$archive"; then
+    unzip -oj "$archive" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR >&2
+    exec 7<&-
 
     # Load install script
     . $TMPDIR/install.sh
@@ -849,14 +1152,17 @@ install_module() {
     print_title "$MODNAME" "by $MODAUTH"
     print_title "Powered by Magisk"
 
-    unzip -o "$ZIPFILE" customize.sh -d $MODPATH >&2
+    if ! unzip -o "$archive" customize.sh -d "$MODPATH" >&2 && [ -f "$MODPATH/customize.sh" ]; then
+      abort "! Cannot extract customize.sh"
+    fi
 
     if ! grep -q '^SKIPUNZIP=1$' $MODPATH/customize.sh 2>/dev/null; then
       ui_print "- Extracting module files"
-      unzip -o "$ZIPFILE" -x 'META-INF/*' -d $MODPATH >&2
+      unzip -o "$archive" -x 'META-INF/*' -d "$MODPATH" >&2 || abort "! Cannot extract module files"
       set_default_perm $MODPATH
     fi
 
+    exec 7<&-
     # Load customization script
     [ -f $MODPATH/customize.sh ] && . $MODPATH/customize.sh
   fi
@@ -882,7 +1188,8 @@ install_module() {
     # pending. A failed refresh leaves a recoverable safe-mode boundary.
     (
       umask 077
-      state=$MAGISKTMP/.magisk/preinit/kitsune-v2
+      has_module_runtime "$installer_runtime" || exit 1
+      state=$installer_runtime/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
       exec 9>"$state/lock" || exit 1
       flock -x 9 && touch "$state/disabled" && sync -f "$state"
@@ -913,7 +1220,7 @@ install_module() {
   fi
 
   # Removing rules or early files in an update also invalidates the old snapshot.
-  copy_preinit_files || ui_print "! Pre-init refresh failed; early modules remain disabled"
+  copy_preinit_files "$installer_runtime" || completion="! Module files installed. Pre-init refresh did not complete."
 
   # Remove stuff that doesn't belong to modules and clean up any empty directories
   rm -rf \
@@ -927,7 +1234,7 @@ install_module() {
 
   trap - EXIT
   exec 8>&-
-  ui_print "- Done"
+  ui_print "$completion"
 }
 
 ##########

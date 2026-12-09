@@ -2,6 +2,7 @@ use crate::compress::{compress_cmd, decompress_cmd};
 use crate::cpio::{cpio_commands, print_cpio_usage};
 use crate::dtb::{DtbAction, dtb_commands, print_dtb_usage};
 use crate::ffi::{BootImage, FileFormat, cleanup, repack, split_image_dtb, unpack};
+use crate::module_zip::verify_module_zip;
 use crate::patch::hexpatch;
 use crate::payload::extract_boot_from_payload;
 use crate::sign::{sha1_hash, sign_boot_image};
@@ -28,6 +29,7 @@ enum Action {
     Unpack(Unpack),
     Repack(Repack),
     Verify(Verify),
+    VerifyModuleZip(VerifyModuleZip),
     Sign(Sign),
     Extract(Extract),
     HexPatch(HexPatch),
@@ -69,6 +71,13 @@ struct Verify {
     img: Utf8CString,
     #[argh(positional)]
     cert: Option<Utf8CString>,
+}
+
+#[derive(FromArgs)]
+#[argh(subcommand, name = "verify-module-zip")]
+struct VerifyModuleZip {
+    #[argh(positional)]
+    file: Utf8CString,
 }
 
 #[derive(FromArgs)]
@@ -235,6 +244,10 @@ Supported actions:
     If the certificate/private key pair is not provided, the AOSP
     verity key bundled in the executable will be used.
 
+  verify-module-zip <archive>
+    Check ZIP structure and unencrypted stored-entry CRCs before module extraction.
+    Other payloads are checked by the extractor that reads them.
+
   extract <payload.bin> [partition] [outfile]
     Extract [partition] from <payload.bin> to [outfile].
     If [outfile] is not specified, then output to '[partition].img'.
@@ -373,6 +386,11 @@ fn boot_main(cmds: CmdArgs) -> LoggedResult<i32> {
         Action::Verify(Verify { img, cert }) => {
             if !verify_cmd(&img, cert.as_deref()) {
                 return log_err!();
+            }
+        }
+        Action::VerifyModuleZip(VerifyModuleZip { file }) => {
+            if let Err(e) = verify_module_zip(file.as_str()) {
+                return log_err!("Invalid module ZIP: {e}");
             }
         }
         Action::Sign(Sign {

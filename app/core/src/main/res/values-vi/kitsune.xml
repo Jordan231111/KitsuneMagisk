@@ -30,7 +30,7 @@
     <string name="system_mode_uninstall_msg">Gỡ bản cài Chế độ hệ thống này. Giữ mô-đun, chính sách root và tập lệnh. Khởi động lại thiết bị khi hoàn tất.</string>
     <string name="system_mode_recovery">Khôi phục Chế độ hệ thống</string>
     <string name="system_mode_recovery_msg">Khôi phục cài đặt Chế độ hệ thống bị gián đoạn bằng giao dịch đã lưu. Khởi động lại thiết bị khi hoàn tất.</string>
-    <string name="kitsune_notice">Bản KitsuneMagisk thử nghiệm dựa trên Magisk. Dùng bản phát hành đã xác minh của dự án này để cập nhật.</string>
+    <string name="kitsune_notice">KitsuneMagisk được phát triển dựa trên Magisk. Hãy dùng các bản phát hành đã được xác minh của dự án này để cập nhật.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk dựa trên Magisk. Các liên kết quyên góp này hỗ trợ nhóm duy trì Magisk gốc.</string>
     <string name="kitsune_credits">Người đóng góp Kitsune và Magisk</string>
     <string name="sulist_disable_required">Để tắt SuList, chọn MagiskHide rồi khởi động lại.</string>
@@ -41,6 +41,16 @@
     <string name="direct_install_system_mode">Chế độ hệ thống</string>
     <string name="system_mode_warning">Cài Magisk vào phân vùng hệ thống? Ứng dụng tự kiểm tra tính tương thích. Khởi động lại sau khi cài đặt xong.</string>
     <string name="system_mode_status_summary">Trạng thái cài đặt và khôi phục</string>
-    <string name="system_mode_install_summary">Chọn Cài đặt trên màn hình chính, rồi chọn Chế độ hệ thống. Tính tương thích được kiểm tra tự động.</string>
+    <string name="system_mode_install_summary">Trên màn hình chính, mở các tùy chọn cài đặt rồi chọn “Chế độ hệ thống”. Ứng dụng sẽ tự động kiểm tra khả năng tương thích.</string>
+    <string name="system_mode_emulator_install">Để cập nhật các tệp đã cài đặt, hãy mở các tùy chọn cài đặt trên màn hình chính rồi chọn “%1$s”.</string>
+    <string name="system_mode_status_unauthorized">Cần có quyền root để đọc bản ghi cài đặt Chế độ hệ thống.</string>
+    <string name="system_mode_unverified_files">Có tệp của Chế độ hệ thống, nhưng ứng dụng quản lý cần quyền root để kiểm tra bản ghi cài đặt. Nếu quá trình cập nhật bị gián đoạn, hãy khởi động lại thiết bị một lần rồi làm mới màn hình này. Nếu dùng trình giả lập, hãy đóng hẳn rồi mở lại. Nếu đã đặt lại dữ liệu người dùng, hãy khôi phục ảnh hệ thống gốc tương ứng trước khi cài lại.</string>
+    <string name="system_mode_missing_receipt">Vẫn còn tệp của Chế độ hệ thống nhưng không còn bản ghi cài đặt. Nếu đã đặt lại dữ liệu người dùng, hãy khôi phục ảnh hệ thống gốc tương ứng trước khi cài lại Chế độ hệ thống.</string>
+    <string name="update_unavailable">Chưa có bản cập nhật đã xác minh. Hãy kiểm tra kết nối và giờ trên thiết bị hoặc cài thủ công bản phát hành có chữ ký phù hợp.</string>
     <string name="system_mode_recovery_help">Khởi động lại sau khi khôi phục. Với trình giả lập, hãy đóng hoàn toàn rồi mở lại phiên máy.</string>
+    <string name="theme_system_colors">Màu hệ thống</string>
+    <string name="module_enable_named">Bật %1$s</string>
+    <string name="su_access_named">Quyền siêu người dùng cho %1$s</string>
+    <string name="emulator_update_runtime">Cập nhật tệp hệ thống chạy Magisk trên trình giả lập</string>
+    <string name="emulator_update_runtime_summary">Cập nhật các tệp Magisk đã cài đặt và giữ nguyên ảnh khởi động hiện tại.</string>
 </resources>

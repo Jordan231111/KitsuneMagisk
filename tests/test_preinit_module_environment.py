@@ -16,7 +16,7 @@ class PreinitModuleEnvironmentTest(unittest.TestCase):
     def run_budget(self, size, separator):
         source = (ROOT / "scripts/util_functions.sh").read_text()
         start = source.index("copy_preinit_files() (")
-        header = source[start:source.index("  local PREINITDIR=", start)]
+        header = source[start:source.index("  # Serialize manager", start)]
         start = source.index("  local sizes totals", start)
         body = source[start:source.index("  space=$(df ", start)]
         with tempfile.TemporaryDirectory(prefix="kitsune-module-env-") as directory:
@@ -47,6 +47,54 @@ class PreinitModuleEnvironmentTest(unittest.TestCase):
         result = self.run_budget(33554433, "\n")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("exceeds the snapshot budget", result.stdout)
+
+    def test_missing_or_untrusted_runtime_never_creates_a_state_directory(self):
+        source = (ROOT / "scripts/util_functions.sh").read_text()
+        functions = source[source.index("has_module_runtime()"):source.index("set_perm()")]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "debug_ramdisk"
+            runtime.mkdir()
+            other = root / "other"
+            (other / ".magisk").mkdir(parents=True)
+            config = root / "adb/magisk/config"
+            config.parent.mkdir(parents=True)
+            config.write_text("SYSTEMMODE=true\n")
+            script = (functions.replace("/debug_ramdisk", str(runtime))
+                      .replace("/sbin", str(root / "sbin"))
+                      .replace("/data/adb", str(root / "adb")))
+            script += """
+ui_print() { echo "$1"; }
+mkdir() { echo "unexpected mkdir $*"; return 1; }
+"""
+            for value in (None, "", "/", ".", str(other), str(runtime)):
+                with self.subTest(runtime=value):
+                    env = dict(os.environ)
+                    env.pop("MAGISKTMP", None)
+                    if value is not None:
+                        env["MAGISKTMP"] = value
+                    result = subprocess.run(["bash", "-c", script + "copy_preinit_files"], cwd=root, env=env,
+                                            capture_output=True, text=True, timeout=5)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("runtime directory unavailable", result.stdout)
+                    self.assertNotIn("unexpected mkdir", result.stdout)
+            def valid_runtime():
+                result = subprocess.run(["bash", "-c", script + 'has_module_runtime "$MAGISKTMP"'],
+                                        env=dict(os.environ, MAGISKTMP=str(runtime)), timeout=5)
+                return result.returncode == 0
+
+            (runtime / ".magisk").symlink_to(other / ".magisk", target_is_directory=True)
+            self.assertTrue(valid_runtime())
+            (runtime / ".magisk").unlink()
+            (runtime / ".magisk").symlink_to("/", target_is_directory=True)
+            self.assertFalse(valid_runtime())
+            (runtime / ".magisk").unlink()
+            (runtime / ".magisk").mkdir()
+            self.assertTrue(valid_runtime())
+            (runtime / ".magisk").rmdir()
+            runtime.rmdir()
+            runtime.symlink_to(other, target_is_directory=True)
+            self.assertTrue(valid_runtime())
 
 
 if __name__ == "__main__":

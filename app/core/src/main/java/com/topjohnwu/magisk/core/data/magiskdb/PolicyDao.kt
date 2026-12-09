@@ -4,15 +4,13 @@ import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 
-private const val SELECT_QUERY = "SELECT (until - strftime(\"%s\", \"now\")) AS remain, *"
+private const val ACTIVE = "(until=0 OR until>strftime(\"%s\", \"now\"))"
 
 class PolicyDao : MagiskDB() {
 
     suspend fun deleteOutdated() {
-        val query = "DELETE FROM ${Table.POLICY} WHERE " +
-            "(until > 0 AND until < strftime(\"%s\", \"now\")) OR until < 0"
+        val query = "DELETE FROM ${Table.POLICY} WHERE NOT $ACTIVE"
         exec(query)
-
     }
 
     suspend fun delete(uid: Int) {
@@ -25,11 +23,11 @@ class PolicyDao : MagiskDB() {
     }
 
     suspend fun fetch(uid: Int): SuPolicy? {
-        val query = "$SELECT_QUERY FROM ${Table.POLICY} WHERE uid=$uid LIMIT 1"
+        val query = "SELECT * FROM ${Table.POLICY} WHERE uid=$uid LIMIT 1"
         return exec(query, ::toPolicy).firstOrNull()
     }
 
-    suspend fun update(policy: SuPolicy) {
+    suspend fun replace(policy: SuPolicy) {
         val map = policy.toMap()
         if (!Const.Version.atLeast_25_0()) {
             // Put in package_name for old database
@@ -37,37 +35,41 @@ class PolicyDao : MagiskDB() {
         }
         val query = "REPLACE INTO ${Table.POLICY} ${map.toQuery()}"
         exec(query)
-        val saved = fetch(policy.uid)
-        if (saved == null || saved.policy != policy.policy || saved.logging != policy.logging ||
-            saved.notification != policy.notification ||
-            (policy.remain <= 0 && saved.remain != policy.remain) ||
-            (policy.remain > 0 && saved.remain !in (policy.remain - 5).coerceAtLeast(1)..policy.remain)) {
+        if (fetch(policy.uid) != policy) {
             throw java.io.IOException("Could not confirm policy update")
         }
     }
 
+    suspend fun edit(current: SuPolicy, updated: SuPolicy) {
+        require(current.uid == updated.uid && current.until == updated.until)
+        // A stale screen must never resurrect a revoked or expired authorization.
+        val query = "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
+            "WHERE uid=${current.uid} AND until=${current.until} AND $ACTIVE " +
+            "AND ${current.fields(" AND ")}; SELECT changes() AS changed"
+        if (exec(query) { it["changed"] }.singleOrNull() != "1") {
+            throw java.io.IOException("The superuser policy could not be updated")
+        }
+    }
+
+    private fun SuPolicy.fields(separator: String) = listOf(
+        "policy=$policy",
+        "logging=${if (logging) 1 else 0}",
+        "notification=${if (notification) 1 else 0}",
+    ).joinToString(separator)
+
     suspend fun fetchAll(): List<SuPolicy> {
-        val query = "$SELECT_QUERY FROM ${Table.POLICY} WHERE uid/100000=${Const.USER_ID} " +
-            "AND (until=0 OR until>strftime(\"%s\", \"now\"))"
+        val query = "SELECT * FROM ${Table.POLICY} WHERE uid/100000=${Const.USER_ID} " +
+            "AND $ACTIVE"
         return exec(query, ::toPolicy).filterNotNull()
     }
 
     private fun toPolicy(map: Map<String, String>): SuPolicy? {
-        val uid = map["uid"]?.toInt() ?: return null
-        val policy = SuPolicy(uid)
-
-        map["until"]?.toLong()?.let { until ->
-            if (until <= 0) {
-                policy.remain = until
-            } else {
-                map["remain"]?.toLong()?.let { policy.remain = it }
-            }
-        }
-
-        map["policy"]?.toInt()?.let { policy.policy = it }
-        map["logging"]?.toInt()?.let { policy.logging = it != 0 }
-        map["notification"]?.toInt()?.let { policy.notification = it != 0 }
-        return policy
+        return SuPolicy(
+            uid = map["uid"]?.toIntOrNull() ?: return null,
+            policy = map["policy"]?.toIntOrNull() ?: return null,
+            until = map["until"]?.toLongOrNull() ?: return null,
+            logging = map["logging"]?.toIntOrNull()?.let { it != 0 } ?: return null,
+            notification = map["notification"]?.toIntOrNull()?.let { it != 0 } ?: return null,
+        )
     }
-
 }

@@ -4,8 +4,8 @@ The Compose manager provides Hide/SuList, SU consent and System Mode. System Mod
 available in release and debug builds. From code 31024, installation uses explicit app consent
 and automatic on-device checks, with no required host authorization or full data snapshots.
 
-The [PR13 acceptance record](manager-pr13.json) identifies tested commits,
-artifacts, emulator lanes and limits. The final PR checks are required before merge.
+PR13 merged with scoped manager and SU lifecycle evidence. The acceptance record
+identifies tested commits, APKs, emulator lanes and limits. [PR13 acceptance](manager-pr13.json)
 
 ## Hide and SuList
 
@@ -88,8 +88,10 @@ the manager does not bypass a backend denial.
 
 ## System Mode, recovery and diagnostics
 
-The status screen reads the recorded transaction without sourcing its contents.
-Duplicate/unknown state or schema fields are shown as unknown. The installer checks the target,
+The status screen asks the manager's already-authorized root service for the transaction state.
+This works while an update is pending and a new root shell cannot start. The service reads a
+bounded receipt without executing it and returns only the status. Malformed or duplicate fields
+produce an unknown state. If authorization is unavailable, the screen offers a retry. The installer checks the target,
 policy and writable filesystem directly. Temporary recovery copies cover Magisk-owned paths;
 user modules, policies and scripts stay in place. Recovery invokes the managed recovery entry
 point after confirmation. A stored BOOT_VERIFIED state records a completed boot.
@@ -128,9 +130,9 @@ upgrade path; the signed self-update is requested from the initialized activity.
 For original Full stable/R65/R66 installations, back up first and restore the old
 full manager before changing development lines. Install the owned Next manager and
 core through the supported route, reconfigure app preferences, then hide afresh.
-Old publisher channels and arbitrary cross-signer handoffs are not Next update
-authorities. The v12 core data migration and retained root policy/module data are
-separate from app preferences; PR16 still owns the production-certificate transition.
+The Next update service checks its own package and signer. Core data migration and
+retained root policy/module data have separate rules from private app preferences.
+[Package and signing transitions](build-info.md#historical-upgrade-rules)
 
 The separate obsolete Lite distribution remains retired. Its usable configuration
 is SuList, no enabled modules and Zygisk off. Users must persist SuList before

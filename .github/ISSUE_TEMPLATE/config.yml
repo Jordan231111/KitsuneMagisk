@@ -1,6 +1,9 @@
 blank_issues_enabled: false
 contact_links:
-  - name: XDA Community Support
-    url: https://forum.xda-developers.com/f/magisk.5903/
-    about: Please ask and answer questions here.
+  - name: KitsuneMagisk installation and recovery
+    url: https://github.com/Jordan231111/KitsuneMagisk/blob/next-system/docs/install.md
+    about: Find the installation or recovery procedure for your setup.
+  - name: Tested devices and installation routes
+    url: https://github.com/Jordan231111/KitsuneMagisk/blob/next-system/compatibility/TESTED.md
+    about: Check the recorded device, emulator and installation results.
 

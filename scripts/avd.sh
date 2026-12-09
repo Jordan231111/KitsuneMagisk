@@ -143,8 +143,9 @@ PY
 }
 
 start_boot_waiter() {
-  python3 - <<'PY' &
+  python3 - "$1" <<'PY' &
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -154,6 +155,14 @@ serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
 adb = ["adb", "-s", serial]
+# Android 7 added the package service's shell interface. Query it directly
+# instead of starting a separate Java VM for the legacy pm client.
+if int(sys.argv[1]) >= 24:
+    package_query = ["shell", "cmd", "package", "list", "packages", "-f", "--user", "0", "android"]
+    framework_line = re.compile(r"package:/.+=android")
+else:
+    package_query = ["shell", "pm", "path", "android"]
+    framework_line = re.compile(r"package:/.+")
 active = None
 spawning = False
 pending_signal = None
@@ -275,11 +284,11 @@ while True:
     result = run_adb(["exec-out", "getprop", "sys.boot_completed"], True)
     if result is not None and result[0] == 0:
         if result[1].strip("\r\n") == "1":
-            framework = run_adb(["shell", "pm", "path", "android"], True)
+            framework = run_adb(package_query, True)
             if (
                 framework is not None
                 and framework[0] == 0
-                and "package:" in framework[1]
+                and any(framework_line.fullmatch(line) for line in framework[1].splitlines())
             ):
                 time.sleep(5)
                 raise SystemExit(0)
@@ -304,7 +313,7 @@ validate_emu_port() {
 
 # Bash 3.2 has no `wait -n` or `wait -p`; poll only the two child PIDs we own.
 wait_emu() {
-  start_boot_waiter
+  start_boot_waiter "$api_major"
   local started now status
   started=$(python3 -c 'import time; print(int(time.monotonic()))')
 
@@ -687,8 +696,8 @@ PYSTOP
 }
 
 test_main() {
-  local ver avd_pkg ramdisk
-  eval "$(resolve_vars 'ver avd_pkg ramdisk' "$1" "${2:-}")"
+  local ver api_major avd_pkg ramdisk
+  eval "$(resolve_vars 'ver api_major avd_pkg ramdisk' "$1" "${2:-}")"
 
   validate_emu_port
   emu_args="$emu_args -port $emu_port"

@@ -439,6 +439,53 @@ MOUNTS
             )
         self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_missing_userdata_receipt_with_persistent_files(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="kitsune-userdata-reset-") as directory:
+            root = Path(directory)
+            app = (ROOT / "scripts/app_functions.sh").read_text()
+            for partition in ("/system/etc/init", "/data/adb"):
+                app = app.replace(partition, str(root) + partition)
+            (root / "app.sh").write_text(app)
+            installer = (ROOT / "scripts/kitsune_system_install.sh").read_text()
+            (root / "installer.sh").write_text(installer.rsplit('\nks_main "$@"', 1)[0])
+            result = run_harness(r"""
+                . "$TEST_ROOT/app.sh"
+                . "$TEST_ROOT/installer.sh"
+                id() { echo 0; }
+                ks_validate_target() { :; }
+                sm_validate_secure_dir_base() { :; }
+                sm_prepare_persistent_mounts() { exit 97; }
+                sm_real_path() { printf '%s%s\n' "$TEST_ROOT" "$1"; }
+                SM_SYSTEM_DIR=/system/etc/init/magisk
+                SM_STATE_DIR="$TEST_ROOT/data/adb/kitsune/system-mode"
+                SM_TRANSACTION_FILE="$SM_STATE_DIR/transaction.env"
+                test "$(system_mode_status)" = ABSENT
+                ks_recover
+                mkdir -p "$TEST_ROOT/system/etc/init/hw" "$TEST_ROOT/data/adb/modules/personal"
+                echo keep > "$TEST_ROOT/data/adb/modules/personal/example"
+                for file in magisk/install-manifest.json hw/00-kitsune-magisk-rescue.rc; do
+                  path="$TEST_ROOT/system/etc/init/$file"
+                  mkdir -p "$(dirname "$path")"
+                  printf 'unverified' > "$path"
+                  test "$(system_mode_status)" = MISSING_RECEIPT
+                  if ks_recover; then exit 1; fi
+                  test "$(cat "$path")" = unverified
+                  rm "$path"
+                  if [ "$file" = magisk/install-manifest.json ]; then rmdir "$(dirname "$path")"; fi
+                done
+                ln -s missing "$TEST_ROOT/system/etc/init/magisk.rc"
+                test "$(system_mode_status)" = MISSING_RECEIPT
+                if ks_recover; then exit 1; fi
+                test -L "$TEST_ROOT/system/etc/init/magisk.rc"
+                rm "$TEST_ROOT/system/etc/init/magisk.rc"
+                mkdir -p "$SM_STATE_DIR"
+                ln -s missing "$SM_TRANSACTION_FILE"
+                if system_mode_status || ks_recover; then exit 1; fi
+                test -L "$SM_TRANSACTION_FILE"
+                test "$(cat "$TEST_ROOT/data/adb/modules/personal/example")" = keep
+            """, root)
+        self.assertEqual(0, result.returncode, result.stderr)
+
     def test_fresh_preflight_rollback_removes_only_its_empty_state_containers(self) -> None:
         with tempfile.TemporaryDirectory(prefix="kitsune-transaction-fresh-preflight-") as temp:
             result = run_harness(

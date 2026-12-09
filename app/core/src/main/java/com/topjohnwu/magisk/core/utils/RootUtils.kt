@@ -12,6 +12,8 @@ import android.system.Os
 import androidx.core.content.getSystemService
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.model.ManagerDiagnostics
+import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.ipc.RootService
@@ -20,6 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -59,6 +64,12 @@ class RootUtils(stub: Any?) : RootService() {
 
     override fun onBind(intent: Intent): IBinder {
         return object : IRootUtils.Stub() {
+            override fun getSystemModeStatus(): String {
+                if (Binder.getCallingUid() != applicationInfo.uid || Os.getuid() != 0)
+                    return ManagerDiagnostics.UNAUTHORIZED
+                return SystemModeStatus.read(File("/data/adb"), File("/system/etc/init"), 0)
+            }
+
             override fun getPackagesForUid(uid: Int): Array<String>? {
                 if (Binder.getCallingUid() != applicationInfo.uid || uid <= 0) return null
                 return safe(null) { packageManager.getPackagesForUid(uid) }
@@ -178,7 +189,7 @@ class RootUtils(stub: Any?) : RootService() {
         override fun onServiceConnected(name: ComponentName, service: IBinder) {
             Timber.d("onServiceConnected")
             IRootUtils.Stub.asInterface(service).let {
-                obj = it
+                connectedService.value = it
                 fs = FileSystemManager.getRemote(it.fileSystem)
             }
             releaseShared(1)
@@ -186,7 +197,7 @@ class RootUtils(stub: Any?) : RootService() {
 
         override fun onServiceDisconnected(name: ComponentName) {
             state = 1
-            obj = null
+            connectedService.value = null
             bind(Intent().setComponent(name), this)
         }
 
@@ -223,11 +234,16 @@ class RootUtils(stub: Any?) : RootService() {
                 return field
             }
             private set
-        private var obj: IRootUtils? = null
+        private val connectedService = MutableStateFlow<IRootUtils?>(null)
+        val hasConnectedService get() = connectedService.value != null
+        val serviceConnections = connectedService.map { it != null }.distinctUntilChanged()
+        private val obj: IRootUtils?
             get() {
                 Connection.await()
-                return field
+                return connectedService.value
             }
+
+        fun connectedSystemModeStatus(): String? = safe(null) { connectedService.value?.systemModeStatus }
 
         fun getPackagesForUid(uid: Int) = safe(null) { obj?.getPackagesForUid(uid) }
 

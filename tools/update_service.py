@@ -30,11 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_METADATA = 131072
 MAX_VALIDITY = 30 * 86400
 CHANNELS = {"stable", "beta", "canary"}
-FIELDS = {
-    "schema", "channel", "build_channel", "sequence", "issued_at", "expires_at", "application_id", "product_version",
-    "app_version_code", "version_name", "source_commit", "source_digest", "source_dirty", "upstream_version",
-    "upstream_commit", "build_id", "protocol_version", "variant", "certificate_sha256", "manager", "stub",
-    "release_notes", "tag", "min_sdk",
+BUILD_FIELDS = ("application_id", "product_version", "app_version_code", "version_name", "source_commit",
+                "source_digest", "source_dirty", "upstream_version", "upstream_commit", "build_id",
+                "protocol_version", "variant")
+FIELDS = set(BUILD_FIELDS) | {
+    "schema", "channel", "build_channel", "sequence", "issued_at", "expires_at",
+    "certificate_sha256", "manager", "stub", "release_notes", "tag", "min_sdk",
 }
 
 
@@ -104,8 +105,12 @@ def signer(mode: str, identity: Path, payload: bytes, signature: bytes | None = 
         if signature is not None:
             (temp / "signature").write_bytes(signature)
         # Source-file mode uses the configured JDK and does not store secret key material.
-        subprocess.run(["java", str(ROOT / "tools/UpdateSigner.java"), mode, str(identity),
-                        str(temp / "payload.json"), str(temp / "signature")], check=True,
+        arguments = [mode, str(identity), str(temp / "payload.json"), str(temp / "signature")]
+        if mode == "sign" and identity.suffix.lower() == ".json":
+            profile = build_info.signing_profile(identity)
+            arguments = ["sign-profile", profile["keyStore"], *arguments[2:],
+                         profile["keyAlias"], profile["passwordFile"]]
+        subprocess.run(["java", str(ROOT / "tools/UpdateSigner.java"), *arguments], check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return (temp / "signature").read_bytes()
 
@@ -153,7 +158,7 @@ def fixtures(args, trust: dict) -> None:
     now = int(time.time())
     valid = make_payload(args.apk, args.stub, info, trust["certificate_sha256"], trust,
                           "beta", 2, now, 1, "Local verifier fixture. This is not a published release.")
-    cases = {"valid": valid}
+    cases = {"valid": valid, "stable-channel": dict(valid, channel="stable")}
     for name, modifications in {
         "replay": {"sequence": 1}, "equivocation": {"release_notes": "Conflicting signed metadata"},
         "downgrade": {"channel": "stable", "sequence": 3, "app_version_code": info["app_version_code"] - 1},
@@ -222,6 +227,10 @@ def fetch(url: str, maximum: int) -> bytes:
     if parsed.scheme != "https" or parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443):
         raise ValueError("Updates require HTTPS")
     request = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token and parsed.hostname == "api.github.com":
+        # Never forward the API credential to GitHub release assets or any redirect.
+        request.add_unredirected_header("Authorization", "Bearer " + token)
     with urllib.request.build_opener(Redirects()).open(request, timeout=30) as response:
         if response.headers.get("Content-Encoding", "identity") != "identity":
             raise ValueError("Unexpected transfer encoding")
@@ -242,8 +251,7 @@ def make_payload(apk: Path, stub: Path, info: dict, certificate: str, trust: dic
         minimum_sdks.append(int(sdk.group(1)))
     if minimum_sdks[0] != minimum_sdks[1]:
         raise ValueError("Manager and stub require different Android versions")
-    fields = {key: info[key] for key in ("application_id", "product_version", "app_version_code", "version_name",
-              "source_commit", "source_digest", "source_dirty", "upstream_version", "upstream_commit", "build_id", "protocol_version", "variant")}
+    fields = {key: info[key] for key in BUILD_FIELDS}
     fields.update(schema=1, channel=channel, sequence=sequence, issued_at=now,
                   build_channel=info["channel"], min_sdk=minimum_sdks[0],
                   expires_at=now + days * 86400, certificate_sha256=certificate,
@@ -253,6 +261,32 @@ def make_payload(apk: Path, stub: Path, info: dict, certificate: str, trust: dic
                         "size": path.stat().st_size, "sha256": baseline.sha256(path)}
     validate_payload(fields, trust, channel=channel, now=now)
     return fields
+
+
+def artifact_identity(metadata: dict) -> dict:
+    return {key: value for key, value in metadata.items()
+            if key not in {"channel", "sequence", "issued_at", "expires_at", "release_notes"}}
+
+
+def check_channel_tips(candidate: dict, trust: dict, now: int) -> None:
+    code = candidate["app_version_code"]
+    identity = artifact_identity(candidate)
+    for channel in sorted(CHANNELS):
+        try:
+            raw = fetch(trust["metadata_base"] + channel + ".json", MAX_METADATA)
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        previous = verify_envelope(raw, trust, channel=channel, now=now, historical=True)
+        if previous["source_dirty"] or previous["issued_at"] > now + 300:
+            raise ValueError(f"{channel} has a dirty or future-dated publication")
+        if previous["app_version_code"] == code and artifact_identity(previous) != identity:
+            raise ValueError(f"Android code {code} is already bound to a different release on {channel}")
+        if channel == candidate["channel"] and (
+                candidate["sequence"] <= previous["sequence"] or code < previous["app_version_code"] or
+                candidate["issued_at"] < previous["issued_at"]):
+            raise ValueError("Publication would replay or downgrade the current channel")
 
 
 def prepare(args, trust: dict) -> None:
@@ -267,7 +301,8 @@ def prepare(args, trust: dict) -> None:
     if args.channel == "stable":
         policy = strict_json((ROOT / "docs/release-policy.json").read_bytes())
         ledger = release.port_ledger.audit(ROOT, release.port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
-        if policy["production_blockers"] or not ledger["passed"]:
+        if (release.production_blockers(policy, trust["certificate_sha256"])
+                or not release.stable_history_passes(info, ledger, policy)):
             raise ValueError("Stable promotion still has unresolved release gates")
     manifest = baseline.read_manifest(release.MANIFEST)
     baseline.verify_source(ROOT, manifest)
@@ -278,19 +313,9 @@ def prepare(args, trust: dict) -> None:
     if record["certificate_sha256"] != trust["certificate_sha256"]:
         raise ValueError("Candidate is not signed by the project production identity")
     now = int(time.time())
-    try:
-        previous = verify_envelope(fetch(trust["metadata_base"] + args.channel + ".json", MAX_METADATA), trust,
-                                   channel=args.channel, now=now, historical=True)
-    except urllib.error.HTTPError as error:
-        if error.code != 404:
-            raise
-        previous = None
-    if previous and (args.sequence <= previous["sequence"] or info["app_version_code"] < previous["app_version_code"]):
-        raise ValueError("Publication would replay or downgrade the current channel")
-    if previous and info["app_version_code"] == previous["app_version_code"] and record["sha256"] != previous["manager"]["sha256"]:
-        raise ValueError("Different candidate bytes require a new Android upgrade code")
     payload = make_payload(args.apk, args.stub, info, record["certificate_sha256"], trust,
                            args.channel, args.sequence, now, args.days, args.notes.read_text())
+    check_channel_tips(payload, trust, now)
     signed = envelope(payload, config, trust)
     verify_envelope(signed, trust, channel=args.channel, now=now)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -321,12 +346,13 @@ def verify_release_assets(release: dict, metadata: dict, trust: dict,
     return {"debug": {"sha256": debug_sha256, "size": len(data), "update_feed": False}}
 
 
-def verify_published(args, trust: dict) -> None:
-    metadata = verify_envelope(fetch(args.url, MAX_METADATA), trust, channel=args.channel, now=int(time.time()))
+def published_release(metadata: dict, trust: dict) -> dict:
     api = f'https://api.github.com/repos/{trust["repository"]}'
     release = strict_json(fetch(f'{api}/releases/tags/{metadata["tag"]}', MAX_METADATA))
     if release.get("immutable") is not True or release.get("draft") is not False:
         raise ValueError("Feed must point to a published immutable GitHub release")
+    if metadata["channel"] == "stable" and release.get("prerelease") is not False:
+        raise ValueError("Stable requires a regular public GitHub release")
     ref = strict_json(fetch(f'{api}/git/ref/tags/{metadata["tag"]}', MAX_METADATA))["object"]
     for _ in range(4):
         if ref.get("type") != "tag":
@@ -334,14 +360,18 @@ def verify_published(args, trust: dict) -> None:
         ref = strict_json(fetch(f'{api}/git/tags/{ref["sha"]}', MAX_METADATA))["object"]
     if ref.get("type") != "commit" or ref.get("sha") != metadata["source_commit"]:
         raise ValueError("Published release tag does not identify the signed source commit")
-    records = verify_release_assets(release, metadata, trust, args.output, args.debug_apk_sha256)
-    args.output.mkdir(parents=True, exist_ok=True)
+    return release
+
+
+def inspect_published(release: dict, metadata: dict, trust: dict, output: Path, debug_sha256: str | None) -> dict:
+    records = verify_release_assets(release, metadata, trust, output, debug_sha256)
+    output.mkdir(parents=True, exist_ok=True)
     for kind in ("manager", "stub"):
         asset = metadata[kind]
         data = fetch(asset["url"], asset["size"])
         if len(data) != asset["size"] or hashlib.sha256(data).hexdigest() != asset["sha256"]:
             raise ValueError("Published artifact bytes differ from signed metadata")
-        path = args.output / f"published-{kind}.apk"
+        path = output / f"published-{kind}.apk"
         path.write_bytes(data)
         certificate = baseline.signer_certificate(baseline.find_build_tool("apksigner", None), path)
         if certificate != metadata["certificate_sha256"]:
@@ -355,17 +385,28 @@ def verify_published(args, trust: dict) -> None:
         if sdk is None or sdk.group(1) != str(metadata["min_sdk"]):
             raise ValueError("Published Android requirement differs from signed metadata")
         records[kind] = {"sha256": asset["sha256"], "certificate_sha256": certificate, "size": len(data)}
-    with zipfile.ZipFile(args.output / "published-manager.apk") as archive:
-        if archive.read("assets/stub.apk") != (args.output / "published-stub.apk").read_bytes():
+    with zipfile.ZipFile(output / "published-manager.apk") as archive:
+        if archive.read("assets/stub.apk") != (output / "published-stub.apk").read_bytes():
             raise ValueError("Published standalone stub is not the embedded stub")
         info = strict_json(archive.read("assets/build-info.json"))
-        if info["channel"] != metadata["build_channel"]:
-            raise ValueError("Published build channel mismatch")
-        for key in ("source_commit", "upstream_commit", "build_id", "app_version_code", "version_name"):
-            if info[key] != metadata[key]:
-                raise ValueError("Published build identity mismatch")
+        verify_published_build(info, metadata)
+    return records
+
+
+def verify_published(args, trust: dict) -> None:
+    metadata = verify_envelope(fetch(args.url, MAX_METADATA), trust, channel=args.channel, now=int(time.time()))
+    release = published_release(metadata, trust)
+    records = inspect_published(release, metadata, trust, args.output, args.debug_apk_sha256)
     (args.output / "verification.json").write_text(json.dumps({"passed": True, "metadata": metadata, "artifacts": records}, indent=2) + "\n")
     print("Published metadata, APK bytes, signatures, build identity and embedded stub verified")
+
+
+def verify_published_build(info: dict, metadata: dict) -> None:
+    if metadata["source_dirty"] is not False or info.get("channel") != metadata["build_channel"]:
+        raise ValueError("Published build channel or source state mismatch")
+    for key in BUILD_FIELDS:
+        if type(info.get(key)) is not type(metadata[key]) or info[key] != metadata[key]:
+            raise ValueError(f"Published build identity mismatch: {key}")
 
 
 def main() -> None:

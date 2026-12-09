@@ -458,7 +458,8 @@ ks_recover() {
   sm_validate_secure_dir_base || return 1
   sm_recover_setup_marker || return 1
   sm_complete_rollback_terminal || return 1
-  if [ ! -f "$SM_TRANSACTION_FILE" ]; then
+  if ! sm_path_present "$SM_TRANSACTION_FILE"; then
+    sm_check_clean_install || return 1
     ks_log "- Interrupted preflight was already recovered"
     return 0
   fi

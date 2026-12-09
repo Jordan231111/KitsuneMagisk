@@ -124,6 +124,9 @@
     <string name="settings_dark_mode_light">Всегда светлый</string>
     <string name="settings_dark_mode_system">Как в системе</string>
     <string name="settings_dark_mode_dark">Всегда тёмный</string>
+    <string name="color_mode_system">@string/settings_dark_mode_system</string>
+    <string name="color_mode_light">@string/settings_dark_mode_light</string>
+    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
     <string name="settings_download_path_title">Папка для загрузок</string>
     <string name="settings_download_path_message">Файлы будут загружаться в %1$s</string>
     <string name="settings_hide_app_title">Скрытие приложения Magisk</string>

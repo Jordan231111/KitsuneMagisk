@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "observed_at": "2026-12-07T22:47:59.920492+00:00",
+  "scope": "Clean Android package removal and installation of the owned 0.1.0 / 31025 functional predecessor. The production release independently qualifies its final artifacts. This check covers unprivileged manager package state and observable preferences on one stock SDK guest. Live historical backends, hidden-manager transfer and root-policy conversion were not exercised.",
+  "guest": {
+    "type": "disposable stock AOSP emulator",
+    "avd": "kitsune-legacy-transition-5584",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "page_size": 4096,
+    "fingerprint": "Android/sdk_slim_arm64/emu64a:16/BE2A.250530.027/13847098:userdebug/test-keys",
+    "stock_boot_id": "5941767e-a9f2-4fd8-8dde-89914cbac8a5",
+    "adbd_uid": 2000,
+    "selinux": "Enforcing",
+    "legacy_apps_privileged": false,
+    "native_magiskd_running": false
+  },
+  "isolation": {
+    "mode": "airplane; Android Wi-Fi and cellular disabled; userdebug su file was restricted to root:shell and historical APKs ran under distinct ordinary app UIDs",
+    "active_network": "Active default network: none",
+    "ipv4_up": "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever",
+    "ipv6_up": "1: lo    inet6 ::1/128 scope host \\       valid_lft forever preferred_lft forever\n2: dummy0    inet6 fe80::9448:f1ff:fed4:e0db/64 scope link \\       valid_lft forever preferred_lft forever",
+    "dummy_routes": "Android retained default sink routes to dummy0, with no usable IPv4/IPv6 default route. Route lookups were local OS queries and sent no packets.",
+    "addresses_queried": [
+      "192.0.2.1",
+      "10.0.2.2",
+      "10.0.0.1",
+      "172.16.0.1",
+      "192.168.0.1",
+      "169.254.1.1",
+      "2001:db8::1",
+      "fd00::1"
+    ],
+    "lookups_failed_unreachable": true,
+    "method": "Checked before each app install and launch. No adbd root, old grant, backup/import or historical APK network execution."
+  },
+  "destination": {
+    "source_commit": "8152c5a395a9c8d46a09beecd4f556ea2b4b5d24",
+    "sha256": "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99",
+    "signer_sha256": "5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1",
+    "size": 11807702,
+    "package_badging": "package: name='io.github.jordan231111.magisk' versionCode='31025' versionName='0.1.0-kitsune.8152c5a3' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'"
+  },
+  "cases": {
+    "lite": {
+      "android_user": 0,
+      "legacy": {
+        "apk_source": "https://raw.githubusercontent.com/os-fork/HuskyDG-magisk-files/6440334763236cdc7ed30fbc6a98de13d324b5ea/app-release-lite.apk",
+        "apk_sha256": "b96bbf0111cd3770eda44588d2cbb28f86a50e94f718a31802147dcbc7696dd6",
+        "package": "io.github.huskydg.magisk.lite",
+        "signer_sha256": "15e145f1a1afb56baa29fdb1d46de309e88d68540cbea55dd92fe6d8f828b282",
+        "installed_guest_base_apk_sha256": "b96bbf0111cd3770eda44588d2cbb28f86a50e94f718a31802147dcbc7696dd6",
+        "uid": 10100,
+        "uid_was_ordinary_app": true,
+        "sandbox_path": "/data/user/0/io.github.huskydg.magisk.lite",
+        "initial_warning_seen": true,
+        "dismissed_warning_survived_force_stop_and_relaunch": true,
+        "notifications_denied_by_user": true,
+        "ui_root_status": "Installed N/A"
+      },
+      "legacy_ce_inode": 344490,
+      "legacy_de_inode": 41577,
+      "removal": {
+        "action": "adb uninstall (without -k; no backup or import)",
+        "pm_result": "Success",
+        "retained_entry_including_uninstalled": "",
+        "appops": {
+          "exit": 255,
+          "stdout": "",
+          "stderr": "Error: No UID for io.github.huskydg.magisk.lite in user 0"
+        },
+        "shell_readable_external_marker_before": true,
+        "external_marker_after": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "ls: /storage/emulated/0/Android/data/io.github.huskydg.magisk.lite/files/kitsune-clean-transition-marker: No such file or directory"
+        },
+        "sandbox_verification_limit": "Android restricts ADB shell from reading app-private file contents. PackageManager identity, observed settings, uninstall and, where accessible, the app-scoped external marker establish the tested boundary."
+      },
+      "owned": {
+        "uid_after": 10100,
+        "numeric_uid_reused": true,
+        "new_sandbox": "/data/user/0/io.github.jordan231111.magisk",
+        "ce_inode_after": 344640,
+        "de_inode_after": 41436,
+        "new_notification_state_before_any_choice": {
+          "exit": 0,
+          "stdout": "Uid mode: POST_NOTIFICATION: ignore",
+          "stderr": ""
+        },
+        "new_notification_permission_flags_before_first_launch": [
+          "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+        ],
+        "update_channel_visible_default": "Stable",
+        "boot_id": "5bd8f487-1f05-44ac-baaa-b429af4f0464",
+        "old_package_reinstalled": false,
+        "fresh_notice_visible": true,
+        "no_old_settings_import": true
+      },
+      "distinct_android_data_directories": true,
+      "distinct_ce_and_de_inodes": true
+    },
+    "full": {
+      "android_user": 10,
+      "legacy": {
+        "apk_source": "https://github.com/find-xposed-magisk/Magisk/releases/download/delta_v26.4-kitsune-2/26.4-kitsune-2.apk",
+        "apk_sha256": "00977cf637bafa9e3c01020e10869451614eec5099b337dd2f3a55e0452b0412",
+        "package": "io.github.huskydg.magisk",
+        "signer_sha256": "15e145f1a1afb56baa29fdb1d46de309e88d68540cbea55dd92fe6d8f828b282",
+        "installed_guest_base_apk_sha256": "00977cf637bafa9e3c01020e10869451614eec5099b337dd2f3a55e0452b0412",
+        "uid": 1010101,
+        "uid_was_ordinary_app": true,
+        "sandbox_path": "/data/user/10/io.github.huskydg.magisk",
+        "initial_warning_seen": true,
+        "dismissed_warning_survived_force_stop_and_relaunch": true,
+        "notifications_denied_by_user": true,
+        "ui_root_status": "Installed N/A"
+      },
+      "legacy_ce_inode": 270809,
+      "legacy_de_inode": 49465,
+      "removal": {
+        "action": "adb uninstall (without -k; no backup or import)",
+        "pm_result": "Success",
+        "retained_entry_including_uninstalled": "",
+        "appops": {
+          "exit": 255,
+          "stdout": "",
+          "stderr": "Error: No UID for io.github.huskydg.magisk in user 10"
+        },
+        "shell_readable_external_marker_before": false,
+        "external_marker_after": {
+          "checked": false,
+          "reason": "Secondary-user external files were inaccessible to ordinary ADB shell. The Android PackageManager uninstall and clean data state are recorded separately."
+        },
+        "sandbox_verification_limit": "Android restricts ADB shell from reading app-private file contents. PackageManager identity, observed settings, uninstall and, where accessible, the app-scoped external marker establish the tested boundary."
+      },
+      "owned": {
+        "uid_after": 1010101,
+        "numeric_uid_reused": true,
+        "new_sandbox": "/data/user/10/io.github.jordan231111.magisk",
+        "ce_inode_after": 270837,
+        "de_inode_after": 41579,
+        "new_notification_state_before_any_choice": {
+          "exit": 0,
+          "stdout": "Uid mode: POST_NOTIFICATION: ignore",
+          "stderr": ""
+        },
+        "new_notification_permission_flags_before_first_launch": [
+          "android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+        ],
+        "update_channel_visible_default": "Stable",
+        "boot_id": "5bd8f487-1f05-44ac-baaa-b429af4f0464",
+        "old_package_reinstalled": false,
+        "fresh_notice_visible": true,
+        "no_old_settings_import": true
+      },
+      "distinct_android_data_directories": true,
+      "distinct_ce_and_de_inodes": true
+    }
+  },
+  "raw_observation_sha256": "a816511ec987ddfca0208b0f02a5aaa7a4dca971189bdd19b056eaddcd57c84c",
+  "maintained_runtime": {
+    "method": "A stock AVD with the archive packages removed was shut down normally. For a separate maintained-only phase we started the same profile with -wipe-data and a private SDK ramdisk patched from the signed manager. The original secondary Android user and archived packages were absent. All AVD observations used UID 2000, with no su or adbd root. Two further cold starts omitted -wipe-data.",
+    "inputs_sha256": {
+      "ramdisk.img": "216cc9bc4f4ade4a1b300b6d79e6907f07517d61d131b91dac2bad70854f901c",
+      "kernel-ranchu": "b950027375a82427604eba65f41de7188737e444b01cb625c61056ffd14cf427",
+      "host_patch.sh": "1720669a684f75fe90a7318868dd4528f2e736a5ad5363f92a3c51c848d79703",
+      "build.py": "490feb847498d9217e56ee0bcd41425b2e773879f5f78b608589689d1ece61e4",
+      "candidate.apk": "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99",
+      "maintained-ramdisk.img": "c60f42deeb93e5fd3da77c88ebc3bd3f147ea59ae507dfd48b782d7452956d7c"
+    },
+    "stock": {
+      "boot_id": "5bd8f487-1f05-44ac-baaa-b429af4f0464",
+      "sbin_absent_and_not_symlink": true,
+      "debug_ramdisk_directory_stat": "drwxr-xr-x 0:0 22 /debug_ramdisk",
+      "magisk_daemon_running": false
+    },
+    "boots": [
+      {
+        "phase": "first",
+        "boot_id": "8cdb8461-ec2e-4a6f-ad3d-3e7850884c4f",
+        "native_and_daemon_build_id": "e9e1f62c0398aeecc7944354b2a4eb8892929cfe20f379ddb8b709fefd134377",
+        "native_and_daemon_source_commit": "8152c5a395a9c8d46a09beecd4f556ea2b4b5d24",
+        "runtime_path": "/debug_ramdisk",
+        "sbin_absent_and_not_symlink": true,
+        "runtime_directory_stat": "drwx--x--x 0:0 1 /debug_ramdisk",
+        "runtime_mount": "magisk /debug_ramdisk tmpfs rw,seclabel,relatime,mode=755 0 0",
+        "native_daemon_ps": "0   407 magiskd",
+        "manager_apk_sha256_checked": "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99"
+      },
+      {
+        "phase": "second",
+        "boot_id": "a879ab48-c142-4583-aedb-3a066332b9fc",
+        "native_and_daemon_build_id": "e9e1f62c0398aeecc7944354b2a4eb8892929cfe20f379ddb8b709fefd134377",
+        "native_and_daemon_source_commit": "8152c5a395a9c8d46a09beecd4f556ea2b4b5d24",
+        "runtime_path": "/debug_ramdisk",
+        "sbin_absent_and_not_symlink": true,
+        "runtime_directory_stat": "drwx--x--x 0:0 1 /debug_ramdisk",
+        "runtime_mount": "magisk /debug_ramdisk tmpfs rw,seclabel,relatime,mode=755 0 0",
+        "native_daemon_ps": "0   407 magiskd",
+        "manager_apk_sha256_checked": "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99",
+        "manager_check_timing": "The old package entry initially lacked its base.apk on this boot. The hash was checked after reinstalling the same APK."
+      },
+      {
+        "phase": "synced",
+        "boot_id": "d9075d6d-1b82-4e0e-a3e4-4be4e334fe6a",
+        "native_and_daemon_build_id": "e9e1f62c0398aeecc7944354b2a4eb8892929cfe20f379ddb8b709fefd134377",
+        "native_and_daemon_source_commit": "8152c5a395a9c8d46a09beecd4f556ea2b4b5d24",
+        "runtime_path": "/debug_ramdisk",
+        "sbin_absent_and_not_symlink": true,
+        "runtime_directory_stat": "drwx--x--x 0:0 1 /debug_ramdisk",
+        "runtime_mount": "magisk /debug_ramdisk tmpfs rw,seclabel,relatime,mode=755 0 0",
+        "native_daemon_ps": "0   416 magiskd",
+        "manager_apk_sha256_checked": "90325d458bd57f77f594f0450b6f175728c3d804a25156314e2db9261d91fa99"
+      }
+    ],
+    "intermediate_install_observation": "On the cold start immediately after the initial installation, PackageManager had an entry but the manager base.apk was missing. Both native and daemon build identities and runtime path were already correct. We reinstalled the same signed APK, explicitly synchronized writes, then cold-started again. The synced boot retained the matching installed APK and both runtime identities. The stock old-to-new transitions were completed before this separate wiped-data phase.",
+    "scope": "The same SDK image was measured before applying the maintained build and after a separate data wipe. The legacy programs had no access to the maintained runtime. These checks cover this guest and this build."
+  }
+}

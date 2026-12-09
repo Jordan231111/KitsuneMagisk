@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.cmp
@@ -180,6 +181,23 @@ class ManagerContractTest : BaseTest {
         } finally { device.pressHome() }
     }
 
+    @Test fun testSettingsExplainsManagerMigration() {
+        assumeTrue(Info.env.isActive && Const.USER_ID == 0)
+        val component = MainActivity::class.java.cmp(appContext.packageName).flattenToString()
+        val isHidden = appContext.packageName != BuildConfig.APP_PACKAGE_NAME
+        val title = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_title else CoreR.string.settings_hide_app_title)
+        val summary = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary)
+        try {
+            AutoCloseInputStream(uiAutomation.executeShellCommand(
+                "am start -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+            )).reader().use { it.readText() }
+            val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
+            assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 10000))
+            assertSettingsRow(device, uiAutomation, appContext.packageName, title, summary,
+                appContext.getString(CoreR.string.settings_customization))
+        } finally { device.pressHome() }
+    }
+
     @Test fun testSuTimeoutAndAuthenticationCannotAutoGrant() = runBlocking {
         val policy = ServiceLocator.policyDB.fetch(2000)
         val auto = Config.suAutoResponse
@@ -191,7 +209,7 @@ class ManagerContractTest : BaseTest {
             Config.suDefaultTimeout = 3
             Config.suAuth = true
             Config.suAutoResponse = Config.Value.SU_AUTO_ALLOW
-            ServiceLocator.policyDB.update(SuPolicy(2000, logging = false, notification = false, remain = 0))
+            ServiceLocator.policyDB.replace(SuPolicy(2000, logging = false, notification = false, until = 0))
             val binary = Shell.cmd("magisk --path").exec().out.single() + "/su"
             val caller = AutoCloseInputStream(uiAutomation.executeShellCommand("id -u")).reader().use { it.readText().trim() }
             val command = if (caller == "0") "$binary -s $binary 2000 -c id" else "$binary -c id"
@@ -205,7 +223,7 @@ class ManagerContractTest : BaseTest {
             Config.suDefaultTimeout = timeout
             Config.suAuth = auth
             Config.suTapjack = tapjack
-            if (policy == null) ServiceLocator.policyDB.delete(2000) else ServiceLocator.policyDB.update(policy)
+            if (policy == null) ServiceLocator.policyDB.delete(2000) else ServiceLocator.policyDB.replace(policy)
             device.pressHome()
         }
     }
@@ -232,13 +250,13 @@ class ManagerContractTest : BaseTest {
             Config.suDefaultTimeout = 15
             Config.suTapjack = false
             Config.suAuth = false
-            runBlocking { db.update(SuPolicy(2000, logging = false, notification = false, remain = 0)) }
+            runBlocking { db.replace(SuPolicy(2000, logging = false, notification = false, until = 0)) }
             block()
         } finally {
             runBlocking {
                 if (oldAuth == -1) settings.delete(Config.Key.SU_BIOMETRIC) else settings.put(Config.Key.SU_BIOMETRIC, oldAuth)
                 if (oldAccess == -1) settings.delete(Config.Key.ROOT_ACCESS) else settings.put(Config.Key.ROOT_ACCESS, oldAccess)
-                if (policy == null) db.delete(2000) else db.update(policy)
+                if (policy == null) db.delete(2000) else db.replace(policy)
             }
             Config.suAutoResponse = auto
             Config.suDefaultTimeout = timeout
@@ -310,12 +328,12 @@ class ManagerContractTest : BaseTest {
     @Test fun testSavedGrantRevocationInvalidatesCache() = withConsentPolicy {
         repeat(5) {
             runBlocking {
-                ServiceLocator.policyDB.update(SuPolicy(2000, SuPolicy.ALLOW, 0,
+                ServiceLocator.policyDB.replace(SuPolicy(2000, SuPolicy.ALLOW, 0,
                     logging = false, notification = false))
             }
             shellRequest().reader().use { assertTrue(it.readText().contains("uid=0")) }
             runBlocking {
-                ServiceLocator.policyDB.update(SuPolicy(2000, SuPolicy.DENY, 0,
+                ServiceLocator.policyDB.replace(SuPolicy(2000, SuPolicy.DENY, 0,
                     logging = false, notification = false))
             }
             shellRequest().reader().use {
@@ -328,8 +346,8 @@ class ManagerContractTest : BaseTest {
         Config.suAutoResponse = Config.Value.SU_AUTO_DENY
         repeat(10) {
             runBlocking {
-                ServiceLocator.policyDB.update(SuPolicy(2000, logging = false,
-                    notification = false, remain = 0))
+                ServiceLocator.policyDB.replace(SuPolicy(2000, logging = false,
+                    notification = false, until = 0))
             }
             shellRequest().reader().use { assertFalse(it.readText().contains("uid=0")) }
             runBlocking {
@@ -350,6 +368,41 @@ class ManagerContractTest : BaseTest {
     }
 
 
+    @Test fun testPolicyEditsPreserveExpiryAndRevocation() = runBlocking {
+        val db = ServiceLocator.policyDB
+        val uid = 99898
+        assumeTrue(db.fetch(uid) == null && appContext.packageManager.getPackagesForUid(uid).isNullOrEmpty())
+        suspend fun rejected(current: SuPolicy, updated: SuPolicy) {
+            try {
+                db.edit(current, updated)
+                fail("A stale policy edit was accepted")
+            } catch (_: java.io.IOException) {}
+        }
+        try {
+            val until = System.currentTimeMillis() / 1000 + 60
+            db.replace(SuPolicy(uid, SuPolicy.DENY, until))
+            val displayed = requireNotNull(db.fetch(uid))
+            kotlinx.coroutines.delay(1100)
+            val edited = displayed.copy(logging = false)
+            db.edit(displayed, edited)
+            assertEquals(edited, db.fetch(uid))
+            assertEquals(until, db.fetch(uid)?.until)
+            rejected(displayed, displayed.copy(notification = false))
+            assertEquals(edited, db.fetch(uid))
+
+            db.delete(uid)
+            rejected(edited, edited.copy(notification = false))
+            assertNull(db.fetch(uid))
+
+            val expired = edited.copy(until = System.currentTimeMillis() / 1000 - 1)
+            db.replace(expired)
+            rejected(expired, expired.copy(notification = false))
+            assertEquals(expired, db.fetch(uid))
+        } finally {
+            db.delete(uid)
+        }
+    }
+
     @Test fun testRejectedWritesDoNotReportSavedPolicyOrSettings() = runBlocking {
         val db = ServiceLocator.policyDB
         val settings = ServiceLocator.settingsDB
@@ -364,10 +417,10 @@ class ManagerContractTest : BaseTest {
             var probe by dbSettings(key, false)
         }
         try {
-            db.update(SuPolicy(uid, SuPolicy.DENY, 0))
+            db.replace(SuPolicy(uid, SuPolicy.DENY, 0))
             settings.put(key, 0)
             db.exec("CREATE TRIGGER kitsune_pr13_policy_write BEFORE INSERT ON policies WHEN NEW.uid=$uid BEGIN SELECT RAISE(FAIL, \"probe\"); END")
-            try { db.update(SuPolicy(uid, SuPolicy.ALLOW, 0)); fail("Rejected grant reported success") }
+            try { db.replace(SuPolicy(uid, SuPolicy.ALLOW, 0)); fail("Rejected grant reported success") }
             catch (_: java.io.IOException) {}
             assertEquals(SuPolicy.DENY, db.fetch(uid)?.policy)
             db.exec("CREATE TRIGGER kitsune_pr13_policy_delete BEFORE DELETE ON policies WHEN OLD.uid=$uid BEGIN SELECT RAISE(FAIL, \"probe\"); END")

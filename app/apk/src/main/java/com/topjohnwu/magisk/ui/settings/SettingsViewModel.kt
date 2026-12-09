@@ -1,13 +1,11 @@
 package com.topjohnwu.magisk.ui.settings
 
-import android.widget.Toast
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
-import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.view.Shortcuts
@@ -67,8 +65,8 @@ class SettingsViewModel : BaseViewModel() {
 
     fun createHosts() {
         viewModelScope.launch {
-            RootUtils.addSystemlessHosts()
-            AppContext.toast(R.string.settings_hosts_toast, Toast.LENGTH_SHORT)
+            val created = RootUtils.addSystemlessHosts()
+            showSnackbar(if (created) R.string.settings_hosts_toast else R.string.failure)
         }
     }
 

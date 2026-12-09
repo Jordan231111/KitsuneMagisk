@@ -134,12 +134,13 @@ abstract class MagiskInstallImpl protected constructor(
         }
     }
 
-    private fun findImage(slot: String): Boolean {
+    private fun findImage(slot: String, inactive: Boolean = false): Boolean {
+        val option = if (inactive) " --inactive" else ""
         val cmd =
             "RECOVERYMODE=${Config.recovery} " +
             "VENDORBOOT=${Info.isVendorBoot} " +
             "SLOT=$slot " +
-            "find_boot_image; echo \$BOOTIMAGE"
+            "find_boot_image$option; echo \$BOOTIMAGE"
         val bootPath = ("($cmd)").fsh()
         if (bootPath.isEmpty()) {
             console.add("! Unable to detect target image")
@@ -152,12 +153,6 @@ abstract class MagiskInstallImpl protected constructor(
 
     private fun findImage(): Boolean {
         return findImage(Info.slot)
-    }
-
-    private fun findSecondary(): Boolean {
-        val slot = if (Info.slot == "_a") "_b" else "_a"
-        console.add("- Target slot: $slot")
-        return findImage(slot)
     }
 
     private suspend fun extractFiles(systemMode: Boolean = false, patchOnly: Boolean = false): Boolean {
@@ -243,12 +238,12 @@ abstract class MagiskInstallImpl protected constructor(
         if (useRootDir) {
             // Move everything to tmpfs to workaround Samsung bullshit
             rootFS.getFile(if (patchOnly) Const.PATCH_TMPDIR else Const.TMPDIR).also {
-                arrayOf(
-                    "rm -rf $it",
-                    "mkdir -p $it",
-                    "cp_readlink $installDir $it",
-                    "rm -rf $installDir"
-                ).sh()
+                val copied = ("rm -rf \"$it\" && mkdir -p \"$it\" && " +
+                    "cp_readlink \"$installDir\" \"$it\" && rm -rf \"$installDir\"").sh()
+                if (!copied.isSuccess) {
+                    console.add("! Failed to prepare the installer working directory")
+                    return false
+                }
                 installDir = it
             }
         }
@@ -540,7 +535,7 @@ abstract class MagiskInstallImpl protected constructor(
         return true
     }
 
-    private fun patchBoot(): Boolean {
+    private fun patchBoot(direct: Boolean = false): Boolean {
         val newBoot = installDir.getChildFile("new-boot.img")
         if (!useRootDir) {
             // Create output files before hand
@@ -555,7 +550,7 @@ abstract class MagiskInstallImpl protected constructor(
             "PATCHVBMETAFLAG=${Info.patchBootVbmeta} " +
             "RECOVERYMODE=${Config.recovery} " +
             "LEGACYSAR=${Info.legacySAR} " +
-            "sh boot_patch.sh $srcBoot")
+                "sh boot_patch.sh $srcBoot" + if (direct) " --direct" else "")
         val isSuccess = cmds.sh().isSuccess
 
         shell.newJob().add("./magiskboot cleanup", "cd /").exec()
@@ -565,11 +560,14 @@ abstract class MagiskInstallImpl protected constructor(
 
     private fun flashBoot() = "direct_install $installDir $srcBoot".sh().isSuccess
 
-    private fun postOTA(): Boolean {
-        "post_ota".sh()
+    private fun postOTA(slot: String): Boolean {
+        if (!"post_ota $slot".sh().isSuccess) {
+            console.add("! Could not activate the patched OTA slot")
+            return false
+        }
 
         console.add("*************************************************************")
-        console.add(" Next reboot will boot to second slot!")
+        console.add(" Boot control selected slot $slot for the next reboot")
         console.add(" Go back to System Updates and press Restart to complete OTA")
         console.add("*************************************************************")
         return true
@@ -710,7 +708,7 @@ abstract class MagiskInstallImpl protected constructor(
     }
 
     protected suspend fun direct() =
-        !rejectOrdinaryInstallOverSystemMode() && findImage() && extractFiles() && patchBoot() && flashBoot()
+        !rejectOrdinaryInstallOverSystemMode() && findImage() && extractFiles() && patchBoot(direct = true) && flashBoot()
 
     protected suspend fun directSystem(consent: String?): Boolean {
         if (!SystemModeConsent.consume(consent)) {
@@ -748,9 +746,24 @@ abstract class MagiskInstallImpl protected constructor(
         return result == 0
     }
 
-    protected suspend fun secondSlot() =
-        !rejectOrdinaryInstallOverSystemMode() &&
-            findSecondary() && extractFiles() && patchBoot() && flashBoot() && postOTA()
+    protected suspend fun secondSlot(): Boolean {
+        if (rejectOrdinaryInstallOverSystemMode()) return false
+        val slot = when (Info.slot) {
+            "_a" -> "_b"
+            "_b" -> "_a"
+            else -> {
+                console.add("! Unable to identify the inactive slot")
+                return false
+            }
+        }
+        console.add("- Target slot: $slot")
+        if (!findImage(slot, inactive = true) || !extractFiles()) return false
+        if (!"check_ota_slot \"$installDir/bootctl\" $slot".sh().isSuccess) {
+            console.add("! Boot control could not confirm the inactive slot")
+            return false
+        }
+        return patchBoot(direct = true) && flashBoot() && postOTA(slot)
+    }
 
     protected suspend fun fixEnv() =
         !rejectOrdinaryInstallOverSystemMode() && extractFiles() && "fix_env $installDir".sh().isSuccess

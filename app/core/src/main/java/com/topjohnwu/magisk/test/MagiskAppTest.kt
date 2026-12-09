@@ -3,12 +3,16 @@ package com.topjohnwu.magisk.test
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.system.Os
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.model.ManagerDiagnostics
+import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.ShellUtils.fastCmd
@@ -21,6 +25,8 @@ import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 @Keep
@@ -38,6 +44,61 @@ class MagiskAppTest : BaseTest {
         assertEquals(BuildConfig.BUILD_INFO_JSON, fastCmd("magisk --version-json"))
         assertEquals(BuildConfig.BUILD_INFO_JSON, fastCmd("magisk --daemon-version-json"))
         assertEquals(BuildConfig.MAGISK_COMPAT_VERSION_CODE.toString(), fastCmd("magisk -V"))
+    }
+
+    @Test
+    fun testSystemModeStatusWithOnlyTheBoundService() {
+        val actual = ManagerDiagnostics.systemStateWithShell {
+            throw AssertionError("Reading status tried to open a fresh shell")
+        }
+        assertTrue("Bound service rejected the verified manager", actual != ManagerDiagnostics.UNAUTHORIZED)
+        // The update/recovery lane supplies the expected state before confirming the new boot.
+        InstrumentationRegistry.getArguments().getString("expectedSystemModeStatus")?.let {
+            assertEquals(it, actual)
+        }
+    }
+
+    @Test
+    fun testSystemModeStatusReadsAnUnconfirmedReceipt() {
+        val fixture = File(appContext.cacheDir, "system-mode-status-${UUID.randomUUID()}")
+        val adb = File(fixture, "adb")
+        val state = File(adb, "kitsune/system-mode")
+        val init = File(fixture, "init")
+        val receipt = File(state, "transaction.env")
+        fun status() = SystemModeStatus.read(adb, init, Os.getuid())
+        val committed = "SCHEMA_VERSION=1\nSTATE=COMMITTED\nPRIOR_STATE=BOOT_VERIFIED\n"
+        try {
+            assertTrue(init.mkdirs())
+            assertEquals("ABSENT", status())
+            File(init, "magisk.rc").writeText("")
+            assertEquals(ManagerDiagnostics.MISSING_RECEIPT, status())
+            assertTrue(state.mkdirs())
+            for (dir in listOf(adb, state.parentFile!!, state)) Os.chmod(dir.path, 448) // 0700
+            assertEquals("UNKNOWN", status())
+            receipt.writeText(committed)
+            Os.chmod(receipt.path, 384) // 0600
+            assertEquals("COMMITTED", status())
+            receipt.appendText("PRIOR_STATE=UNINSTALLED\n")
+            assertEquals("UNKNOWN", status())
+            receipt.writeText(committed + "INVALID\n")
+            assertEquals("UNKNOWN", status())
+            receipt.writeText(committed + "PADDING=" + "x".repeat(65536) + "\n")
+            assertEquals("UNKNOWN", status())
+            assertTrue(receipt.delete())
+            val other = File(fixture, "other").apply { writeText(committed) }
+            Os.symlink(other.path, receipt.path)
+            assertEquals("UNKNOWN", status())
+            assertTrue(receipt.delete())
+            assertTrue(state.delete())
+            Os.symlink(fixture.path, state.path)
+            try {
+                assertEquals("UNKNOWN", status())
+            } finally {
+                state.delete()
+            }
+        } finally {
+            fixture.deleteRecursively()
+        }
     }
 
     @Test
@@ -75,10 +136,10 @@ class MagiskAppTest : BaseTest {
             uid = 2000,
             logging = false,
             notification = false,
-            remain = 0L
+            until = 0L
         )
         runBlocking {
-            ServiceLocator.policyDB.update(policy)
+            ServiceLocator.policyDB.replace(policy)
         }
 
         val filter = IntentFilter(Intent.ACTION_VIEW)

@@ -2,8 +2,10 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +58,144 @@ fn publication_and_recovery() {{
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 class ModuleTemplateTest(unittest.TestCase):
+    def run_installer(self, archive, *, overrides="", cli=False, after_verify=""):
+        root = archive.parent
+        # Keep the manager's shell entry point, extraction and publication.
+        # Substitute host paths and Android-only operations for this fixture.
+        data = root / "data"
+        utilities = data / "magisk/util_functions.sh"
+        utilities.parent.mkdir(parents=True, exist_ok=True)
+        helpers = (ROOT / "scripts/util_functions.sh").read_text()
+        helpers = helpers.replace("/data/adb", str(data)).replace("/dev/kitsune-install.", f"{root}/install.")
+        helpers = helpers.replace("/proc/self/fd/7", "/dev/fd/7")
+        # Native checksum behavior is exercised separately on MagiskBoot.
+        verifier = utilities.with_name("magiskboot")
+        verifier.write_text('#!/bin/sh\n[ "$1" = verify-module-zip ] && unzip -tqq "$2" || exit 1\n'
+                            + after_verify)
+        verifier.chmod(0o755)
+        # The stock macOS shell cannot parse the pre-init snapshot routine.
+        # Its Android-specific work is outside this packaging regression.
+        start = helpers.index("copy_preinit_files() (")
+        end = helpers.index("\n)\n", start) + 3
+        utilities.write_text(helpers[:start] + helpers[end:] + """
+MAGISK_VER_CODE=31000
+setup_flashable() { :; }
+mount_partitions() { :; }
+api_level_arch_detect() { :; }
+chcon() { :; }
+flock() { :; }
+set_default_perm() { :; }
+copy_preinit_files() { :; }
+sync() { :; }
+dos2unix() { tr -d '\\r'; }
+mv() { if [ "$1" = -T ]; then shift; fi; command mv "$@"; }
+""" + overrides)
+        if cli:
+            native = (ROOT / "native/src/core/scripting.cpp").read_text()
+            installer = native.split('constexpr char install_module_script[] = R"EOF(', 1)[1].split(')EOF"', 1)[0]
+        else:
+            installer = (ROOT / "scripts/module_installer.sh").read_text()
+        command = 'mount() { :; }\n' + installer.replace("/data/adb", str(data))
+        return subprocess.run(["/bin/sh", "-c", command, "update-binary", "dummy", "1", str(archive)],
+                              env=dict(os.environ, BOOTMODE="true", ZIPFILE=str(archive), OUTFD="1"),
+                              capture_output=True, text=True, timeout=10)
+
+    def test_local_zip_runs_through_the_bundled_module_installer(self):
+        with tempfile.TemporaryDirectory(prefix="kitsune-template-install-") as temporary:
+            root = Path(temporary)
+            archive = root / "kitsune-example.zip"
+            subprocess.run([sys.executable, "-m", "zipfile", "-c", str(archive),
+                            "module.prop", "customize.sh"], cwd=ROOT / "tools/module-template", check=True)
+
+            result = self.run_installer(archive)
+            data = root / "data"
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("- Done", result.stdout, result.stderr)
+            metadata = (ROOT / "tools/module-template/module.prop").read_bytes()
+            self.assertEqual((data / "modules_update/kitsune_example/module.prop").read_bytes(), metadata)
+            self.assertEqual((data / "modules/kitsune_example/module.prop").read_bytes(), metadata)
+            self.assertTrue((data / "modules/kitsune_example/update").is_file())
+
+    def test_entry_points_report_work_directory_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "module.zip"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("module.prop", "id=demo\n")
+            for cli in (False, True):
+                with self.subTest(cli=cli):
+                    result = self.run_installer(archive, overrides="mktemp() { return 1; }\n", cli=cli)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("installer work directory", result.stdout)
+                    self.assertFalse((archive.parent / "data/modules_update").exists())
+
+    def test_installer_keeps_its_runtime_when_customization_unsets_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "module.zip"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("module.prop", "id=demo\nname=Demo\n")
+                z.writestr("customize.sh", "unset MAGISKTMP\nreadonly MAGISKTMP=''\n")
+            for initial, reported, expected in (("/debug_ramdisk", "/", "/debug_ramdisk"),
+                                                ("", "/sbin", "/sbin"), ("", "/", "")):
+                with self.subTest(initial=initial, reported=reported):
+                    overrides = f"""
+MAGISKTMP='{initial}'
+magisk() {{ [ "$1" = --path ] && echo '{reported}'; }}
+has_module_runtime() {{ [ "$1" = /sbin ]; }}
+copy_preinit_files() {{ echo "refresh=[$1]"; }}
+"""
+                    result = self.run_installer(archive, overrides=overrides)
+                    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                    self.assertIn(f"refresh=[{expected}]", result.stdout)
+
+    def test_corrupt_payload_preserves_previous_installation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "module.zip"
+            pending = root / "data/modules_update/demo"
+            pending.mkdir(parents=True)
+            (pending / "module.prop").write_text("id=demo\nversion=old\n")
+            payload = b"ordinary fixture payload"
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as z:
+                z.writestr("module.prop", "id=demo\nname=Demo\nauthor=Test\n")
+                z.writestr("readme.txt", payload)
+            archive.write_bytes(archive.read_bytes().replace(payload, b"X" * len(payload)))
+            result = self.run_installer(archive)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("Module ZIP is damaged or unreadable", result.stdout)
+            self.assertEqual("id=demo\nversion=old\n", (pending / "module.prop").read_text())
+            self.assertEqual([pending], list(pending.parent.iterdir()))
+
+    def test_local_file_remains_pinned_across_rename(self):
+        for cli in (False, True):
+            with self.subTest(cli=cli), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                selected = root / "selected file.zip"
+                original = root / "original.zip"
+                selected.symlink_to(original)
+                for path, data in ((original, "verified bytes"), (root / "replacement.zip", "other bytes")):
+                    with zipfile.ZipFile(path, "w") as z:
+                        z.writestr("module.prop", "id=demo\n")
+                        z.writestr("payload.txt", data)
+                        z.writestr("customize.sh", 'printf "%s" "$ZIPFILE" > "$MODPATH/source.txt"\n')
+                result = self.run_installer(selected, cli=cli,
+                                            after_verify='mv "${ZIPFILE%/*}/replacement.zip" "$ZIPFILE"\n')
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                installed = root / "data/modules_update/demo"
+                self.assertEqual("verified bytes", (installed / "payload.txt").read_text())
+                self.assertEqual(str(selected), (installed / "source.txt").read_text())
+
+    def test_refresh_failure_preserves_install_and_reports_partial_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "module.zip"
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("module.prop", "id=demo\nname=Demo\nauthor=Test\n")
+            result = self.run_installer(archive, overrides="copy_preinit_files() { return 1; }\n")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("Module files installed. Pre-init refresh did not complete.", result.stdout)
+            self.assertNotIn("- Done", result.stdout)
+            self.assertTrue((root / "data/modules_update/demo/module.prop").is_file())
+
     def test_capabilities_and_runtime_route_both_gate_installation(self):
         with tempfile.TemporaryDirectory(prefix="kitsune-template-") as temporary:
             module = Path(temporary)

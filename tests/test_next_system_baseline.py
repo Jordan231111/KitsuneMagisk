@@ -1,9 +1,11 @@
+import hashlib
 import json
 import os
 from pathlib import Path
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from types import SimpleNamespace
@@ -24,6 +26,34 @@ from tools.next_system_baseline import (
 
 
 class NextSystemManifestTest(unittest.TestCase):
+    def test_release_requires_the_same_features_and_install_scripts_as_debug(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            debug, release = root / "debug.apk", root / "release.apk"
+
+            def write(apk, capabilities, files):
+                with zipfile.ZipFile(apk, "w") as archive:
+                    archive.writestr("assets/build-info.json", json.dumps({
+                        "build_id": apk.stem, "capabilities": capabilities}))
+                    archive.writestr("assets/util_functions.sh", f"KITSUNE_BUILD_ID='{apk.stem}'\n")
+                    for name, data in files.items():
+                        archive.writestr(name, data)
+
+            caps = ["kitsune.system-mode.direct.v1"]
+            files = {"assets/installer.sh": "install", "lib/arm64-v8a/libtool.so": "native"}
+            write(debug, caps, files)
+            write(release, caps, {**files, "assets/dexopt/baseline.prof": "profile"})
+            self.assertEqual(baseline.verify_variant_parity(debug, release)["capabilities"], caps)
+            for features, contents, expected in (
+                ([], files, "capabilities"),
+                (caps, {"assets/installer.sh": "install"}, "libtool.so"),
+                (caps, {**files, "assets/installer.sh": "exit 1"}, "installer.sh"),
+            ):
+                with self.subTest(expected=expected):
+                    write(release, features, contents)
+                    with self.assertRaisesRegex(BaselineError, expected):
+                        baseline.verify_variant_parity(debug, release)
+
     @unittest.skipUnless(sys.platform == "linux", "Requires Linux proc cmdline")
     def test_busybox_handoff_preserves_arguments_and_status(self):
         source = Path("scripts/util_functions.sh").read_text()
@@ -312,6 +342,35 @@ int main() {
             with self.assertRaisesRegex(BaselineError, "current source commit"):
                 baseline.expected_source_version(Path("."))
 
+    def test_daemon_identity_accepts_complete_rust_and_legacy_strings(self):
+        for version in (b"31.0", b"31.0-kitsune-next.01234567",
+                        b"0.1.0-kitsune.01234567", b"0.1.0-dev-kitsune.01234567-dirty",
+                        b"0.1.0-rc.1-kitsune.98c637c8", b"0.1.0-rc.1-kitsune.98c637c8-dirty"):
+            mode = version + b":MAGISK:R"
+            full = version + b"(31000)"
+            expected = (version.decode(), 31000, "R")
+            with self.subTest(version=version, representation="legacy"):
+                self.assertEqual(expected, baseline.parse_daemon_identity(mode + b"\0" + full + b"\0"))
+            for elf_class, width in ((1, 4), (2, 8)):
+                with self.subTest(version=version, elf_class=elf_class):
+                    data = (b"\x7fELF" + bytes((elf_class, 1)) + b"\0" * 10
+                            + len(mode).to_bytes(width, "little") + mode + b"/next-literal\0"
+                            + len(full).to_bytes(width, "little") + full + b"/another-literal\0")
+                    self.assertEqual(expected, baseline.parse_daemon_identity(data))
+
+    def test_daemon_identity_rejects_partial_ambiguous_and_inconsistent_strings(self):
+        version = b"0.1.0-rc.1-kitsune.11223344"
+        mode = version + b":MAGISK:R"
+        full = version + b"(31000)"
+        prefix = b"\x7fELF\x01\x01" + b"\0" * 10
+        good = len(mode).to_bytes(4, "little") + mode + b"/next-literal\0"
+        bad = (len(mode) + 1).to_bytes(4, "little") + mode + b"X\0"
+        for content in (bad + full + b"\0", good + full + b"extra\0",
+                        good + version + b":MAGISK:D\0" + full + b"\0",
+                        good + full.replace(b"rc.1", b"rc.2") + b"\0"):
+            with self.subTest(content=content), self.assertRaises(BaselineError):
+                baseline.parse_daemon_identity(prefix + content)
+
     def test_zygisk_fixture_contract_is_exact_and_exclusive(self):
         resident = b"resident\0"
         unload = b"unload\0"
@@ -354,6 +413,21 @@ int main() {
                 )
                 copy_apk.assert_called_once_with(target, Path("out/test.apk"))
                 self.assertEqual(release, fake_args.release)
+
+    def test_partial_native_build_cleans_only_selected_elfs(self):
+        with (
+            mock.patch.object(build, "args", SimpleNamespace(verbose=0), create=True),
+            mock.patch.object(build, "build_abis", {"arm64-v8a": "aarch64-linux-android"}, create=True),
+            mock.patch.object(build, "run_ndk_build"),
+            mock.patch.object(build, "collect_ndk_build"),
+            mock.patch.object(build, "ensure_cargo"),
+            mock.patch.object(build, "execv") as execute,
+        ):
+            build.build_cpp_src({"magiskpolicy"})
+
+        execute.assert_called_once()
+        command = execute.call_args.args[0]
+        self.assertEqual(command[command.index("--") + 1:], [Path("native/out/arm64-v8a/magiskpolicy")])
 
     def test_test_native_cache_cleanup_is_absent_safe_and_link_safe(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(
@@ -452,9 +526,9 @@ int main() {
         self.assertIn('["shell", "pm", "path", "android"]', waiter)
         self.assertNotIn("adb wait-for-device", waiter)
 
-    def test_avd_waiter_connects_a_forgotten_owned_tcp_transport(self):
+    def test_avd_waiter_connects_the_owned_transport_and_checks_the_framework_package(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
-        waiter = source.split("python3 - <<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
+        waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fake_adb = root / "adb"
@@ -472,18 +546,36 @@ elif not marker.exists():
 elif args == ['exec-out', 'getprop', 'sys.boot_completed']:
     print('1')
 elif args == ['shell', 'pm', 'path', 'android']:
+    if os.environ['TEST_API'] != '23':
+        raise SystemExit(1)
     print('package:/system/framework/framework-res.apk')
+elif args == ['shell', 'cmd', 'package', 'list', 'packages', '-f', '--user', '0', 'android']:
+    if os.environ['TEST_API'] == '23':
+        raise SystemExit(1)
+    partial = marker.with_suffix('.partial')
+    print('package:/system/app/Settings.apk=com.android.settings')
+    print('package:/=android')
+    print('package:=android')
+    print('package:/system/app/Other.apk=android.overlay')
+    if partial.exists():
+        print('package:/system/framework/framework-res.apk=android')
+        marker.with_suffix('.exact').touch()
+    partial.touch()
 else:
     raise SystemExit(1)
 """)
             fake_adb.chmod(0o700)
             env = dict(os.environ, ANDROID_SERIAL="127.0.0.1:5557",
-                       CONNECTED_MARKER=str(root / "connected"),
                        PATH=str(root) + os.pathsep + os.environ["PATH"])
-            result = subprocess.run([sys.executable, "-c", waiter], env=env,
-                                    capture_output=True, text=True, timeout=15)
-            self.assertEqual(0, result.returncode, result.stderr)
-            self.assertTrue((root / "connected").exists())
+            for api in ("23", "24"):
+                with self.subTest(api=api):
+                    marker = root / f"connected-{api}"
+                    result = subprocess.run([sys.executable, "-c", waiter, api],
+                                            env=dict(env, TEST_API=api, CONNECTED_MARKER=str(marker)),
+                                            capture_output=True, text=True, timeout=15)
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertTrue(marker.exists())
+                    self.assertEqual(marker.with_suffix(".exact").exists(), api == "24")
 
     def test_avd_boot_waiter_reaps_a_hung_adb_process_group(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
@@ -529,7 +621,7 @@ while True:
             runner.write_text(
                 "#!/bin/bash\nset -eu\n"
                 + waiter
-                + '\nstart_boot_waiter\nprintf "%s\\n" "$wait_pid" '
+                + '\nstart_boot_waiter 24\nprintf "%s\\n" "$wait_pid" '
                 + '>"$WAITER_PID_FILE"\n'
                 + 'wait "$wait_pid"\n',
                 encoding="utf-8",
@@ -768,6 +860,121 @@ fi
         self.assertIn('export ANDROID_SERIAL="$serial"', cuttlefish)
         self.assertIn('adb -s "$serial" get-state', cuttlefish)
         self.assertNotIn("ANDROID_SERIAL= adb wait-for-device", cuttlefish)
+
+    def test_cuttlefish_rejects_changed_host_package_before_install(self):
+        source = Path("scripts/cuttlefish.sh").read_text().split('if [[ -z "${CF_HOME:-}" ]]; then')[0]
+        with tempfile.TemporaryDirectory() as directory:
+            runner = source + r'''
+cd "$TEST_DIR"
+curl() { printf 'wrong package' > "${!#}"; }
+sudo() { touch invoked-sudo; return 1; }
+setup_env
+'''
+            result = subprocess.run(["bash", "-c", runner], env=dict(os.environ, TEST_DIR=directory),
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((Path(directory) / "invoked-sudo").exists())
+
+    def test_cuttlefish_qualified_download_verifies_both_archives_before_replacing_home(self):
+        source = Path("scripts/cuttlefish.sh").read_text().split('if [[ -z "${CF_HOME:-}" ]]; then')[0]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            host = root / "fixture.tar.gz"
+            image = root / "fixture.zip"
+            (root / "host-tool").write_bytes(b"test host tool")
+            with tarfile.open(host, "w:gz") as archive:
+                archive.add(root / "host-tool", arcname="host-tool")
+            with zipfile.ZipFile(image, "w") as archive:
+                archive.writestr("init_boot.img", b"test stock image")
+            env = dict(os.environ, TEST_DIR=directory, CF_HOME=str(root / "cf home"),
+                       AVD_QUALIFICATION_DIR=str(root / "evidence"),
+                       HOST_SHA=hashlib.sha256(host.read_bytes()).hexdigest(),
+                       IMAGE_SHA=hashlib.sha256(image.read_bytes()).hexdigest())
+            runner = source + r'''
+cd "$TEST_DIR"
+cvd_host_sha=$HOST_SHA
+cvd_image_sha=$IMAGE_SHA
+curl() {
+    case "$4" in
+        https://ci.android.com/builds/submitted/16644040/aosp_cf_x86_64_only_phone-userdebug/latest/raw/cvd-host_package.tar.gz)
+            cp fixture.tar.gz "$6" ;;
+        https://ci.android.com/builds/submitted/16644040/aosp_cf_x86_64_only_phone-userdebug/latest/raw/aosp_cf_x86_64_only_phone-img-16644040.zip)
+            cp fixture.zip "$6" ;;
+        *) return 2 ;;
+    esac
+}
+download_cf
+'''
+            result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((root / "cf home/host-tool").is_file())
+            self.assertEqual((root / "cf home/init_boot.img").read_bytes(), b"test stock image")
+            evidence = (root / "evidence/cuttlefish-archives.txt").read_text()
+            self.assertIn("build_id=16644040", evidence)
+            self.assertIn(env["HOST_SHA"], evidence)
+            self.assertIn(env["IMAGE_SHA"], evidence)
+            marker = root / "cf home/keep"
+            marker.touch()
+            result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("must be a new or empty directory", result.stderr)
+            self.assertTrue(marker.exists())
+            for artifact in (host, image):
+                original = artifact.read_bytes()
+                artifact.write_bytes(original + b"changed")
+                result = subprocess.run(["bash", "-c", runner], env=env, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(marker.exists())
+                artifact.write_bytes(original)
+
+    def test_cuttlefish_named_group_lifecycle(self):
+        source = Path("scripts/cuttlefish.sh").read_text()
+        functions, dispatch = source.split('if [[ -z "${CF_HOME:-}" ]]; then', 1)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            builder = root / "build.py"
+            builder.write_text("#!/bin/sh\nexit 0\n")
+            builder.chmod(0o700)
+            runner = functions + r'''
+cd "$CVD_TEST_DIR"
+timeout() { shift; "$@"; }
+cvd() {
+    [[ "$ANDROID_HOST_OUT" == "$CF_HOME" && "$ANDROID_PRODUCT_OUT" == "$CF_HOME" ]] || exit 2
+    printf '%s\t' "$@" >> commands
+    printf '\n' >> commands
+}
+list_adb_serials() { :; }
+pin_new_adb_serial() { :; }
+adb() { :; }
+run_setup() { :; }
+am_instrument() { :; }
+run_tests() { return "$FAIL_TESTS"; }
+''' + 'if [[ -z "${CF_HOME:-}" ]]; then' + dispatch
+            for fail in (False, True):
+                with self.subTest(fail=fail):
+                    log = root / "commands"
+                    log.unlink(missing_ok=True)
+                    env = dict(os.environ, CF_HOME=str(root / "host images"),
+                               CVD_TEST_DIR=directory, FAIL_TESTS=str(int(fail)),
+                               AVD_QUALIFICATION_DIR="")
+                    result = subprocess.run(["bash", "-c", runner, "harness", "test"],
+                                            env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(int(fail), result.returncode, result.stderr)
+                    calls = [line.rstrip("\t").split("\t") for line in log.read_text().splitlines()]
+                    self.assertEqual({calls[0][0]}, {call[0] for call in calls})
+                    self.assertRegex(calls[0][0], r"^--group_name=kitsune_[0-9]+_[0-9]+$")
+                    cycle = ["stop", "start", "stop", "start"]
+                    expected = ["create", *cycle, "bugreport", "rm"] if fail else [
+                        "create", *cycle, *cycle, "rm"
+                    ]
+                    self.assertEqual(expected, [call[1] for call in calls])
+                    self.assertIn(f"--host_path={env['CF_HOME']}", calls[0])
+                    self.assertIn(f"--product_path={env['CF_HOME']}", calls[0])
+                    boots = [call[2:] for call in calls if call[1] in ("create", "start")]
+                    for index, args in enumerate(boots):
+                        self.assertIn("--daemon=true", args)
+                        self.assertEqual(index % 2 == 1 or index == 0, "-resume=false" in args)
+                        self.assertEqual(index > 0, f"-init_boot_image={root}/magisk_patched.img" in args)
 
     def test_cuttlefish_waits_for_a_new_verified_transport(self):
         source = Path("scripts/cuttlefish.sh").read_text(encoding="utf-8")

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import base64
 import copy
-from contextlib import closing
+from contextlib import closing, nullcontext, redirect_stderr
 import hashlib
 import inspect
+import io
 import json
 from pathlib import Path
 import os
@@ -27,6 +28,7 @@ from tools.system_mode.qualification import (
     QUALIFICATION_KEY_ENV,
     IndeterminateLifecycleError,
     _canonical_bytes,
+    _report_contract_drift,
     _policy_from_apk,
     _policy_bootstrap,
     _checked_command,
@@ -1142,6 +1144,32 @@ class QualificationTest(unittest.TestCase):
         changed["staging"]["sufficient"] = False
         self.assertNotEqual(stable_target_digest(report), stable_target_digest(changed))
 
+    def test_contract_drift_bounds_and_redacts_stored_field_names_and_values(self) -> None:
+        baseline = fixture_report(json.loads(FIXTURE.read_text())["input"])
+        changed = copy.deepcopy(baseline)
+        for field in ("manufacturer", "brand", "model", "product", "device", "build_id",
+                      "build_incremental", "emulator_product", "kernel"):
+            changed["device"][field] = "private-device-identifier"
+        changed["device"]["private.app.name"] = "private-path"
+        with redirect_stderr(io.StringIO()) as errors:
+            _report_contract_drift("challenge backup creation", "a" * 40, "d" * 64, baseline, changed)
+            _report_contract_drift("live verification", "private-source-path", None, None, changed)
+        bounded, sealed = [json.loads(line) for line in errors.getvalue().splitlines()]
+        self.assertEqual(8, len(bounded["changed_fields"]))
+        self.assertTrue(bounded["fields_truncated"])
+        self.assertEqual("a" * 40, bounded["source_commit"])
+        self.assertEqual("d" * 64, bounded["artifact_sha256"])
+        self.assertIsNone(sealed["changed_fields"])
+        self.assertIsNone(sealed["source_commit"])
+        self.assertIsNone(sealed["artifact_sha256"])
+        self.assertNotIn("private", errors.getvalue())
+        unknown = copy.deepcopy(baseline)
+        unknown["device"]["private.app.name"] = "private-path"
+        with redirect_stderr(io.StringIO()) as errors:
+            _report_contract_drift("challenge cleanup", "a" * 40, None, baseline, unknown)
+        self.assertEqual(["device"], json.loads(errors.getvalue())["changed_fields"])
+        self.assertNotIn("private", errors.getvalue())
+
     def test_report_cannot_replace_qualified_recovery_or_persistence_evidence(self) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
         report = fixture_report(fixture["input"])
@@ -1211,7 +1239,21 @@ class QualificationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "persistence evidence differs"):
                 verify_report_qualification(replaced_persistence)
 
+            changed_contract = copy.deepcopy(report)
+            changed_contract["bootstrap"]["root_context"] = "private-context"
+            with redirect_stderr(io.StringIO()) as errors, self.assertRaisesRegex(ValueError, "target changed"):
+                verify_report_qualification(changed_contract)
+            self.assertEqual("live verification", json.loads(errors.getvalue())["stage"])
+            self.assertIsNone(json.loads(errors.getvalue())["changed_fields"])
+            self.assertNotIn("private", errors.getvalue())
+
     def test_qualification_executes_three_boots_and_the_restore(self) -> None:
+        self.exercise_qualification(contract_drift=False)
+
+    def test_challenge_and_cleanup_drift_report_fields_and_refuse_qualification(self) -> None:
+        self.exercise_qualification(contract_drift=True)
+
+    def exercise_qualification(self, *, contract_drift: bool) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
         baseline = fixture_report(fixture["input"])
         baseline["init"]["import_proof"] = "unproven"
@@ -1220,6 +1262,11 @@ class QualificationTest(unittest.TestCase):
         baseline["assessment"] = classify_report(baseline)
         after_backup = copy.deepcopy(baseline)
         restored = copy.deepcopy(baseline)
+        report_sequence = [baseline, after_backup, copy.deepcopy(baseline), copy.deepcopy(baseline), restored]
+        if contract_drift:
+            after_backup["bootstrap"]["root_context"] = "private-context"
+            restored["mounts"][0]["source"] = "/private/device-id"
+            report_sequence = [baseline, after_backup, restored]
 
         with tempfile.TemporaryDirectory(prefix="kitsune-qualification-runner-") as temp:
             root = Path(temp).resolve()
@@ -1335,19 +1382,14 @@ class QualificationTest(unittest.TestCase):
                 }
 
             with (
+                redirect_stderr(io.StringIO()) as errors,
                 mock.patch("tools.system_mode.qualification._policy_from_apk",
                            return_value=("d" * 64, b"candidate-policy")),
                 mock.patch("tools.system_mode.artifact_space.persistent_payload_bytes", return_value=1024),
                 mock.patch("tools.system_mode.doctor._df_available_bytes", return_value=4096),
                 mock.patch(
                     "tools.system_mode.qualification.collect_report",
-                    side_effect=[
-                        baseline,
-                        after_backup,
-                        copy.deepcopy(baseline),
-                        copy.deepcopy(baseline),
-                        restored,
-                    ],
+                    side_effect=report_sequence,
                 ) as reports,
                 mock.patch(
                     "tools.system_mode.qualification._boot_id",
@@ -1385,6 +1427,8 @@ class QualificationTest(unittest.TestCase):
                     "tools.system_mode.qualification._run_host",
                     side_effect=run_host,
                 ),
+                self.assertRaisesRegex(ProbeError, "automatic cleanup could not be verified") if contract_drift
+                else nullcontext(),
             ):
                 record = qualify_target(
                     mock.Mock(),
@@ -1405,6 +1449,18 @@ class QualificationTest(unittest.TestCase):
                     artifact_path=root / "candidate.apk",
                     repository_root=root,
                 )
+
+            if contract_drift:
+                notices = [json.loads(line) for line in errors.getvalue().splitlines()]
+                self.assertEqual(["challenge backup creation", "failure recovery direct cleanup"],
+                                 [notice["stage"] for notice in notices])
+                self.assertEqual([["bootstrap.root_context"], ["mounts.source"]],
+                                 [notice["changed_fields"] for notice in notices])
+                self.assertNotIn("private", errors.getvalue())
+                self.assertFalse(output.exists())
+                self.assertEqual(["challenge backup creation"], [purpose for purpose, _ in host_commands])
+                self.assertTrue(any(root.glob(".*kitsune-challenge-*")))
+                return
 
             self.assertEqual(5, reports.call_count)
             self.assertTrue(all(call.kwargs.get("repository_root") == root

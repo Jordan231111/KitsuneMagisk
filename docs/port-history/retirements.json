@@ -209,5 +209,137 @@
       ],
       "validation": "docs/manager-pr13.json and docs/manager-contract.md. PR15/PR16 retain physical-device, production signer and release acceptance."
     }
-  ]
+  ],
+  "archive_replacements": {
+    "moved-k4-compiled-source": {
+      "scope": "The current product retires selection or reproduction of an old K4 installation by tag label. Historical publication evidence remains intact, including the three releases and the incomplete APK-to-source relationship.",
+      "features": {
+        "DIST-002": {
+          "decision": "Replace the reusable K4 label as an update selector with a signed feed and an immutable release at the full owned source SHA.",
+          "affected_users": "K4 users selecting an update or recovery download by its filename or version label.",
+          "migration": "Identify the installed package and signer, keep a recovery copy, and use the owned immutable release and verified feed. An old K4 label cannot authorize an in-place update.",
+          "tests": [
+            "owned-release"
+          ]
+        },
+        "BOOT-002": {
+          "decision": "Retire dependence on the historical K4 binaries\u2019 page alignment. Ship newly built ABI payloads and qualify the owned 16 KiB route.",
+          "affected_users": "K4 users choosing which package supports their page-size configuration.",
+          "migration": "Check the running system page size and use a currently qualified ABI/page-size combination. The historical first and last K4 announcements disagree on 16 KiB support.",
+          "tests": [
+            "aligned-owned-artifacts",
+            "arm64-16k-cold-boots"
+          ]
+        },
+        "APP-013": {
+          "decision": "Retire the historical libsu versions and custom DispatcherExecutor implementation. The current manager uses libsu 6 and the Dispatchers.IO executor.",
+          "affected_users": "K4 users relying on normal manager root requests and application task completion.",
+          "migration": "Restore the old manager before changing packages and reinstall the owned manager. Reconfigure its preferences. Request cancellation does not guarantee a running command has stopped.",
+          "tests": [
+            "owned-manager-dispatch"
+          ]
+        }
+      }
+    },
+    "original-binary-source": {
+      "scope": "Retire original APKs and feeds as update or reinstall authorities. The two runtime cases test independent clean installs of the maintained product. The 40 historical blobs, their observed certificates and the limits on identifying who built them remain documented.",
+      "features": {
+        "DIST-003": {
+          "decision": "Retire Full stable/R65/R66 feeds and APKs as update authorities. A user changing development lines chooses an owned package with a separately verified signer.",
+          "affected_users": "Users of the original Full package, including the pinned stable build and the eight recorded R65/R66 release managers. Those records share the old package identity; the runtime clean-reinstall case exercised stable 26400.",
+          "migration": "Back up outside the old application. Restore the old full manager first if hidden, and use its own documented uninstall route for a live legacy backend. Cleanly remove the old manager, install the owned signed manager, then reconfigure preferences. An automatic backend, policy or private-data import is outside this transition.",
+          "tests": [
+            "full-clean-reinstall"
+          ]
+        },
+        "DIST-004": {
+          "decision": "Retire the standalone Lite package and update feeds. The owned product offers an explicit Lite-style configuration; installing it does not transfer or automatically enable the former defaults.",
+          "affected_users": "Users of the original Lite package. The two preserved release versions share that Android package identity. The runtime transition used the January 30 release.",
+          "migration": "Back up first and record the desired settings. Remove the old manager without retaining private app data, install the owned manager, and explicitly select the supported Lite-style configuration. Start with providers and modules disabled. Live legacy core migration is a separate operation.",
+          "tests": [
+            "lite-clean-reinstall",
+            "maintained-lite-profile"
+          ]
+        }
+      }
+    },
+    "lite-later-source": {
+      "scope": "Retire the January 2024 Lite package and its compiled runtime as a distribution source. The separately tested owned implementation addresses the published Lite contract and the observed missing-/sbin change. Unidentified native and stub differences remain historical uncertainties.",
+      "features": {
+        "SYS-011": {
+          "decision": "Preserve the supported read-only-root layout using an existing /debug_ramdisk when /sbin is absent. Retire reliance on the old Lite shell payload.",
+          "affected_users": "Later Lite users on layouts without /sbin, including compatible Android SDK images.",
+          "migration": "Use an owned build on a tested layout. Do not create /sbin or copy the archived manager script. If this layout is not present, follow the documented installation or recovery route for the device.",
+          "tests": [
+            "absent-sbin-route"
+          ]
+        },
+        "HID-019": {
+          "decision": "Retire the old compiled Lite monitor implementation and keep the maintained opt-in Lite-style profile and its bounded lifecycle.",
+          "affected_users": "Lite users who relied on its fixed monitor behavior and always-on defaults.",
+          "migration": "After backing up and reinstalling, select the documented supported profile explicitly. The maintained monitor has a tested start/stop lifecycle; timing equivalence with the original compiled core remains unknown.",
+          "tests": [
+            "monitor-lifecycle",
+            "maintained-lite-profile"
+          ]
+        },
+        "DIST-004": {
+          "decision": "Retire the standalone Lite package and update feeds. The owned product offers an explicit Lite-style configuration; installing it does not transfer or automatically enable the former defaults.",
+          "affected_users": "Users of the original Lite package. The two preserved release versions share that Android package identity. The runtime transition used the January 30 release.",
+          "migration": "Back up first and record the desired settings. Remove the old manager without retaining private app data, install the owned manager, and explicitly select the supported Lite-style configuration. Start with providers and modules disabled. Live legacy core migration is a separate operation.",
+          "tests": [
+            "lite-clean-reinstall",
+            "maintained-lite-profile"
+          ]
+        }
+      }
+    }
+  },
+  "archive_replacement_tests": {
+    "owned-release": {
+      "path": "docs/update-service-acceptance.json",
+      "sha256": "beef609d579c84e332ee427c5177188952c87b79997c5b1f44ec23fbe644a61f",
+      "observed": "The SHA-tagged release was immutable and its installed manager completed the signed update."
+    },
+    "aligned-owned-artifacts": {
+      "path": "docs/update-service-acceptance.json",
+      "sha256": "beef609d579c84e332ee427c5177188952c87b79997c5b1f44ec23fbe644a61f",
+      "observed": "All four packaged ABIs passed their ELF alignment rules and the APK passed the 16 KiB ZIP alignment check."
+    },
+    "arm64-16k-cold-boots": {
+      "path": "docs/device-pr15/pr15-35-16k-release.json",
+      "sha256": "fe628e19705917eb2177938667b10fd262bce252480d4d9382d4d80e880fdaee",
+      "observed": "The ARM64 API 35 SDK measured 16,384-byte pages and recorded separate setup and accepted cold boots."
+    },
+    "owned-manager-dispatch": {
+      "path": "docs/manager-pr13.json",
+      "sha256": "ef21b290cf17b87e320db4dcbd148102b72143957d82c9c8224ebc116d9b76b8",
+      "observed": "The maintained dispatcher ran 240 concurrent shell requests at parallelism 12. Manager process death denied the pending request with exit 13."
+    },
+    "full-clean-reinstall": {
+      "path": "docs/port-history/clean-reinstall.json",
+      "sha256": "f0574f03e3a07bce076dc0ea9e42d8c6591f4480a384095ed0b9ef6be3f3efc0",
+      "observed": "On stock API 36, uninstalling the archived stable Full manager removed its package entry. The owned manager started with fresh preferences and Stable selected, even though Android reused the numeric UID."
+    },
+    "lite-clean-reinstall": {
+      "path": "docs/port-history/clean-reinstall.json",
+      "sha256": "f0574f03e3a07bce076dc0ea9e42d8c6591f4480a384095ed0b9ef6be3f3efc0",
+      "observed": "The exact later Lite manager was removed on stock API 36 before installing the owned manager. A package-scoped marker disappeared, both Android data inodes changed and the owned home notice reappeared."
+    },
+    "maintained-lite-profile": {
+      "path": "docs/hide-pr12.json",
+      "sha256": "78d52bf0283cbb6ab84a85487ea4cb441a6b52207a891e3af3e40491c72605bd",
+      "observed": "The maintained Lite profile passed with its documented inverse policy, no external provider and all modules disabled."
+    },
+    "monitor-lifecycle": {
+      "path": "docs/hide-pr12.json",
+      "sha256": "78d52bf0283cbb6ab84a85487ea4cb441a6b52207a891e3af3e40491c72605bd",
+      "observed": "Across 64 maintained monitor cycles, thread and file-descriptor counts returned to their original values. These observations describe that lifecycle on the tested guest."
+    },
+    "absent-sbin-route": {
+      "path": "docs/port-history/clean-reinstall.json",
+      "sha256": "f0574f03e3a07bce076dc0ea9e42d8c6591f4480a384095ed0b9ef6be3f3efc0",
+      "observed": "A stock ARM64 API 36 image had an existing /debug_ramdisk and no /sbin. The same profile after an independent wipe reported the owned runtime at /debug_ramdisk with /sbin absent. The synchronized cold reboot retained the installed manager and the corresponding daemon build. The unsynced intermediate install failure is retained."
+    }
+  }
 }

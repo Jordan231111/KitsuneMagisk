@@ -249,10 +249,13 @@ private fun SuLogCard(
     val allowed = log.action >= 2
 
     val uidPidText = buildString {
-        append("UID: ${log.toUid}  PID: ${log.fromPid}")
+        append(res.getString(CoreR.string.target_uid, log.toUid))
+        append("  ")
+        append(res.getString(CoreR.string.pid, log.fromPid))
         if (log.target != -1) {
             val target = if (log.target == 0) "magiskd" else log.target.toString()
-            append("  → $target")
+            append("  ")
+            append(res.getString(CoreR.string.target_pid, target))
         }
     }
 
@@ -279,7 +282,7 @@ private fun SuLogCard(
             leadingContent = {
                 Image(
                     painter = rememberDrawablePainter(icon),
-                    contentDescription = log.appName,
+                    contentDescription = null,
                     modifier = Modifier.size(40.dp)
                 )
             },
@@ -296,8 +299,6 @@ private fun SuLogCard(
                     text = uidPidText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             },
             trailingContent = {

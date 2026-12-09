@@ -14,12 +14,17 @@ import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.DownloadSession
 import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.view.Notifications
+import com.topjohnwu.superuser.NoShellException
+import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 class JobService : BaseJobService() {
@@ -96,10 +101,17 @@ class JobService : BaseJobService() {
     private fun checkUpdate(params: JobParameters): Boolean {
         updateJob = scope.launch {
             try {
-                Info.fetchUpdate(ServiceLocator.networkService)?.let {
-                    if (Info.env.isActive && BuildConfig.APP_VERSION_CODE < it.versionCode)
-                        Notifications.updateAvailable()
+                if (!Config.checkUpdate) return@launch
+                val update = Info.fetchUpdate(ServiceLocator.networkService, refresh = true) ?: return@launch
+                if (BuildConfig.APP_VERSION_CODE >= update.versionCode) return@launch
+                // A scheduled job may be the first component in a cold app process.
+                Shell.getShell()
+                currentCoroutineContext().ensureActive()
+                if (Info.env.isActive) {
+                    Notifications.updateAvailable(update)
                 }
+            } catch (e: NoShellException) {
+                Timber.w(e, "Could not check the installed runtime for an update notification")
             } finally {
                 jobFinished(params, false)
             }
@@ -112,10 +124,16 @@ class JobService : BaseJobService() {
             val scheduler = context.getSystemService<JobScheduler>() ?: return
             if (Config.checkUpdate) {
                 val cmp = JobService::class.java.cmp(context.packageName)
+                val interval = TimeUnit.HOURS.toMillis(12)
+                // Opening the manager must not restart the existing twelve-hour window.
+                val current = scheduler.allPendingJobs.find { it.id == Const.ID.CHECK_UPDATE_JOB_ID }
+                if (current?.service == cmp && current.isPersisted &&
+                    current.intervalMillis == interval && current.isRequireDeviceIdle) return
                 val info = JobInfo.Builder(Const.ID.CHECK_UPDATE_JOB_ID, cmp)
-                    .setPeriodic(TimeUnit.HOURS.toMillis(12))
+                    .setPeriodic(interval)
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setRequiresDeviceIdle(true)
+                    .setPersisted(true)
                     .build()
                 scheduler.schedule(info)
             } else {

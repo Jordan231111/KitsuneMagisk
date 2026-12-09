@@ -1,12 +1,20 @@
 # Device testing
 
 The [compatibility table](../compatibility/TESTED.md) records exact tested targets and APKs.
-The [PR16 release record](release-pr16.json) identifies Release 31023; the
-[PR15 requirement audit](device-pr15/requirements-audit.md) covers the preceding implementation.
+The PR16 release record identifies the APKs and tests for release 31024.
+The PR15 audit covers the earlier candidate and its additional virtual targets.
+[Release 31024 evidence](release-pr16.json) · [PR15 requirement audit](device-pr15/requirements-audit.md)
 These are experimental results. Physical-phone qualification remains
 [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
 ## What a virtual device proves
+
+For the 31025 milestone, disposable AVDs and Cuttlefish are accepted as simulated
+phone targets. Report the actual installation and recovery route for each image.
+For example, patching an SDK ramdisk and completing Direct Install against a virtual
+`init_boot` exercise different workflows. A real OTA or recovery test requires that
+workflow to run on the recorded target. MuMu’s writable System Mode has its own
+acceptance record. [Runtime matrix](release-policy.json)
 
 An AVD profile changes simulated hardware settings. A profile named Pixel or Samsung still uses
 an emulator kernel and SDK image; it does not reproduce that phone's bootloader, partition layout,
@@ -19,6 +27,17 @@ qualification. Module installation alone does not prove hiding, audio, charging 
 those results belong in the [module matrix](module-compatibility.md).
 
 ## Reproducing the checks
+
+Cuttlefish CI uses the Android 17 `aosp_cf_x86_64_only_phone-userdebug` image and host
+archive from build `16644040`, with Debian `cuttlefish-base` 1.2.0. Set `CF_HOME` to
+a new or empty directory when running `scripts/cuttlefish.sh download`. The harness verifies
+all three SHA-256 digests and retains their source URLs with the qualification records.
+A stock control confirmed three distinct boots with the same fingerprint. The live group
+configuration selected the original `init_boot.img` for the first boot and a separately
+named, byte-identical copy for the clean restart and resume. The 17087704/1.57.15 pair
+booted stock but rejected the per-image override used by Direct Install.
+[Stock control](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47949465602/job/147083442563) ·
+[Override failure](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47949465602/job/147083442215)
 
 Use `scripts/env.py` for standalone tools. `scripts/avd.sh test API TYPE` patches a copy of the
 SDK ramdisk and runs debug/release setup, SU, modules, Hide/SuList, providers, manager migration
@@ -42,6 +61,37 @@ It does not boot an OEM kernel. Temporary signing keys and guest fixtures must b
 `scripts/env.py python3 tools/device_qualification.py render --check` verifies the generated
 compatibility outputs against `docs/device-pr15.json`. Missing evidence, reused boot IDs, dirty
 sources and unsupported status changes fail validation.
+
+### Performance samples
+
+Finish manager setup on an unlocked disposable guest before sampling.
+
+```sh
+python3 tools/device_performance.py --serial SERIAL --runs 3 > performance.json
+```
+
+Each run force-stops the stock manager, opens its launcher activity and records Android's
+`TotalTime` in milliseconds. Two seconds later it samples the manager process's proportional
+set size (PSS) in KiB. The JSON includes the installed APK's SHA-256 and embedded build
+identity, the guest image fingerprint and the kernel boot ID. Compare samples taken on the
+same image, boot route and host workload. Collect separate boot IDs for repeated boot timings.
+[Android startup timing](https://developer.android.com/topic/performance/issues/launch-time) ·
+[Android memory measurements](https://developer.android.com/tools/dumpsys#meminfo)
+
+`screen_enable_ms` is the guest uptime when Android requests screen enablement after boot.
+`mount_test_boot_completed_ms` times the repository's `mount_test/boot-completed.sh` hook
+from its logged start through successful exit by the same worker. Missing or ambiguous
+markers produce `null`. Module mounting, asynchronous service scripts and the project's
+package rescan lack paired start and completion markers for separate duration measurements.
+[Android boot event](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/wm/ActivityTaskManagerService.java) ·
+[Module hook implementation](../native/src/core/scripting.cpp)
+
+One API 37 ARM64 AVD cold boot with 16 KiB pages and a manager-patched ramdisk reached
+screen enablement at 19,283 ms. Three successive cold manager launches took 1,070, 1,179
+and 1,178 ms, with PSS of 46,197, 46,625 and 46,589 KiB respectively. The boot log had
+no matching module-hook pair. The guest used SDK image build `16571990`, boot ID
+`11208cae-d717-4468-8300-f2cfd55514d7` and release 31025 from `1dc6ef84b66a`
+with APK SHA-256 `9f24954880349edba7b1bbf8b740ad5c0cdba148e3b73391f24170d48696493d`.
 
 ### MuMu
 
@@ -85,8 +135,8 @@ app to check the running target and select the correct boot strategy after an im
 Ordinary Magisk recovery and `addon.d` remain separate routes.
 
 Physical GrapheneOS (`ZYG-003-device`), legacy Sony (`BOOT-006`), A/B OTA (`ORD-003`) and recovery
-ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) preserves
-their implementation and blocks stable promotion. A Mac host reboot and commercial-emulator
+ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) tracks
+these physical claims separately from the code 31025 simulated-device qualification. A Mac host reboot and commercial-emulator
 version upgrade also remain unqualified.
 
 ## CI controls and unresolved failures

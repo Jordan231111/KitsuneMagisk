@@ -8,6 +8,12 @@ template](../tools/module-template/README.md).
 
 ## Installation and ordinary mounts
 
+From code 31026 the installed runtime checks the ZIP directory and CRC of unencrypted
+stored entries before running module customization. The extractor checks compressed data
+as it reads it. Encrypted members remain the responsibility of their consumer. Both
+manager interfaces and the CLI use the same check. Updating only the manager leaves
+the installed runtime's behavior in effect. CRCs detect accidental damage.
+
 Module IDs contain ASCII letters, digits, `.`, `_` and `-`, and cannot begin with a dot.
 Installation/customization uses a private staging directory. The published pending update
 is complete and synced; a previous pending update is recoverable after an interrupted

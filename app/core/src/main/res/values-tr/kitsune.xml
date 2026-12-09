@@ -30,7 +30,7 @@
     <string name="system_mode_uninstall_msg">Bu Sistem Modu kurulumunu kaldırın. Modüller, root ilkeleri ve betikler korunur. Bitince cihazı yeniden başlatın.</string>
     <string name="system_mode_recovery">Sistem Modunu kurtar</string>
     <string name="system_mode_recovery_msg">Kesilen Sistem Modu kurulumunu kayıtlı işlemden kurtarın. Bitince cihazı yeniden başlatın.</string>
-    <string name="kitsune_notice">Magisk tabanlı deneysel KitsuneMagisk derlemesi. Güncellemeler için bu projenin doğrulanmış sürümlerini kullanın.</string>
+    <string name="kitsune_notice">KitsuneMagisk, Magisk tabanlıdır. Güncellemeler için bu projenin doğrulanmış sürümlerini kullanın.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk, Magisk üzerine kuruludur. Bu bağış bağlantıları asıl Magisk geliştiricilerini destekler.</string>
     <string name="kitsune_credits">Kitsune ve Magisk katkıcıları</string>
     <string name="sulist_disable_required">SuList kapatmak için MagiskHide seçip yeniden başlatın.</string>
@@ -41,6 +41,16 @@
     <string name="direct_install_system_mode">Sistem Modu</string>
     <string name="system_mode_warning">Magisk sistem bölümüne kurulsun mu? Uygulama uyumluluğu otomatik denetler. Kurulum bitince yeniden başlatın.</string>
     <string name="system_mode_status_summary">Kurulum durumu ve kurtarma</string>
-    <string name="system_mode_install_summary">Ana ekranda Yükle, ardından Sistem Modu seçeneğini seçin. Uyumluluk otomatik denetlenir.</string>
+    <string name="system_mode_install_summary">Ana ekrandaki kurulum seçeneklerini açıp “Sistem Modu” seçeneğini seçin. Uyumluluk otomatik olarak denetlenir.</string>
+    <string name="system_mode_emulator_install">Yüklü dosyaları güncellemek için ana ekrandaki kurulum seçeneklerini açıp “%1$s” seçeneğini seçin.</string>
+    <string name="system_mode_status_unauthorized">Sistem Modu kurulum kaydını okumak için root erişimi gerekir.</string>
+    <string name="system_mode_unverified_files">Sistem Modu dosyaları mevcut. Kurulum kaydını denetlemek için yöneticinin root erişimine ihtiyacı var. Güncelleme yarıda kaldıysa cihazı bir kez yeniden başlatıp bu ekranı yenileyin. Emülatör kullanıyorsanız tamamen kapatıp yeniden açın. Kullanıcı verileri sıfırlandıysa yeniden kurmadan önce cihazla eşleşen orijinal sistem imajını geri yükleyin.</string>
+    <string name="system_mode_missing_receipt">Sistem Modu dosyaları mevcut ancak kurulum kaydı eksik. Kullanıcı verileri sıfırlandıysa Sistem Modunu yeniden kurmadan önce cihazla eşleşen orijinal sistem imajını geri yükleyin.</string>
+    <string name="update_unavailable">Doğrulanmış bir güncelleme yok. Bağlantınızı ve cihaz saatini denetleyin veya uygun imzalı sürümü elle yükleyin.</string>
     <string name="system_mode_recovery_help">Kurtarmadan sonra yeniden başlatın. Emülatör örneğini tamamen kapatıp yeniden açın.</string>
+    <string name="theme_system_colors">Sistem renkleri</string>
+    <string name="module_enable_named">%1$s modülünü etkinleştir</string>
+    <string name="su_access_named">%1$s için süper kullanıcı erişimi</string>
+    <string name="emulator_update_runtime">Emülatör çalışma zamanı dosyalarını güncelle</string>
+    <string name="emulator_update_runtime_summary">Yüklü Magisk dosyalarını günceller ve mevcut önyükleme imajını korur.</string>
 </resources>

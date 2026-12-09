@@ -10,15 +10,16 @@ v31.0 prerelease with selected later fixes. It does not include every change on 
 [follow-up integration](https://github.com/Jordan231111/KitsuneMagisk/issues/49) is tracked separately.
 Ordinary boot-image installation and recovery remain central to the project.
 
-The current [Release 31024](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-canary-5869bd7f9612e1f07e7ec07420afb8f11b868cf6)
-is GitHub’s latest release. Its [acceptance record](docs/release-pr16.json) identifies the tested APKs and
-follow-up work. [Compatibility records](compatibility/TESTED.md) retain their exact tested versions;
-virtual devices do not qualify physical phones. See the [roadmap](DEVELOPMENT_ROADMAP.md) for status.
+Download the full manager (`app-release.apk`) from [GitHub Releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
+Each qualified build includes the tested APK digests and platform results. Release 31024 also has an
+[archived acceptance record](docs/release-pr16.json). See the [tested installation routes](compatibility/TESTED.md)
+and the [roadmap](DEVELOPMENT_ROADMAP.md) for device coverage.
 
-The manager package is `io.github.jordan231111.magisk`. Builds report their product version,
-source commit and upstream base separately. [Signed updates](docs/update-service.md) use the
-project certificate; historical, debug and previous-package installations require the documented
-[backup/reinstall transition](docs/build-info.md#pr15-namespace-migration).
+The manager package is `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
+expired on 2026-11-02. Its full manager APK remains available from its release. Code
+31025 uses a different production certificate. Moving to that signer requires a
+clean manager reinstall and the matching backend. [Signing transition](docs/update-service.md#signer-transition) ·
+[Earlier package migrations](docs/build-info.md#pr15-namespace-migration)
 
 - [Installation guide](docs/install.md).
 - [Shamiko installation and the tested workaround](https://github.com/Jordan231111/KitsuneMagisk/issues/48).
@@ -31,12 +32,14 @@ project certificate; historical, debug and previous-package installations requir
 
 ## Building
 
-Follow this branch's [build and development guide](docs/build.md), then run:
+Follow the build guide to set up the toolchain. For a release build, set
+`ANDROID_SIGNING_PROFILE` to the path of the external Android signing profile.
+[Build guide](docs/build.md) · [Signing profile](docs/release.md#prepare-a-candidate)
 
 ```sh
 ./build.py -v all
-./build.py -vr -c /path/to/external-signing-config.prop all
-python3 tools/next_system_baseline.py --manifest docs/next-system-pr16.json --source --artifacts out
+./build.py -vr -c "$ANDROID_SIGNING_PROFILE" all
+scripts/env.py python3 tools/next_system_baseline.py --manifest docs/next-system-pr16.json --source --artifacts out
 ```
 
 A release test build must use an external, disposable or production-controlled signing key. The
