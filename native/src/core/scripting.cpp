@@ -259,7 +259,6 @@ static void abort(FILE *fp, const char *fmt, ...) {
 constexpr char install_module_script[] = R"EOF(
 . /data/adb/magisk/util_functions.sh
 install_module
-exit 0
 )EOF";
 
 void install_module(Utf8CStr file) {

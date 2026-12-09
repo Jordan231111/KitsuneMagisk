@@ -845,12 +845,19 @@ run_migrations() {
   copy_preinit_files
 }
 
+has_module_runtime() {
+  # Use the runtime roots recognized by get_magisk_tmp(). Never create .magisk here.
+  case "${MAGISKTMP:-}" in /debug_ramdisk|/sbin) ;; *) return 1 ;; esac
+  [ ! -L "$MAGISKTMP" ] && [ -d "$MAGISKTMP/.magisk" ] && [ ! -L "$MAGISKTMP/.magisk" ]
+}
+
 copy_preinit_files() (
   # customize.sh may change IFS. Budget and df output contain space-separated
   # numeric fields; parse them independently of the module's shell settings.
   local IFS=' '
   # Serialize manager toggles and installers. A crash releases the descriptor;
   # a directory lock would strand future refreshes after SIGKILL or power loss.
+  has_module_runtime || { ui_print "! Kitsune runtime directory unavailable; skipping pre-init refresh"; return 1; }
   local PREINITDIR=$MAGISKTMP/.magisk/preinit
   if [ ! -d "$PREINITDIR" ] && grep -qxF 'SYSTEMMODE=true' /data/adb/magisk/config 2>/dev/null; then
     # The managed launcher already runs after /data is available. This file is
@@ -1053,10 +1060,19 @@ set_default_perm() {
 
 # Require OUTFD, ZIPFILE to be set
 install_module() {
-  local TMPDIR
-  TMPDIR=$(mktemp -d /dev/kitsune-install.XXXXXXXX) || return 1
+  local installer_runtime="${MAGISKTMP:-}"
+  local MAGISKTMP="$installer_runtime"
+  local TMPDIR completion="- Done"
+  TMPDIR=$(mktemp -d /dev/kitsune-install.XXXXXXXX) || {
+    ui_print "! Cannot create installer work directory"
+    return 1
+  }
   chcon u:object_r:system_file:s0 "$TMPDIR"
-  cd "$TMPDIR" || return 1
+  cd "$TMPDIR" || {
+    rm -rf "$TMPDIR"
+    ui_print "! Cannot open installer work directory"
+    return 1
+  }
 
   setup_flashable
   mount_partitions
@@ -1070,7 +1086,7 @@ install_module() {
   fi
 
   # Extract prop file
-  unzip -o "$ZIPFILE" module.prop -d $TMPDIR >&2
+  unzip -o "$ZIPFILE" module.prop -d "$TMPDIR" >&2 || abort "! Cannot extract module.prop"
   [ ! -f $TMPDIR/module.prop ] && abort "! This zip is not a Magisk module!"
 
   local MODDIRNAME=modules
@@ -1119,17 +1135,23 @@ install_module() {
     print_title "$MODNAME" "by $MODAUTH"
     print_title "Powered by Magisk"
 
-    unzip -o "$ZIPFILE" customize.sh -d $MODPATH >&2
+    if ! unzip -o "$ZIPFILE" customize.sh -d "$MODPATH" >&2 && [ -f "$MODPATH/customize.sh" ]; then
+      abort "! Cannot extract customize.sh"
+    fi
 
     if ! grep -q '^SKIPUNZIP=1$' $MODPATH/customize.sh 2>/dev/null; then
       ui_print "- Extracting module files"
-      unzip -o "$ZIPFILE" -x 'META-INF/*' -d $MODPATH >&2
+      unzip -o "$ZIPFILE" -x 'META-INF/*' -d "$MODPATH" >&2 || abort "! Cannot extract module files"
       set_default_perm $MODPATH
     fi
 
     # Load customization script
     [ -f $MODPATH/customize.sh ] && . $MODPATH/customize.sh
   fi
+
+  # Use the caller's runtime for privileged finalization even when a customization
+  # script changed or unset its shell variable.
+  MAGISKTMP=$installer_runtime
 
   # Handle replace folders
   for TARGET in $REPLACE; do
@@ -1152,6 +1174,7 @@ install_module() {
     # pending. A failed refresh leaves a recoverable safe-mode boundary.
     (
       umask 077
+      has_module_runtime || exit 1
       state=$MAGISKTMP/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
       exec 9>"$state/lock" || exit 1
@@ -1183,7 +1206,7 @@ install_module() {
   fi
 
   # Removing rules or early files in an update also invalidates the old snapshot.
-  copy_preinit_files || ui_print "! Pre-init refresh failed; early modules remain disabled"
+  copy_preinit_files || completion="! Module files installed. Pre-init refresh did not complete."
 
   # Remove stuff that doesn't belong to modules and clean up any empty directories
   rm -rf \
@@ -1197,7 +1220,7 @@ install_module() {
 
   trap - EXIT
   exec 8>&-
-  ui_print "- Done"
+  ui_print "$completion"
 }
 
 ##########
