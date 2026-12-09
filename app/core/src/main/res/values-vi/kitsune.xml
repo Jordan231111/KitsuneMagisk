@@ -7,7 +7,7 @@
     <string name="hide_restart_required">Khởi động lại để áp dụng chế độ hoặc trình cung cấp đã lưu. Danh sách hiện tại chỉ đọc cho đến lúc đó.</string>
     <string name="hide_invalid_name">Tên tiến trình không hợp lệ. Làm mới danh sách rồi thử lại.</string>
     <string name="hide_namespace_error">Không gian tên điểm gắn không khả dụng. Khởi động lại rồi thử lại.</string>
-    <string name="hide_provider_error">Cấu hình nhà cung cấp hiện tại không hỗ trợ thay đổi này. Cài đặt trước đó vẫn có hiệu lực.</string>
+    <string name="hide_provider_error">Trình cung cấp không hỗ trợ chế độ này. Tắt trình gây xung đột hoặc dùng bộ điều hợp tương thích.</string>
     <string name="hide_operation_error">Lõi không thể hoàn tất thao tác. Làm mới hoặc cập nhật ứng dụng và lõi cùng nhau.</string>
     <string name="hide_provider">Trình cung cấp ẩn</string>
     <string name="hide_provider_core">Tích hợp / không chèn</string>

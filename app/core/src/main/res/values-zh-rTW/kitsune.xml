@@ -7,7 +7,7 @@
     <string name="hide_restart_required">請重新啟動以套用已儲存的模式或提供者。在此之前，目前清單為唯讀。</string>
     <string name="hide_invalid_name">程序名稱無效。請重新整理清單後再試。</string>
     <string name="hide_namespace_error">掛載命名空間無法使用。請重新啟動後再試。</string>
-    <string name="hide_provider_error">目前的提供者設定不支援這項變更。原有設定仍然有效。</string>
+    <string name="hide_provider_error">提供者無法執行此模式。請停用衝突的提供者或使用相容介面。</string>
     <string name="hide_operation_error">核心無法完成此操作。請重新整理，或同時更新應用程式與核心。</string>
     <string name="hide_provider">隱藏提供者</string>
     <string name="hide_provider_core">內建 / 無注入</string>
