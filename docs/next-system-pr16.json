@@ -181,6 +181,7 @@
     "app/core/src/main/java/com/topjohnwu/magisk/test/Environment.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/HidePolicyTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/MagiskAppTest.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/test/ModuleArchiveTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/UpdateServiceTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/VerifiedUpdatesTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/ZygiskProviderTest.kt",

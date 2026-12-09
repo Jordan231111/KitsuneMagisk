@@ -1,9 +1,7 @@
 package com.topjohnwu.magisk.core.tasks
 
 import android.net.Uri
-import androidx.core.net.toFile
 import com.topjohnwu.magisk.core.AppContext
-import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.ktx.writeTo
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.displayName
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
@@ -14,6 +12,38 @@ import timber.log.Timber
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.UUID
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipException
+import java.util.zip.ZipFile
+
+// BusyBox checks deflated entries while extracting, but copies stored entries without a CRC check.
+internal fun verifyStoredModuleEntries(file: File) {
+    var remaining = file.length()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    ZipFile(file).use { zip ->
+        for (entry in zip.entries()) {
+            if (entry.method != ZipEntry.STORED) continue
+            if (entry.size != entry.compressedSize || entry.size !in 0..remaining)
+                throw ZipException("Invalid stored entry size")
+            remaining -= entry.size
+            val crc = CRC32()
+            var length = 0L
+            zip.getInputStream(entry).use { input ->
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    length += count
+                    if (length > entry.size) throw ZipException("Invalid stored entry length")
+                    crc.update(buffer, 0, count)
+                }
+            }
+            if (length != entry.size || crc.value != entry.crc)
+                throw ZipException("Stored entry failed verification")
+        }
+    }
+}
 
 open class FlashZip(
     private val mUri: Uri,
@@ -21,29 +51,21 @@ open class FlashZip(
     private val logs: MutableList<String>
 ) {
 
-    private val installDir = File(AppContext.cacheDir, "flash")
-    private lateinit var zipFile: File
-
     @Throws(IOException::class)
-    private suspend fun flash(): Boolean {
-        installDir.deleteRecursively()
-        installDir.mkdirs()
-
-        zipFile = if (mUri.scheme == "file") {
-            mUri.toFile()
-        } else {
-            File(installDir, "install.zip").also {
-                console.add("- Copying zip to temp directory")
-                try {
-                    mUri.inputStream().writeTo(it)
-                } catch (e: IOException) {
-                    when (e) {
-                        is FileNotFoundException -> console.add("! Invalid Uri")
-                        else -> console.add("! Cannot copy to cache")
-                    }
-                    throw e
-                }
-            }
+    private suspend fun flash(installDir: File): Boolean {
+        val zipFile = File(installDir, "install.zip")
+        console.add("- Copying zip to temp directory")
+        try {
+            mUri.inputStream().writeTo(zipFile)
+        } catch (e: IOException) {
+            console.add(if (e is FileNotFoundException) "! Invalid Uri" else "! Cannot copy to cache")
+            throw e
+        }
+        try {
+            verifyStoredModuleEntries(zipFile)
+        } catch (e: IOException) {
+            console.add("! Module ZIP is damaged or unreadable")
+            throw e
         }
 
         try {
@@ -62,8 +84,13 @@ open class FlashZip(
     }
 
     open suspend fun exec() = withContext(Dispatchers.IO) {
+        val installDir = File(AppContext.cacheDir, "flash-${UUID.randomUUID()}")
+        if (!installDir.mkdir()) {
+            console.add("! Cannot create installer work directory")
+            return@withContext false
+        }
         try {
-            if (!flash()) {
+            if (!flash(installDir)) {
                 console.add("! Installation failed")
                 false
             } else {
@@ -72,9 +99,12 @@ open class FlashZip(
         } catch (e: IOException) {
             Timber.e(e)
             false
+        } catch (e: SecurityException) {
+            console.add("! Cannot read the selected module ZIP")
+            Timber.e(e)
+            false
         } finally {
-            // Finish cleanup before the next install reuses these paths.
-            Shell.cmd("cd /", "rm -rf $installDir ${Const.TMPDIR}").exec()
+            installDir.deleteRecursively()
         }
     }
 }
