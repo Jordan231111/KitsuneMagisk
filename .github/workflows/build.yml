@@ -72,32 +72,42 @@ jobs:
         run: python3 tools/device_qualification.py render --check
 
   security-audit:
-    name: Audit Rust dependencies (${{ matrix.directory }})
+    name: Audit Rust dependencies
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        directory: [native/src, tools/elf-cleaner, tools/rustup-wrapper]
     permissions:
       checks: write
       contents: read
       issues: write
     steps:
       - name: Check out
+        id: checkout
         uses: actions/checkout@v6
 
-      - name: Audit Cargo lockfile
+      # Share the installed cargo-audit binary, but report every lockfile even
+      # when an earlier audit fails. Each failure still fails the job.
+      - name: Audit native/src
         uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432 # Node 24, rustsec/audit-check#48
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          working-directory: ${{ matrix.directory }}
+          working-directory: native/src
 
-  build:
-    name: Build Magisk artifacts
+      - name: Audit tools/elf-cleaner
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: tools/elf-cleaner
+
+      - name: Audit tools/rustup-wrapper
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: tools/rustup-wrapper
+
+  native-checks:
+    name: Test native contracts and run Clippy
     runs-on: macos-26
-    needs: [host-contract, security-audit, historical-inventory]
-    strategy:
-      fail-fast: false
     steps:
       - name: Check out
         uses: actions/checkout@v6
@@ -107,8 +117,6 @@ jobs:
 
       - name: Setup environment
         uses: ./.github/actions/setup
-        with:
-          is-asset-build: true
 
       - name: Test SU consent parser and socket deadlines
         run: python3 -m unittest discover -s tests -p test_su_consent.py -v
@@ -133,7 +141,34 @@ jobs:
           python tools/next_system_baseline.py
           --manifest docs/next-system-pr16.json --source
 
+      - name: Lint native code and build tools
+        run: |
+          ./build.py gen
+          ./build.py clippy
+          scripts/env.py cargo clippy --locked --manifest-path tools/elf-cleaner/Cargo.toml -- -D warnings
+          scripts/env.py cargo clippy --locked --manifest-path tools/rustup-wrapper/Cargo.toml -- -D warnings
+
+  build-apks:
+    name: Build ${{ matrix.variant }} APKs
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [release, debug]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: "recursive"
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+        with:
+          is-asset-build: ${{ matrix.variant == 'release' }}
+
       - name: Create disposable release signer
+        if: matrix.variant == 'release'
         shell: bash
         run: |
           umask 077
@@ -152,48 +187,84 @@ jobs:
           } > "$RUNNER_TEMP/next-system-release.prop"
           echo "NEXT_SYSTEM_CONFIG=$RUNNER_TEMP/next-system-release.prop" >> "$GITHUB_ENV"
 
-      - name: Lint native code and build tools
-        run: |
-          ./build.py gen
-          ./build.py clippy
-          scripts/env.py cargo clippy --locked --manifest-path tools/elf-cleaner/Cargo.toml -- -D warnings
-          scripts/env.py cargo clippy --locked --manifest-path tools/rustup-wrapper/Cargo.toml -- -D warnings
-
       - name: Build release
+        if: matrix.variant == 'release'
         run: ./build.py -vr -c "$NEXT_SYSTEM_CONFIG" all
 
       - name: Build debug
+        if: matrix.variant == 'debug'
         run: ./build.py -v all
 
       - name: Prepare signed update fault fixtures
+        if: matrix.variant == 'release'
         run: scripts/env.py python3 tools/update_service.py test-fixtures --config "$NEXT_SYSTEM_CONFIG"
 
       - name: Lint the app and its dependencies
+        if: matrix.variant == 'debug'
         working-directory: app
         run: ../scripts/env.py ./gradlew :apk:lintDebug :shared:lintDebug :stub:lintDebug
 
-      - name: Verify next-system artifacts
-        run: >-
-          python tools/next_system_baseline.py
-          --manifest docs/next-system-pr16.json --source --artifacts out
-          --report out/next-system-baseline-report.json
-
       - name: Stop gradle daemon
         run: scripts/env.py ./app/gradlew --stop
+
+      # Both builds also emit test.apk. Transfer only the variant-specific copies.
+      - name: Stage ${{ matrix.variant }} outputs
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ github.sha }}-stage-${{ matrix.variant }}
+          path: |
+            out/
+            !out/test.apk
+            app/apk/build/outputs/
+          compression-level: 1
+          if-no-files-found: error
+
+  build:
+    name: Build Magisk artifacts
+    runs-on: ubuntu-24.04
+    needs: [host-contract, security-audit, historical-inventory, native-checks, build-apks]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: "recursive"
+
+      - name: Collect both variants from this run
+        uses: actions/download-artifact@v7
+        with:
+          pattern: ${{ github.sha }}-stage-*
+          path: ${{ runner.temp }}/products
+          merge-multiple: true
+
+      - name: Check the assembled test inputs
+        run: |
+          mv "$RUNNER_TEMP/products/out" out
+          test -s out/update-fixtures/valid.json
+          # Keep the historical alias from the last (debug) build.
+          cp out/test-debug.apk out/test.apk
+
+      - name: Verify next-system artifacts
+        run: >-
+          python3 tools/next_system_baseline.py
+          --manifest docs/next-system-pr16.json --source --artifacts out
+          --report out/next-system-baseline-report.json
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
         with:
           name: ${{ github.sha }}
           path: out
-          compression-level: 9
+          compression-level: 0
+          if-no-files-found: error
 
       - name: Upload mapping and native debug symbols
         uses: actions/upload-artifact@v6
         with:
           name: ${{ github.sha }}-symbols
-          path: app/apk/build/outputs
+          path: ${{ runner.temp }}/products/app/apk/build/outputs
           compression-level: 9
+          if-no-files-found: error
 
   test-build:
     name: Test building on ${{ matrix.os }}
@@ -419,7 +490,7 @@ jobs:
     name: Product gate
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    needs: [historical-inventory, host-contract, security-audit, build, test-build, avd-test, avd-test-32, cf-test]
+    needs: [historical-inventory, host-contract, security-audit, native-checks, build-apks, build, test-build, avd-test, avd-test-32, cf-test]
     steps:
       - name: Require the complete product matrix
         env:
