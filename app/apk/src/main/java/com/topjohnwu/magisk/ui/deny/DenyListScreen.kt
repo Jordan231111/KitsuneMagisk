@@ -285,7 +285,7 @@ private fun SearchInput(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = null,
+                        contentDescription = stringResource(CoreR.string.close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
