@@ -191,8 +191,11 @@ class ManagerContractTest : BaseTest {
             AutoCloseInputStream(uiAutomation.executeShellCommand(
                 "am start -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
-            val settingsTab = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
+            val settings = appContext.getString(CoreR.string.settings)
+            val settingsTab = By.selected(true).hasDescendant(By.text(settings))
             assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 10000))
+            assertFalse("The tab icon repeats the Settings label",
+                device.hasObject(By.selected(true).hasDescendant(By.desc(settings))))
             assertSettingsRow(device, uiAutomation, appContext.packageName, title, summary,
                 appContext.getString(CoreR.string.settings_customization))
         } finally { device.pressHome() }
