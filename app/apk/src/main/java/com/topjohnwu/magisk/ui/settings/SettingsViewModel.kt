@@ -1,54 +1,71 @@
 package com.topjohnwu.magisk.ui.settings
 
+import androidx.annotation.MainThread
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
+import com.topjohnwu.magisk.core.model.HideFailure
+import com.topjohnwu.magisk.core.model.HidePolicy
+import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.view.Shortcuts
-import com.topjohnwu.magisk.core.model.HidePolicy
-import com.topjohnwu.magisk.core.model.HideStatus
-import com.topjohnwu.magisk.core.model.HideFailure
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SettingsViewModel : BaseViewModel() {
+class SettingsViewModel internal constructor(
+    private val readStatus: suspend () -> HideStatus = HidePolicy::status,
+    private val saveSetting: suspend (String, String?) -> HideStatus = HidePolicy::configure
+) : BaseViewModel() {
 
-    val hideStatus = MutableStateFlow<HideStatus?>(null)
-    val hideFailure = MutableStateFlow<Int?>(null)
-    val hideBusy = MutableStateFlow(false)
+    data class HideUiState(
+        val status: HideStatus? = null,
+        val failure: Int? = null,
+        val busy: Boolean = false
+    )
 
+    private val _hideState = MutableStateFlow(HideUiState())
+    val hideState = _hideState.asStateFlow()
+    private var refreshJob: Job? = null
+
+    @MainThread
     fun refreshHide() {
-        viewModelScope.launch {
-            try {
-                hideStatus.value = HidePolicy.status()
-                hideFailure.value = null
+        if (hideState.value.busy || refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
+            val next = try {
+                HideUiState(status = readStatus())
             } catch (e: HideFailure) {
-                hideStatus.value = null
-                hideFailure.value = e.messageRes
+                HideUiState(failure = e.messageRes)
             }
+            // A cancelled read can still return a result or an error from blocking I/O.
+            ensureActive()
+            _hideState.value = next
         }
     }
 
+    @MainThread
     fun configureHide(operation: String, value: String? = null) {
-        if (hideBusy.value) return
-        hideBusy.value = true
+        val previous = hideState.value
+        if (previous.busy) return
+        refreshJob?.cancel()
+        _hideState.value = previous.copy(busy = true)
         viewModelScope.launch {
+            var next = previous
             try {
-                hideStatus.value = HidePolicy.configure(operation, value)
-                hideFailure.value = null
+                next = HideUiState(status = saveSetting(operation, value))
             } catch (e: HideFailure) {
-                val message = if (operation == "disable" && e.code == 8 && hideStatus.value?.isSuList == true)
+                val message = if (operation == "disable" && e.code == 8 && previous.status?.isSuList == true)
                     R.string.sulist_disable_required else e.messageRes
-                hideFailure.value = message
+                next = previous.copy(failure = message)
                 showSnackbar(message)
             } finally {
-                hideBusy.value = false
+                _hideState.value = next
             }
         }
     }

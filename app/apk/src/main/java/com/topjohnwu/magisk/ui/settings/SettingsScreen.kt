@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     isHidden: Boolean,
     onAppMigration: (() -> Unit)?,
+    isCurrentPage: Boolean,
     modifier: Modifier = Modifier
 ) {
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
@@ -108,7 +110,7 @@ fun SettingsScreen(
                 }
                 if (Info.env.isActive) {
                     Spacer(Modifier.height(16.dp))
-                    MagiskSection(viewModel = viewModel)
+                    MagiskSection(viewModel, isCurrentPage)
                 }
                 if (Info.showSuperUser) {
                     Spacer(Modifier.height(16.dp))
@@ -373,6 +375,7 @@ private fun AppSettingsSection(
 @Composable
 private fun MagiskSection(
     viewModel: SettingsViewModel,
+    isCurrentPage: Boolean,
     modifier: Modifier = Modifier
 ) {
     SmallTitle(text = stringResource(CoreR.string.magisk))
@@ -395,7 +398,11 @@ private fun MagiskSection(
             )
 
             Text(stringResource(CoreR.string.lite_migration), Modifier.padding(16.dp))
-            val status by viewModel.hideStatus.collectAsStateWithLifecycle()
+            LaunchedEffect(viewModel, isCurrentPage) {
+                if (isCurrentPage) viewModel.refreshHide()
+            }
+            val state by viewModel.hideState.collectAsStateWithLifecycle()
+            val status = state.status
             // Zygisk
             var zygisk by remember { mutableStateOf(Config.zygisk) }
             SettingsSwitch(
@@ -422,9 +429,8 @@ private fun MagiskSection(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
 
-            val failure by viewModel.hideFailure.collectAsStateWithLifecycle()
-            val busy by viewModel.hideBusy.collectAsStateWithLifecycle()
-            failure?.let {
+            val busy = state.busy
+            state.failure?.let {
                 SettingsArrow(title = stringResource(it), onClick = viewModel::refreshHide)
             }
             status?.let { current ->
