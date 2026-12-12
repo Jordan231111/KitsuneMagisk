@@ -360,7 +360,7 @@ private fun ModuleCard(
                                     Icon(
                                         modifier = Modifier.size(18.dp),
                                         imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = stringResource(CoreR.string.module_action)
+                                        contentDescription = null
                                     )
                                     Text(
                                         text = stringResource(CoreR.string.module_action),
@@ -395,7 +395,7 @@ private fun ModuleCard(
                             Icon(
                                 modifier = Modifier.size(18.dp),
                                 imageVector = Icons.Default.CloudUpload,
-                                contentDescription = stringResource(CoreR.string.update),
+                                contentDescription = null,
                             )
                             Text(
                                 text = stringResource(CoreR.string.update),

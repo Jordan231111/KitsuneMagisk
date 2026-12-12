@@ -115,7 +115,7 @@ fun MainScreen(
                         icon = {
                             Icon(
                                 imageVector = ImageVector.vectorResource(tab.iconRes),
-                                contentDescription = stringResource(tab.titleRes),
+                                contentDescription = null,
                             )
                         },
                         label = { Text(stringResource(tab.titleRes)) },
