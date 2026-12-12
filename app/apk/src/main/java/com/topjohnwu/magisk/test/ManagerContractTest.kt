@@ -188,12 +188,18 @@ class ManagerContractTest : BaseTest {
         val title = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_title else CoreR.string.settings_hide_app_title)
         val summary = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary)
         try {
-            AutoCloseInputStream(uiAutomation.executeShellCommand(
-                "am start -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+            val launch = AutoCloseInputStream(uiAutomation.executeShellCommand(
+                "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             val settings = appContext.getString(CoreR.string.settings)
             val settingsTab = By.selected(true).hasDescendant(By.text(settings))
-            assertTrue("Settings tab did not open", device.wait(Until.hasObject(settingsTab), 10000))
+            val deadline = android.os.SystemClock.uptimeMillis() + 10000
+            while (true) {
+                uiAutomation.refreshWindow()
+                if (device.hasObject(settingsTab)) break
+                assertTrue("Settings tab did not open: $launch", android.os.SystemClock.uptimeMillis() < deadline)
+                android.os.SystemClock.sleep(100)
+            }
             assertFalse("The tab icon repeats the Settings label",
                 device.hasObject(By.selected(true).hasDescendant(By.desc(settings))))
             assertSettingsRow(device, uiAutomation, appContext.packageName, title, summary,

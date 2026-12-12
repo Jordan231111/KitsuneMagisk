@@ -39,10 +39,14 @@ private fun AccessibilityNodeInfo.visit(pkg: String, parentRow: ClickableRow? = 
     return false
 }
 
-@Suppress("DEPRECATION")
-private fun UiAutomation.visitList(pkg: String, action: (AccessibilityNodeInfo, ClickableRow?) -> Boolean): Boolean {
+internal fun UiAutomation.refreshWindow() {
     // Compose can finish scrolling without invalidating cached node bounds on the automation client.
     if (Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo = serviceInfo
+}
+
+@Suppress("DEPRECATION")
+private fun UiAutomation.visitList(pkg: String, action: (AccessibilityNodeInfo, ClickableRow?) -> Boolean): Boolean {
+    refreshWindow()
     val root = rootInActiveWindow ?: return false
     var list: AccessibilityNodeInfo? = null
     try {
@@ -115,6 +119,14 @@ private fun UiAutomation.actOnLabel(pkg: String, title: String, summary: String?
         try { card.performAction(action.id) } finally { card.recycle() }
     }
 
+private fun UiDevice.centerClippedLabel(view: ListViewport, title: String, summary: String?): Boolean {
+    val edge = view.labels.firstOrNull { it.first == title || it.first == summary }?.second ?: return false
+    val bounds = view.bounds
+    // A full-page accessibility scroll can skip the other half of a clipped row.
+    val delta = bounds.height() / 6 * if (edge > bounds.centerY()) 1 else -1
+    return swipe(bounds.centerX(), bounds.centerY() + delta, bounds.centerX(), bounds.centerY() - delta, 80)
+}
+
 private fun findListItem(
     device: UiDevice, automation: UiAutomation, pkg: String, title: String,
     summary: String? = null, firstSection: String? = null, click: Boolean = false,
@@ -142,7 +154,9 @@ private fun findListItem(
             if (view?.readable == true) continue
         }
         // Home is anchored at its App item. During a retry its status text briefly disappears.
-        if (firstSection != null && !automation.scrollList(pkg, !towardsTop)) {
+        val current = view ?: continue
+        if (firstSection != null && !device.centerClippedLabel(current, title, summary) &&
+            !automation.scrollList(pkg, !towardsTop)) {
             if (towardsTop) {
                 towardsTop = false
                 continue
