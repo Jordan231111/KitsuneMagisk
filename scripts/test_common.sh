@@ -43,6 +43,7 @@ print_error() {
 run_instrumentation() {
   python3 - "$1" "$2" "$instrument_timeout" <<'PY'
 import os
+import re
 import subprocess
 import sys
 
@@ -57,7 +58,7 @@ serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
 command = [
-    "adb", "-s", serial, "shell", "am", "instrument", "-w", "--user", "0",
+    "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", "0",
     "-e", "class", test_class, component,
 ]
 
@@ -124,29 +125,68 @@ done
 except KeyboardInterrupt:
     stopped, _ = stop_process(process)
     raise SystemExit(130 if stopped else 125)
-sys.stdout.write(output)
-raise SystemExit(process.returncode)
+
+
+def fail(message):
+    sys.stdout.write(output)
+    print(message, file=sys.stderr)
+    raise SystemExit(process.returncode or 1)
+
+
+# AndroidJUnitRunner can report OK for zero tests and counts unmet assumptions
+# in its total. Check each requested class or method against the raw events.
+summary = re.search(r"^OK \(([1-9][0-9]*) tests?\)\s+INSTRUMENTATION_CODE: -1\s*\Z", output, re.MULTILINE)
+if process.returncode or not summary:
+    fail("Missing successful, nonempty instrumentation result")
+
+total = int(summary[1])
+started = set()
+passed = set()
+assumptions = set()
+fields = {}
+for line in output.splitlines():
+    if line.startswith("INSTRUMENTATION_STATUS: "):
+        key, _, value = line.removeprefix("INSTRUMENTATION_STATUS: ").partition("=")
+        fields[key] = value
+    if not line.startswith("INSTRUMENTATION_STATUS_CODE: "):
+        continue
+    code = line.split()[-1]
+    if not fields.get("class") or not fields.get("test") or fields.get("numtests") != str(total):
+        fail("Incomplete instrumentation status")
+    method = fields["class"] + "#" + fields["test"]
+    fields.clear()
+    if code == "1" and method not in started:
+        started.add(method)
+    elif method not in started or method in passed or method in assumptions:
+        fail(f"Unexpected instrumentation event for {method}")
+    elif code == "0":
+        passed.add(method)
+    elif code == "-4":
+        assumptions.add(method)
+    else:
+        fail(f"Unexpected test result {code} for {method}")
+
+if len(started) != total or started != passed | assumptions or passed & assumptions:
+    fail("Instrumentation results disagree with the test summary")
+for method in sorted(assumptions):
+    print(f"Unmet assumption: {method}")
+for selector in test_class.split(","):
+    name = "com.topjohnwu.magisk.test" + selector if selector.startswith(".") else selector
+    matches = sum(m == name or m.startswith(name + "#") for m in passed)
+    if not matches:
+        fail(f"No passing tests for {name}")
+    print(f"{name}: {matches} passed")
+print(f"Instrumentation: {len(passed)} passed, {len(assumptions)} unmet assumptions, {total} total")
 PY
 }
 
 am_instrument() {
   set +x
-  local raw out status
-  raw=$(run_instrumentation "$1" "$2") || {
-    status=$?
-    echo "$raw"
-    set -x
-    return "$status"
-  }
-  out=$(printf '%s' "$raw" | tr -d '\r')
-  echo "$out"
-  if grep -q 'OK (' <<< "$out"; then
-    set -x
-    return 0
-  else
-    set -x
-    return 1
-  fi
+  local raw status=0
+  raw=$(run_instrumentation "$1" "$2") || status=$?
+  printf '%s\n' "$raw"
+  set -x
+  return "$status"
 }
 
 # $1 = pkg

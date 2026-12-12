@@ -842,6 +842,50 @@ fi
                                             capture_output=True, text=True, timeout=10)
                     self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
 
+    def test_instrumentation_requires_results_for_every_requested_class(self):
+        def report(*methods):
+            lines = []
+            for name, method, code in methods:
+                for status in (1, code):
+                    lines.extend((f"INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.{name}",
+                                  f"INSTRUMENTATION_STATUS: test={method}",
+                                  f"INSTRUMENTATION_STATUS: numtests={len(methods)}",
+                                  f"INSTRUMENTATION_STATUS_CODE: {status}"))
+            lines.extend((f"OK ({len(methods)} tests)", "", "INSTRUMENTATION_CODE: -1"))
+            return "\r\n".join(lines)
+
+        first = ("First", "method", 0)
+        single = report(first)
+        pair = report(first, ("Second", "method", 0))
+        optional = report(first, ("First", "optional", -4))
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text('#!/bin/sh\nprintf "%s\\n" "$OUTPUT"\nexit "$STATUS"\n')
+            adb.chmod(0o700)
+            for selector, output, status, expected in (
+                (".First#method", single, 0, 0),
+                (".First,.Second", pair, 0, 0),
+                (".First", optional, 0, 0),
+                (".First#missing", report(), 0, 1),
+                (".First#wrong", single, 0, 1),
+                (".First,.Second", single, 0, 1),
+                (".First#optional", optional, 0, 1),
+                (".First", report(("First", "method", -2)), 0, 1),
+                (".First", single.replace("OK (1", "OK (2"), 0, 1),
+                (".First", single.replace("INSTRUMENTATION_STATUS_CODE: 0", ""), 0, 1),
+                (".First", single.replace("INSTRUMENTATION_STATUS_CODE: 1", ""), 0, 1),
+                (".First", f"{single}\nFAILURES!!!", 0, 1),
+                (".First", single, 7, 7),
+            ):
+                with self.subTest(selector=selector, output=output, status=status):
+                    env = dict(os.environ, ANDROID_SERIAL="fixture", OUTPUT=output,
+                               STATUS=str(status), PATH=f"{directory}:{os.environ['PATH']}")
+                    result = subprocess.run(
+                        ["bash", "-ec", 'source scripts/test_common.sh; am_instrument "$1" runner',
+                         "bash", selector], env=env, capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
+
     def test_instrumentation_timeout_preserves_adb_failure_status(self):
         source = Path("scripts/test_common.sh").read_text(encoding="utf-8")
         runner = source[
