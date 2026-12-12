@@ -209,9 +209,8 @@ fun MainScreen(
                             vm.authenticate = onAuthenticate
                         }
                     }
-                    LaunchedEffect(isCurrentPage) { if (isCurrentPage) vm.refreshHide() }
                     CollectNavEvents(vm, navigator)
-                    SettingsScreen(vm, isHidden, onAppMigration)
+                    SettingsScreen(vm, isHidden, onAppMigration, isCurrentPage)
                 }
             }
         }
