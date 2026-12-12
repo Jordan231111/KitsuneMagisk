@@ -157,11 +157,9 @@ private fun findListItem(
         val current = view ?: continue
         if (firstSection != null && !device.centerClippedLabel(current, title, summary) &&
             !automation.scrollList(pkg, !towardsTop)) {
-            if (towardsTop) {
-                towardsTop = false
-                continue
-            }
-            break
+            // The tab can be selected before the list exposes any scroll actions.
+            // Re-read the window below before trying the other direction.
+            towardsTop = !towardsTop
         }
         val settleBy = minOf(deadline, SystemClock.uptimeMillis() + 800)
         var previous: ListViewport? = null

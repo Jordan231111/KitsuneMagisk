@@ -189,7 +189,7 @@ class ManagerContractTest : BaseTest {
         val summary = appContext.getString(if (isHidden) CoreR.string.settings_restore_app_summary else CoreR.string.settings_hide_app_summary)
         try {
             val launch = AutoCloseInputStream(uiAutomation.executeShellCommand(
-                "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+                "am start -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             val settings = appContext.getString(CoreR.string.settings)
             val settingsTab = By.selected(true).hasDescendant(By.text(settings))
