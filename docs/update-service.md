@@ -10,8 +10,9 @@ Stable promotion remains subject to the [release gates](release.md).
 
 The package remains `io.github.jordan231111.magisk`. Starting with candidate 31025,
 the maintainer's shared Android signing identity signs both the manager/stub and metadata.
-The new feed namespace includes the complete certificate SHA-256. Its first publication
-requires a qualified candidate.
+The feed namespace includes the complete certificate SHA-256. The public
+[31026 prerelease](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+uses this identity and defaults to Beta. Code 31025 was never published.
 
 ```
 https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/{stable,beta,canary}.json

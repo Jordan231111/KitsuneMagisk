@@ -120,8 +120,15 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
         raise ValueError("Incomplete CI job list")
     if any(job["conclusion"] != "success" for job in jobs["jobs"]):
         raise ValueError("The complete CI matrix must pass without skipped jobs")
-    if not any(job["name"] == "Product gate" for job in jobs["jobs"]):
-        raise ValueError("The aggregate product gate is missing")
+    # GitHub leaves two spaces when matrix.type is empty. Preserve API,
+    # architecture and image type while normalizing that display whitespace.
+    names = [" ".join(job["name"].split()) for job in jobs["jobs"]]
+    required = json.loads((ROOT / "docs/release-policy.json").read_text())["required_ci_jobs"]
+    if not required or len(set(required)) != len(required) or "Product gate" not in required:
+        raise ValueError("Invalid release CI matrix")
+    missing = sorted(set(required) - set(names))
+    if missing or len(set(names)) != len(names):
+        raise ValueError(f"Incomplete or duplicate CI matrix jobs. Missing: {missing}")
     # For pull requests head_sha names the contributor's head. Checkout and
     # the APK artifact use github.sha, which can include newer base changes.
     artifacts = get(f"actions/runs/{run_id}/artifacts?per_page=100")

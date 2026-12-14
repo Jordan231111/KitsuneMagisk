@@ -225,12 +225,40 @@ class ReleaseQualificationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "skipped"):
                 release.verify_ci(1, self.info, "test/repository")
 
+    def passing_jobs(self):
+        policy = json.loads((release.ROOT / "docs/release-policy.json").read_text())
+        names = policy["required_ci_jobs"]
+        self.assertIn("Product gate", names)
+        self.assertIn("Test API 23 (x86)", names)
+        self.assertIn("Test API 37.0 google_apis_ps16k (x86_64)", names)
+        self.assertIn("Test aosp_cf_x86_64_only_phone", names)
+        jobs = [{"name": name.replace("23 (x86_64)", "23  (x86_64)"), "conclusion": "success"}
+                for name in names]
+        return {"total_count": len(jobs), "jobs": jobs}
+
+    def test_successful_but_incomplete_ci_is_rejected(self):
+        run = {"event": "pull_request", "conclusion": "success", "status": "completed",
+               "path": ".github/workflows/build.yml", "head_sha": self.info["source_commit"]}
+        for mode in ("only-gate", "missing-device", "duplicate"):
+            jobs = self.passing_jobs()
+            if mode == "only-gate":
+                jobs["jobs"] = [j for j in jobs["jobs"] if j["name"] == "Product gate"]
+            elif mode == "missing-device":
+                jobs["jobs"] = [j for j in jobs["jobs"] if j["name"] != "Test API 23 (x86)"]
+            else:
+                jobs["jobs"].append(jobs["jobs"][0])
+            jobs["total_count"] = len(jobs["jobs"])
+            with self.subTest(mode=mode), mock.patch.object(
+                release.subprocess, "check_output", side_effect=[json.dumps(run), json.dumps(jobs)]
+            ), self.assertRaisesRegex(ValueError, "CI matrix jobs"):
+                release.verify_ci(1, self.info, "test/repository")
+
     def test_ci_merge_must_match_candidate_tree(self):
         candidate = self.info["source_commit"]
         tested = "b" * 40
         run = {"event": "pull_request", "conclusion": "success", "status": "completed",
                "path": ".github/workflows/build.yml", "head_sha": candidate, "html_url": "test"}
-        jobs = {"total_count": 1, "jobs": [{"name": "Product gate", "conclusion": "success"}]}
+        jobs = self.passing_jobs()
         artifacts = {"total_count": 1, "artifacts": [{"name": tested}]}
         for tree, parent in (("tree", candidate), ("newer-base-tree", candidate), ("tree", "other-head")):
             merge = {"parents": [{"sha": parent}], "tree": {"sha": tree}}

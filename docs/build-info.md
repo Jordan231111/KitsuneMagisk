@@ -7,7 +7,7 @@ overrides in `config.prop` or `magisk.versionCode` are rejected.
 
 | Field | Current contract |
 |---|---|
-| Product version | `0.1.0-rc.1`, Android code 31026, under prerelease qualification |
+| Product version | `0.1.0-rc.1`, Android code 31026, public Beta prerelease |
 | Android app code | Monotonically increasing `app_version_code` in [kitsune-build.json](../kitsune-build.json). Code 31025 introduces the shared production signer. |
 | Package | `io.github.jordan231111.magisk`; see the one-time namespace migration below |
 | Upstream | Official `v31.0`, commit `96221b69fae9910b1c0c75c2f92a4ebb2c2dc698` |
@@ -68,12 +68,12 @@ independent of Android package upgrades. [Module contract](module-contract.md)
 
 Android requires a clean manager reinstall between these two signers. Both builds use
 `io.github.jordan231111.magisk`. Installed 31024 managers and clean stubs pin the
-original certificate. The production feed for 31025 uses its own signer namespace.
+original certificate. The shared production certificate first shipped with Beta 31026 in a separate signer namespace.
 
 | Build | Production certificate SHA-256 |
 |---|---|
 | Published 31024 | `9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6` |
-| 31025 candidate, shared Android signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
+| 31025 candidate and public 31026, shared Android signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
 
 Preserve recovery material and the previous APK before migrating. Use the release’s
 installation guide for the matching manager and backend, then review app preferences,

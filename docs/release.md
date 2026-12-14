@@ -8,16 +8,20 @@ GitHub release. Code 31025 uses a different production certificate. It requires 
 reinstall from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
 [Reinstall procedure](update-service.md#signer-transition)
 
-The beta and canary metadata for 31024 expired on 2026-11-02. The existing acceptance
-records the successful update at publication. Signed-feed recovery is tracked separately.
-[#57](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
+[0.1.0-rc.1 (31026)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+is the published Beta prerelease. The 31024 Beta and Canary feeds expired on 2026-11-02.
+The [shared-signer Beta channel](update-service.md) serves 31026. The latest regular
+release, 31024, requires a clean reinstall. [Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-The next prerelease candidate is `0.1.0-rc.1` (code 31026, tag `kitsune-v0.1.0-rc.1`).
-Publish the qualified APKs as a GitHub prerelease and publish its signed Beta feed.
-To deliver the final version to RC users automatically, use a higher Android code and publish
-those same qualified final bytes to Beta as well as Stable.
+A private upgrade test starts with the verified public 31026 APK. Set a distinctive
+theme and an explicit update channel. Record the installed APK hash and version,
+install a higher-code candidate with the same certificate without uninstalling,
+then verify the new installed bytes and saved choices after a cold launch.
+This test gives no permission to publish. A future Stable build must deliberately
+default new installations to Stable and deliver identical final APKs through
+both Beta and Stable.
 
-For code 31025, temporary AVDs and Cuttlefish count as simulated phones for Stable qualification.
+Only code 31025 may count temporary AVDs and Cuttlefish as simulated phones for Stable qualification.
 Report the routes exercised on each image and the separate MuMu System Mode results. Physical
 GrapheneOS QPR2, legacy Sony boot, inactive-slot OTA and recovery ZIP behavior remain unverified.
 The full historical ledger keeps these four physical claims open. [Physical device tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/39) · [Device qualification](device-qualification.md) ·
@@ -37,13 +41,16 @@ records remain available. Candidate releases claim only their exact tested targe
 
 ## Prepare a candidate
 
-1. Increase the Android upgrade code in `kitsune-build.json`, review the source and commit it.
+1. Use an Android upgrade code above 31026 in `kitsune-build.json`, update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
 2. Build both variants with `./build.py all` and
    `./build.py -r -c "$ANDROID_SIGNING_PROFILE" all`. Set `ANDROID_SIGNING_PROFILE` to the external shared Android JSON profile.
    Its private keystore and password file stay outside the checkout. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
 3. Run the host suite, both Clippy profiles, app lint and the full PR workflow. Run the local
-   matrix in `release-policy.json`, including 4/16 KiB AVDs and MuMu Device-1. Preserve the exact
+   matrix in `release-policy.json`, including 4/16 KiB AVDs and a disposable MuMu guest.
+   The release verifier checks every required CI job, including each API, image and architecture.
+   Review the required list alongside any matrix change. Use the [device guide](device-qualification.md)
+   to distinguish a lab guest from the existing lifecycle evidence requirements. Preserve the exact
    APKs, test logs and `kitsune.device-qualification.v1` records. MuMu requires full CLI close/open,
    current-format upgrade/data preservation, vendor-root-off checks, uninstall and original-image restore.
    Set `AVD_STRESS_ITERATIONS=8` and `AVD_STRESS_PARALLEL=6` for 48 root requests per variant;

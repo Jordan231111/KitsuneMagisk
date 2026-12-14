@@ -9,9 +9,10 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 ## Updating an existing installation
 
 If you use release 31024, its signed beta and canary metadata expired on 2026-11-02.
-The full manager APK remains available from that release. Code 31025 changes
-the production signing certificate. When migrating, back up and follow the clean
-manager reinstall procedure for your existing installation route.
+The public [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+uses a different certificate. Back up and follow the clean manager reinstall
+procedure for your existing installation route. If you already use 31026,
+keep the Beta channel selected to receive signed Beta updates.
 [Signer transition](update-service.md#signer-transition)
 
 For an ordinary boot-image installation already using this Kitsune line, open the app,
