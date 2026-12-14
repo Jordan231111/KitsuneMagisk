@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.test
 
 import android.content.Intent
+import android.net.Uri
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -9,22 +10,30 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
+import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.navigation.Navigator
+import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Locale
 import com.topjohnwu.magisk.core.R as CoreR
 
 @Keep
@@ -113,6 +122,33 @@ class ManagerPreferencesTest {
             }
             assertEquals(SettingsViewModel.HideUiState(status = updated), vm.hideState.value)
         }
+    }
+
+    @Test
+    fun testNavigationKeepsOneRootAndOneTopEntry() {
+        val navigator = Navigator(Route.Main)
+        val route = Route.Flash(Const.Value.PATCH_FILE, "content://fixture/image")
+        repeat(2) { navigator.push(route) }
+        assertEquals(2, navigator.backStack.size)
+        assertTrue(navigator.pop())
+        assertTrue(!navigator.pop())
+        assertEquals(Route.Main, navigator.current())
+        assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
+    }
+
+    @Test
+    fun testPickerResultSurvivesRecreationBeforeNavigationCollection() = runBlocking {
+        val vm = InstallViewModel(ServiceLocator.networkService)
+        val local = Uri.parse("content://fixture/image")
+        val remote = Uri.parse("https://example.org/image")
+        vm.onPatchFileSelected(local)
+        assertEquals(InstallViewModel.Method.PATCH, vm.uiState.value.method)
+        assertEquals(Route.Flash(Const.Value.PATCH_FILE, local.toString()),
+            withTimeout(2000) { vm.navEvents.first() })
+        vm.onDownloadUrlSelected(remote)
+        assertEquals(InstallViewModel.Method.DOWNLOAD, vm.uiState.value.method)
+        assertEquals(Route.Flash(Const.Value.DOWNLOAD, remote.toString()),
+            withTimeout(2000) { vm.navEvents.first() })
     }
 
     @Test

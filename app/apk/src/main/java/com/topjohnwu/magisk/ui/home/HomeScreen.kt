@@ -2,10 +2,7 @@ package com.topjohnwu.magisk.ui.home
 
 import android.content.Intent
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +59,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,22 +76,21 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.ktx.reboot
-import com.topjohnwu.magisk.core.ktx.toast
-import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
-import com.topjohnwu.magisk.ui.component.rememberLoadingDialog
+import com.topjohnwu.magisk.ui.component.LoadingDialog
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
-import kotlinx.coroutines.launch
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -109,20 +104,19 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     openInstall: Boolean = false,
     onInstallHandled: () -> Unit = {},
-    onInstallManager: () -> Unit = {},
+    onInstallManager: (UpdateInfo) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navigator = LocalNavigator.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val scope = rememberCoroutineScope()
-    val loadingDialog = rememberLoadingDialog()
+    LoadingDialog(visible = uiState.showLoading)
 
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
-    var showManagerDialog by rememberSaveable { mutableStateOf(false) }
+    var managerUpdate by rememberSaveable { mutableStateOf<UpdateInfo?>(null) }
     var showEnvFixDialog by rememberSaveable { mutableStateOf(false) }
     var showInstallDialog by rememberSaveable { mutableStateOf(false) }
-    var envFixCode by remember { mutableIntStateOf(0) }
+    var envFixCode by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(openInstall) {
         if (openInstall) {
             showInstallDialog = true
@@ -137,8 +131,8 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(uiState.showManagerInstall) {
-        if (uiState.showManagerInstall) {
-            showManagerDialog = true
+        uiState.showManagerInstall?.let {
+            managerUpdate = it
             viewModel.onManagerInstallConsumed()
         }
     }
@@ -152,32 +146,25 @@ fun HomeScreen(
     if (showUninstallDialog) {
         UninstallComposableDialog(
             onDismiss = { showUninstallDialog = false },
-            onCompleteUninstall = {
+            onCompleteUninstall = dropUnlessResumed {
                 showUninstallDialog = false
                 navigator.push(Route.Flash(Const.Value.UNINSTALL))
             },
             onRestoreImage = {
                 showUninstallDialog = false
-                scope.launch {
-                    val success = loadingDialog.withLoading {
-                        MagiskInstaller.Restore().exec()
-                    }
-                    context.toast(
-                        if (success) CoreR.string.restore_done else CoreR.string.restore_fail,
-                        Toast.LENGTH_SHORT
-                    )
-                }
+                viewModel.restoreImages()
             }
         )
     }
 
-    if (showManagerDialog) {
+    managerUpdate?.let { update ->
         ManagerInstallComposableDialog(
+            update = update,
             cacheDir = context.cacheDir,
-            onDismiss = { showManagerDialog = false },
+            onDismiss = { managerUpdate = null },
             onInstall = {
-                showManagerDialog = false
-                onInstallManager()
+                managerUpdate = null
+                onInstallManager(update)
             }
         )
     }
@@ -192,20 +179,7 @@ fun HomeScreen(
             },
             onFixEnv = {
                 showEnvFixDialog = false
-                scope.launch {
-                    val success = loadingDialog.withLoading {
-                        MagiskInstaller.FixEnv().exec()
-                    }
-                    context.toast(
-                        if (success) CoreR.string.reboot_delay_toast else CoreR.string.setup_fail,
-                        Toast.LENGTH_LONG
-                    )
-                    if (success) {
-                        @Suppress("DEPRECATION")
-                        Handler(Looper.getMainLooper())
-                            .postDelayed({ reboot() }, 5000)
-                    }
-                }
+                viewModel.fixEnv()
             }
         )
     }
@@ -888,6 +862,7 @@ private fun UninstallComposableDialog(
 
 @Composable
 private fun ManagerInstallComposableDialog(
+    update: UpdateInfo,
     cacheDir: File,
     onDismiss: () -> Unit,
     onInstall: () -> Unit,
@@ -903,8 +878,8 @@ private fun ManagerInstallComposableDialog(
         onDismiss = onDismiss,
     ) {
         MarkdownTextAsync {
-            val text = Info.update.note
-            File(cacheDir, "${Info.update.versionCode}.md").writeText(text)
+            val text = update.note
+            File(cacheDir, "${update.versionCode}.md").writeText(text)
             text
         }
     }

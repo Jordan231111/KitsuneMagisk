@@ -12,16 +12,22 @@ import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.await
+import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.toast
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
+import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.utils.asFlow
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.topjohnwu.magisk.core.R as CoreR
 
 class HomeViewModel(
@@ -38,7 +44,9 @@ class HomeViewModel(
         val managerRemoteVersion: String = "",
         val managerProgress: Int = 0,
         val showUninstall: Boolean = false,
-        val showManagerInstall: Boolean = false,
+        val managerUpdate: UpdateInfo? = null,
+        val showManagerInstall: UpdateInfo? = null,
+        val showLoading: Boolean = false,
         val envFixCode: Int = 0,
         val magiskState: State = computeMagiskState(),
         val magiskInstalledVersion: String = computeMagiskInstalledVersion(),
@@ -100,11 +108,12 @@ class HomeViewModel(
             _uiState.update {
                 it.copy(
                     appState = if (BuildConfig.APP_VERSION_CODE < versionCode) State.OUTDATED else State.UP_TO_DATE,
+                    managerUpdate = this,
                     managerRemoteVersion = "$version ($versionCode)" + if (isDebug) " (D)" else ""
                 )
             }
         } ?: run {
-            _uiState.update { it.copy(appState = State.INVALID, managerRemoteVersion = "") }
+            _uiState.update { it.copy(appState = State.INVALID, managerRemoteVersion = "", managerUpdate = null) }
         }
     }
 
@@ -133,16 +142,51 @@ class HomeViewModel(
         when (_uiState.value.appState) {
             State.LOADING -> showSnackbar(CoreR.string.loading)
             State.INVALID -> startLoading()
-            else -> _uiState.update { it.copy(showManagerInstall = true) }
+            else -> _uiState.update { it.copy(showManagerInstall = it.managerUpdate) }
         }
     }
 
     fun onManagerInstallConsumed() {
-        _uiState.update { it.copy(showManagerInstall = false) }
+        _uiState.update { it.copy(showManagerInstall = null) }
     }
 
     fun onEnvFixConsumed() {
         _uiState.update { it.copy(envFixCode = 0) }
+    }
+
+    fun restoreImages() {
+        if (_uiState.value.showLoading) return
+        viewModelScope.launch {
+            val success = withLoading { MagiskInstaller.Restore().exec() }
+            showSnackbar(if (success) CoreR.string.restore_done else CoreR.string.restore_fail)
+        }
+    }
+
+    fun fixEnv() {
+        if (_uiState.value.showLoading) return
+        viewModelScope.launch {
+            val success = withLoading { MagiskInstaller.FixEnv().exec() }
+            AppContext.toast(
+                if (success) CoreR.string.reboot_delay_toast else CoreR.string.setup_fail,
+                Toast.LENGTH_LONG
+            )
+            if (success) {
+                // The reboot toast has been shown; don't let leaving the app cancel it
+                withContext(NonCancellable) {
+                    delay(5000)
+                    reboot()
+                }
+            }
+        }
+    }
+
+    private suspend fun <R> withLoading(block: suspend () -> R): R {
+        _uiState.update { it.copy(showLoading = true) }
+        try {
+            return block()
+        } finally {
+            _uiState.update { it.copy(showLoading = false) }
+        }
     }
 
     fun hideNotice() {
