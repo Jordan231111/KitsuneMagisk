@@ -1,1 +1,7 @@
-<resources></resources>
+<resources>
+    <string name="upgrade_msg">Vill du ladda ned och installera hela KitsuneMagisk för att slutföra konfigurationen?</string>
+    <string name="no_internet_msg">Anslut till internet för att installera hela KitsuneMagisk.</string>
+    <string name="dling">Hämtar</string>
+    <string name="verification_error_msg">Det gick inte att verifiera uppdateringen. Kontrollera anslutningen och enhetens klocka och försök igen, eller installera hela appen från projektets utgåvor.</string>
+    <string name="manual_update">Projektutgåvor</string>
+</resources>

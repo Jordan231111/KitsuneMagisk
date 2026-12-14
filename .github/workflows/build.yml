@@ -294,6 +294,10 @@ jobs:
         working-directory: app
         run: ../scripts/env.py ./gradlew :core:testDebugUnitTest
 
+      - name: Check incremental stub resources
+        if: runner.os == 'Linux'
+        run: scripts/env.py python3 tools/check_stub_resources.py
+
       - name: Stop gradle daemon
         run: python scripts/env.py ${{ runner.os == 'Windows' && 'cmd.exe /d /c app\gradlew.bat' || './app/gradlew' }} --stop
 

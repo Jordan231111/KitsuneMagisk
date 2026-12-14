@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Оновіть додаток Magisk для завершення встановлення. Завантажити і встановити?</string>
-    <string name="no_internet_msg">Будь ласка, підключіться до Інтернету! Потрібно оновити додаток Magisk.</string>
+    <string name="upgrade_msg">Оновіть додаток KitsuneMagisk для завершення встановлення. Завантажити і встановити?</string>
+    <string name="no_internet_msg">Будь ласка, підключіться до Інтернету! Потрібно оновити додаток KitsuneMagisk.</string>
     <string name="dling">Завантаження</string>
+    <string name="verification_error_msg">Не вдалося перевірити оновлення. Перевірте з’єднання та час на пристрої і спробуйте ще раз або встановіть повну програму зі сторінки випусків проєкту.</string>
+    <string name="manual_update">Випуски проєкту</string>
 </resources>

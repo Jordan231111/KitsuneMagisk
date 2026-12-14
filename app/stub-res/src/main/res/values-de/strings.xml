@@ -1,5 +1,7 @@
 <resources>
-    <string name="upgrade_msg">Upgrade zum vollständigen Magisk Manager, um das Setup abzuschließen. Herunterladen und installieren?</string>
-    <string name="no_internet_msg">Bitte Internetverbindung herstellen! Das Upgrade zum vollständigen Magisk Manager ist erforderlich.</string>
+    <string name="upgrade_msg">Upgrade zum vollständigen KitsuneMagisk Manager, um das Setup abzuschließen. Herunterladen und installieren?</string>
+    <string name="no_internet_msg">Bitte Internetverbindung herstellen! Das Upgrade zum vollständigen KitsuneMagisk Manager ist erforderlich.</string>
     <string name="dling">Herunterladen...</string>
+    <string name="verification_error_msg">Das Update konnte nicht verifiziert werden. Prüfe Verbindung und Gerätezeit und versuche es erneut oder installiere die vollständige App aus den Projektveröffentlichungen.</string>
+    <string name="manual_update">Projektversionen</string>
 </resources>

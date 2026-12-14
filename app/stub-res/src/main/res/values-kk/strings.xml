@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Орнатуды аяқтау үшін Magisk қолданбасының толық нұсқасын жүктеп алу керек. Жалғастырасыз ба?</string>
-    <string name="no_internet_msg">Интернетке қосылыңызшы! Magisk қолданбасын жаңарту керек.</string>
+    <string name="upgrade_msg">Орнатуды аяқтау үшін KitsuneMagisk қолданбасының толық нұсқасын жүктеп алу керек. Жалғастырасыз ба?</string>
+    <string name="no_internet_msg">Интернетке қосылыңызшы! KitsuneMagisk қолданбасын жаңарту керек.</string>
     <string name="dling">Жүктеп алуда</string>
+    <string name="verification_error_msg">Жаңартуды тексеру мүмкін болмады. Байланыс пен құрылғы уақытын тексеріп, қайталап көріңіз немесе жоба шығарылымдарынан қолданбаның толық нұсқасын орнатыңыз.</string>
+    <string name="manual_update">Жоба шығарылымдары</string>
 </resources>
