@@ -278,21 +278,22 @@ class ManagerContractTest : BaseTest {
     }
 
     private fun grantVisibleRequest() {
-        val visible = device.wait(Until.hasObject(By.text(appContext.getString(CoreR.string.su_warning))), 15000)
-        if (!visible) {
-            // Retain the actual window state when a CI consent dialog is lost.
+        val deadline = android.os.SystemClock.uptimeMillis() + 15000
+        val button = try {
+            uiAutomation.activeDialogButton(
+                appContext.packageName, appContext.getString(CoreR.string.su_warning),
+                appContext.getString(CoreR.string.grant), deadline,
+                delayAfterMessage = 1200 // Keep the consent delay and require an enabled control.
+            )
+        } catch (failure: AssertionError) {
             val hierarchy = java.io.ByteArrayOutputStream()
             runCatching { device.dumpWindowHierarchy(hierarchy) }
             hierarchy.toString("UTF-8").take(16384).chunked(3000).forEach {
                 android.util.Log.e("ConsentWindow", it)
             }
+            throw failure
         }
-        assertTrue("Consent must be visible", visible)
-        // The one-second consent delay is intentional tapjacking protection.
-        android.os.SystemClock.sleep(1200)
-        val grant = device.findObject(By.text(appContext.getString(CoreR.string.grant)))
-        assertNotNull("Grant control must be accessible", grant)
-        grant.click()
+        assertTrue("Grant control must receive a touch", device.click(button.centerX(), button.centerY()))
     }
 
     @Test fun testOnceGrantReplayAndImmediateRevocation() = withConsentPolicy {
