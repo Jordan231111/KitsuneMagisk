@@ -23,7 +23,7 @@ class PolicyEditTest {
                 "until INTEGER, logging INTEGER, notification INTEGER)")
             fun insert(row: SuPolicy) {
                 db.execSQL("INSERT INTO policies VALUES (?, ?, ?, ?, ?)",
-                    arrayOf(row.uid, row.policy, row.until, 1, 1))
+                    arrayOf<Any>(row.uid, row.policy, row.until, 1, 1))
             }
             fun edit(row: SuPolicy) = db.compileStatement(
                 dao.editStatement(row, row.copy(logging = false))
