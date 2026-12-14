@@ -39,7 +39,7 @@
     <string name="direct_install">Doğrudan kurulum (Önerilen)</string>    <string name="install_inactive_slot">Etkin olmayan slota kur (OTA\'dan sonra)</string>    <string name="install_inactive_slot_msg">Cihazınız yeniden başlatıldıktan sonra mevcut etkin olmayan slottan başlatılmaya ZORLANACAK!\nBu seçeneği yalnızca OTA işlemi bittikten sonra kullanın.\nDevam edilsin mi?</string>
     <string name="setup_title">Ek kurulum</string>
     <string name="select_patch_file">Bir dosya seçin ve yamalayın</string>
-    <string name="patch_file_msg">Bir ham imaj (*.img), ODIN tar dosyası (*.tar) veya payload.bin (*.bin) seçin</string>
+    <string name="patch_file_msg">İmaj, payload.bin, tam OTA ZIP, fabrika imajı ZIP veya Samsung AP TAR dosyası seçin</string>
     <string name="reboot_delay_toast">5 saniye içinde yeniden başlatılıyor…</string>
     <string name="flash_screen_title">Kurulum</string>
 
@@ -260,4 +260,5 @@
     <string name="reboot_apply_change">Değişiklikleri uygulamak için yeniden başlat</string>
     <string name="restore_app_confirmation">Bu işlem, gizli uygulamayı orijinal uygulamaya dönüştürecektir. Bunu gerçekten yapmak istiyor musunuz?</string>
 
+    <string name="download_dialog_msg">HTTPS imajı, OTA ZIP, fabrika imajı ZIP veya AP TAR</string>
 </resources>

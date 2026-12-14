@@ -139,4 +139,6 @@
     <!--Superuser logs-->
     <string name="target_uid">UID เป้าหมาย: %1$d</string>
 
+    <string name="patch_file_msg">เลือกไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
+    <string name="download_dialog_msg">ลิงก์ HTTPS ของอิมเมจ, ZIP ของ OTA, ZIP อิมเมจจากโรงงาน หรือ TAR ของ AP</string>
 </resources>

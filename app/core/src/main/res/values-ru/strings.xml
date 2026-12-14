@@ -45,7 +45,7 @@
     <string name="install_inactive_slot_msg">Ваше устройство будет принудительно перезагружено в неактивный (противоположный) слот!\nИспользуйте эту опцию только при интеграции Magisk после OTA-обновления!\nПродолжить?</string>
     <string name="setup_title">Расширенная установка</string>
     <string name="select_patch_file">Пропатчить boot-образ</string>
-    <string name="patch_file_msg">Выберите файл образа (*.img) или архив ODIN (*.tar)</string>
+    <string name="patch_file_msg">Выберите образ, payload.bin, ZIP полного OTA, ZIP заводского образа или TAR с прошивкой Samsung AP</string>
     <string name="reboot_delay_toast">Перезагрузка через 5 секунд…</string>
     <string name="flash_screen_title">Установка</string>
 
@@ -249,4 +249,5 @@
     <string name="reboot_apply_change">Перезагрузите устройство для применения изменений</string>
     <string name="restore_app_confirmation">Это действие восстановит пересобранное для скрытия приложение к исходному состоянию. Вы действительно хотите продолжить?</string>
 
+    <string name="download_dialog_msg">HTTPS-ссылка на образ, ZIP с OTA или заводским образом либо TAR с AP</string>
 </resources>
