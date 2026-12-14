@@ -5,9 +5,18 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.core.view.descendants
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import com.topjohnwu.magisk.core.AppContext
 import java.io.ByteArrayOutputStream
 
 private data class ListViewport(
@@ -119,6 +128,30 @@ private fun UiAutomation.actOnLabel(pkg: String, title: String, summary: String?
         try { card.performAction(action.id) } finally { card.recycle() }
     }
 
+private fun SemanticsNode.scrollVerticalList(distance: Float): Boolean {
+    if (!boundsInWindow.isEmpty &&
+        config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null &&
+        config.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, distance) == true) {
+        return true
+    }
+    return children.any { it.scrollVerticalList(distance) }
+}
+
+private fun scrollClippedRow(view: ListViewport, title: String, summary: String?): Boolean {
+    val edge = view.labels.firstOrNull { it.first == title || it.first == summary }?.second ?: return false
+    val distance = (edge - view.bounds.centerY()).toFloat()
+    if (distance == 0f) return false
+    var moved = false
+    InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        val content = AppContext.foregroundActivity?.findViewById<ViewGroup>(android.R.id.content)
+            ?: return@runOnMainSync
+        moved = content.descendants.filterIsInstance<RootForTest>().any {
+            it.semanticsOwner.rootSemanticsNode.scrollVerticalList(distance)
+        }
+    }
+    return moved
+}
+
 private fun UiDevice.centerClippedLabel(view: ListViewport, title: String, summary: String?): Boolean {
     val edge = view.labels.firstOrNull { it.first == title || it.first == summary }?.second ?: return false
     val bounds = view.bounds
@@ -133,6 +166,7 @@ private fun findListItem(
 ) {
     val deadline = SystemClock.uptimeMillis() + 10000
     var towardsTop = true
+    var lastSwipe: ListViewport? = null
     var view = automation.viewport(pkg, title, summary, click)
     while (SystemClock.uptimeMillis() < deadline) {
         val before = view
@@ -145,6 +179,14 @@ private fun findListItem(
             if (!click || automation.actOnLabel(pkg, title, null, AccessibilityAction.ACTION_CLICK)) return
         }
         if (before.labels.any { it.first == firstSection }) towardsTop = false
+        // API 24 can accept a swipe without moving the clipped row. Use the list's
+        // scroll action once, then require a fresh accessibility read as usual.
+        if (before.partial && before == lastSwipe && scrollClippedRow(before, title, summary)) {
+            lastSwipe = null
+            SystemClock.sleep(70)
+            view = automation.viewport(pkg, title, summary, click)
+            continue
+        }
         if (before.partial && automation.actOnLabel(pkg, title, summary, AccessibilityAction.ACTION_SHOW_ON_SCREEN)) {
             val settleBy = minOf(deadline, SystemClock.uptimeMillis() + 800)
             do {
@@ -155,11 +197,12 @@ private fun findListItem(
         }
         // Home is anchored at its App item. During a retry its status text briefly disappears.
         val current = view ?: continue
-        if (firstSection != null && !device.centerClippedLabel(current, title, summary) &&
-            !automation.scrollList(pkg, !towardsTop)) {
-            // The tab can be selected before the list exposes any scroll actions.
-            // Re-read the window below before trying the other direction.
-            towardsTop = !towardsTop
+        if (firstSection != null) {
+            lastSwipe = if (device.centerClippedLabel(current, title, summary)) current else null
+            if (lastSwipe == null && !automation.scrollList(pkg, !towardsTop)) {
+                // A new tab may not yet expose scroll actions.
+                towardsTop = !towardsTop
+            }
         }
         val settleBy = minOf(deadline, SystemClock.uptimeMillis() + 800)
         var previous: ListViewport? = null
