@@ -33,6 +33,8 @@ import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.PendingDownload
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
+import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.install.InstallViewModel
@@ -44,7 +46,10 @@ import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -66,6 +71,31 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testConfirmationBelongsToOneRequestEvenWithIdenticalLabels() = runBlocking {
+        val dialog = ConfirmDialogHandleImpl()
+        val first = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Review") }
+        val old = checkNotNull(dialog.pending)
+        val second = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Review") }
+        val current = checkNotNull(dialog.pending)
+        assertEquals(ConfirmResult.Canceled, first.await())
+        assertTrue(!dialog.resolve(old, ConfirmResult.Confirmed))
+        assertTrue(!second.isCompleted)
+        assertTrue(dialog.resolve(current, ConfirmResult.Canceled))
+        assertEquals(ConfirmResult.Canceled, second.await())
+        assertTrue(!dialog.resolve(current, ConfirmResult.Confirmed))
+        assertNull(dialog.pending)
+
+        val canceled = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Cancel") }
+        canceled.cancelAndJoin()
+        assertNull(dialog.pending)
+        dialog.showConfirm("Retry")
+        val retry = checkNotNull(dialog.pending)
+        assertEquals("Retry", retry.visuals.title)
+        assertTrue(dialog.resolve(retry, ConfirmResult.Confirmed))
+        assertTrue(!dialog.resolve(retry, ConfirmResult.Confirmed))
+    }
 
     @Test
     fun testRestrictionEditsCannotGrantAccessToDeniedOrUnknownPolicies() {
