@@ -4,16 +4,20 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.net.Uri
 import android.os.Build
+import android.os.CancellationSignal
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.annotation.RequiresApi
-import androidx.core.net.toFile
 import androidx.core.net.toUri
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.R
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.BufferedWriter
 import java.io.File
@@ -23,6 +27,9 @@ import java.io.OutputStream
 
 @Suppress("DEPRECATION")
 object MediaStoreUtils {
+
+    private const val MAX_DISPLAY_NAME_LENGTH = 100
+    private const val DISPLAY_NAME_QUERY_TIMEOUT_MS = 3000L
 
     private val cr get() = AppContext.contentResolver
 
@@ -149,20 +156,64 @@ object MediaStoreUtils {
 
     fun Uri.openFd() = cr.openFileDescriptor(this, "r") ?: throw FileNotFoundException()
 
-    val Uri.displayName: String get() {
-        if (scheme == "file") {
-            // Simple uri wrapper over file, directly get file name
-            return toFile().name
+    internal fun String.sanitizeDisplayName(): String {
+        val sb = StringBuilder()
+        var count = 0
+        var i = 0
+        // Work on code points, so supplementary characters (e.g. invisible tag characters)
+        // are recognized and never split
+        while (i < length && count < MAX_DISPLAY_NAME_LENGTH) {
+            val cp = codePointAt(i)
+            i += Character.charCount(cp)
+            val type = Character.getType(cp)
+            if (Character.isISOControl(cp) || type == Character.FORMAT.toInt() ||
+                type == Character.SURROGATE.toInt() || type == Character.LINE_SEPARATOR.toInt() ||
+                type == Character.PARAGRAPH_SEPARATOR.toInt()) continue
+            sb.appendCodePoint(cp)
+            count++
         }
-        require(scheme == "content") { "Uri lacks 'content' scheme: $this" }
-        val projection = arrayOf(OpenableColumns.DISPLAY_NAME)
-        cr.query(this, projection, null, null, null)?.use { cursor ->
-            val displayNameColumn = cursor.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)
-            if (cursor.moveToFirst()) {
-                return cursor.getString(displayNameColumn)
+        return sb.toString().trim()
+    }
+
+    /**
+     * Query the display name from the provider of an external URI. The provider is controlled
+     * by another app, so never block on it indefinitely: give up after a timeout and cancel it.
+     */
+    private suspend fun queryDisplayName(uri: Uri): String? {
+        val signal = CancellationSignal()
+        // Not a child of the caller, so giving up doesn't have to wait for the provider
+        val query = CoroutineScope(Dispatchers.IO).async {
+            try {
+                cr.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, signal
+                )?.use { cursor ->
+                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (cursor.moveToFirst() && idx >= 0) cursor.getString(idx) else null
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Could not read the document label")
+                null
             }
         }
-        return this.toString()
+        return try {
+            withTimeoutOrNull(DISPLAY_NAME_QUERY_TIMEOUT_MS) { query.await() }
+        } finally {
+            if (!query.isCompleted) {
+                signal.cancel()
+                query.cancel()
+            }
+        }
+    }
+
+    suspend fun Uri.moduleLabel(): String {
+        val provider = if (scheme == "content") authority?.sanitizeDisplayName() else null
+        val label = if (provider.isNullOrEmpty()) null else queryDisplayName(this)?.sanitizeDisplayName()
+        val name = label?.takeIf { it.isNotEmpty() }
+            ?: lastPathSegment?.sanitizeDisplayName()?.takeIf { it.isNotEmpty() }
+            ?: "module.zip"
+        return if (provider.isNullOrEmpty()) name else "$name ($provider)"
     }
 
     interface UriFile {

@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -45,6 +46,7 @@ import com.topjohnwu.magisk.core.base.SplashScreenHost
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.tasks.AppMigration
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.wrap
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
@@ -275,10 +277,16 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                     intentState.compareAndSet(currentIntent, null)
                     return@LaunchedEffect
                 }
-                val result = confirmation.awaitConfirm(
-                    title = getString(CoreR.string.confirm_install_title),
-                    content = getString(CoreR.string.confirm_install, uri.lastPathSegment ?: "module.zip"),
-                )
+                val label = uri.moduleLabel()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
+                val result = try {
+                    confirmation.awaitConfirm(
+                        title = getString(CoreR.string.confirm_install_title),
+                        content = getString(CoreR.string.confirm_install, label),
+                    )
+                } finally {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(false)
+                }
                 if (result == ConfirmResult.Confirmed) {
                     navigator.push(Route.Flash(Const.Value.FLASH_ZIP, uri.toString()))
                 }
