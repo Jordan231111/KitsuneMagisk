@@ -244,6 +244,7 @@ fn main() {
     let mut file = File::open(path).expect("fixture open");
     match read_certificate(&mut file, 31001) {
         Ok(cert) => assert_eq!(cert, b"test-certificate"),
+        Err(e) if e.kind() == io::ErrorKind::InvalidData => std::process::exit(43),
         Err(e) => {
             assert_eq!(e.kind(), io::ErrorKind::Unsupported);
             std::process::exit(42);
@@ -257,14 +258,45 @@ fn main() {
             subprocess.run(["rustc", "--edition=2021", str(root / "parser.rs"), "-o", str(root / "parser")],
                            check=True, capture_output=True, timeout=60)
             cert = b"test-certificate"
-            value = struct.pack("<IIIII", 0, 0, 0, 0, len(cert) + 4) + struct.pack("<I", len(cert)) + cert
-            pair = struct.pack("<QI", len(value) + 4, 0x7109871A) + value
-            size = len(pair) + 24
-            block = struct.pack("<Q", size) + pair + struct.pack("<Q", size) + b"APK Sig Block 42"
+
+            def field(data):
+                return struct.pack("<I", len(data)) + data
+
+            def signing_block(pairs):
+                length = struct.pack("<Q", len(pairs) + 24)
+                return length + pairs + length + b"APK Sig Block 42"
+
+            def v2_item(certificate):
+                data = field(b"") + field(field(certificate)) + field(b"")
+                signer = field(data) + field(b"") + field(b"")
+                value = field(field(signer))
+                return struct.pack("<QI", len(value) + 4, 0x7109871A) + value
+
+            pair = v2_item(cert)
+            padding = struct.pack("<QI", 20, 0x42726577) + bytes(16)
+            block = signing_block(pair + padding)
             for code, protocol, expected in [(31001, 1, 0), (31002, 1, 0), (31000, 1, 42),
                                               (31001, 2, 42), (31001, 0, 42)]:
                 with self.subTest(code=code, protocol=protocol):
                     comment = f"versionCode={code}\nprotocolVersion={protocol}\n".encode()
+                    eocd = struct.pack("<IHHHHIIH", 0x06054B50, 0, 0, 0, 0, 0, len(block), len(comment))
+                    (root / "fixture.apk").write_bytes(block + eocd + comment)
+                    result = subprocess.run([str(root / "parser"), str(root / "fixture.apk")], capture_output=True)
+                    self.assertEqual(expected, result.returncode, result.stderr.decode())
+
+            for name, pairs, expected in [
+                ("truncated suffix", pair + padding[:-1], 43),
+                ("duplicate v2", pair + pair, 43),
+                ("no v2", padding, 43),
+                ("inverted field", pair[:12] + bytes(4) + pair[16:], 43),
+                ("empty certificate", v2_item(b""), 43),
+                ("oversized certificate", v2_item(bytes(1024 * 1024 + 1)), 43),
+                ("overflow length", pair + bytes([255]) * 12, 43),
+                ("additional scheme", struct.pack("<QI", 4, 0xF05368C0) + pair + padding, 0),
+            ]:
+                with self.subTest(name=name):
+                    block = signing_block(pairs)
+                    comment = b"versionCode=31001\nprotocolVersion=1\n"
                     eocd = struct.pack("<IHHHHIIH", 0x06054B50, 0, 0, 0, 0, 0, len(block), len(comment))
                     (root / "fixture.apk").write_bytes(block + eocd + comment)
                     result = subprocess.run([str(root / "parser"), str(root / "fixture.apk")], capture_output=True)
