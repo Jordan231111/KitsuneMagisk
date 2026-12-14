@@ -14,6 +14,8 @@ pub use ffi::{Utf8CStrRef, fork_dont_care, set_nice_name};
 pub use files::*;
 pub use logging::*;
 pub use misc::*;
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub use mount::*;
 pub use result::*;
 
 pub mod argh;
@@ -23,6 +25,7 @@ mod dir;
 mod files;
 mod logging;
 mod misc;
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod mount;
 mod result;
 mod xwrap;
@@ -63,7 +66,6 @@ mod ffi {
         fn parse_prop_file_rs(name: Utf8CStrRef, f: &FnBoolStrStr);
         #[cxx_name = "file_readline"]
         fn file_readline_for_cxx(fd: i32, f: &FnBoolStr);
-        fn xpipe2(fds: &mut [i32; 2], flags: i32) -> i32;
     }
 
     #[namespace = "rust"]
