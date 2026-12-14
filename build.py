@@ -3,6 +3,7 @@ import argparse
 import functools
 import glob
 import json
+import lzma
 import os
 import re
 import shutil
@@ -10,6 +11,8 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
+import time
 import urllib.request
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
@@ -648,22 +651,70 @@ def cargo_cli():
         os.chdir(cwd)
 
 
+class ProgressStream:
+    """Report compressed bytes without emitting terminal redraws in CI."""
+
+    def __init__(self, response):
+        self.response = response
+        size = response.headers.get("Content-Length", "")
+        self.total = int(size) if size.isdecimal() else 0
+        self.read_bytes = 0
+        self.next_update = 0.0
+        self.is_tty = sys.stdout.isatty()
+
+    def read(self, size=-1):
+        chunk = self.response.read(size)
+        self.read_bytes += len(chunk)
+        if chunk and self.is_tty:
+            now = time.monotonic()
+            if now >= self.next_update or self.read_bytes == self.total:
+                self.next_update = now + 0.1
+                fraction = f" ({self.read_bytes / self.total:.1%})" if self.total else ""
+                print(f"\rDownloading: {self.read_bytes / 1048576:.1f} MiB{fraction}", end="", flush=True)
+        return chunk
+
+
 def setup_ndk():
     url = f"https://github.com/topjohnwu/ondk/releases/download/{ondk_version}/ondk-{ondk_version}-{os_name}.tar.xz"
-    ndk_archive = url.split("/")[-1]
-    ondk_path = paths().ndk.parent / f"ondk-{ondk_version}"
+    ndk = paths().ndk
+    ndk.parent.mkdir(parents=True, exist_ok=True)
+    header(f"* Downloading and extracting {url.split('/')[-1]}")
+    with tempfile.TemporaryDirectory(dir=ndk.parent, prefix=".ondk-") as directory:
+        with urllib.request.urlopen(url) as response:
+            progress = ProgressStream(response)
+            try:
+                with lzma.LZMAFile(progress) as stream:
+                    with tarfile.open(mode="r|", fileobj=stream) as tar:
+                        if hasattr(tarfile, "data_filter"):
+                            tar.extractall(directory, filter="data")
+                        else:
+                            tar.extractall(directory)
+                    # TAR can end before the XZ checksum and HTTP body.
+                    while stream.read(1024 * 1024):
+                        pass
+            finally:
+                if progress.is_tty:
+                    print()
+            if progress.total and progress.read_bytes != progress.total:
+                error("Incomplete ONDK download")
 
-    header(f"* Downloading and extracting {ndk_archive}")
-    rm_rf(ondk_path)
-    with urllib.request.urlopen(url) as response:
-        with tarfile.open(mode="r|xz", fileobj=response) as tar:
-            if hasattr(tarfile, "data_filter"):
-                tar.extractall(paths().ndk.parent, filter="tar")
-            else:
-                tar.extractall(paths().ndk.parent)
-
-    rm_rf(paths().ndk)
-    mv(ondk_path, paths().ndk)
+        staged = Path(directory, f"ondk-{ondk_version}")
+        if (staged / "ONDK_VERSION").read_text().strip() != ondk_version:
+            error("Downloaded ONDK version does not match the build configuration")
+        previous = ndk.with_name("magisk.previous")
+        if previous.exists() or previous.is_symlink():
+            error(f"Preserve or restore the previous ONDK before retrying: {previous}")
+        installed = ndk.exists() or ndk.is_symlink()
+        if installed:
+            ndk.rename(previous)
+        try:
+            staged.rename(ndk)
+        except BaseException:
+            if installed:
+                previous.rename(ndk)
+            raise
+        if installed:
+            rm_rf(previous)
 
 
 def setup_rustup():

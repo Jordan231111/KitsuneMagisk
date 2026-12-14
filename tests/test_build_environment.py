@@ -1,4 +1,6 @@
+import io
 import os
+import tarfile
 import subprocess
 import tempfile
 import unittest
@@ -78,3 +80,47 @@ class BuildEnvironmentTest(unittest.TestCase):
                 else:
                     with self.assertRaises(SystemExit):
                         env.ensure_jdk.__wrapped__()
+
+    def test_ondk_updates_only_after_a_complete_download(self):
+        ndk = self.root / "ndk" / "magisk"
+        ndk.mkdir(parents=True)
+        original = ndk / "original"
+        original.touch()
+        archive = io.BytesIO()
+        with tarfile.open(mode="w:xz", fileobj=archive) as tar:
+            version = env.ondk_version.encode()
+            info = tarfile.TarInfo(f"ondk-{env.ondk_version}/ONDK_VERSION")
+            info.size = len(version)
+            tar.addfile(info, io.BytesIO(version))
+        data = archive.getvalue()
+
+        def install(payload, headers):
+            response = io.BytesIO(payload)
+            response.headers = headers
+            with mock.patch.object(build, "paths", return_value=SimpleNamespace(ndk=ndk)), \
+                    mock.patch.object(build.urllib.request, "urlopen", return_value=response):
+                build.setup_ndk()
+
+        with self.assertRaises(EOFError):
+            install(data[:-4], {})
+        self.assertTrue(original.exists())
+        with self.assertRaises(SystemExit):
+            install(data, {"Content-Length": str(len(data) + 1)})
+        self.assertTrue(original.exists())
+        install(data, {})
+        self.assertEqual(env.ondk_version, (ndk / "ONDK_VERSION").read_text())
+        self.assertEqual([ndk], list(ndk.parent.iterdir()))
+
+    def test_progress_reports_known_and_unknown_sizes_only_on_terminals(self):
+        for size, tty, expected in (("4", True, "100.0%"), ("", True, "MiB"), ("4", False, "")):
+            stream = io.BytesIO(b"data")
+            stream.headers = {"Content-Length": size}
+            output = io.StringIO()
+            with mock.patch.object(build.sys, "stdout", output), mock.patch.object(output, "isatty", return_value=tty):
+                progress = build.ProgressStream(stream)
+                self.assertEqual(b"data", progress.read())
+                self.assertEqual(4, progress.read_bytes)
+            if tty:
+                self.assertIn(expected, output.getvalue())
+            else:
+                self.assertEqual("", output.getvalue())
