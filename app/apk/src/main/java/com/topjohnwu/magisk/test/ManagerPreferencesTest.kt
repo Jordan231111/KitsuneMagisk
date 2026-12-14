@@ -62,13 +62,14 @@ class ManagerPreferencesTest {
         )).reader().use { it.readText() }
         try {
             val settings = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
-            assertTrue("Settings did not open: $result", device.wait(Until.hasObject(settings), 10000))
+            val opened = device.wait(Until.hasObject(settings), 10000)
+            assertTrue("Settings did not open in $pkg (foreground ${device.currentPackageName}): $result", opened)
             assertSettingsRow(device, automation, pkg,
                 appContext.getString(CoreR.string.settings_download_path_title),
                 MediaStoreUtils.fullPath(Config.downloadDir),
                 appContext.getString(CoreR.string.settings_customization))
         } finally {
-            device.pressHome()
+            returnToLauncher(device, automation)
         }
     }
 

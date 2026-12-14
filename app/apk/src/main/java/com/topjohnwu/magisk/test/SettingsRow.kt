@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.test
 
+import android.accessibilityservice.AccessibilityService
 import android.app.UiAutomation
 import android.graphics.Rect
 import android.os.Build
@@ -12,14 +13,21 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.ByteArrayOutputStream
 
-// On Android 7 the previous task stack can still detach the new window even
-// after Activity.onResume. Complete the Home transition between UI cases.
+// Android 7 can detach a freshly resumed window during Home. On Android 15+
+// key injection may still be waiting when the launcher already has focus.
 internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
-    device.pressHome()
-    if (Build.VERSION.SDK_INT in 24..25) {
+    val modern = Build.VERSION.SDK_INT >= 35
+    if (modern) {
+        check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)) {
+            "Android rejected the Home action"
+        }
+    } else {
+        device.pressHome()
+    }
+    if (modern || Build.VERSION.SDK_INT in 24..25) {
         val launcher = checkNotNull(device.launcherPackageName)
         check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
-            "Launcher did not become visible during test cleanup"
+            "Expected launcher $launcher, found ${device.currentPackageName}"
         }
         automation.waitForIdle(500, 5000)
     }
