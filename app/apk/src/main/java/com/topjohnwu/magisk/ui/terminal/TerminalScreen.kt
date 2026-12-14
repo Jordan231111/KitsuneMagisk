@@ -112,8 +112,8 @@ fun TerminalScreen(
                 .clipToBounds()
                 .background(Color.Black)
                 .terminalScrollbar(
-                    activeTranscriptRows = activeTranscriptRows,
-                    topRow = topRow,
+                    activeTranscriptRowsProvider = { activeTranscriptRows },
+                    topRowProvider = { topRow },
                     visibleRows = rows,
                     onScrollToRow = { newRow ->
                         topRow = newRow
@@ -122,8 +122,8 @@ fun TerminalScreen(
                     isScrollInProgress = verticalScrollableState.isScrollInProgress,
                 )
                 .terminalHorizontalScrollbar(
-                    scrollX = scrollX,
-                    maxScrollX = maxScrollX,
+                    scrollXProvider = { scrollX },
+                    maxScrollXProvider = { maxScrollX },
                     viewportWidth = widthPx,
                     onScrollToX = { newScrollX -> scrollX = newScrollX },
                     isScrollInProgress = horizontalScrollableState.isScrollInProgress,
