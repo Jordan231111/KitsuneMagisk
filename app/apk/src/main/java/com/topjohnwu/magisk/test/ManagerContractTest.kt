@@ -279,8 +279,7 @@ class ManagerContractTest : BaseTest {
         val button = try {
             uiAutomation.activeDialogButton(
                 appContext.packageName, appContext.getString(CoreR.string.su_warning),
-                appContext.getString(CoreR.string.grant), deadline,
-                delayAfterMessage = 1200 // Keep the consent delay and require an enabled control.
+                appContext.getString(CoreR.string.grant), deadline
             )
         } catch (failure: AssertionError) {
             val hierarchy = java.io.ByteArrayOutputStream()

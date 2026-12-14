@@ -129,8 +129,9 @@ class ManagerPreferencesTest {
                 CoreR.string.color_mode_light else CoreR.string.color_mode_dark)
             val button = automation.activeDialogButton(pkg, option, dismiss,
                 android.os.SystemClock.uptimeMillis() + 10000)
-            assertTrue(device.click(button.centerX(), button.centerY()))
-            assertTrue(device.wait(Until.gone(By.text(dismiss)), 5000))
+            assertTrue("Cancel touch was rejected at $button", device.click(button.centerX(), button.centerY()))
+            assertTrue("Cancel remained visible after one touch at $button",
+                device.wait(Until.gone(By.text(dismiss)), 5000))
             assertEquals(current, ThemeState.mode)
             assertHomeLabel(device, automation, pkg, label)
         } finally {
