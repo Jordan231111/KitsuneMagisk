@@ -79,6 +79,7 @@
     <string name="log_data_none">Nemate zapisnika, pokušajte više upotrebljavati svoje aplikacije s omogućenim SU.</string>
     <string name="log_data_magisk_none">Zapisnici Magiska su prazni, to je čudno.</string>
     <string name="menuSaveLog">Spremi zapisnik</string>
+    <string name="log_save_failed">Spremanje zapisnika nije uspjelo</string>
     <string name="menuClearLog">Izbriši zapisnik</string>
     <string name="logs_cleared">Zapisnik uspješno izbrisan.</string>
     <string name="pid">PID: %1$d</string>

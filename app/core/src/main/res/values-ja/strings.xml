@@ -83,6 +83,7 @@
     <string name="log_data_none">ログはありません。スーパーユーザー権限を使用するアプリをもっと使ってみてください</string>
     <string name="log_data_magisk_none">おかしなことに Magisk のログは空です</string>
     <string name="menuSaveLog">ログを保存</string>
+    <string name="log_save_failed">ログを保存できませんでした</string>
     <string name="menuClearLog">ログを消去</string>
     <string name="logs_cleared">ログを消去しました</string>
     <string name="pid">PID: %1$d</string>

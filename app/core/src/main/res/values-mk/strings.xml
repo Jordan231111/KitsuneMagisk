@@ -28,6 +28,7 @@
 
     <!--Log Fragment-->
     <string name="menuSaveLog">Зачувај записник</string>
+    <string name="log_save_failed">Записникот не можеше да се зачува</string>
     <string name="menuClearLog">Исчисти го записникот сега</string>
     <string name="logs_cleared">Записникот е успешно исчистен.</string>
 

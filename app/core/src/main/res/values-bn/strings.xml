@@ -82,6 +82,7 @@
     <string name="log_data_none">আপনি লগ-মুক্ত, আপনার রুট অ্যাপগুলি আরও ব্যবহার করার চেষ্টা করুন৷</string>
     <string name="log_data_magisk_none">ম্যাজিস্ক লগগুলি খালি, এটি অদ্ভুত</string>
     <string name="menuSaveLog">লগ সংরক্ষণ</string>
+    <string name="log_save_failed">লগ সংরক্ষণ করা যায়নি</string>
     <string name="menuClearLog">এখন লগ সাফ করুন</string>
     <string name="logs_cleared">লগ সফলভাবে সাফ করা হয়েছে৷</string>
     <string name="pid">PID: %1$d</string>

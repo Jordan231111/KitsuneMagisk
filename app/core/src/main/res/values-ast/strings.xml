@@ -77,6 +77,7 @@
     <string name="log_data_none">El rexistru ta baleru. Prueba a usar más aplicaciones de root</string>
     <string name="log_data_magisk_none">El rexistru de Magisk ta baleru. ¡Qué raro!</string>
     <string name="menuSaveLog">Guardar el rexistru</string>
+    <string name="log_save_failed">Nun pudo guardase’l rexistru</string>
     <string name="menuClearLog">Llimpiar el rexistru</string>
     <string name="logs_cleared">El rexistru borróse correutamente</string>
     <string name="pid">PID: %1$d</string>
