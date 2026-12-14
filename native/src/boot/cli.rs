@@ -515,7 +515,7 @@ fn boot_main(cmds: CmdArgs) -> LoggedResult<i32> {
     Ok(0)
 }
 
-#[unsafe(no_mangle)]
+#[cfg_attr(not(test), unsafe(no_mangle))]
 pub extern "C" fn main(argc: i32, argv: *const *const c_char, _envp: *const *const c_char) -> i32 {
     cmdline_logging();
     unsafe { umask(0) };

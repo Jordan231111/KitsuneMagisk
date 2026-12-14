@@ -537,6 +537,9 @@ int unpack(Utf8CStr image, bool skip_decomp, bool hdr) {
                 return RETURN_ERROR;
             }
         }
+    } else if (boot.flags[ZIMAGE_KERNEL]) {
+        // Raw zImage payloads include the size_append word needed by repack.
+        dump(boot.z_info->piggy.data(), boot.z_info->piggy.size(), KERNEL_FILE);
     } else {
         dump(boot.kernel, boot.hdr->kernel_size(), KERNEL_FILE);
     }

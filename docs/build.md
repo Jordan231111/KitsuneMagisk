@@ -77,7 +77,8 @@ maintained Kitsune translations. [Manager contract](manager-contract.md)
   `./build.py host` or `./build.py -r host`. Both write `out/magiskboot`. The command uses
   the ONDK Rust compiler for the local machine, the host C++23 compiler, and the pinned
   LZ4 and CXX sources. Install the Xcode command line tools on macOS or a C++23 toolchain
-  on Linux. Run `scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json`
+  on Linux. Use `./build.py -v host --test` to include the Rust unit tests.
+  Run `scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json`
   with OpenSSL on PATH to check synthetic archives, signatures and recovery from malformed
   inputs. Android packaging, the app’s patch workflow and actual device boots need their own checks.
 - Before editing native code, run `./build.py gen` to generate its bindings and flags. Use `./build.py native` to verify compilation.
