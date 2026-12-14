@@ -88,6 +88,7 @@
     <string name="log_data_none">Belum ada log. Coba gunakan aplikasi root Anda lebih sering.</string>
     <string name="log_data_magisk_none">Log Magisk kosong, ini aneh.</string>
     <string name="menuSaveLog">Simpan log</string>
+    <string name="log_save_failed">Gagal menyimpan log</string>
     <string name="menuClearLog">Bersihkan log</string>
     <string name="logs_cleared">Log berhasil dibersihkan</string>
     <string name="back">Kembali</string>

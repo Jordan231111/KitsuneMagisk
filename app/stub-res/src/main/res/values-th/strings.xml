@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="upgrade_msg">ดาวน์โหลดและติดตั้ง KitsuneMagisk ตัวเต็มเพื่อตั้งค่าให้เสร็จไหม</string>
+    <string name="no_internet_msg">โปรดเชื่อมต่ออินเทอร์เน็ตเพื่อติดตั้ง KitsuneMagisk ตัวเต็ม</string>
+    <string name="dling">กำลังดาวน์โหลด</string>
+    <string name="verification_error_msg">ยืนยันการอัปเดตไม่ได้ ตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์แล้วลองอีกครั้ง หรือติดตั้งแอปตัวเต็มจากหน้ารุ่นที่เผยแพร่ของโครงการ</string>
+    <string name="manual_update">รุ่นที่เผยแพร่</string>
+</resources>

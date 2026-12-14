@@ -84,6 +84,7 @@
     <string name="log_data_none">Покищо немає даних в журналі, спробуйте більше користуватися застосунками, які потребують прав суперкористувача</string>
     <string name="log_data_magisk_none">Журнал Magisk порожній, це дивно.</string>
     <string name="menuSaveLog">Зберегти журнал</string>
+    <string name="log_save_failed">Не вдалося зберегти журнал</string>
     <string name="menuClearLog">Очистити журнал</string>
     <string name="logs_cleared">Журнал успішно очищено</string>    <string name="back">Назад</string>    <string name="enabled">Увімкнено</string>
     <string name="disabled">Вимкнено</string>

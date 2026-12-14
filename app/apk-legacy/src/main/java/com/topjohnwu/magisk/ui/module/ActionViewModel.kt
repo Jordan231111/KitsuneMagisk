@@ -11,7 +11,6 @@ import com.topjohnwu.magisk.core.ktx.synchronized
 import com.topjohnwu.magisk.core.ktx.timeFormatStandard
 import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.events.SnackbarEvent
 import com.topjohnwu.magisk.ui.flash.ConsoleItem
 import com.topjohnwu.superuser.CallbackList
@@ -44,6 +43,10 @@ class ActionViewModel : BaseViewModel() {
     }
 
     fun startRunAction() = viewModelScope.launch {
+        if (!args.id.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9._-]*"))) {
+            onResult(false)
+            return@launch
+        }
         onResult(withContext(Dispatchers.IO) {
             try {
                 Shell.cmd("run_action \'${args.id}\'")
@@ -73,8 +76,7 @@ class ActionViewModel : BaseViewModel() {
                 args.name,
                 System.currentTimeMillis().toTime(timeFormatStandard)
             )
-            val file = MediaStoreUtils.getFile(name)
-            file.uri.outputStream().bufferedWriter().use { writer ->
+            val message = MediaStoreUtils.saveLogFile(name) { writer ->
                 synchronized(logItems) {
                     logItems.forEach {
                         writer.write(it)
@@ -82,7 +84,7 @@ class ActionViewModel : BaseViewModel() {
                     }
                 }
             }
-            SnackbarEvent(file.toString()).publish()
+            SnackbarEvent(message).publish()
         }
     }
 }

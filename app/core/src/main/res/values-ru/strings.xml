@@ -83,6 +83,7 @@
     <string name="log_data_none">Логи отсутствуют</string>
     <string name="log_data_magisk_none">Логи отсутствуют</string>
     <string name="menuSaveLog">Сохранить логи</string>
+    <string name="log_save_failed">Не удалось сохранить журнал</string>
     <string name="menuClearLog">Очистить логи</string>
     <string name="logs_cleared">Логи успешно очищены</string>
     <string name="pid">PID: %1$d</string>

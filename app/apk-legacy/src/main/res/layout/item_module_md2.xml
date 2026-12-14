@@ -202,7 +202,7 @@
                     android:clickable="true"
                     android:enabled="@{item.enabled}"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.runAction(item.item.id, item.item.name)}"
+                    android:onClick="@{() -> viewModel.runAction(item.item.base.name, item.item.name)}"
                     android:text="@string/module_action"
                     android:textAllCaps="false"
                     android:visibility="gone"

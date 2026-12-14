@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Kurulumu tamamlamak için tam Magisk Manager\'a yükseltin. İndirip yüklensin mi?</string>
-    <string name="no_internet_msg">Lütfen internete bağlanın! Magisk Manager\'ın tam sürümüne yükseltmek gerekiyor.</string>
+    <string name="upgrade_msg">Kurulumu tamamlamak için tam KitsuneMagisk Manager\'a yükseltin. İndirip yüklensin mi?</string>
+    <string name="no_internet_msg">Lütfen internete bağlanın! KitsuneMagisk Manager\'ın tam sürümüne yükseltmek gerekiyor.</string>
     <string name="dling">İndiriliyor</string>
+    <string name="verification_error_msg">Güncelleme doğrulanamadı. Bağlantıyı ve cihaz saatini kontrol edip tekrar deneyin veya uygulamanın tam sürümünü proje sürümlerinden yükleyin.</string>
+    <string name="manual_update">Proje sürümleri</string>
 </resources>
 

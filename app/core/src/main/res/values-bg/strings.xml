@@ -83,6 +83,7 @@
     <string name="log_data_none">Дневникът е празен</string>
     <string name="log_data_magisk_none">Дневникът на Magisk е празен</string>
     <string name="menuSaveLog">Запазване на дневника</string>
+    <string name="log_save_failed">Дневникът не можа да бъде запазен</string>
     <string name="menuClearLog">Изчистване на дневника</string>
     <string name="logs_cleared">Дневникът е изчистен</string>
     <string name="pid">PID: %1$d</string>

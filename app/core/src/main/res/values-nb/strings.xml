@@ -81,6 +81,7 @@
     <string name="log_data_none">Ingen loggføring. Prøv å bruke superbrukerprogrammene dine oftere.</string>
     <string name="log_data_magisk_none">Magisk-loggene er tomme, det er rart</string>
     <string name="menuSaveLog">Lagre logg</string>
+    <string name="log_save_failed">Kunne ikke lagre loggen</string>
     <string name="menuClearLog">Tøm logg nå</string>
     <string name="logs_cleared">Loggføring tømt</string>
     <string name="pid">PID: %1$d</string>
