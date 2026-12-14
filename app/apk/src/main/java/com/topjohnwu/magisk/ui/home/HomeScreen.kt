@@ -78,7 +78,6 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.R
-import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.model.UpdateInfo
@@ -205,7 +204,7 @@ fun HomeScreen(
                         }
                     }
                     if (Info.isRooted) {
-                        RebootButton()
+                        RebootButton(viewModel.safeMode)
                     }
                 }
             )
@@ -285,11 +284,14 @@ fun HomeScreen(
 
 @Composable
 private fun RebootButton(
+    selection: SafeModeSelection,
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    var safeModeEnabled by remember { mutableIntStateOf(Config.bootloop) }
+    val selectionState by selection.state.collectAsStateWithLifecycle()
+    val safeModeEnabled = selectionState == SafeModeSelection.State.ON
+    val known = safeModeEnabled || selectionState == SafeModeSelection.State.OFF
 
     val showUserspace = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
         context.getSystemService<PowerManager>()?.isRebootingUserspaceSupported == true
@@ -305,17 +307,16 @@ private fun RebootButton(
         add(RebootOption(CoreR.string.reboot_download, Icons.Default.Download) { reboot("download") })
         add(RebootOption(CoreR.string.reboot_edl, Icons.Default.Memory) { reboot("edl") })
         if (showSafeMode) {
-            add(RebootOption(CoreR.string.reboot_safe_mode, Icons.Default.Security) {
-                val newVal = if (safeModeEnabled >= 2) 0 else 2
-                Config.bootloop = newVal
-                safeModeEnabled = newVal
-            })
+            add(RebootOption(CoreR.string.reboot_safe_mode, Icons.Default.Security, selection::toggle))
         }
     }
 
     Box(modifier = modifier) {
         IconButton(
-            onClick = { showMenu = true },
+            onClick = {
+                if (showSafeMode) selection.refresh()
+                showMenu = true
+            },
         ) {
             Icon(
                 imageVector = Icons.Default.PowerSettingsNew,
@@ -337,8 +338,9 @@ private fun RebootButton(
                     )
                 }
                 DropdownMenuItem(
-                    modifier = if (isSafeMode) {
-                        Modifier.semantics { toggleableState = ToggleableState(safeModeEnabled >= 2) }
+                    enabled = if (isSafeMode) known else selectionState != SafeModeSelection.State.SAVING,
+                    modifier = if (isSafeMode && known) {
+                        Modifier.semantics { toggleableState = ToggleableState(safeModeEnabled) }
                     } else Modifier,
                     text = {
                         Text(
@@ -353,7 +355,12 @@ private fun RebootButton(
                             modifier = Modifier.size(20.dp)
                         )
                     },
-                    trailingIcon = if (isSafeMode && safeModeEnabled >= 2) {
+                    trailingIcon = if (isSafeMode && !known) {
+                        {
+                            Text(stringResource(if (selectionState == SafeModeSelection.State.UNKNOWN)
+                                CoreR.string.not_available else CoreR.string.loading))
+                        }
+                    } else if (isSafeMode && safeModeEnabled) {
                         {
                             Icon(
                                 imageVector = Icons.Default.Check,
@@ -810,6 +817,18 @@ private fun DevelopersCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column {
+            FilledTonalButton(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                onClick = { onLinkClicked(Const.Url.SOURCE_CODE_URL) }
+            ) {
+                Icon(
+                    painter = painterResource(CoreR.drawable.ic_github),
+                    contentDescription = stringResource(CoreR.string.github),
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(CoreR.string.magisk))
+            }
             developers.forEachIndexed { index, dev ->
                 Row(
                     modifier = Modifier
