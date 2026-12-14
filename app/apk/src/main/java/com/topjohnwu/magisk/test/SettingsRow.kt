@@ -97,7 +97,7 @@ internal fun UiAutomation.activeDialogButton(
                         window = root.windowId
                         readyAt = now + delayAfterMessage
                     }
-                    check(window == root.windowId) { "The dialog changed during confirmation" }
+                    if (window != root.windowId) throw AssertionError("The dialog changed during confirmation")
                     if (now in readyAt until deadline) bounds?.let { return it }
                 }
             } finally {

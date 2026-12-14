@@ -21,6 +21,7 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
@@ -88,10 +89,15 @@ class ManagerPreferencesTest {
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).use { it.readBytes() }
             assertHomeLabel(device, automation, pkg, label, click = true)
-            val button = automation.activeDialogButton(pkg, label, dismiss,
+            // The title and current choice also appear behind the dialog.
+            val current = ThemeState.mode
+            val option = appContext.getString(if (current.appearanceIndex == 2)
+                CoreR.string.color_mode_light else CoreR.string.color_mode_dark)
+            val button = automation.activeDialogButton(pkg, option, dismiss,
                 android.os.SystemClock.uptimeMillis() + 10000)
             assertTrue(device.click(button.centerX(), button.centerY()))
             assertTrue(device.wait(Until.gone(By.text(dismiss)), 5000))
+            assertEquals(current, ThemeState.mode)
             assertHomeLabel(device, automation, pkg, label)
         } finally {
             returnToLauncher(device, automation)
