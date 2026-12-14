@@ -22,6 +22,7 @@ import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.home.SafeModeSelection
+import com.topjohnwu.magisk.ui.home.stackCoreAction
 import com.topjohnwu.magisk.ui.runtimeWarning
 import com.topjohnwu.magisk.update.UpdateClient
 import kotlinx.coroutines.CompletableDeferred
@@ -46,6 +47,15 @@ class HomeUpdateTest : BaseTest {
         val index = config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("app") ?: -1
         if (index >= 0) return config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index) == true
         return children.any { it.scrollToAppCard() }
+    }
+
+    @Test fun homeReservesRoomForTheTitleAndAction() {
+        // 320 dp viewport, 16 dp outer gutters and 18 dp card padding on each side.
+        assertTrue(stackCoreAction(252f, 2f))
+        assertTrue(stackCoreAction(252f, 1f))
+        assertTrue(stackCoreAction(324f, 1.3f))
+        assertTrue(!stackCoreAction(324f, 1f))
+        assertTrue(!stackCoreAction(640f, 2f))
     }
 
     @Test fun safeModeRequiresConfirmedStateAndRecoversAfterWriteFailure() = runBlocking {
