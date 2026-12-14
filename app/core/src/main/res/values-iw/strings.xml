@@ -81,6 +81,7 @@
     <string name="log_data_none">אין Log, יש לנסות להשתמש יותר ביישומי הRoot שלך</string>
     <string name="log_data_magisk_none">Log Magisk ריק, זה מוזר</string>
     <string name="menuSaveLog">שמירת Log</string>
+    <string name="log_save_failed">שמירת היומן נכשלה</string>
     <string name="menuClearLog">ניקוי Log כעת</string>
     <string name="logs_cleared">Log נוקה בהצלחה</string>
     <string name="pid">PID: %1$d</string>

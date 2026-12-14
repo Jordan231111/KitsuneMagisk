@@ -80,6 +80,7 @@
     <string name="log_data_none">Du är logg-lös, försök att använda dina SU-aktiverade appar mer</string>
     <string name="log_data_magisk_none">Magisks loggar är tomma. Underligt.</string>
     <string name="menuSaveLog">Spara loggen</string>
+    <string name="log_save_failed">Det gick inte att spara loggen</string>
     <string name="menuClearLog">Rensa loggen</string>
     <string name="logs_cleared">Loggrensning lyckades</string>
     <!-- <string name="pid">PID: %1$d</string> -->

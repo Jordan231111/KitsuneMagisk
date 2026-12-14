@@ -81,6 +81,7 @@
     <string name="log_data_none">Nuk keni regjistra. Provoni të përdorni më shumë aplikacionet root.</string>
     <string name="log_data_magisk_none">Regjistrat e Magisk janë bosh, kjo është e çuditshme.</string>
     <string name="menuSaveLog">Ruaj regjistrin</string>
+    <string name="log_save_failed">Ruajtja e regjistrit dështoi</string>
     <string name="menuClearLog">Pastro regjistrin tani</string>
     <string name="logs_cleared">Regjistri u pastrua me sukses</string>    <string name="back">Mbrapa</string>    <string name="enabled">Aktivizuar</string>
     <string name="disabled">Çaktivizuar</string>
