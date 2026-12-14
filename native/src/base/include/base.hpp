@@ -5,9 +5,16 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <cstdarg>
+#include <cstring>
+#include <memory>
 #include <functional>
 
 #include <rust/cxx.h>
+
+#ifndef __printflike
+#define __printflike(a, b) __attribute__((__format__(__printf__, a, b)))
+#endif
 
 void LOGD(const char *fmt, ...) __printflike(1, 2);
 void LOGI(const char *fmt, ...) __printflike(1, 2);
@@ -46,6 +53,7 @@ int xmkdir(const char *pathname, mode_t mode);
 int xmkdirs(const char *pathname, mode_t mode);
 ssize_t xsendfile(int out_fd, int in_fd, off_t *offset, size_t count);
 pid_t xfork();
+int xpipe2(int fds[2], int flags);
 ssize_t xrealpath(const char * __restrict__ path, char * __restrict__ buf, size_t bufsiz);
 int xmknod(const char * pathname, mode_t mode, dev_t dev);
 
