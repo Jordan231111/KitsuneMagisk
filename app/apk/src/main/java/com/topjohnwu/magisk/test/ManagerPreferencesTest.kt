@@ -2,6 +2,7 @@ package com.topjohnwu.magisk.test
 
 import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
 import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
@@ -23,6 +24,7 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
@@ -52,6 +54,15 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testUnavailableFilePickerDoesNotPreventRetry() {
+        assertTrue(!launchPicker { throw ActivityNotFoundException() })
+        assertTrue(!launchPicker { throw SecurityException() })
+        var launches = 0
+        assertTrue(launchPicker { launches++ })
+        assertEquals(1, launches)
+    }
 
     @Test
     fun testOutputPermissionFollowsStorageBackendAndInstallSource() {

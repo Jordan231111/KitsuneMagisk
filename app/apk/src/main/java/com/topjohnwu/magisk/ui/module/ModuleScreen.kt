@@ -1,8 +1,6 @@
 package com.topjohnwu.magisk.ui.module
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -80,6 +78,7 @@ import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
+import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.utils.textHolder
 import com.topjohnwu.magisk.core.R as CoreR
@@ -99,7 +98,7 @@ fun ModuleScreen(
     val pendingOnlineModule by viewModel.pendingOnlineModule.collectAsStateWithLifecycle()
     var pendingLocalModule by rememberSaveable { mutableStateOf<Uri?>(null) }
 
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val filePicker = rememberFilePicker("application/zip") { uri ->
         pendingLocalModule = uri
     }
 
@@ -123,8 +122,8 @@ fun ModuleScreen(
         }
     }
 
-    DisposableEffect(onRegisterFab) {
-        onRegisterFab?.invoke { filePicker.launch("application/zip") }
+    DisposableEffect(onRegisterFab, filePicker) {
+        onRegisterFab?.invoke(filePicker)
         onDispose {
             onRegisterFab?.invoke(null)
         }
@@ -158,7 +157,7 @@ fun ModuleScreen(
         floatingActionButton = {
             if (onRegisterFab == null) {
                 FloatingActionButton(
-                    onClick = { filePicker.launch("application/zip") },
+                    onClick = filePicker,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     content = {

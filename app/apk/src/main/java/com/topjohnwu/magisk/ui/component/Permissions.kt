@@ -4,11 +4,14 @@ import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
 import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.ktx.toast
@@ -66,5 +69,29 @@ fun rememberExternalStoragePermissionLauncher(
     return {
         val permission = missing()
         if (permission == WRITE_EXTERNAL_STORAGE) storage.launch(permission) else afterStorage(permission)
+    }
+}
+
+internal fun launchPicker(launch: () -> Unit): Boolean = try {
+    launch()
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+} catch (_: SecurityException) {
+    false
+}
+
+@Composable
+internal fun rememberFilePicker(type: String, onResult: (Uri?) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent(), onResult)
+    val callback = rememberUpdatedState(onResult)
+    return remember(context, picker, type) {
+        {
+            if (!launchPicker { picker.launch(type) }) {
+                context.toast(R.string.app_not_found, Toast.LENGTH_SHORT)
+                callback.value(null)
+            }
+        }
     }
 }
