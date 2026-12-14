@@ -5,7 +5,6 @@ import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.ktx.timeFormatStandard
 import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.appendLineOnMain
@@ -70,14 +69,13 @@ class ActionViewModel : BaseViewModel() {
                 actionName,
                 System.currentTimeMillis().toTime(timeFormatStandard)
             )
-            val file = MediaStoreUtils.getFile(name)
-            file.uri.outputStream().bufferedWriter().use { writer ->
+            val message = MediaStoreUtils.saveLogFile(name) { writer ->
                 val transcript = emulator?.screen?.transcriptText
                 if (transcript != null) {
                     writer.write(transcript)
                 }
             }
-            showSnackbar(file.toString())
+            showSnackbar(message)
         }
     }
 }
