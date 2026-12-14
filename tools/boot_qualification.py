@@ -317,7 +317,7 @@ class Runner:
         self.boot("split", "combined")
         self.check("split:kernel-decompressed", self.get("kernel") == kernel)
 
-    def chromeos(self) -> None:
+    def chromeos(self, *, packaged: bool = False) -> None:
         # The developer keyblock contains a little-endian RSA modulus following
         # the word count and n0inv. Verify both signatures with OpenSSL.
         block = (Path(__file__).resolve().parents[1] / "tools/keys/kernel.keyblock").read_bytes()
@@ -367,6 +367,47 @@ class Runner:
         self.boot("unpack", "repacked.img")
         self.check("chromeos:changed-kernel", self.get("kernel") == b"changed" * 1024)
         self.check("chromeos:preserve-signed-input", self.get("chrome.img") == signed)
+        if packaged:
+            self.boot("cleanup")
+            # No standalone signer in the fixture. Run the shipped scripts on files only.
+            helpers = """
+                SOURCEDMODE=1
+                BOOTMODE=false
+                . ./util_functions.sh
+                ui_print() { echo "$*"; }
+                abort() { echo "$*" >&2; exit 1; }
+                sign_chromeos() { abort "Unexpected second signing pass"; }
+            """
+            self.shell(f"cd {self.guest} || exit 1; " + helpers + ". ./boot_patch.sh chrome.img")
+            patched = self.get("new-boot.img")
+            verify("installer", patched)
+            self.check("chromeos:installer-source", self.get("chrome.img") == signed)
+            self.put("installed.img", patched)
+            self.boot("cleanup")
+            with zipfile.ZipFile(self.apk) as archive:
+                script = archive.read("assets/uninstaller.sh").decode()
+            start = script.index("BOOT_TARGET=$BOOTIMAGE")
+            end = script.index("if $BOOTMODE; then", start)
+            # Stop before system cleanup. The only accepted destination is the guest fixture.
+            restore = """
+                BOOTIMAGE=installed.img
+                CHROMEOS=false
+                find_stock_backup() { return 1; }
+                flash_image() {
+                    [ "$1" = new-boot.img ] && [ "$2" = installed.img ] || exit 1
+                    cp "$1" restored.img
+                }
+            """
+            self.shell(f"cd {self.guest} || exit 1; " + helpers + restore + script[start:end])
+            verify("uninstall", self.get("restored.img"))
+            self.check("chromeos:uninstall-source", self.get("installed.img") == patched)
+            self.boot("cleanup")
+            self.boot("unpack", "restored.img")
+            self.boot("cpio", "ramdisk.cpio", "test")
+            self.boot("cpio", "ramdisk.cpio", "extract init saved-init")
+            self.check("chromeos:restored-init", self.get("saved-init") == b"original")
+            self.check("chromeos:restored-kernel", self.get("kernel") == b"kernel-data")
+            self.boot("cleanup")
         self.put("unsigned.img.tmp", b"existing")
         self.boot("sign-chromeos", "unsigned.img", ok=(1,))
         self.check("chromeos:staging-conflict", self.get("unsigned.img.tmp") == b"existing"
@@ -631,7 +672,7 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
-            runner.chromeos()
+            runner.chromeos(packaged=True)
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
