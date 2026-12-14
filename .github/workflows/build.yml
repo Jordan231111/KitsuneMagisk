@@ -340,6 +340,10 @@ jobs:
       - name: Check out
         uses: actions/checkout@v6
 
+      - name: Fetch the reference decoder for boot fixtures
+        if: matrix.version == 35
+        run: git submodule update --init --depth 1 -- native/src/external/xz-embedded
+
       - name: Download build artifacts
         uses: actions/download-artifact@v7
         with:
@@ -405,6 +409,10 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v6
+
+      - name: Fetch the reference decoder for boot fixtures
+        if: matrix.version == 29
+        run: git submodule update --init --depth 1 -- native/src/external/xz-embedded
 
       - name: Download build artifacts
         uses: actions/download-artifact@v7
