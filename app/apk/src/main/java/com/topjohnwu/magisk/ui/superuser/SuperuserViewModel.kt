@@ -26,6 +26,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
+// Changing a restriction is never consent to create a grant.
+internal fun SuPolicy.changedRestriction(): Int? = when (policy) {
+    SuPolicy.ALLOW -> SuPolicy.RESTRICT
+    SuPolicy.RESTRICT -> SuPolicy.ALLOW
+    else -> null
+}
+
+internal fun SuPolicy.changedAccess(restrictByDefault: Boolean): Int? = when (policy) {
+    SuPolicy.ALLOW, SuPolicy.RESTRICT -> SuPolicy.DENY
+    SuPolicy.DENY -> if (restrictByDefault) SuPolicy.RESTRICT else SuPolicy.ALLOW
+    else -> null
+}
+
 data class PolicyItem(
     val policy: SuPolicy,
     val packageName: String,
@@ -34,7 +47,7 @@ data class PolicyItem(
     val appName: String,
 ) {
     val title get() = appName
-    val isEnabled get() = policy.policy >= SuPolicy.ALLOW
+    val isEnabled get() = policy.policy == SuPolicy.ALLOW || isRestricted
     val isRestricted get() = policy.policy == SuPolicy.RESTRICT
 }
 
@@ -167,19 +180,19 @@ class SuperuserViewModel(
             if (enabled) R.string.su_snack_log_on else R.string.su_snack_log_off)
     }
 
-    fun updatePolicy(item: PolicyItem, newPolicy: Int) {
+    private fun updatePolicy(item: PolicyItem, newPolicy: Int) {
         fun updateState() = update(item, item.policy.copy(policy = newPolicy),
             if (newPolicy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny)
         if (Config.suAuth) authenticate { updateState() } else updateState()
     }
 
     fun togglePolicy(item: PolicyItem) {
-        val newPolicy = if (item.isEnabled) SuPolicy.DENY else SuPolicy.ALLOW
+        val newPolicy = item.policy.changedAccess(Config.suRestrict) ?: return
         updatePolicy(item, newPolicy)
     }
 
     fun toggleRestrict(item: PolicyItem) {
-        val newPolicy = if (item.isRestricted) SuPolicy.ALLOW else SuPolicy.RESTRICT
+        val newPolicy = item.policy.changedRestriction() ?: return
         updatePolicy(item, newPolicy)
     }
 }

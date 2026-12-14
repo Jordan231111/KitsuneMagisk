@@ -189,11 +189,19 @@ private fun PolicyCard(
                 }
             },
             supportingContent = {
-                Text(
-                    text = item.packageName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column {
+                    Text(
+                        text = item.packageName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (item.isRestricted) {
+                        Text(
+                            text = stringResource(CoreR.string.settings_su_restrict_title),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
             },
             trailingContent = {
                 val switchLabel = stringResource(CoreR.string.su_access_named, item.packageName)
