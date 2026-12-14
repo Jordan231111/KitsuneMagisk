@@ -49,10 +49,12 @@
     <string name="install_inactive_slot">Install to inactive slot (After OTA)</string>
     <string name="install_inactive_slot_msg">Your device will be FORCED to boot to the current inactive slot after a reboot!\nOnly use this option after OTA is done.\nContinue?</string>
     <string name="select_patch_file">Select and patch a file</string>
-    <string name="patch_file_msg">Select a raw image (*.img) or an ODIN tarfile (*.tar) or a payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Select an image, payload.bin, full OTA ZIP, factory ZIP or Samsung AP TAR</string>
     <string name="download_patch_file">Download and patch a file</string>
     <string name="download_dialog_title">Enter image URL</string>
-    <string name="download_dialog_msg">Full OTA image or factory image</string>
+    <string name="download_dialog_msg">HTTPS image, OTA ZIP, factory ZIP or AP TAR</string>
+    <string name="firmware_open_google">Open firmware on Google</string>
+    <string name="firmware_use_match">Use matching firmware URL</string>
     <string name="reboot_delay_toast">Rebooting in 5 seconds…</string>
     <string name="flash_screen_title">Installation</string>
 

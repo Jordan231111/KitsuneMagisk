@@ -28,6 +28,8 @@
 
     <!--Log Fragment-->
     <string name="menuSaveLog">Зачувај записник</string>
+    <string name="firmware_open_google">Отвори го фирмверот на Google</string>
+    <string name="firmware_use_match">Користи ја адресата на соодветниот фирмвер</string>
     <string name="log_save_failed">Записникот не можеше да се зачува</string>
     <string name="menuClearLog">Исчисти го записникот сега</string>
     <string name="logs_cleared">Записникот е успешно исчистен.</string>

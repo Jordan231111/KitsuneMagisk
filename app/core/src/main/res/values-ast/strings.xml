@@ -67,6 +67,8 @@
     <string name="log_data_none">El rexistru ta baleru. Prueba a usar más aplicaciones de root</string>
     <string name="log_data_magisk_none">El rexistru de Magisk ta baleru. ¡Qué raro!</string>
     <string name="menuSaveLog">Guardar el rexistru</string>
+    <string name="firmware_open_google">Abrir el firmware en Google</string>
+    <string name="firmware_use_match">Usar la URL del firmware compatible</string>
     <string name="log_save_failed">Nun pudo guardase’l rexistru</string>
     <string name="menuClearLog">Llimpiar el rexistru</string>
     <string name="logs_cleared">El rexistru borróse correutamente</string>

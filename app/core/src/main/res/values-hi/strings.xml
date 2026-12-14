@@ -73,6 +73,8 @@
     <string name="log_data_none">कोई लॉग नहीं, अपने सुपरयूज़र सक्षम एप्लिकेशन का अधिक उपयोग करने का प्रयास करें।</string>
     <string name="log_data_magisk_none">मैजिस्क लॉग खाली हैं, यह अजीब है।</string>
     <string name="menuSaveLog">लॉग सहेजे</string>
+    <string name="firmware_open_google">Google पर फ़र्मवेयर खोलें</string>
+    <string name="firmware_use_match">मिलते-जुलते फ़र्मवेयर का यूआरएल इस्तेमाल करें</string>
     <string name="log_save_failed">लॉग सेव नहीं किया जा सका</string>
     <string name="menuClearLog">लॉग साफ़ करें</string>
     <string name="logs_cleared">लॉग सफलतापूर्वक साफ़ किया गया।</string>

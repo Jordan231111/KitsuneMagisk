@@ -73,6 +73,8 @@
     <string name="log_data_none">Žurnalas tuščias</string>
     <string name="log_data_magisk_none">Magisk žurnalas yra tuščias, keistoka</string>
     <string name="menuSaveLog">Išsaugoti žurnalą</string>
+    <string name="firmware_open_google">Atverti programinę aparatinę įrangą „Google“</string>
+    <string name="firmware_use_match">Naudoti atitinkamos programinės aparatinės įrangos URL</string>
     <string name="log_save_failed">Nepavyko išsaugoti žurnalo</string>
     <string name="menuClearLog">Valyti žurnalą</string>
     <string name="logs_cleared">Žurnalas išvalytas</string>

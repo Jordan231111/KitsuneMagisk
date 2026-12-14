@@ -73,6 +73,8 @@
     <string name="log_data_none">Nu există jurnale, încearcă să folosești ceva mai mult aplicațiile care folosesc root</string>
     <string name="log_data_magisk_none">Jurnalele Magisk sunt goale, asta-i ciudat</string>
     <string name="menuSaveLog">Salvează jurnalul</string>
+    <string name="firmware_open_google">Deschide firmware-ul pe Google</string>
+    <string name="firmware_use_match">Folosește adresa URL a firmware-ului potrivit</string>
     <string name="log_save_failed">Jurnalul nu a putut fi salvat</string>
     <string name="menuClearLog">Golește jurnalul acum</string>
     <string name="logs_cleared">Jurnal golit cu succes</string>

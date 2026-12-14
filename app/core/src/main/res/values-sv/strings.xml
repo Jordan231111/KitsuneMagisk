@@ -72,6 +72,8 @@
     <string name="log_data_none">Du är logg-lös, försök att använda dina SU-aktiverade appar mer</string>
     <string name="log_data_magisk_none">Magisks loggar är tomma. Underligt.</string>
     <string name="menuSaveLog">Spara loggen</string>
+    <string name="firmware_open_google">Öppna den fasta programvaran hos Google</string>
+    <string name="firmware_use_match">Använd adressen till matchande fast programvara</string>
     <string name="log_save_failed">Det gick inte att spara loggen</string>
     <string name="menuClearLog">Rensa loggen</string>
     <string name="logs_cleared">Loggrensning lyckades</string>

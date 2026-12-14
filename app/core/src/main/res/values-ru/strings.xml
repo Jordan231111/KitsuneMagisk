@@ -73,6 +73,8 @@
     <string name="log_data_none">Логи отсутствуют</string>
     <string name="log_data_magisk_none">Логи отсутствуют</string>
     <string name="menuSaveLog">Сохранить логи</string>
+    <string name="firmware_open_google">Открыть прошивку на сайте Google</string>
+    <string name="firmware_use_match">Использовать ссылку на подходящую прошивку</string>
     <string name="log_save_failed">Не удалось сохранить журнал</string>
     <string name="menuClearLog">Очистить логи</string>
     <string name="logs_cleared">Логи успешно очищены</string>

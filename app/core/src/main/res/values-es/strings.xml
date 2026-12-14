@@ -71,6 +71,8 @@
     <string name="log_data_none">No hay registros de apps disponibles</string>
     <string name="log_data_magisk_none">No hay registros de Magisk disponibles</string>
     <string name="menuSaveLog">Guardar registro</string>
+    <string name="firmware_open_google">Abrir el firmware en Google</string>
+    <string name="firmware_use_match">Usar la URL del firmware correspondiente</string>
     <string name="log_save_failed">No se pudo guardar el registro</string>
     <string name="menuClearLog">Limpiar registro</string>
     <string name="logs_cleared">Registros limpiados correctamente</string>

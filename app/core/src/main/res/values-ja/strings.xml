@@ -73,6 +73,8 @@
     <string name="log_data_none">ログはありません。スーパーユーザー権限を使用するアプリをもっと使ってみてください</string>
     <string name="log_data_magisk_none">おかしなことに Magisk のログは空です</string>
     <string name="menuSaveLog">ログを保存</string>
+    <string name="firmware_open_google">Google でファームウェアを開く</string>
+    <string name="firmware_use_match">一致するファームウェアの URL を使用</string>
     <string name="log_save_failed">ログを保存できませんでした</string>
     <string name="menuClearLog">ログを消去</string>
     <string name="logs_cleared">ログを消去しました</string>

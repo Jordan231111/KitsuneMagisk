@@ -71,6 +71,8 @@
     <string name="log_data_none">Koi logs nahi mile. Shayad tumhe root apps ka zyada use krna chahiye.</string>
     <string name="log_data_magisk_none">Ajeeb baat hai, Yaha toh logs hain hi nahi.</string>
     <string name="menuSaveLog">Log save karo</string>
+    <string name="firmware_open_google">Google par firmware kholo</string>
+    <string name="firmware_use_match">Matching firmware ka URL use karo</string>
     <string name="log_save_failed">Log save nahi ho saka</string>
     <string name="menuClearLog">Log clear karo</string>
     <string name="logs_cleared">Logs clear ho gaye</string>

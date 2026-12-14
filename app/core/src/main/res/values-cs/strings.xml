@@ -71,6 +71,8 @@
     <string name="log_data_none">Nemáte žádné protokoly. Vyzkoušejte nějakou aplikaci vyžadující oprávnění SuperUsera</string>
     <string name="log_data_magisk_none">Protokoly Magisk jsou prázdné. To je zvláštní</string>
     <string name="menuSaveLog">Uložit protokol</string>
+    <string name="firmware_open_google">Otevřít firmware na Googlu</string>
+    <string name="firmware_use_match">Použít adresu odpovídajícího firmwaru</string>
     <string name="log_save_failed">Protokol se nepodařilo uložit</string>
     <string name="menuClearLog">Smazat protokol</string>
     <string name="logs_cleared">Protokol byl smazán</string>    <string name="back">Zpět</string>    <string name="enabled">Zapnuto</string>

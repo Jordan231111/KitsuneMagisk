@@ -73,6 +73,8 @@
     <string name="log_data_none">Nie sú žiadne záznamy, skúste nejakú appku vyžadujúcu práva superpoužívateľa</string>
     <string name="log_data_magisk_none">Záznamy Magisku sú prázdne, to je divné</string>
     <string name="menuSaveLog">Uložiť záznam</string>
+    <string name="firmware_open_google">Otvoriť firmvér na stránke Google</string>
+    <string name="firmware_use_match">Použiť adresu zodpovedajúceho firmvéru</string>
     <string name="log_save_failed">Záznam sa nepodarilo uložiť</string>
     <string name="menuClearLog">Odstrániť záznam</string>
     <string name="logs_cleared">Záznam úspešne odstránený</string>

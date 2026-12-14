@@ -73,6 +73,8 @@
     <string name="log_data_none">Sa oled logivaba, proovi oma superkasutaja õigustega rakendusi rohkem kasutada</string>
     <string name="log_data_magisk_none">Magiski logid on tühjad, see on imelik</string>
     <string name="menuSaveLog">Salvesta logi</string>
+    <string name="firmware_open_google">Ava püsivara Google’is</string>
+    <string name="firmware_use_match">Kasuta sobiva püsivara aadressi</string>
     <string name="log_save_failed">Logi salvestamine nurjus</string>
     <string name="menuClearLog">Tühjenda logi nüüd</string>
     <string name="logs_cleared">Logi edukalt tühjendatud.</string>
