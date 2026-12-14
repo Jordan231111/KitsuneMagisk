@@ -8,7 +8,6 @@ use std::os::fd::{BorrowedFd, FromRawFd, RawFd};
 
 use crate::ffi::{FnBoolStr, FnBoolStrStr};
 use crate::files::map_file_at;
-pub(crate) use crate::xwrap::*;
 use crate::{
     BufReadExt, ResultExt, Utf8CStr, clone_attr, cstr, fclone_attr, map_fd, map_file,
     slice_from_ptr,
@@ -17,6 +16,7 @@ use cfg_if::cfg_if;
 use libc::{c_char, mode_t};
 use nix::fcntl::OFlag;
 
+#[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 unsafe extern "C" fn canonical_path(path: *const c_char, buf: *mut u8, bufsz: usize) -> isize {
     unsafe {
