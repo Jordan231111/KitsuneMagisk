@@ -250,4 +250,28 @@
     <string name="reboot_apply_change">Reinicie para aplicar as mudanças</string>
     <string name="restore_app_confirmation">Isso irá restaurar o app oculto do Magisk de volta para o app original. Deseja realmente fazer isso?</string>
 
+
+    <string name="not_installed">Não instalado</string>
+    <string name="reinstall">Reinstalar</string>
+    <string name="download_dialog_title">Insira o URL da imagem</string>
+    <string name="notification">Notificação</string>
+    <string name="back">Voltar</string>
+    <string name="granted">Permitido</string>
+    <string name="denied">Negado</string>
+    <string name="sort_by_name">Ordenar por nome</string>
+    <string name="sort_by_package_name">Ordenar por nome do pacote</string>
+    <string name="sort_by_install_time">Ordenar por data de instalação</string>
+    <string name="sort_by_update_time">Ordenar por data de atualização</string>
+    <string name="sort_reverse">Ordem inversa</string>
+    <string name="menu_sort">Ordenar</string>
+    <string name="settings_color_mode">Modo de cores</string>
+    <string name="color_mode_monet_system">Monet (Sistema)</string>
+    <string name="color_mode_monet_light">Monet (Claro)</string>
+    <string name="color_mode_monet_dark">Monet (Escuro)</string>
+    <string name="su_notification_channel">Notificações de SuperUsuário</string>
+    <string name="su_notification_granted_title">SuperUsuário concedido</string>
+    <string name="su_notification_denied_title">SuperUsuário negado</string>
+    <string name="enabled">Ativado</string>
+    <string name="disabled">Desativado</string>
+    <string name="download_dialog_msg">Imagem via HTTPS, ZIP de atualização OTA, ZIP de fábrica ou TAR do AP</string>
 </resources>
