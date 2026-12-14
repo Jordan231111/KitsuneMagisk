@@ -57,8 +57,16 @@ if timeout < 1:
 serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
+user = os.environ.get("AVD_INSTRUMENT_USER", "0")
+if not re.fullmatch(r"0|[1-9][0-9]{0,4}", user):
+    raise SystemExit("Invalid instrumentation user")
+if user != "0":
+    current = subprocess.check_output(["adb", "-s", serial, "shell", "am", "get-current-user"],
+                                      text=True, timeout=10).strip()
+    if current != user:
+        raise SystemExit("Instrumentation user is no longer in the foreground")
 command = [
-    "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", "0",
+    "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", user,
     "-e", "class", test_class, component,
 ]
 
@@ -322,7 +330,8 @@ PYDIR
 }
 
 assert_no_native_crashes() {
-  python3 - "$ANDROID_SERIAL" "${MAGISK_OUT_DIR:-out}/native-boot.log" <<'PYCODE'
+  python3 - "$ANDROID_SERIAL" "${MAGISK_OUT_DIR:-out}/native-boot.log" \
+    "${MAGISK_APP_PACKAGE:-io.github.jordan231111.magisk}" <<'PYCODE'
 from pathlib import Path
 import re
 import subprocess
@@ -380,6 +389,10 @@ def stock_boot_failure(first, record, boot):
 
 
 crash = adb("logcat", "-d", "-b", "crash", "-v", "threadtime")
+# A receiver can die outside the instrumentation process, even after an OK result.
+manager = re.escape(sys.argv[3])
+if re.search(rf"\bProcess: {manager}(?:\.test)?(?::[^, ]+)?, PID: [0-9]+", crash):
+    raise SystemExit("Manager process crashed during emulator tests. Check the crash buffer.")
 try:
     boot = Path(sys.argv[2]).read_text()
 except OSError:

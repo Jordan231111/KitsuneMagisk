@@ -97,7 +97,7 @@ user modules, policies and scripts stay in place. Recovery invokes the managed r
 point after confirmation. A stored BOOT_VERIFIED state records a completed boot.
 Emulator guidance calls for fully closing and reopening the player.
 
-Diagnostic export uses an allowlist of build identities, API, provider/Hide state,
+Diagnostic export uses an allowlist of build identities, API, headless system user mode, provider/Hide state,
 transaction state and operation result codes. It excludes package selections,
 serials, app commands, properties, environment variables and raw logs. Operation
 results are session observations, not durable receipts. Raw root logs remain

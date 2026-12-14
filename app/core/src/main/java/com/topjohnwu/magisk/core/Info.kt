@@ -2,6 +2,7 @@ package com.topjohnwu.magisk.core
 
 import android.app.KeyguardManager
 import android.os.Build
+import android.os.UserManager
 import androidx.lifecycle.MutableLiveData
 import com.topjohnwu.magisk.StubApk
 import com.topjohnwu.magisk.core.ktx.getProperty
@@ -67,6 +68,11 @@ object Info {
 
     val isPixel get() = !isEmulator && !isGooglebook &&
         Build.BRAND.equals("google", ignoreCase = true) && Build.MODEL.startsWith("Pixel")
+
+    val isHeadlessSystemUser: Boolean by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) UserManager.isHeadlessSystemUserMode()
+        else getProperty("ro.fw.mu.headless_system_user", "false").toBoolean()
+    }
 
     val isConnected = MutableLiveData(false)
 

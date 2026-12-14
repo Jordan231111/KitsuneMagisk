@@ -7,6 +7,23 @@ The PR15 audit covers the earlier candidate and its additional virtual targets.
 These are experimental results. Physical-phone qualification remains
 [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
+## User and package identity
+
+The instrumentation driver defaults to user 0. On an HSUM guest, confirm headless mode
+with `adb -s "$ANDROID_SERIAL" shell cmd user is-headless-system-user-mode` and check
+`am get-current-user` on the same serial. Install the matching manager and instrumentation
+APKs for that user. Set `AVD_INSTRUMENT_USER` explicitly for `run_instrumentation`.
+The driver rejects a stale foreground user and checks every requested selector. Confirm
+the installed paths and hashes with `pm path --user` and retain the user, boot ID and
+crash buffer for each run. User 0 and a human profile are different test targets.
+
+Use independent fresh guests to compare differently signed debug and production APKs.
+A rapid uninstall and reinstall under a different UID can race pending broadcasts on
+API 35. The [observed failures](https://github.com/Jordan231111/KitsuneMagisk/issues/43#issuecomment-7694070570)
+remain open. A clean run does not resolve that transition. Verify a same-signer upgrade
+without uninstalling. Keep the native crash gate and reject manager crashes even when
+instrumentation reports success.
+
 ## What a virtual device proves
 
 For the 31025 milestone, disposable AVDs and Cuttlefish are accepted as simulated
