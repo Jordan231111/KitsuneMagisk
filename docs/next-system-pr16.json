@@ -631,6 +631,7 @@
     "tools/avd_composer_fixture.py",
     "tools/boot_qualification.py",
     "tools/build_info.py",
+    "tools/check_stub_resources.py",
     "tools/check_translations.py",
     "tools/device_performance.py",
     "tools/device_qualification.py",

@@ -295,13 +295,16 @@ fun Project.setupStubApk() {
                 .toTransform(SingleArtifact.MERGED_MANIFEST)
 
             val resTask = tasks.getByPath(":stub-res:package$variantCapped")
+            val resourceApks = resTask.outputs.files.asFileTree.filter { it.extension == "apk" }
             val genResourcesTask = tasks.register("generate${variantCapped}BundledResources", TaskWithDir::class) {
                 dependsOn(resTask)
+                // Ordering alone lets resource-only edits reuse a stale installer prompt.
+                inputs.files(resourceApks).withPropertyName("resourceApk")
+                    .withPathSensitivity(PathSensitivity.NONE)
                 outputFolder.set(layout.buildDirectory.dir("generated/${variantLowered}/resources"))
 
                 doLast {
-                    val apk = resTask.outputs.files.asFileTree
-                        .filter { it.name.endsWith(".apk") }.files.first()
+                    val apk = resourceApks.singleFile
 
                     val bos = ByteArrayOutputStream()
                     ZipFile(apk).use { src ->
