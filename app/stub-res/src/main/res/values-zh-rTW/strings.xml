@@ -1,5 +1,7 @@
 <resources>
-    <string name="upgrade_msg">需要升級到完整版 Magisk Manager。是否下載並安裝？</string>
-    <string name="no_internet_msg">請連上網路！升級到完整版 Magisk Manager 是必須的。</string>
+    <string name="upgrade_msg">需要升級到完整版 KitsuneMagisk Manager。是否下載並安裝？</string>
+    <string name="no_internet_msg">請連上網路！升級到完整版 KitsuneMagisk Manager 是必須的。</string>
     <string name="dling">正在下載</string>
+    <string name="verification_error_msg">無法驗證更新。請檢查網路連線和裝置時間後再試一次，或從專案發行頁面安裝完整版應用程式。</string>
+    <string name="manual_update">專案發行頁面</string>
 </resources>

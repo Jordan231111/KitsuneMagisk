@@ -1,9 +1,17 @@
 package com.topjohnwu.magisk.test
 
+import android.content.Intent
+import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.cmp
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
@@ -17,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
+import com.topjohnwu.magisk.core.R as CoreR
 
 @Keep
 @RunWith(AndroidJUnit4::class)
@@ -27,6 +36,29 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testDownloadPathRowIsReadable() {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        val device = UiDevice.getInstance(runner)
+        val automation = runner.uiAutomation
+        val pkg = appContext.packageName
+        returnToLauncher(device, automation)
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val result = AutoCloseInputStream(automation.executeShellCommand(
+            "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+        )).reader().use { it.readText() }
+        try {
+            val settings = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
+            assertTrue("Settings did not open: $result", device.wait(Until.hasObject(settings), 10000))
+            assertSettingsRow(device, automation, pkg,
+                appContext.getString(CoreR.string.settings_download_path_title),
+                MediaStoreUtils.fullPath(Config.downloadDir),
+                appContext.getString(CoreR.string.settings_customization))
+        } finally {
+            device.pressHome()
+        }
+    }
 
     @Test
     fun testSettingsSharesPendingReadAndAllowsRetryAfterFailure() {

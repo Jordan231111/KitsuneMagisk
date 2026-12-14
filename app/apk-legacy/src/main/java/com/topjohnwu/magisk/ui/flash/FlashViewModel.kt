@@ -20,7 +20,6 @@ import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.databinding.set
 import com.topjohnwu.magisk.events.SnackbarEvent
 import com.topjohnwu.superuser.CallbackList
@@ -111,8 +110,7 @@ class FlashViewModel : BaseViewModel() {
             val name = "magisk_install_log_%s.log".format(
                 System.currentTimeMillis().toTime(timeFormatStandard)
             )
-            val file = MediaStoreUtils.getFile(name)
-            file.uri.outputStream().bufferedWriter().use { writer ->
+            val message = MediaStoreUtils.saveLogFile(name) { writer ->
                 synchronized(logItems) {
                     logItems.forEach {
                         writer.write(it)
@@ -120,7 +118,7 @@ class FlashViewModel : BaseViewModel() {
                     }
                 }
             }
-            SnackbarEvent(file.toString()).publish()
+            SnackbarEvent(message).publish()
         }
     }
 

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">عليك بتحديث ماجيسك لإكمال تهيئة التطبيق. هل تريد التنزيل والتثبيت؟</string>
-    <string name="no_internet_msg">يرجى الإتصال بالإنترنت! تحديث ماجيسك مطلوب.</string>
+    <string name="upgrade_msg">عليك بتحديث KitsuneMagisk لإكمال تهيئة التطبيق. هل تريد التنزيل والتثبيت؟</string>
+    <string name="no_internet_msg">يرجى الإتصال بالإنترنت! تحديث KitsuneMagisk مطلوب.</string>
     <string name="dling">جارٍ التنزيل</string>
+    <string name="verification_error_msg">تعذّر التحقق من التحديث. تحقق من الاتصال ووقت الجهاز ثم أعد المحاولة، أو ثبّت التطبيق الكامل من إصدارات المشروع.</string>
+    <string name="manual_update">إصدارات المشروع</string>
 </resources>

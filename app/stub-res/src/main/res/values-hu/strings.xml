@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">A telepítés befejezéséhez frissíts a teljes Magiskre. Letöltés és telepítés?</string>
-    <string name="no_internet_msg">Csatlakozz az internethez! Frissíteni kell a teljes Magiskre.</string>
+    <string name="upgrade_msg">A telepítés befejezéséhez frissíts a teljes KitsuneMagiskre. Letöltés és telepítés?</string>
+    <string name="no_internet_msg">Csatlakozz az internethez! Frissíteni kell a teljes KitsuneMagiskre.</string>
     <string name="dling">Letöltés</string>
+    <string name="verification_error_msg">A frissítés ellenőrzése sikertelen. Ellenőrizd a kapcsolatot és a készülék óráját, majd próbáld újra, vagy telepítsd a teljes alkalmazást a projekt kiadásaiból.</string>
+    <string name="manual_update">A projekt kiadásai</string>
 </resources>

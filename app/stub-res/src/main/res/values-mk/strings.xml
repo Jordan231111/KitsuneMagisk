@@ -1,4 +1,7 @@
 <resources>
-    <string name="upgrade_msg">Надградете до целосната верзија на Magisk Manager за да го завршите поставувањето. Преземете и инсталирајте?</string>
-    <string name="no_internet_msg">Ве молиме поврзете се на интернет бидејќи е потребна надградба на целосната верзија на Magisk Manager.</string>
+    <string name="upgrade_msg">Надградете до целосната верзија на KitsuneMagisk Manager за да го завршите поставувањето. Преземете и инсталирајте?</string>
+    <string name="no_internet_msg">Ве молиме поврзете се на интернет бидејќи е потребна надградба на целосната верзија на KitsuneMagisk Manager.</string>
+    <string name="dling">Се презема</string>
+    <string name="verification_error_msg">Ажурирањето не може да се потврди. Проверете ги врската и времето на уредот и обидете се повторно или инсталирајте ја целата апликација од изданијата на проектот.</string>
+    <string name="manual_update">Изданија на проектот</string>
 </resources>

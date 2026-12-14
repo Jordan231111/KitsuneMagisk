@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlin.coroutines.resume
 
 sealed interface ConfirmResult {
@@ -440,7 +440,9 @@ fun MarkdownTextAsync(
     LaunchedEffect(Unit) {
         try {
             mdText = withContext(Dispatchers.IO) { getMarkdownText() }
-        } catch (e: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e)
             error = true
         }

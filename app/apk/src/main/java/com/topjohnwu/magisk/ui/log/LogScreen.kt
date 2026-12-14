@@ -33,8 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -64,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.timeDateFormat
 import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.model.su.SuLog
@@ -80,11 +79,13 @@ fun LogScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val hasRoot = Info.env.isActive
     val tabTitles = listOf(
         stringResource(CoreR.string.superuser),
         stringResource(CoreR.string.magisk)
     )
     val pagerState = rememberPagerState(pageCount = { tabTitles.size })
+    val isMagiskLogPage = !hasRoot || pagerState.currentPage == 1
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val saveDiagnostics = rememberExternalStoragePermissionLauncher {
         viewModel.saveDiagnostics()
@@ -110,23 +111,21 @@ fun LogScreen(
                 TopAppBar(
                     title = { Text(stringResource(CoreR.string.logs)) },
                     actions = {
-                        if (pagerState.currentPage == 1) {
+                        if (isMagiskLogPage) {
                             IconButton(onClick = saveDiagnostics) {
                                 Icon(
                                     imageVector = Icons.Default.Download,
                                     contentDescription = stringResource(CoreR.string.manager_diagnostics),
                                 )
                             }
-                        }
-                        if (pagerState.currentPage == 1) {
                             IconButton(onClick = saveMagiskLog) {
                                 Icon(Icons.Default.Save, stringResource(CoreR.string.menuSaveLog))
                             }
                         }
                         IconButton(
                             onClick = {
-                                if (pagerState.currentPage == 0) viewModel.clearLog()
-                                else viewModel.clearMagiskLog()
+                                if (isMagiskLogPage) viewModel.clearMagiskLog()
+                                else viewModel.clearLog()
                             }
                         ) {
                             Icon(
@@ -141,17 +140,19 @@ fun LogScreen(
                     ),
                     scrollBehavior = scrollBehavior
                 )
-                PrimaryTabRow(
-                    selectedTabIndex = pagerState.currentPage,
-                    containerColor = Color.Transparent,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    tabTitles.forEachIndexed { index, title ->
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { Text(title) }
-                        )
+                if (hasRoot) {
+                    PrimaryTabRow(
+                        selectedTabIndex = pagerState.currentPage,
+                        containerColor = Color.Transparent,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        tabTitles.forEachIndexed { index, title ->
+                            Tab(
+                                selected = pagerState.currentPage == index,
+                                onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                                text = { Text(title) }
+                            )
+                        }
                     }
                 }
             }
@@ -165,6 +166,13 @@ fun LogScreen(
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
+            }
+        } else if (!hasRoot) {
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                MagiskLogTab(
+                    entries = uiState.magiskLogEntries,
+                    nestedScrollConnection = scrollBehavior.nestedScrollConnection
+                )
             }
         } else {
             HorizontalPager(
@@ -278,43 +286,46 @@ private fun SuLogCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
-        ListItem(
-            leadingContent = {
-                Image(
-                    painter = rememberDrawablePainter(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp)
-                )
-            },
-            headlineContent = {
-                Text(
-                    text = log.appName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            supportingContent = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = rememberDrawablePainter(icon),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp)
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = log.appName,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    SuActionBadge(allowed = allowed)
+                }
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = uidPidText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            },
-            trailingContent = {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = log.time.toTime(timeDateFormat),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    SuActionBadge(allowed = allowed)
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = log.time.toTime(timeDateFormat),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
 
         if (details.isNotEmpty()) {
             HorizontalDivider(

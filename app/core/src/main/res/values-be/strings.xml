@@ -75,6 +75,7 @@
     <string name="log_data_none">Журналаў няма. Паспрабуйце даць праграмам правы суперкарыстальніка.</string>
     <string name="log_data_magisk_none">Журналы адсутнічаюць.</string>
     <string name="menuSaveLog">Захаваць журнал</string>
+    <string name="log_save_failed">Не ўдалося захаваць журнал</string>
     <string name="menuClearLog">Ачысціць журнал</string>
     <string name="logs_cleared">Журнал паспяхова ачышчаны</string>
     <string name="pid">PID: %1$d</string>
