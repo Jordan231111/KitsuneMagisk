@@ -117,6 +117,8 @@ jobs:
 
       - name: Setup environment
         uses: ./.github/actions/setup
+        with:
+          cache-prefix: native-
 
       - name: Test SU consent parser and socket deadlines
         run: python3 -m unittest discover -s tests -p test_su_consent.py -v
@@ -166,6 +168,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           is-asset-build: ${{ matrix.variant == 'release' }}
+          cache-prefix: ${{ matrix.variant == 'debug' && 'debug-' || '' }}
 
       - name: Create disposable release signer
         if: matrix.variant == 'release'
