@@ -41,7 +41,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
@@ -105,7 +107,7 @@ fun SettingsScreen(
                     SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
                         summary = stringResource(CoreR.string.system_mode_status_summary),
-                        onClick = { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
+                        onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
                     )
                 }
                 if (Info.env.isActive) {
@@ -299,6 +301,10 @@ private fun AppSettingsSection(
 
         // Update Checker
         var checkUpdate by remember { mutableStateOf(Config.checkUpdate) }
+        LifecycleResumeEffect(Unit) {
+            checkUpdate = Config.checkUpdate
+            onPauseOrDispose {}
+        }
         val context = LocalContext.current
         val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             checkUpdate = granted
@@ -461,7 +467,7 @@ private fun MagiskSection(
             SettingsArrow(
                 title = stringResource(CoreR.string.hide_configure),
                 summary = stringResource(CoreR.string.hide_list_summary),
-                onClick = viewModel::navigateToDenyList
+                onClick = dropUnlessResumed { viewModel.navigateToDenyList() }
             )
 
         }

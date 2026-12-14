@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
@@ -143,7 +144,7 @@ fun SuperuserScreen(
                 PolicyCard(
                     item = item,
                     onToggle = { viewModel.togglePolicy(item) },
-                    onDetail = { navigator.push(Route.SuperuserDetail(item.policy.uid)) },
+                    onDetail = dropUnlessResumed { navigator.push(Route.SuperuserDetail(item.policy.uid)) },
                 )
             }
             item { Spacer(Modifier.height(4.dp)) }
