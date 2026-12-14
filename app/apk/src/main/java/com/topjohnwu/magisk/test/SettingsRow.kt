@@ -7,8 +7,23 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import java.io.ByteArrayOutputStream
+
+// On Android 7 the previous task stack can still detach the new window even
+// after Activity.onResume. Complete the Home transition between UI cases.
+internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
+    device.pressHome()
+    if (Build.VERSION.SDK_INT in 24..25) {
+        val launcher = checkNotNull(device.launcherPackageName)
+        check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
+            "Launcher did not become visible during test cleanup"
+        }
+        automation.waitForIdle(500, 5000)
+    }
+}
 
 private data class ListViewport(
     val bounds: Rect, val labels: List<Pair<String, Int>>, val readable: Boolean, val partial: Boolean,

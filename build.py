@@ -3,6 +3,7 @@ import argparse
 import functools
 import glob
 import json
+import lzma
 import os
 import re
 import shutil
@@ -10,6 +11,8 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
+import time
 import urllib.request
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
@@ -51,25 +54,25 @@ force_out = False
 ###################
 
 
-def vprint(str):
+def vprint(msg):
     if args.verbose > 0:
-        print(str)
+        print(msg)
 
 
 def mv(source: Path, target: Path):
     try:
         shutil.move(source, target)
         vprint(f"mv {source} -> {target}")
-    except:
-        pass
+    except (OSError, shutil.Error) as e:
+        error(f"Cannot move {source} -> {target}: {e}")
 
 
 def cp(source: Path, target: Path):
     try:
         shutil.copyfile(source, target)
         vprint(f"cp {source} -> {target}")
-    except:
-        pass
+    except (OSError, shutil.Error) as e:
+        error(f"Cannot copy {source} -> {target}: {e}")
 
 
 def export_stub(manager_apk: Path, target: Path):
@@ -94,28 +97,35 @@ def export_stub(manager_apk: Path, target: Path):
 
 def rm(file: Path):
     try:
-        os.remove(file)
-        vprint(f"rm {file}")
-    except FileNotFoundError as e:
-        pass
+        file.unlink(missing_ok=True)
+    except PermissionError:
+        if not is_windows or file.is_symlink():
+            raise
+        file.chmod(stat.S_IWRITE)
+        file.unlink(missing_ok=True)
+    vprint(f"rm {file}")
 
 
-def rm_on_error(func, path, _):
-    # Removing a read-only file on Windows will get "WindowsError: [Error 5] Access is denied"
-    # Clear the "read-only" bit and retry
-    try:
-        os.chmod(path, stat.S_IWRITE)
-        os.unlink(path)
-    except FileNotFoundError as e:
-        pass
+def rm_on_error(func, path, exc):
+    # Before Python 3.12 rmtree passes an exc_info tuple instead of an exception.
+    reason = exc[1] if isinstance(exc, tuple) else exc
+    if isinstance(reason, FileNotFoundError):
+        return
+    if not is_windows or not isinstance(reason, PermissionError) or Path(path).is_symlink():
+        raise reason
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
 
 def rm_rf(path: Path):
+    if path.is_symlink() or not path.is_dir():
+        rm(path)
+        return
     vprint(f"rm -rf {path}")
     if sys.version_info >= (3, 12):
-        shutil.rmtree(path, ignore_errors=False, onexc=rm_on_error)
+        shutil.rmtree(path, onexc=rm_on_error)
     else:
-        shutil.rmtree(path, ignore_errors=False, onerror=rm_on_error)
+        shutil.rmtree(path, onerror=rm_on_error)
 
 
 def remove_test_native_cache(path: Path):
@@ -336,7 +346,7 @@ def build_rust_src(targets: set[str]):
     os.chdir(Path("native", "src"))
 
     # Start building the build commands
-    cmds = ["cargo", "build", "-p", "", "--locked"]
+    cmds = ["cargo", "build", "--locked"]
     if args.release:
         cmds.append("-r")
         profile = "release"
@@ -351,11 +361,8 @@ def build_rust_src(targets: set[str]):
         cmds.append("--target")
         cmds.append(triple)
 
-    for tgt in targets:
-        cmds[3] = tgt
-        proc = execv(cmds)
-        if proc.returncode != 0:
-            error("Build binary failed!")
+    for tgt in sorted(targets):
+        execv([*cmds, "-p", tgt])
 
     os.chdir(Path("..", ".."))
 
@@ -371,17 +378,6 @@ def build_rust_src(targets: set[str]):
             mv(source, target)
 
 
-def write_if_diff(file_name: Path, text: str):
-    do_write = True
-    if file_name.exists():
-        with open(file_name, "r") as f:
-            orig = f.read()
-        do_write = orig != text
-    if do_write:
-        with open(file_name, "w") as f:
-            f.write(text)
-
-
 def dump_flags_native():
     info = build_info.variant_info(config["buildInfo"], "release" if args.release else "debug")
     flag_txt = "#pragma once\n"
@@ -393,7 +389,7 @@ def dump_flags_native():
 
     native_gen_path = Path("native", "out", "generated")
     native_gen_path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    write_if_diff(native_gen_path / "flags.h", flag_txt)
+    build_info.write_if_changed(native_gen_path / "flags.h", flag_txt)
 
     rust_flag_txt = f'pub const MAGISK_VERSION: &str = "{config["version"]}";\n'
     rust_flag_txt += f'pub const MAGISK_VER_CODE: i32 = {config["versionCode"]};\n'
@@ -402,7 +398,7 @@ def dump_flags_native():
     rust_flag_txt += f'pub const PROTOCOL_VERSION: i32 = {info["protocol_version"]};\n'
     rust_flag_txt += f'pub const BUILD_INFO: &str = r#"{build_info.encoded(info)}"#;\n'
     rust_flag_txt += f'pub const BUILD_FEATURES: &str = {json.dumps(chr(10).join(info["capabilities"]))};\n'
-    write_if_diff(native_gen_path / "flags.rs", rust_flag_txt)
+    build_info.write_if_changed(native_gen_path / "flags.rs", rust_flag_txt)
 
 
 def build_native():
@@ -435,7 +431,7 @@ def dump_flags_app():
 
     app_build_dir = Path("app", "build")
     app_build_dir.mkdir(parents=True, exist_ok=True)
-    write_if_diff(app_build_dir / "flags.prop", flag_txt)
+    build_info.write_if_changed(app_build_dir / "flags.prop", flag_txt)
 
 
 def build_apk(module: str, output_name=None):
@@ -555,8 +551,12 @@ def cleanup():
         ensure_jdk()
         header("* Cleaning app")
         os.chdir("app")
-        execv([paths().gradlew, ":clean"])
-        os.chdir("..")
+        try:
+            result = execv([paths().gradlew, ":clean"])
+        finally:
+            os.chdir("..")
+        if result.returncode:
+            raise SystemExit(128 - result.returncode if result.returncode < 0 else result.returncode)
 
 
 def build_all():
@@ -651,22 +651,70 @@ def cargo_cli():
         os.chdir(cwd)
 
 
+class ProgressStream:
+    """Report compressed bytes without emitting terminal redraws in CI."""
+
+    def __init__(self, response):
+        self.response = response
+        size = response.headers.get("Content-Length", "")
+        self.total = int(size) if size.isdecimal() else 0
+        self.read_bytes = 0
+        self.next_update = 0.0
+        self.is_tty = sys.stdout.isatty()
+
+    def read(self, size=-1):
+        chunk = self.response.read(size)
+        self.read_bytes += len(chunk)
+        if chunk and self.is_tty:
+            now = time.monotonic()
+            if now >= self.next_update or self.read_bytes == self.total:
+                self.next_update = now + 0.1
+                fraction = f" ({self.read_bytes / self.total:.1%})" if self.total else ""
+                print(f"\rDownloading: {self.read_bytes / 1048576:.1f} MiB{fraction}", end="", flush=True)
+        return chunk
+
+
 def setup_ndk():
     url = f"https://github.com/topjohnwu/ondk/releases/download/{ondk_version}/ondk-{ondk_version}-{os_name}.tar.xz"
-    ndk_archive = url.split("/")[-1]
-    ondk_path = paths().ndk.parent / f"ondk-{ondk_version}"
+    ndk = paths().ndk
+    ndk.parent.mkdir(parents=True, exist_ok=True)
+    header(f"* Downloading and extracting {url.split('/')[-1]}")
+    with tempfile.TemporaryDirectory(dir=ndk.parent, prefix=".ondk-") as directory:
+        with urllib.request.urlopen(url) as response:
+            progress = ProgressStream(response)
+            try:
+                with lzma.LZMAFile(progress) as stream:
+                    with tarfile.open(mode="r|", fileobj=stream) as tar:
+                        if hasattr(tarfile, "data_filter"):
+                            tar.extractall(directory, filter="data")
+                        else:
+                            tar.extractall(directory)
+                    # TAR can end before the XZ checksum and HTTP body.
+                    while stream.read(1024 * 1024):
+                        pass
+            finally:
+                if progress.is_tty:
+                    print()
+            if progress.total and progress.read_bytes != progress.total:
+                error("Incomplete ONDK download")
 
-    header(f"* Downloading and extracting {ndk_archive}")
-    rm_rf(ondk_path)
-    with urllib.request.urlopen(url) as response:
-        with tarfile.open(mode="r|xz", fileobj=response) as tar:
-            if hasattr(tarfile, "data_filter"):
-                tar.extractall(paths().ndk.parent, filter="tar")
-            else:
-                tar.extractall(paths().ndk.parent)
-
-    rm_rf(paths().ndk)
-    mv(ondk_path, paths().ndk)
+        staged = Path(directory, f"ondk-{ondk_version}")
+        if (staged / "ONDK_VERSION").read_text().strip() != ondk_version:
+            error("Downloaded ONDK version does not match the build configuration")
+        previous = ndk.with_name("magisk.previous")
+        if previous.exists() or previous.is_symlink():
+            error(f"Preserve or restore the previous ONDK before retrying: {previous}")
+        installed = ndk.exists() or ndk.is_symlink()
+        if installed:
+            ndk.rename(previous)
+        try:
+            staged.rename(ndk)
+        except BaseException:
+            if installed:
+                previous.rename(ndk)
+            raise
+        if installed:
+            rm_rf(previous)
 
 
 def setup_rustup():
@@ -746,18 +794,18 @@ def setup_avd():
 
 
 def patch_avd_file():
-    input = Path(args.image)
+    input_file = Path(args.image)
     output = Path(args.output)
 
-    header(f"* Patching {input.name}")
+    header(f"* Patching {input_file.name}")
 
     push_files(Path("scripts", "host_patch.sh"))
 
-    proc = execv([adb_path(), "push", input, "/data/local/tmp"])
+    proc = execv([adb_path(), "push", input_file, "/data/local/tmp"])
     if proc.returncode != 0:
         error("adb push failed!")
 
-    src_file = f"/data/local/tmp/{input.name}"
+    src_file = f"/data/local/tmp/{input_file.name}"
     out_file = f"{src_file}.magisk"
 
     proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/host_patch.sh", src_file])
@@ -778,27 +826,27 @@ def patch_avd_file():
 
 # We allow using several functionality without requirement to set ANDROID_HOME
 @functools.cache
-def adb_path():
-    if paths.cache_info().currsize > 1:
-        return paths().adb
-    else:
-        if adb := shutil.which("adb"):
-            return Path(adb)
-        else:
-            error("Command 'adb' cannot be found in PATH")
+def adb_path() -> Path:
+    if "ANDROID_HOME" in os.environ or "ANDROID_SDK_ROOT" in os.environ:
+        if paths().adb.is_file():
+            return paths().adb
+    if adb := shutil.which("adb"):
+        return Path(adb)
+    error("Command 'adb' cannot be found in PATH")
 
 
 def parse_props(file: Path) -> dict[str, str]:
     props = {}
     with open(file, "r") as f:
-        for line in [l.strip(" \t\r\n") for l in f]:
+        for line in f:
+            line = line.strip(" \t\r\n")
             if line.startswith("#") or len(line) == 0:
                 continue
-            prop = line.split("=")
-            if len(prop) != 2:
+            key, sep, value = line.partition("=")
+            if not sep:
                 continue
-            key = prop[0].strip(" \t\r\n")
-            value = prop[1].strip(" \t\r\n")
+            key = key.strip(" \t\r\n")
+            value = value.strip(" \t\r\n")
             if not key or not value:
                 continue
             props[key] = value
@@ -812,7 +860,7 @@ def set_build_abis(abis: set[str]):
     # Check any unknown ABIs
     for k in abis - support_abis.keys():
         error(f"Unknown ABI: {k}")
-    build_abis = {k: support_abis[k] for k in abis if k in support_abis}
+    build_abis = {k: target for k, target in support_abis.items() if k in abis}
 
 
 def load_config():
@@ -869,7 +917,6 @@ def load_config():
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Magisk build script")
-    parser.set_defaults(func=lambda x: None)
     parser.add_argument(
         "-r", "--release", action="store_true", help="compile in release mode"
     )
@@ -882,7 +929,7 @@ def parse_args():
         default="config.prop",
         help="build properties or an external shared Android signing profile (default: config.prop)",
     )
-    subparsers = parser.add_subparsers(title="actions")
+    subparsers = parser.add_subparsers(title="actions", required=True)
 
     all_parser = subparsers.add_parser("all", help="build everything")
 
@@ -906,7 +953,9 @@ def parse_args():
 
     clean_parser = subparsers.add_parser("clean", help="cleanup")
     clean_parser.add_argument(
-        "targets", nargs="*", help="native, cpp, rust, java, or empty to clean all"
+        "targets",
+        nargs="*",
+        help="native, cpp, rust, app, or empty to clean all",
     )
 
     ndk_parser = subparsers.add_parser("ndk", help="setup Magisk NDK")
@@ -977,7 +1026,11 @@ def parse_args():
 def main():
     global args
     args = parse_args()
-    args.config = Path(args.config)
+    # CLI paths are relative to the caller. Project outputs stay in the checkout.
+    for name in ("config", "apk", "image", "output", "wrapper_dir"):
+        if value := getattr(args, name, None):
+            setattr(args, name, Path(value).absolute())
+    os.chdir(repo_root)
     load_config()
     args.func()
 

@@ -3,6 +3,7 @@ import functools
 import multiprocessing
 import os
 import platform
+import re
 import sys
 import shutil
 import subprocess
@@ -10,24 +11,42 @@ from pathlib import Path
 from typing import NoReturn
 
 
+__all__ = [
+    "ondk_version",
+    "color_print",
+    "error",
+    "header",
+    "Paths",
+    "paths",
+    "run_once",
+    "ensure_toolchain",
+    "ensure_cargo",
+    "ensure_jdk",
+    "os_name",
+    "is_windows",
+    "EXE_EXT",
+    "no_color",
+    "cpu_count",
+]
+
 ondk_version = "r30.1"
 
 
-def color_print(code, str):
+def color_print(code, msg):
     if no_color:
-        print(str)
+        print(msg)
     else:
-        str = str.replace("\n", f"\033[0m\n{code}")
-        print(f"{code}{str}\033[0m")
+        msg = msg.replace("\n", f"\033[0m\n{code}")
+        print(f"{code}{msg}\033[0m")
 
 
-def error(str) -> NoReturn:
-    color_print("\033[41;39m", f"\n! {str}\n")
+def error(msg) -> NoReturn:
+    color_print("\033[41;39m", f"\n! {msg}\n")
     sys.exit(1)
 
 
-def header(str):
-    color_print("\033[44;39m", f"\n{str}\n")
+def header(msg):
+    color_print("\033[44;39m", f"\n{msg}\n")
 
 
 class Paths:
@@ -45,7 +64,7 @@ class Paths:
         self.ndk = self.sdk / "ndk" / "magisk"
         self.ndk_build = self.ndk / "ndk-build"
         self.rust_sysroot = self.ndk / "toolchains" / "rust"
-        self.adb = self.sdk / "platform-tools" / "adb"
+        self.adb = self.sdk / "platform-tools" / f"adb{EXE_EXT}"
         project_root = Path(__file__).resolve().parent.parent
         self.gradlew = project_root / "app" / "gradlew"
 
@@ -56,6 +75,7 @@ def paths() -> Paths:
 
 
 def run_once(func):
+    @functools.wraps(func)
     def wrapper(*args, **kwargs):
         if not wrapper.has_run:
             wrapper.has_run = True
@@ -114,10 +134,11 @@ def ensure_cargo():
         # Cargo calls executables in $RUSTROOT/lib/rustlib/$TRIPLE/bin, we need
         # to make sure the runtime linker also search $RUSTROOT/lib for libraries.
         # This is only required on Unix, as Windows search dlls from PATH.
-        if os_name == "darwin":
-            os.environ["DYLD_FALLBACK_LIBRARY_PATH"] = str(paths().rust_sysroot / "lib")
-        elif os_name == "linux":
-            os.environ["LD_LIBRARY_PATH"] = str(paths().rust_sysroot / "lib")
+        if os_name in ("darwin", "linux"):
+            key = "DYLD_FALLBACK_LIBRARY_PATH" if os_name == "darwin" else "LD_LIBRARY_PATH"
+            existing = os.environ.get(key)
+            rust_lib = str(paths().rust_sysroot / "lib")
+            os.environ[key] = rust_lib + (os.pathsep + existing if existing else "")
 
 
 @run_once
@@ -132,23 +153,22 @@ def ensure_jdk():
             os.environ["JAVA_HOME"] = str(jbr)
             os.environ["JDK_HOME"] = str(jbr)
 
-    no_jdk = False
     try:
         proc = subprocess.run(
-            "javac -version",
+            ["javac", "-version"],
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            shell=True,
+            stderr=subprocess.STDOUT,
+            text=True,
         )
-        output = proc.stdout.strip().decode("utf-8")
-        no_jdk = proc.returncode != 0
+        version = re.search(r"^javac (\d+)\b", proc.stdout, re.MULTILINE)
+        no_jdk = proc.returncode != 0 or not version or int(version[1]) < 21
     except FileNotFoundError:
         no_jdk = True
 
     if no_jdk:
         error(
             "Please set Android Studio's path to environment variable ANDROID_STUDIO,\n"
-            + "or install JDK 21 and make sure 'javac' is available in PATH"
+            + "or install JDK 21 or later and make sure 'javac' is available in PATH"
         )
 
 
@@ -161,8 +181,8 @@ if os_name != "linux" and os_name != "darwin":
     os_name = "windows"
 EXE_EXT = ".exe" if is_windows else ""
 
-no_color = False
-if is_windows:
+no_color = "NO_COLOR" in os.environ or not sys.stdout.isatty()
+if is_windows and not no_color:
     try:
         import colorama
 
@@ -179,6 +199,8 @@ cpu_count = multiprocessing.cpu_count()
 
 # When directly invoked, make it a command wrapper
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("Usage: env.py <command> [args...]")
     ensure_cargo()
     ensure_jdk()
     code = subprocess.run(sys.argv[1:]).returncode

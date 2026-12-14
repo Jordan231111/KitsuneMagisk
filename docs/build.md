@@ -37,7 +37,7 @@ verify its restoration after testing. [System Mode installation](system-mode/pr7
 - Set environment variable `ANDROID_HOME` to the Android SDK folder. This path can be found in Android Studio settings.
 - Setup JDK:
   - The recommended option is to set environment variable `ANDROID_STUDIO` to the path where your Android Studio is installed. The build script will automatically find and use the bundled JDK.
-  - You can also setup JDK 21 yourself, but this guide will not cover the instructions.
+  - CI runs on JDK 25. Local builds also support JDK 21. The Android source and bytecode targets remain at Java 21.
 - Clone sources: `git clone --recurse-submodules --branch next-system https://github.com/Jordan231111/KitsuneMagisk.git`
 - Run `./build.py ndk` to let the script download and install NDK for you
 

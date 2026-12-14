@@ -1,17 +1,21 @@
 name: Magisk Setup
 description: Set up the build environment for Magisk
 inputs:
+  cache-prefix:
+    description: Distinguish native checks and debug artifacts from release and single-ABI builds
+    required: false
+    default: ''
   is-asset-build:
     required: false
     default: false
 runs:
   using: "composite"
   steps:
-    - name: Set up JDK 21
+    - name: Set up JDK 25
       uses: actions/setup-java@v5
       with:
         distribution: "temurin"
-        java-version: "21"
+        java-version: "25"
 
     - name: Set up Python 3
       uses: actions/setup-python@v6
@@ -30,23 +34,23 @@ runs:
       if: ${{ github.event_name != 'pull_request' }}
       with:
         path: .sccache
-        key: sccache-${{ runner.os }}-${{ github.sha }}
-        restore-keys: sccache-${{ runner.os }}-
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Restore sccache
       uses: actions/cache/restore@v5
       if: ${{ github.event_name == 'pull_request' }}
       with:
         path: .sccache
-        key: sccache-${{ runner.os }}-${{ github.sha }}
-        restore-keys: sccache-${{ runner.os }}-
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Set up sccache
       shell: bash
       env:
         SCCACHE_DIRECT: false
         SCCACHE_DIR: ${{ github.workspace }}/.sccache
-        SCCACHE_CACHE_SIZE: ${{ inputs.is-asset-build == 'true' && '2G' || '300M'  }}
+        SCCACHE_CACHE_SIZE: ${{ (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') && '2G' || '300M' }}
         SCCACHE_IDLE_TIMEOUT: 0
       run: |
         bash $GITHUB_ACTION_PATH/sccache.sh
@@ -76,7 +80,7 @@ runs:
 
     - name: Restore Gradle dependencies
       uses: actions/cache/restore@v5
-      if: ${{ inputs.is-asset-build == 'false' || github.event_name == 'pull_request' }}
+      if: ${{ inputs.cache-prefix != 'native-' && (inputs.is-asset-build == 'false' || github.event_name == 'pull_request') }}
       with:
         path: |
           .gradle/caches
@@ -96,7 +100,7 @@ runs:
 
     - name: Restore Gradle build cache
       uses: actions/cache/restore@v5
-      if: ${{ inputs.is-asset-build == 'false' || github.event_name == 'pull_request' }}
+      if: ${{ inputs.cache-prefix != 'native-' && (inputs.is-asset-build == 'false' || github.event_name == 'pull_request') }}
       with:
         path: .gradle/caches/build-cache-*
         key: gradle-build-cache-${{ github.sha }}
