@@ -49,7 +49,6 @@ macro_rules! bad_apk {
  * within the APK v2 signature block.
  */
 fn read_certificate(apk: &mut File, version: i32) -> io::Result<Vec<u8>> {
-    let mut u32_val = 0u32;
     let mut u64_val = 0u64;
 
     // Find EOCD
@@ -108,52 +107,82 @@ fn read_certificate(apk: &mut File, version: i32) -> io::Result<Vec<u8>> {
         }
     }
 
-    // Next, find the start of the APK signing block
-    apk.seek(SeekFrom::Start((central_dir_off - 24) as u64))?;
-    apk.read_pod(&mut u64_val)?; // u64_value = block_sz_
+    // A v2 field starts with a 32-bit byte count. Never follow a nested
+    // length beyond its own enclosing record.
+    fn field_end(apk: &mut File, limit: u64) -> io::Result<u64> {
+        let pos = apk.stream_position()?;
+        if pos + 4 > limit {
+            Err(bad_apk!("truncated signing field"))?;
+        }
+        let mut len = 0u32;
+        apk.read_pod(&mut len)?;
+        let end = pos + 4 + u64::from(len);
+        if end > limit {
+            Err(bad_apk!("invalid signing field length"))?;
+        }
+        Ok(end)
+    }
+
+    let cd = u64::from(central_dir_off);
+    let seq_end = cd
+        .checked_sub(24)
+        .ok_or_else(|| bad_apk!("invalid central directory"))?;
+    apk.seek(SeekFrom::Start(seq_end))?;
+    apk.read_pod(&mut u64_val)?;
     let mut magic = [0u8; 16];
     apk.read_exact(&mut magic)?;
     if magic != APK_SIGNING_BLOCK_MAGIC {
         Err(bad_apk!("invalid signing block magic"))?;
     }
+    if u64_val < 24 || u64_val > cd - 8 {
+        Err(bad_apk!("invalid signing block size"))?;
+    }
+    let mut cur = cd - u64_val;
+    apk.seek(SeekFrom::Start(cur - 8))?;
     let mut signing_blk_sz = 0u64;
-    apk.seek(SeekFrom::Current(
-        -(u64_val as i64) - (size_of_val(&signing_blk_sz) as i64),
-    ))?;
     apk.read_pod(&mut signing_blk_sz)?;
     if signing_blk_sz != u64_val {
         Err(bad_apk!("invalid signing block size"))?;
     }
 
-    // Finally, we are now at the beginning of the id-value pair sequence
-    loop {
-        apk.read_pod(&mut u64_val)?; // id-value pair length
-        if u64_val == signing_blk_sz {
-            Err(bad_apk!("cannot find certificate"))?;
+    // Scan the entire sequence, including padding and any newer Android
+    // scheme IDs. Only the first signer of the unique v2 block supplies a cert.
+    let mut v2_cert = None;
+    while cur < seq_end {
+        if seq_end - cur < 12 {
+            Err(bad_apk!("truncated id-value pair"))?;
         }
-
+        apk.read_pod(&mut u64_val)?;
+        if u64_val < 4 || u64_val > seq_end - cur - 8 {
+            Err(bad_apk!("invalid id-value pair length"))?;
+        }
+        let pair_end = cur + 8 + u64_val;
         let mut id = 0u32;
         apk.read_pod(&mut id)?;
         if id == SIGNATURE_SCHEME_V2_MAGIC {
-            // Skip [signer sequence length] + [1st signer length] + [signed data length]
-            apk.seek(SeekFrom::Current((size_of_val(&u32_val) * 3) as i64))?;
-
-            apk.read_pod(&mut u32_val)?; // digest sequence length
-            apk.seek(SeekFrom::Current(u32_val as i64))?; // skip all digests
-
-            apk.seek(SeekFrom::Current(size_of_val(&u32_val) as i64))?; // cert sequence length
-            apk.read_pod(&mut u32_val)?; // 1st cert length
-
-            let mut cert = vec![0; u32_val as usize];
-            apk.read_exact(cert.as_mut())?;
-            break Ok(cert);
-        } else {
-            // Skip this id-value pair
-            apk.seek(SeekFrom::Current(
-                u64_val as i64 - (size_of_val(&id) as i64),
-            ))?;
+            if v2_cert.is_some() {
+                Err(bad_apk!("duplicate signature scheme v2 block"))?;
+            }
+            let signers = field_end(apk, pair_end)?;
+            let signer = field_end(apk, signers)?;
+            let data = field_end(apk, signer)?;
+            let digests = field_end(apk, data)?;
+            apk.seek(SeekFrom::Start(digests))?;
+            let certificates = field_end(apk, data)?;
+            let first = field_end(apk, certificates)?;
+            let len = first - apk.stream_position()?;
+            // A leaf certificate is normally a few KiB. Bound allocation even
+            // when all outer lengths refer to a very large file.
+            if !(1..=1024 * 1024).contains(&len) {
+                Err(bad_apk!("invalid certificate length"))?;
+            }
+            let mut cert = vec![0; len as usize];
+            apk.read_exact(&mut cert)?;
+            v2_cert = Some(cert);
         }
+        cur = apk.seek(SeekFrom::Start(pair_end))?;
     }
+    v2_cert.ok_or_else(|| bad_apk!("cannot find certificate"))
 }
 
 fn find_apk_path_in(dir: &mut Directory, pkg: &str) -> LoggedResult<Utf8CString> {
