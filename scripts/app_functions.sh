@@ -337,14 +337,12 @@ printvar() {
   eval echo $1=\$$1
 }
 
-run_action() {
+run_action() (
   local MODID="$1"
-  cd "/data/adb/modules/$MODID"
+  case "$MODID" in ''|.*|*[!a-zA-Z0-9._-]*) return 1 ;; esac
+  cd "/data/adb/modules/$MODID" || return 1
   sh ./action.sh
-  local RES=$?
-  cd /
-  return $RES
-}
+)
 
 ##########################
 # Non-root util_functions

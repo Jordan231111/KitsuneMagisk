@@ -11,6 +11,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ManagerContractTest(unittest.TestCase):
+    def test_action_keeps_directory_and_propagates_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            functions = (ROOT / 'scripts/app_functions.sh').read_text()
+            (root / 'app.sh').write_text(functions.replace('/data/adb', str(root)))
+            module = root / 'modules' / 'action.test'
+            module.mkdir(parents=True)
+            (module / 'action.sh').write_text('exit 37\n')
+            (root / 'action.sh').write_text('touch wrong-directory\n')
+            script = r'''
+. ./app.sh
+here=$PWD
+run_action action.test
+test "$?" = 37 && test "$PWD" = "$here" || exit 1
+for id in missing .. ../. . ""; do
+    if run_action "$id"; then exit 1; fi
+done
+test ! -e wrong-directory
+'''
+            subprocess.run(['sh', '-c', script], cwd=root, check=True)
+
     def test_runtime_repair_preserves_previous_files_on_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
