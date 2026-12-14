@@ -1,24 +1,14 @@
+#ifdef __ANDROID__
 #include <sys/wait.h>
 #include <sys/prctl.h>
-#include <sys/mman.h>
-#include <android/log.h>
-#include <linux/fs.h>
 #include <syscall.h>
+#endif
+#include <sys/mman.h>
 
 #include <base.hpp>
 #include <flags.h>
 
 using namespace std;
-
-#ifndef __call_bypassing_fortify
-#define __call_bypassing_fortify(fn) (&fn)
-#endif
-
-#ifdef __LP64__
-static_assert(BLKGETSIZE64 == 0x80081272);
-#else
-static_assert(BLKGETSIZE64 == 0x80041272);
-#endif
 
 rust::Vec<size_t> byte_data::patch(byte_view from, byte_view to) const {
     rust::Vec<size_t> v;
@@ -43,6 +33,7 @@ rust::Vec<size_t> mut_u8_patch(MutByteSlice buf, ByteSlice from, ByteSlice to) {
     return data.patch(from, to);
 }
 
+#ifdef __ANDROID__
 int fork_dont_care() {
     if (int pid = xfork()) {
         waitpid(pid, nullptr, 0);
@@ -68,7 +59,7 @@ int exec_command(exec_t &exec) {
     int outfd = -1;
 
     if (exec.fd == -1) {
-        if (xpipe2(pipefd, O_CLOEXEC) == -1)
+        if (xpipe2(pipefd.data(), O_CLOEXEC) == -1)
             return -1;
         outfd = pipefd[1];
     } else if (exec.fd >= 0) {
@@ -151,6 +142,7 @@ void set_nice_name(Utf8CStr name) {
     strscpy(argv0, name.c_str(), name_len);
     prctl(PR_SET_NAME, name.c_str());
 }
+#endif
 
 template<typename T, int base>
 static T parse_num(string_view s) {
@@ -184,6 +176,7 @@ uint32_t parse_uint32_hex(string_view s) {
     return parse_num<uint32_t, 16>(s);
 }
 
+#ifdef __ANDROID__
 int switch_mnt_ns(int pid) {
     int ret = -1;
     int fd = syscall(__NR_pidfd_open, pid, 0);
@@ -203,6 +196,7 @@ int switch_mnt_ns(int pid) {
     }
     return ret;
 }
+#endif
 
 string &replace_all(string &str, string_view from, string_view to) {
     size_t pos = 0;
@@ -251,7 +245,15 @@ int ssprintf(char *dest, size_t size, const char *fmt, ...) {
 
 #undef strlcpy
 size_t strscpy(char *dest, const char *src, size_t size) {
-    return std::min(strlcpy(dest, src, size), size - 1);
+    if (size == 0) return 0;
+    size_t len = strlen(src);
+    if (len >= size) {
+        memcpy(dest, src, size - 1);
+        dest[size - 1] = '\0';
+        return size - 1;
+    }
+    memcpy(dest, src, len + 1);
+    return len;
 }
 
 #undef vsnprintf
@@ -260,11 +262,13 @@ static int fmt_and_log_with_rs(LogLevel level, const char *fmt, va_list ap) {
     char buf[sz];
     buf[0] = '\0';
     // Fortify logs when a fatal error occurs. Do not run through fortify again
-    int len = std::min(__call_bypassing_fortify(vsnprintf)(buf, sz, fmt, ap), sz - 1);
+    int len = std::min((&vsnprintf)(buf, sz, fmt, ap), sz - 1);
     log_with_rs(level, Utf8CStr(buf, len + 1));
     return len;
 }
 
+#if __has_include(<android/log.h>)
+#include <android/log.h>
 // Used to override external C library logging
 extern "C" int magisk_log_print(int prio, const char *tag, const char *fmt, ...) {
     LogLevel level;
@@ -301,6 +305,7 @@ extern "C" int magisk_log_print(int prio, const char *tag, const char *fmt, ...)
     va_end(argv);
     return ret;
 }
+#endif // __has_include(<android/log.h>)
 
 #define LOG_BODY(level)   \
     va_list argv;         \
@@ -317,11 +322,6 @@ void LOGD(const char *fmt, ...) {}
 void LOGI(const char *fmt, ...) { LOG_BODY(Info) }
 void LOGW(const char *fmt, ...) { LOG_BODY(Warn) }
 void LOGE(const char *fmt, ...) { LOG_BODY(Error) }
-
-// Export raw symbol to fortify compat
-extern "C" void __vloge(const char* fmt, va_list ap) {
-    fmt_and_log_with_rs(LogLevel::Error, fmt, ap);
-}
 
 string full_read(int fd) {
     string str;
