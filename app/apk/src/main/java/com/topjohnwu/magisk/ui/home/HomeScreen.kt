@@ -86,6 +86,7 @@ import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
 import com.topjohnwu.magisk.ui.component.LoadingDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
 import com.topjohnwu.magisk.ui.install.InstallViewModel
@@ -162,9 +163,11 @@ fun HomeScreen(
             update = update,
             cacheDir = context.cacheDir,
             onDismiss = { managerUpdate = null },
-            onInstall = {
-                managerUpdate = null
-                onInstallManager(update)
+            onInstall = rememberExternalStoragePermissionLauncher(installManager = true) {
+                if (managerUpdate == update) {
+                    managerUpdate = null
+                    onInstallManager(update)
+                }
             }
         )
     }

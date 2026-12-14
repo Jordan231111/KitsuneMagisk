@@ -52,6 +52,7 @@ import com.topjohnwu.magisk.ui.component.MarkdownText
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -176,7 +177,7 @@ fun InstallDialog(
                     ) {
                         SettingsArrow(
                             title = stringResource(CoreR.string.select_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.PATCH)
                             },
@@ -184,7 +185,7 @@ fun InstallDialog(
 
                         SettingsArrow(
                             title = stringResource(CoreR.string.download_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.DOWNLOAD)
                             },

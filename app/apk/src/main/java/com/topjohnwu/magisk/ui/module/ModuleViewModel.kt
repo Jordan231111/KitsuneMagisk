@@ -75,6 +75,9 @@ class ModuleViewModel : AsyncLoadViewModel() {
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    // Keep the selected update across rotation without putting third-party metadata in saved state.
+    internal val pendingOnlineModule = MutableStateFlow<OnlineModule?>(null)
+
     init {
         viewModelScope.launch {
             Info.isConnected.asFlow().collect {

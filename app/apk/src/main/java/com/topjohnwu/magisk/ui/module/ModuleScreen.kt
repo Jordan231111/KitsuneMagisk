@@ -79,6 +79,7 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.utils.textHolder
 import com.topjohnwu.magisk.core.R as CoreR
@@ -95,7 +96,7 @@ fun ModuleScreen(
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
 
-    var pendingOnlineModule by rememberSaveable { mutableStateOf<OnlineModule?>(null) }
+    val pendingOnlineModule by viewModel.pendingOnlineModule.collectAsStateWithLifecycle()
     var pendingLocalModule by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -130,20 +131,19 @@ fun ModuleScreen(
     }
 
     pendingOnlineModule?.let { module ->
+        var autoLaunch by rememberSaveable { mutableStateOf(false) }
+        val download = rememberExternalStoragePermissionLauncher {
+            if (context is MainActivity && viewModel.pendingOnlineModule.compareAndSet(module, null)) {
+                DownloadEngine.startWithActivity(context, OnlineModuleSubject(module, autoLaunch))
+            }
+        }
         OnlineModuleDialog(
             item = module,
             onDownload = { install ->
-                (context as? MainActivity)?.let { activity ->
-                    DownloadEngine.startWithActivity(
-                        activity,
-                        OnlineModuleSubject(module, install)
-                    )
-                }
-                pendingOnlineModule = null
+                autoLaunch = install
+                download()
             },
-            onDismiss = {
-                pendingOnlineModule = null
-            }
+            onDismiss = { viewModel.pendingOnlineModule.compareAndSet(module, null) }
         )
     }
 
@@ -235,7 +235,7 @@ fun ModuleScreen(
                     viewModel = viewModel,
                     onUpdateClick = { onlineModule ->
                         if (onlineModule != null && Info.isConnected.value == true) {
-                            pendingOnlineModule = onlineModule
+                            viewModel.pendingOnlineModule.value = onlineModule
                         } else if (onlineModule != null) {
                             viewModel.showSnackbar(CoreR.string.no_connection)
                         }
