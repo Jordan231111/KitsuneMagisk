@@ -43,6 +43,19 @@ Builds, synthetic image fixtures and repeated observations from one boot cannot 
 qualification. Module installation alone does not prove hiding, audio, charging or attestation;
 those results belong in the [module matrix](module-compatibility.md).
 
+## Firmware archive checks
+
+Install the candidate manager and its matching instrumentation APK on a disposable
+online guest. Check the serial, current Android user and installed APK hashes first.
+Run `ANDROID_SERIAL=emulator-5576 scripts/env.py bash scripts/avd.sh app-test`
+with your guest’s actual serial. This command keeps the installed packages intact.
+It runs the small TAR round trip and the [external firmware fixtures](../app/core/src/main/java/com/topjohnwu/magisk/test/FirmwareArchiveTest.kt)
+from upstream v31.1. The tests use HTTP ranges for the factory and full OTA ZIPs and
+stream a trimmed Samsung AP archive. They compare the extracted image size and
+SHA-256 with fixed references. Use separate guests for each signer. Record network
+failures separately and keep all failed attempts. These checks require access to
+the upstream test files. CI also runs the offline archive tests.
+
 ## Reproducing the checks
 
 Cuttlefish CI uses the Android 17 `aosp_cf_x86_64_only_phone-userdebug` image and host

@@ -205,6 +205,7 @@
     "app/core/src/main/java/com/topjohnwu/magisk/test/BaseTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/BuildInfoTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/Environment.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/test/FirmwareArchiveTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/FirmwareInputTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/HidePolicyTest.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/test/MagiskAppTest.kt",
