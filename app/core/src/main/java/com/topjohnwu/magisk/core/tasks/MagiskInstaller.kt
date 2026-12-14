@@ -345,8 +345,13 @@ abstract class MagiskInstallImpl protected constructor(
                     tar.finish(installDir.getChildFile("new-boot.img"))
                     true
                 }
-                PatchFileClassifier.Type.RecoveryGpt ->
-                    throw IOException("Recovery GPT output requires a supported recovery target")
+                PatchFileClassifier.Type.RecoveryGpt -> {
+                    val parts = file.openStream(progress::input).use {
+                        RecoveryGptProcessor(it, file.size).inspect()
+                    }
+                    logs.add("Aluminium recovery primary table: ${parts.size} partitions")
+                    throw IOException("Recovery disk output is unavailable. No changes were written.")
+                }
                 else -> {
                     srcBoot = installDir.getChildFile("boot.img")
                     if (file.type == PatchFileClassifier.Type.PayloadBin) {

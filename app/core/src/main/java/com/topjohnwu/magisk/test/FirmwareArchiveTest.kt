@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.tasks.OtaPayloadExtractor
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
+import com.topjohnwu.magisk.core.tasks.RecoveryGptProcessor
 import com.topjohnwu.magisk.core.tasks.TarProcessor
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.superuser.nio.ExtendedFile
@@ -12,6 +13,7 @@ import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -20,6 +22,8 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.security.DigestInputStream
+import java.security.DigestOutputStream
 import java.security.MessageDigest
 
 private const val FACTORY_IMAGE_URL =
@@ -28,11 +32,18 @@ private const val OTA_IMAGE_URL =
     "https://dl.google.com/dl/android/aosp/yogi-ota-cd1a.261005.003.b1-7d7d9988.zip"
 private const val TAR_IMAGE_URL =
     "https://github.com/topjohnwu/magisk-files/releases/download/files/AP_F968B_trimmed.tar"
+private const val AL_RECOVERY_URL =
+    "https://dl.google.com/device/recovery/mica-user/16471258/recovery.zip"
 private const val INIT_BOOT_SIZE = 8388608L
 private const val INIT_BOOT_SHA256 =
     "01ef3679b997989281309e1c0ad96c433da206b822b8db8408f8b474f71405b8"
 private const val TAR_INIT_BOOT_SHA256 =
     "bd4b3629fd483701395540ed207e3d64cf51757d9a63a967d24ba8da86ae026c"
+
+private const val AL_INIT_BOOT_SHA256 =
+    "20fe3b6572a7b400ad6491c759d3baa3231cdd9961d43476ae64e7f43380329f"
+private const val AL_VENDOR_BOOT_SHA256 =
+    "a400d6b0a542eb226443d8f82a6c4b26eafe9e212955c668631b4bb9962c8059"
 
 @Keep
 @RunWith(AndroidJUnit4::class)
@@ -122,6 +133,38 @@ class FirmwareArchiveTest : BaseTest {
             System.err.println("Logs:\n" + logs.joinToString("\n"))
             throw e
         }
+    }
+
+    @Test
+    fun testRecoveryGptProcessor() = runBlocking(Dispatchers.IO) {
+        val original = MessageDigest.getInstance("SHA-256")
+        val copied = MessageDigest.getInstance("SHA-256")
+        val init = MessageDigest.getInstance("SHA-256")
+        val vendor = MessageDigest.getInstance("SHA-256")
+        var initBytes = 0L
+        DataChannel.Http(ServiceLocator.okhttp, AL_RECOVERY_URL).use { channel ->
+            PatchFileClassifier(channel).use { file ->
+                assertEquals(PatchFileClassifier.Type.RecoveryGpt, file.type)
+                assertEquals(19_230_966_272L, file.size)
+                DigestInputStream(file.openStream(), original).use { input ->
+                    DigestOutputStream(FileOutputStream("/dev/null"), copied).use { output ->
+                        RecoveryGptProcessor(input, file.size).copyVerified(output) { part, bytes, n ->
+                            when (part.name) {
+                                "init_boot_a" -> {
+                                    initBytes += n
+                                    init.update(bytes, 0, n)
+                                }
+                                "vendor_boot_b" -> vendor.update(bytes, 0, n)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(INIT_BOOT_SIZE, initBytes)
+        assertEquals(AL_INIT_BOOT_SHA256, init.digest().joinToString("") { "%02x".format(it) })
+        assertEquals(AL_VENDOR_BOOT_SHA256, vendor.digest().joinToString("") { "%02x".format(it) })
+        assertArrayEquals("Recovery image changed", original.digest(), copied.digest())
     }
 
     private fun calculateSha256(file: File): String =

@@ -56,6 +56,15 @@ SHA-256 with fixed references. Use separate guests for each signer. Record netwo
 failures separately and keep all failed attempts. These checks require access to
 the upstream test files. CI also runs the offline archive tests.
 
+Run `ANDROID_SERIAL=emulator-5576 scripts/env.py bash scripts/avd.sh recovery-test`
+separately on an unmetered connection. This reads the upstream Mica recovery ZIP
+(build 16471258, 7.60 GB) and streams 19,230,966,272 bytes to a digest sink.
+Check both partition tables, the two upstream partition hashes and whole-image
+equality. It uses a separate 30-minute budget for the large transfer. It never
+writes a USB device. This checks archive integrity only. The manager currently
+checks the primary table and stops before creating an unsupported recovery disk.
+Hardware recovery and a confirmed, verified USB write remain open.
+
 ## Reproducing the checks
 
 Cuttlefish CI uses the Android 17 `aosp_cf_x86_64_only_phone-userdebug` image and host
