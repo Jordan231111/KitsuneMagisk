@@ -48,7 +48,7 @@ class ActionViewModel : BaseViewModel() {
     fun startRunAction() {
         viewModelScope.launch {
             val emu = emulatorReady.await()
-            if (!actionId.matches(Regex("[a-zA-Z][a-zA-Z0-9._-]*"))) {
+            if (!actionId.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9._-]*"))) {
                 _actionState.value = State.FAILED
                 return@launch
             }

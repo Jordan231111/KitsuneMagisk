@@ -43,6 +43,10 @@ class ActionViewModel : BaseViewModel() {
     }
 
     fun startRunAction() = viewModelScope.launch {
+        if (!args.id.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9._-]*"))) {
+            onResult(false)
+            return@launch
+        }
         onResult(withContext(Dispatchers.IO) {
             try {
                 Shell.cmd("run_action \'${args.id}\'")

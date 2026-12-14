@@ -230,7 +230,7 @@ fun ModuleScreen(
             item { Spacer(Modifier.height(4.dp)) }
             items(
                 items = uiState.modules,
-                key = { it.module.id },
+                key = { it.module.base.name },
                 contentType = { "ModuleCard" }
             ) { item ->
                 ModuleCard(
@@ -259,7 +259,7 @@ private fun ModuleCard(
     val infoAlpha = if (!item.isRemoved && item.isEnabled && !item.showNotice) 1f else 0.5f
     val strikeThrough = if (item.isRemoved) TextDecoration.LineThrough else TextDecoration.None
     val colorScheme = MaterialTheme.colorScheme
-    var expanded by rememberSaveable(item.module.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(item.module.base.name) { mutableStateOf(false) }
     val hasDescription = item.module.description.isNotBlank()
 
     Card(
@@ -351,7 +351,7 @@ private fun ModuleCard(
                         if (item.showAction) {
                             FilledTonalButton(
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                onClick = { viewModel.runAction(item.module.id, item.module.name) },
+                                onClick = { viewModel.runAction(item.module.base.name, item.module.name) },
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -375,7 +375,7 @@ private fun ModuleCard(
                 Spacer(Modifier.weight(1f))
 
                 AnimatedVisibility(
-                    visible = item.showUpdate && item.updateReady,
+                    visible = item.updateReady,
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
@@ -386,7 +386,7 @@ private fun ModuleCard(
                             contentColor = colorScheme.onTertiaryContainer
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        onClick = { onUpdateClick(item.module.updateInfo) },
+                        onClick = { onUpdateClick(item.updateInfo) },
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

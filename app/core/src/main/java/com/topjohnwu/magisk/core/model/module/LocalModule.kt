@@ -1,18 +1,19 @@
 package com.topjohnwu.magisk.core.model.module
 
-import com.squareup.moshi.JsonDataException
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.model.ModuleJson
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.nio.ExtendedFile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.IOException
 import java.util.Locale
 
-data class LocalModule(
+// Fresh observations of one directory can contain different metadata.
+class LocalModule(
     val base: ExtendedFile,
 ) : Module() {
     private val svc get() = ServiceLocator.networkService
@@ -26,6 +27,10 @@ data class LocalModule(
     var updateInfo: OnlineModule? = null
     var outdated = false
     private var updateUrl: String = ""
+
+    fun sameUpdateSource(other: LocalModule) =
+        base.name == other.base.name && id == other.id && name == other.name &&
+            versionCode == other.versionCode && version == other.version && updateUrl == other.updateUrl
 
     private val removeFile = base.getChildFile("remove")
     private val disableFile = base.getChildFile("disable")
@@ -102,10 +107,9 @@ data class LocalModule(
         ).exec().isSuccess
     }
 
-    @Throws(NumberFormatException::class)
     private fun parseProps(props: List<String>) {
         for (line in props) {
-            val prop = line.split("=".toRegex(), 2).map { it.trim() }
+            val prop = line.split('=', limit = 2).map { it.trim() }
             if (prop.size != 2)
                 continue
 
@@ -118,7 +122,7 @@ data class LocalModule(
                 "id" -> id = value
                 "name" -> name = value
                 "version" -> version = value
-                "versionCode" -> versionCode = value.toInt()
+                "versionCode" -> versionCode = value.toIntOrNull() ?: -1
                 "author" -> author = value
                 "description" -> description = value
                 "updateJson" -> updateUrl = value
@@ -141,21 +145,10 @@ data class LocalModule(
     }
 
     suspend fun fetch(): Boolean {
-        if (updateUrl.isEmpty())
-            return false
-
-        try {
-            val json = svc.fetchModuleJson(updateUrl)
-            updateInfo = OnlineModule(this, json)
-            outdated = json.versionCode > versionCode
-            return true
-        } catch (e: IOException) {
-            Timber.w(e)
-        } catch (e: JsonDataException) {
-            Timber.w(e)
-        }
-
-        return false
+        val json = fetchModuleUpdate(updateUrl) { svc.fetchModuleJson(it) } ?: return false
+        updateInfo = OnlineModule(this, json)
+        outdated = json.versionCode > versionCode
+        return true
     }
 
     companion object {
@@ -170,5 +163,21 @@ data class LocalModule(
                 .map { LocalModule(it) }
                 .sortedBy { it.name.lowercase(Locale.ROOT) }
         }
+    }
+}
+
+// A broken module descriptor must not prevent other modules from loading.
+internal suspend fun fetchModuleUpdate(
+    url: String,
+    load: suspend (String) -> ModuleJson
+): ModuleJson? {
+    if (url.isBlank()) return null
+    return try {
+        load(url)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Timber.w(e)
+        null
     }
 }
