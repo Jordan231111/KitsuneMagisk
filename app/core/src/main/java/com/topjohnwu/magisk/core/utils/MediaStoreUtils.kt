@@ -12,9 +12,14 @@ import androidx.core.net.toFile
 import androidx.core.net.toUri
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.R
+import kotlinx.coroutines.CancellationException
+import timber.log.Timber
+import java.io.BufferedWriter
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.OutputStream
 
 @Suppress("DEPRECATION")
 object MediaStoreUtils {
@@ -91,6 +96,31 @@ object MediaStoreUtils {
             LegacyUriFile(File(parent, displayName))
         } else {
             queryFile(displayName) ?: insertFile(displayName)
+        }
+    }
+
+    suspend fun saveLogFile(name: String, write: suspend (BufferedWriter) -> Unit): String =
+        writeLog(name, { safeName ->
+            val file = getFile(safeName)
+            file.toString() to file.uri.outputStream()
+        }, write) ?: AppContext.getString(R.string.log_save_failed)
+
+    internal suspend fun writeLog(
+        name: String,
+        open: (String) -> Pair<String, OutputStream>,
+        write: suspend (BufferedWriter) -> Unit
+    ): String? {
+        // Module names can contain separators, including on file-based storage.
+        val safeName = name.replace(Regex("""[/\\\x00-\x1F\x7F]"""), "_")
+        return try {
+            val (path, output) = open(safeName)
+            output.bufferedWriter().use { write(it) }
+            path
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e)
+            null
         }
     }
 

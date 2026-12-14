@@ -83,6 +83,7 @@
     <string name="log_data_none">Aucune information n’est journalisée, essayez d’utiliser davantage vos applications sollicitant des droits de super‑utilisateur.</string>
     <string name="log_data_magisk_none">Les journaux de Magisk sont vides, c’est étrange.</string>
     <string name="menuSaveLog">Enregistrer le journal</string>
+    <string name="log_save_failed">Impossible d’enregistrer le journal</string>
     <string name="menuClearLog">Effacer le journal maintenant</string>
     <string name="logs_cleared">Le journal a été effacé.</string>
     <string name="pid">PID : %1$d</string>

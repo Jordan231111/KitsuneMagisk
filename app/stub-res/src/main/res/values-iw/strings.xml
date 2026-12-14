@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">יש לעדכן לגירסה מלאה של מנהל Magisk בכדי לסיים את העדכון. להוריד ולהתקין?</string>
-    <string name="no_internet_msg">נא להתחבר לאינטרנט! עדכון לגירסה מלאה של מנהל Magisk נדרש.</string>
+    <string name="upgrade_msg">יש לעדכן לגירסה מלאה של מנהל KitsuneMagisk בכדי לסיים את העדכון. להוריד ולהתקין?</string>
+    <string name="no_internet_msg">נא להתחבר לאינטרנט! עדכון לגירסה מלאה של מנהל KitsuneMagisk נדרש.</string>
     <string name="dling">מוריד</string>
+    <string name="verification_error_msg">אימות העדכון נכשל. יש לבדוק את החיבור ואת השעה במכשיר ולנסות שוב, או להתקין את היישום המלא מגרסאות המיזם.</string>
+    <string name="manual_update">גרסאות המיזם</string>
 </resources>

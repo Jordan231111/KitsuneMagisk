@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Instala la versión completa de Magisk pa finar la configuración. ¿Quies facelo agora?</string>
-    <string name="no_internet_msg">¡Conéctate a internet! Tienes d\'instalar la versión completa de Magisk.</string>
+    <string name="upgrade_msg">Instala la versión completa de KitsuneMagisk pa finar la configuración. ¿Quies facelo agora?</string>
+    <string name="no_internet_msg">¡Conéctate a internet! Tienes d\'instalar la versión completa de KitsuneMagisk.</string>
     <string name="dling">Baxando</string>
+    <string name="verification_error_msg">Nun se pudo verificar l’anovamientu. Revisa la conexón y la hora del preséu y volvi tentalo, o instala la aplicación completa dende les versiones del proyeutu.</string>
+    <string name="manual_update">Versiones del proyeutu</string>
 </resources>

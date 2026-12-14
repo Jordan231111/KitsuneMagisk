@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">განაახლეთ სრულ Magisk მენჯერის ვერსიამდე ინსტალაციის დასასრულებლად. გსურთ გადმოწერა და ინსტალირება?</string>
-    <string name="no_internet_msg">გთხოვთ დაუკავშირდით ინტერნეტს! საჭიროა Magisk მენეჯერის სრულ ვერსიამდე განახლება.</string>
+    <string name="upgrade_msg">განაახლეთ სრულ KitsuneMagisk მენჯერის ვერსიამდე ინსტალაციის დასასრულებლად. გსურთ გადმოწერა და ინსტალირება?</string>
+    <string name="no_internet_msg">გთხოვთ დაუკავშირდით ინტერნეტს! საჭიროა KitsuneMagisk მენეჯერის სრულ ვერსიამდე განახლება.</string>
     <string name="dling">მიმდინარეობს გადმოწერა</string>
+    <string name="verification_error_msg">განახლება ვერ დადასტურდა. შეამოწმეთ კავშირი და მოწყობილობის დრო. სცადეთ ხელახლა ან დააყენეთ სრული აპი პროექტის გამოშვებებიდან.</string>
+    <string name="manual_update">პროექტის გამოშვებები</string>
 </resources>

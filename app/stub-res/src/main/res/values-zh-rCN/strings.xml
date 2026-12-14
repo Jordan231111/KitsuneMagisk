@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">需要下载完整版 Magisk 才能正常运行。开始下载？</string>
-    <string name="no_internet_msg">下载需要网络，请检查网络连接。</string>
+    <string name="upgrade_msg">需要下载完整版 KitsuneMagisk 才能正常运行。开始下载？</string>
+    <string name="no_internet_msg">请连接互联网以安装完整版 KitsuneMagisk。</string>
     <string name="dling">正在下载</string>
+    <string name="verification_error_msg">无法验证更新。请检查网络连接和设备时间后重试，或从项目发布页安装完整版应用。</string>
+    <string name="manual_update">项目发布页</string>
 </resources>

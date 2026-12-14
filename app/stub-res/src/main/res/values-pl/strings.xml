@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Zaktualizuj Magisk do pełnej wersji aby ukończyć instalację. Pobrać i zainstalować?</string>
-    <string name="no_internet_msg">Połącz się z Internetem! Wymagane jest uaktualnienie Magisk do pełnej wersji.</string>
+    <string name="upgrade_msg">Zaktualizuj KitsuneMagisk do pełnej wersji aby ukończyć instalację. Pobrać i zainstalować?</string>
+    <string name="no_internet_msg">Połącz się z Internetem! Wymagane jest uaktualnienie KitsuneMagisk do pełnej wersji.</string>
     <string name="dling">Pobieranie</string>
+    <string name="verification_error_msg">Nie udało się zweryfikować aktualizacji. Sprawdź połączenie i czas na urządzeniu, a następnie spróbuj ponownie lub zainstaluj pełną aplikację ze strony wydań projektu.</string>
+    <string name="manual_update">Wydania projektu</string>
 </resources>
