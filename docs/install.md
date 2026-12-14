@@ -22,6 +22,10 @@ Switching from official Magisk, an older Kitsune package or a debug APK is a sep
 Follow the [package and signing transition](build-info.md#pr15-namespace-migration);
 do not treat another root implementation as an ordinary in-place update.
 
+For an Android system update, see [Updating Android](ota.md). The inactive-slot
+option is reserved for an already installed OTA awaiting restart. Physical
+inactive-slot qualification is still open.
+
 ## First installation on a phone
 
 1. Back up your data. Check that your exact model supports bootloader unlocking and follow its
@@ -61,7 +65,13 @@ firmware source. Check the model and build before using it. If Google requires
 open the Google page and review them yourself. A matching URL is only filled
 when you choose it. You can still paste a direct HTTPS URL or use a local file
 if the catalog is unavailable. Googlebook discovery alone does not qualify
-writing a recovery disk.
+writing a recovery disk. The current manager reads the primary GPT for diagnosis
+and stops before creating output. Keep a recovery ZIP separate from ordinary
+boot images and follow your manufacturer's recovery instructions.
+
+If reading stops or storage fills up, save the error log, check the source and
+free space, and retry with the original file. A partial download or output is
+unsuitable for installation.
 
 ### Samsung phones
 
