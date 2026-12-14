@@ -68,10 +68,21 @@ class ManagerCaptureTest(unittest.TestCase):
         self.after = {}
         self.launched = False
         self.pull_count = 0
+        self.legacy_reads = []
+        self.second_read = None
 
     def adb(self, command, **kwargs):
         self.assertEqual(command[:3], ["adb", "-s", "fixture"])
         self.assertEqual(kwargs["timeout"], 60)
+        if command[3] == "exec-out":
+            self.assertIn(self.api, ("23", "24", "25"))
+            self.assertEqual(command[4:], ["cat", shlex.quote(self.path)])
+            self.assertTrue(kwargs["check"])
+            out = kwargs["stdout"]
+            self.addCleanup(lambda: self.assertFalse(Path(out.name).parent.exists()))
+            out.write(self.second_read if self.legacy_reads and self.second_read is not None else self.pulled)
+            self.legacy_reads.append(out.name)
+            return subprocess.CompletedProcess(command, 0)
         if command[3] == "pull":
             self.pull_count += 1
             self.assertEqual(command[4], self.path)
@@ -156,6 +167,16 @@ class ManagerCaptureTest(unittest.TestCase):
         self.api, self.probe, self.checksum = "24", "missing", None
         self.assertEqual(self.capture()["apk_sha256"], self.sha256)
         self.assertEqual(self.sizes, [])
+
+        self.assertEqual(len(self.legacy_reads), 2)
+        self.assertEqual(self.pull_count, 0)
+
+    def test_legacy_streams_must_match_even_when_sizes_match(self):
+        self.api, self.probe, self.checksum = "24", "missing", None
+        self.second_read = b"x" + self.pulled[1:]
+        with self.assertRaisesRegex(ValueError, "reads differ"):
+            self.capture()
+        self.assertFalse(self.launched)
 
     def test_short_android_7_pull_is_rejected_even_without_sha256sum(self):
         self.api, self.probe, self.checksum = "24", "missing", None

@@ -94,21 +94,37 @@ def capture(adb: str, serial: str, runs: int) -> dict:
         raise ValueError("cannot determine installed manager APK size")
     with tempfile.TemporaryDirectory(prefix="kitsune-performance-") as directory:
         local = Path(directory) / "base.apk"
-        # A successful exec-out can still end early. Use adb's file transfer
-        # protocol and check the installed file independently before sampling.
-        subprocess.run([*command, "pull", path, str(local)], capture_output=True, check=True, timeout=60)
+        def read_legacy(destination: Path) -> None:
+            # On Android 7 the sync service can reject a base APK that the
+            # shell can read. A successful exec-out can still end early.
+            with destination.open("xb") as out:
+                subprocess.run([*command, "exec-out", "cat", shlex.quote(path)],
+                               stdout=out, stderr=subprocess.PIPE, check=True, timeout=60)
+
+        if api in (23, 24, 25):
+            read_legacy(local)
+        else:
+            subprocess.run([*command, "pull", path, str(local)], capture_output=True, check=True, timeout=60)
         if local.stat().st_size != int(size) or shell("stat", "-c", "%s", path) != size:
             raise ValueError("installed and pulled manager APK sizes differ")
-        digest = hashlib.sha256()
-        with local.open("rb") as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(block)
-        apk_sha256 = digest.hexdigest()
+        def file_hash(source: Path) -> str:
+            digest = hashlib.sha256()
+            with source.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            return digest.hexdigest()
+
+        apk_sha256 = file_hash(local)
         # Older Android images may lack sha256sum. A failed or incomplete
         # checksum command must never count as evidence of its absence.
         missing = (api in (23, 24, 25) and
                    shell("sh", "-c", "command -v sha256sum || echo missing") == "missing")
-        if not missing:
+        if missing:
+            second = local.with_name("verification.apk")
+            read_legacy(second)
+            if second.stat().st_size != int(size) or file_hash(second) != apk_sha256:
+                raise ValueError("legacy manager APK reads differ")
+        else:
             checksum = shell("sha256sum", path)
             if not re.fullmatch(rf"{apk_sha256}[ \t]+{re.escape(path)}", checksum):
                 raise ValueError("installed and pulled manager APK SHA-256 differ")
