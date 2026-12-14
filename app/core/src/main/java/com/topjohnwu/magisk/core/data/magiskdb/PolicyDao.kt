@@ -42,12 +42,16 @@ class PolicyDao : MagiskDB() {
         }
     }
 
-    suspend fun edit(current: SuPolicy, updated: SuPolicy) {
+    internal fun editStatement(current: SuPolicy, updated: SuPolicy): String {
         require(current.uid == updated.uid && current.until == updated.until)
         // A stale screen must never resurrect a revoked or expired authorization.
-        val query = "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
+        return "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
             "WHERE uid=${current.uid} AND until=${current.until} AND $ACTIVE " +
-            "AND ${current.fields(" AND ")}; SELECT changes() AS changed"
+            "AND ${current.fields(" AND ")}"
+    }
+
+    suspend fun edit(current: SuPolicy, updated: SuPolicy) {
+        val query = editStatement(current, updated) + "; SELECT changes() AS changed"
         when (exec(query) { it["changed"] }.singleOrNull()) {
             "1" -> return
             "0" -> throw StalePolicyException()
