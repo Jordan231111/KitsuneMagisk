@@ -316,6 +316,43 @@ class Runner:
         self.boot("split", "combined")
         self.check("split:kernel-decompressed", self.get("kernel") == kernel)
 
+    def xz_filters(self) -> None:
+        def elf(machine: int, byte_order: int) -> bytes:
+            header = bytearray(64)
+            header[:6] = b"\x7fELF\x02" + bytes([byte_order])
+            header[18:20] = machine.to_bytes(2, "little" if byte_order == 1 else "big")
+            return bytes(header)
+
+        # XZ filter IDs are encoded as single-byte VLIs in these block headers.
+        cases = {
+            "x86": (elf(3, 1), 4),
+            "x86_64": (elf(62, 1), 4),
+            "thumb": (elf(40, 1), 8),
+            "arm64-big-endian": (elf(183, 2), 10),
+            "riscv": (elf(243, 1), 11),
+            "arm64-kernel": (bytes(56) + b"ARM\x64", 10),
+            "riscv-kernel": (bytes(48) + b"RSC\x05", 11),
+            "arm-kernel": (b"\x00\x00\x00\xea" * 64, 7),
+            "unknown-elf": (elf(0xffff, 1), 0x21),
+            "data": (b"ordinary data", 0x21),
+        }
+        for label, (prefix, expected) in cases.items():
+            data = prefix + bytes(range(256)) * 2048
+            self.put("sample", data)
+            self.boot("compress=xz", "sample", "sample.xz")
+            encoded = self.get("sample.xz")
+            flags = encoded[13]
+            offset = 14
+            for mask in (0x40, 0x80):
+                if flags & mask:
+                    while encoded[offset] & 0x80:
+                        offset += 1
+                    offset += 1
+            self.check(f"xz:{label}:filter", encoded[offset] == expected)
+            self.check(f"xz:{label}:independent-decode", lzma.decompress(encoded) == data)
+            self.boot("decompress", "sample.xz", "decoded")
+            self.check(f"xz:{label}:round-trip", self.get("decoded") == self.get("sample") == data)
+
     def damaged_compression(self) -> None:
         ramdisk = cpio({"init": b"compression-fixture" * 100})
         formats = {"gzip": gzip.compress(ramdisk, mtime=0), "xz": lzma.compress(ramdisk),
@@ -472,6 +509,7 @@ def main() -> None:
             runner = HostRunner(args.host, Path(temp))
             runner.module_archives()
             runner.signatures()
+            runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
             runner.zimage_payloads()
@@ -490,6 +528,7 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
+            runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
             runner.zimage_payloads()

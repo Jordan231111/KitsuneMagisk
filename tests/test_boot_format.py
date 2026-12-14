@@ -29,6 +29,7 @@ class BootFormatTest(unittest.TestCase):
         enum = enum.replace("enum FileFormat", "pub enum FileFormat", 1)
         harness = "#![allow(dead_code, non_camel_case_types)]\n"
         harness += "mod ffi { #[derive(Debug)]\n" + enum + "\n}\nuse ffi::FileFormat;\n"
+        harness += "pub enum FilterType { BcjX86, BcjArmThumb, BcjArm64, BcjRiscv, BcjArm }\n"
         harness += source + r'''
 fn main() -> std::io::Result<()> {
     let path = std::env::args().nth(1)

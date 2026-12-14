@@ -13,7 +13,8 @@
   "submodules": {
     "native/src/external/crt0": "2b990d8076a6a3e7b9f32bbe663bdeac976d3430",
     "native/src/external/cxx-rs": "598ccd932ffb9f758b359177ab3a2ba67aa7e021",
-    "native/src/external/lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5"
+    "native/src/external/lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+    "native/src/external/xz-embedded": "ae63ae3a36ed01724674e8f3d750dc47bf125410"
   },
   "dependency_contract": {
     "required": [
@@ -466,6 +467,7 @@
     "docs/system-mode/pr7-machine-qualification.md",
     "docs/system-mode/pr8-windows-2026-10-08.md",
     "docs/system-mode/sdk-native-boot-controls.md",
+    "docs/tools.md",
     "docs/update-service-acceptance.json",
     "docs/update-service.md",
     "docs/zygisk-pr11.json",
@@ -497,6 +499,7 @@
     "native/src/boot/build.rs",
     "native/src/boot/cli.rs",
     "native/src/boot/compress.rs",
+    "native/src/boot/cpio.rs",
     "native/src/boot/format.rs",
     "native/src/boot/lib.rs",
     "native/src/boot/magiskboot.hpp",
@@ -541,10 +544,21 @@
     "native/src/core/zygisk/module.cpp",
     "native/src/core/zygisk/module.hpp",
     "native/src/core/zygisk/provider.rs",
+    "native/src/external/Android.mk",
     "native/src/external/crt0",
     "native/src/external/cxx-rs",
     "native/src/external/lz4",
     "native/src/external/lz4-sys/Cargo.toml",
+    "native/src/external/xz-embedded",
+    "native/src/external/xz-embedded/xz.h",
+    "native/src/external/xz-embedded/xz_crc32.c",
+    "native/src/external/xz-embedded/xz_dec_lzma2.c",
+    "native/src/external/xz-embedded/xz_dec_stream.c",
+    "native/src/external/xz-embedded/xz_lzma2.h",
+    "native/src/external/xz-embedded/xz_private.h",
+    "native/src/external/xz-embedded/xz_stream.h",
+    "native/src/external/xz_config/config.h",
+    "native/src/external/xz_config/xz_config.h",
     "native/src/include/codegen.rs",
     "native/src/include/consts.hpp",
     "native/src/include/consts.rs",

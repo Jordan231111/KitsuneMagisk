@@ -1,5 +1,5 @@
 use crate::ffi::FileFormat;
-use crate::format::check_fmt;
+use crate::format::{check_fmt, detect_bcj_filter};
 use base::nix::fcntl::OFlag;
 use base::{Chunker, FileOrStd, LoggedResult, ReadExt, Utf8CStr, Utf8CString, WriteExt, log_err};
 use bzip2::Compression as BzCompression;
@@ -211,11 +211,15 @@ impl<R: Read> Read for LZ4BlockDecoder<R> {
 pub fn get_encoder<'a, W: Write + 'a>(
     format: FileFormat,
     w: W,
+    sample: &[u8],
 ) -> std::io::Result<Box<dyn WriteFinish<W> + 'a>> {
     Ok(match format {
         FileFormat::XZ => {
             let mut opt = XzOptions::with_preset(6);
             opt.set_check_sum_type(CheckType::Crc32);
+            if let Some(filter) = detect_bcj_filter(sample) {
+                opt.prepend_pre_filter(filter, 0);
+            }
             Box::new(XzWriter::new(w, opt)?)
         }
         FileFormat::LZMA => Box::new(LzmaWriter::new_use_header(
@@ -263,7 +267,7 @@ pub fn compress_bytes(format: FileFormat, in_bytes: &[u8], out_fd: RawFd) {
     let mut out_file = unsafe { ManuallyDrop::new(File::from_raw_fd(out_fd)) };
 
     let _ = || -> LoggedResult<()> {
-        let mut encoder = get_encoder(format, out_file.deref_mut())?;
+        let mut encoder = get_encoder(format, out_file.deref_mut(), in_bytes)?;
         std::io::copy(&mut Cursor::new(in_bytes), encoder.deref_mut())?;
         encoder.finish()?;
         Ok(())
@@ -377,8 +381,15 @@ pub(crate) fn compress_cmd(
         FileOrStd::File(outfile)
     };
 
-    let mut encoder = get_encoder(method, output.as_file())?;
-    std::io::copy(&mut input.as_file(), encoder.as_mut())?;
+    // Detect the input architecture, even when it differs from the host.
+    // Replay the sample so a pipe and a regular file produce the same bytes.
+    let mut sample = Vec::new();
+    if method == FileFormat::XZ {
+        input.as_file().take(256).read_to_end(&mut sample)?;
+    }
+    let mut encoder = get_encoder(method, output.as_file(), &sample)?;
+    let mut reader = Cursor::new(&sample).chain(input.as_file());
+    std::io::copy(&mut reader, encoder.as_mut())?;
     encoder.finish()?;
 
     if rm_in {
