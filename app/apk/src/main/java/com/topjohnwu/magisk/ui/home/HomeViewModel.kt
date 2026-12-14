@@ -1,10 +1,6 @@
 package com.topjohnwu.magisk.ui.home
 
-import android.annotation.SuppressLint
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.widget.Toast
-import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.AsyncLoadViewModel
 import com.topjohnwu.magisk.core.AppContext
@@ -13,6 +9,7 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.await
 import com.topjohnwu.magisk.core.ktx.reboot
+import com.topjohnwu.magisk.core.ktx.openWebLink
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
@@ -117,18 +114,7 @@ class HomeViewModel(
         }
     }
 
-    // Browser links do not target the private ACTION_VIEW root-request activity.
-    @SuppressLint("UnsafeImplicitIntentLaunch")
-    fun onLinkPressed(link: String) {
-        val intent = Intent(Intent.ACTION_VIEW, link.toUri())
-        intent.addCategory(Intent.CATEGORY_BROWSABLE)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            AppContext.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            AppContext.toast(CoreR.string.open_link_failed_toast, Toast.LENGTH_SHORT)
-        }
-    }
+    fun onLinkPressed(link: String) = AppContext.openWebLink(link)
 
     fun onDeletePressed() {
         _uiState.update { it.copy(showUninstall = true) }

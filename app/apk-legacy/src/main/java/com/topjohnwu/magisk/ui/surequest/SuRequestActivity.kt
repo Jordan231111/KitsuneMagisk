@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Window
 import android.view.WindowManager
+import androidx.activity.addCallback
 import androidx.lifecycle.lifecycleScope
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.UIActivity
@@ -35,6 +36,7 @@ open class SuRequestActivity : UIActivity<ActivityRequestBinding>(), UntrackedAc
         }
         setTheme(Theme.selected.themeRes)
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this) { viewModel.denyPressed() }
 
         if (intent.action == Intent.ACTION_VIEW) {
             val action = intent.getStringExtra("action")
@@ -57,10 +59,6 @@ open class SuRequestActivity : UIActivity<ActivityRequestBinding>(), UntrackedAc
         val theme = super.getTheme()
         theme.applyStyle(R.style.Foundation_Floating, true)
         return theme
-    }
-
-    override fun onBackPressed() {
-        viewModel.denyPressed()
     }
 
     override fun finish() {
