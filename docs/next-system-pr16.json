@@ -501,6 +501,7 @@
     "native/src/boot/compress.rs",
     "native/src/boot/cpio.rs",
     "native/src/boot/format.rs",
+    "native/src/boot/futility.rs",
     "native/src/boot/lib.rs",
     "native/src/boot/magiskboot.hpp",
     "native/src/boot/main.rs",

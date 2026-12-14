@@ -2,6 +2,7 @@ use crate::compress::{compress_cmd, decompress_cmd};
 use crate::cpio::{cpio_commands, print_cpio_usage};
 use crate::dtb::{DtbAction, dtb_commands, print_dtb_usage};
 use crate::ffi::{BootImage, FileFormat, cleanup, repack, split_image_dtb, unpack};
+use crate::futility::{CROS_ALIGN, align_up, chromeos_blob_trailer, sign_chromeos};
 use crate::module_zip::verify_module_zip;
 use crate::patch::hexpatch;
 use crate::payload::extract_boot_from_payload;
@@ -31,6 +32,7 @@ enum Action {
     Verify(Verify),
     VerifyModuleZip(VerifyModuleZip),
     Sign(Sign),
+    SignChromeOs(SignChromeOs),
     Extract(Extract),
     HexPatch(HexPatch),
     Cpio(Cpio),
@@ -91,6 +93,15 @@ struct Sign {
     cert: Option<Utf8CString>,
     #[argh(positional)]
     key: Option<Utf8CString>,
+}
+
+#[derive(FromArgs)]
+#[argh(subcommand, name = "sign-chromeos")]
+struct SignChromeOs {
+    #[argh(positional)]
+    img: Utf8CString,
+    #[argh(positional)]
+    out: Option<Utf8CString>,
 }
 
 #[derive(FromArgs)]
@@ -214,7 +225,7 @@ Supported actions:
     dumped to the file 'header', which can be used to modify header
     configurations during repacking.
     Return values:
-    0:valid    1:error    2:chromeos    3:vendor_boot
+    0:valid    1:error    3:vendor_boot
 
   repack [-n] <origbootimg> [outbootimg]
     Repack boot image components using files from the current directory
@@ -237,12 +248,17 @@ Supported actions:
     Return value:
     0:valid    1:error
 
+  sign-avb1 <bootimg> [name] [x509.pem pk8]
   sign <bootimg> [name] [x509.pem pk8]
     Sign <bootimg> with AVB 1.0 signature.
     Optionally provide the name of the image (default: '/boot').
     Optionally provide the certificate/private key pair for signing.
     If the certificate/private key pair is not provided, the AOSP
     verity key bundled in the executable will be used.
+
+  sign-chromeos <bootimg> [outbootimg]
+    Sign with the bundled ChromeOS developer key. Without an output path
+    the original is replaced after signing. Repack re-signs ChromeOS inputs.
 
   verify-module-zip <archive>
     Check ZIP structure and unencrypted stored-entry CRCs before module extraction.
@@ -339,6 +355,33 @@ fn sign_cmd(
     Ok(())
 }
 
+fn sign_chromeos_cmd(image: &Utf8CStr, out: Option<&Utf8CStr>) -> LoggedResult<()> {
+    let out = out.unwrap_or(image);
+    let kernel = MappedFile::open(image)?;
+    let kernel = kernel.as_ref();
+    let vblock = sign_chromeos(kernel)?;
+    // Never truncate the mapped input or another operation's staging file.
+    let temporary = format!("{}.tmp", out.as_str());
+    let mut fd = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temporary)?;
+    let result = (|| -> std::io::Result<()> {
+        fd.write_all(&vblock)?;
+        fd.write_all(kernel)?;
+        fd.write_zeros(align_up(kernel.len(), CROS_ALIGN) - kernel.len())?;
+        fd.write_all(&chromeos_blob_trailer())?;
+        fd.sync_all()?;
+        drop(fd);
+        std::fs::rename(&temporary, out.as_str())
+    })();
+    if result.is_err() {
+        std::fs::remove_file(&temporary).log_ok();
+    }
+    result?;
+    Ok(())
+}
+
 fn boot_main(cmds: CmdArgs) -> LoggedResult<i32> {
     let mut cmds = cmds.0;
     if cmds.len() < 2 {
@@ -350,6 +393,9 @@ fn boot_main(cmds: CmdArgs) -> LoggedResult<i32> {
         cmds[1] = &cmds[1][2..];
     }
 
+    if cmds[1] == "sign-avb1" {
+        cmds[1] = "sign";
+    }
     let cli = if cmds[1].starts_with("compress=") {
         // Skip the main parser, directly parse the subcommand
         Compress::from_args(&cmds[..2], &cmds[2..]).map(|compress| Cli {
@@ -400,6 +446,9 @@ fn boot_main(cmds: CmdArgs) -> LoggedResult<i32> {
             key,
         }) => {
             sign_cmd(&img, name.as_deref(), cert.as_deref(), key.as_deref())?;
+        }
+        Action::SignChromeOs(SignChromeOs { img, out }) => {
+            sign_chromeos_cmd(&img, out.as_deref())?;
         }
         Action::Extract(Extract {
             payload,

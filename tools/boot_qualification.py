@@ -316,6 +316,71 @@ class Runner:
         self.boot("split", "combined")
         self.check("split:kernel-decompressed", self.get("kernel") == kernel)
 
+    def chromeos(self) -> None:
+        # The developer keyblock contains a little-endian RSA modulus following
+        # the word count and n0inv. Verify both signatures with OpenSSL.
+        block = (Path(__file__).resolve().parents[1] / "tools/keys/kernel.keyblock").read_bytes()
+        offset, size, algorithm, _ = struct.unpack_from("<QQQQ", block, 80)
+        key = block[80 + offset:80 + offset + size]
+        self.check("chromeos:public-key", algorithm == 4 and struct.unpack_from("<I", key)[0] == 64)
+        rsa = der(0x30, der(2, b"\0" + key[8:264][::-1]) + der(2, b"\x01\0\x01"))
+        spki = der(0x30, bytes.fromhex("300d06092a864886f70d0101010500") + der(3, b"\0" + rsa))
+        public = self.work / "developer.pem"
+        public.write_bytes(b"-----BEGIN PUBLIC KEY-----\n" + base64.encodebytes(spki) +
+                           b"-----END PUBLIC KEY-----\n")
+
+        def verify(label: str, signed: bytes) -> None:
+            self.check(f"chromeos:{label}:keyblock", signed.startswith(block))
+            header = signed[len(block):65536]
+            self.check(f"chromeos:{label}:header", struct.unpack_from("<Q", header)[0] == len(header)
+                       and struct.unpack_from("<III", header, 32) == (2, 2, 1))
+            for field, part, data in ((8, "preamble", header), (72, "body", signed[65536:])):
+                relative, length, count = struct.unpack_from("<QQQ", header, field)
+                signature = header[field + relative:field + relative + length]
+                self.check(f"chromeos:{label}:{part}-size",
+                           length == len(signature) == 256 and 0 < count <= len(data))
+                payload = self.work / "signed-part"
+                payload.write_bytes(data[:count])
+                sig = self.work / "signature"
+                sig.write_bytes(signature)
+                self.run(["openssl", "dgst", "-sha256", "-verify", str(public),
+                          "-signature", str(sig), str(payload)])
+                self.check(f"chromeos:{label}:{part}-signature", True)
+
+        self.boot("cleanup")
+        image = boot_image(0, b"kernel-data", cpio({"init": b"original"}))
+        self.put("unsigned.img", image)
+        self.boot("sign-chromeos", "unsigned.img", "chrome.img")
+        signed = self.get("chrome.img")
+        verify("standalone", signed)
+        self.check("chromeos:preserve-source", self.get("unsigned.img") == image)
+        self.check("chromeos:blob-layout",
+                   signed[65536:] == pad(image, 4096) + bytes(8192) + b"\n" + bytes(4095))
+        self.boot("unpack", "chrome.img")
+        self.boot("repack", "chrome.img", "chrome.img", ok=(1,))
+        self.check("chromeos:same-output-unchanged", self.get("chrome.img") == signed)
+        self.put("kernel", b"changed" * 1024)
+        self.boot("repack", "chrome.img", "repacked.img")
+        verify("repack", self.get("repacked.img"))
+        self.boot("cleanup")
+        self.boot("unpack", "repacked.img")
+        self.check("chromeos:changed-kernel", self.get("kernel") == b"changed" * 1024)
+        self.check("chromeos:preserve-signed-input", self.get("chrome.img") == signed)
+        self.put("unsigned.img.tmp", b"existing")
+        self.boot("sign-chromeos", "unsigned.img", ok=(1,))
+        self.check("chromeos:staging-conflict", self.get("unsigned.img.tmp") == b"existing"
+                   and self.get("unsigned.img") == image)
+        self.put("short.img", b"CHROMEOS" + bytes(100))
+        self.boot("unpack", "short.img", ok=(1,))
+        self.check("chromeos:truncated-header", True)
+        self.put("short-android.img", image[:4096 + 8])
+        self.boot("unpack", "short-android.img", ok=(1,))
+        self.check("android:declared-component-truncated", True)
+        self.put("signed-avb.img", image)
+        self.boot("sign-avb1", "signed-avb.img")
+        self.boot("verify", "signed-avb.img")
+        self.check("avb1:explicit-alias", True)
+
     def xz_filters(self) -> None:
         def elf(machine: int, byte_order: int) -> bytes:
             header = bytearray(64)
@@ -509,6 +574,7 @@ def main() -> None:
             runner = HostRunner(args.host, Path(temp))
             runner.module_archives()
             runner.signatures()
+            runner.chromeos()
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
@@ -528,6 +594,7 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
+            runner.chromeos()
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()

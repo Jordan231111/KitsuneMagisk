@@ -42,7 +42,7 @@ Supported actions:
     dumped to the file 'header', which can be used to modify header
     configurations during repacking.
     Return values:
-    0:valid    1:error    2:chromeos
+    0:valid (including ChromeOS)    1:error    3:vendor_boot
 
   repack [-n] <origbootimg> [outbootimg]
     Repack boot image components using files from the current directory
@@ -65,6 +65,12 @@ Supported actions:
     Return value:
     0:valid    1:error
 
+  sign-chromeos <bootimg> [outbootimg]
+    Sign a kernel with the bundled ChromeOS developer key. With no output
+    argument the signed file replaces the input. Repack re-signs a ChromeOS
+    image automatically and requires a separate output. Keep an original copy.
+
+  sign-avb1 <bootimg> [name] [x509.pem pk8]
   sign <bootimg> [name] [x509.pem pk8]
     Sign <bootimg> with AVB 1.0 signature.
     Optionally provide the name of the image (default: '/boot').
