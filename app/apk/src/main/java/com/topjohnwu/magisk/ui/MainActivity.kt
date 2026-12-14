@@ -90,7 +90,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         intentState.value = if (savedInstanceState?.getBoolean("intent_consumed") == true) null else intent
         requestedTab.value = savedInstanceState?.getInt("pending_tab", -1)?.takeIf { it >= 0 }
         showInstall.value = savedInstanceState?.getBoolean("pending_install") == true
-        extension.onCreate(savedInstanceState)
         splashController.preOnCreate()
         theme.applyStyle(R.style.Main, true)
         super.onCreate(savedInstanceState)
@@ -104,7 +103,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        extension.onSaveInstanceState(outState)
         outState.putBoolean("intent_consumed", intentState.value == null)
         outState.putInt("pending_tab", requestedTab.value ?: -1)
         outState.putBoolean("pending_install", showInstall.value)
