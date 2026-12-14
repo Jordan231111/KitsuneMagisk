@@ -83,6 +83,7 @@
     <string name="log_data_none">Žurnalas tuščias</string>
     <string name="log_data_magisk_none">Magisk žurnalas yra tuščias, keistoka</string>
     <string name="menuSaveLog">Išsaugoti žurnalą</string>
+    <string name="log_save_failed">Nepavyko išsaugoti žurnalo</string>
     <string name="menuClearLog">Valyti žurnalą</string>
     <string name="logs_cleared">Žurnalas išvalytas</string>
     <string name="pid">PID: %1$d</string>

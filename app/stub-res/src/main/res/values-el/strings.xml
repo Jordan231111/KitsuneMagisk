@@ -1,1 +1,7 @@
-<resources></resources>
+<resources>
+    <string name="upgrade_msg">Να γίνει λήψη και εγκατάσταση της πλήρους εφαρμογής KitsuneMagisk για να ολοκληρωθεί η ρύθμιση;</string>
+    <string name="no_internet_msg">Συνδεθείτε στο διαδίκτυο για εγκατάσταση της πλήρους εφαρμογής KitsuneMagisk.</string>
+    <string name="dling">Λήψη</string>
+    <string name="verification_error_msg">Η επαλήθευση της ενημέρωσης απέτυχε. Ελέγξτε τη σύνδεση και την ώρα της συσκευής και δοκιμάστε ξανά ή εγκαταστήστε την πλήρη εφαρμογή από τις εκδόσεις του έργου.</string>
+    <string name="manual_update">Εκδόσεις έργου</string>
+</resources>

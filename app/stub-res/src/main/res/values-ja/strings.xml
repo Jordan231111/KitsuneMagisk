@@ -1,5 +1,7 @@
 <resources>
-    <string name="upgrade_msg">Magisk Manager のフルバージョンにアップグレードしてセットアップを完了します。ダウンロードしてインストールしますか？</string>
+    <string name="upgrade_msg">KitsuneMagisk Manager のフルバージョンにアップグレードしてセットアップを完了します。ダウンロードしてインストールしますか？</string>
     <string name="dling">ダウンロード中</string>
-    <string name="no_internet_msg">インターネットに接続してください！フルバージョンの Magisk Manager が必要です。</string>
+    <string name="no_internet_msg">インターネットに接続してください！フルバージョンの KitsuneMagisk Manager が必要です。</string>
+    <string name="verification_error_msg">更新を検証できませんでした。接続と端末の時刻を確認して再試行するか、プロジェクトのリリースから完全版アプリをインストールしてください。</string>
+    <string name="manual_update">プロジェクトのリリース</string>
 </resources>

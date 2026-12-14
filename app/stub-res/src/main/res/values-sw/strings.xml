@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Pata toleo jipya la Magisk kamili ili kumaliza usanidi. Pakua na usakinishe?</string>
-    <string name="no_internet_msg">Tafadhali unganisha kwenye Mtandao! Kusasisha hadi Magisk kamili inahitajika.</string>
+    <string name="upgrade_msg">Pata toleo jipya la KitsuneMagisk kamili ili kumaliza usanidi. Pakua na usakinishe?</string>
+    <string name="no_internet_msg">Tafadhali unganisha kwenye Mtandao! Kusasisha hadi KitsuneMagisk kamili inahitajika.</string>
     <string name="dling">Inapakua</string>
+    <string name="verification_error_msg">Imeshindikana kuthibitisha sasisho. Angalia muunganisho na saa ya kifaa, kisha ujaribu tena au usakinishe programu kamili kutoka kwenye matoleo ya mradi.</string>
+    <string name="manual_update">Matoleo ya mradi</string>
 </resources>

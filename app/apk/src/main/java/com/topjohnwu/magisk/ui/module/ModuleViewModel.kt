@@ -29,13 +29,14 @@ data class ModuleItem(
     val module: LocalModule,
     val isEnabled: Boolean = module.enable,
     val isRemoved: Boolean = module.remove,
-    val showUpdate: Boolean = module.updateInfo != null,
+    val isUpdated: Boolean = module.updated,
+    val updateInfo: OnlineModule? = module.updateInfo,
 ) {
     val showNotice: Boolean
     val showAction: Boolean
     val noticeText: TextHolder
-    val isUpdated = module.updated
-    val updateReady get() = module.outdated && !isRemoved && isEnabled
+    val updateReady get() = updateInfo != null && updateInfo.versionCode > module.versionCode &&
+        !isRemoved && isEnabled
 
     init {
         val isZygisk = module.isZygisk
@@ -83,32 +84,29 @@ class ModuleViewModel : AsyncLoadViewModel() {
     }
 
     override suspend fun doLoadWork() {
-        _uiState.update { it.copy(loading = true) }
         val moduleLoaded = Info.env.isActive &&
             withContext(Dispatchers.IO) { LocalModule.loaded() }
-        if (moduleLoaded) {
-            val modules = withContext(Dispatchers.Default) {
-                LocalModule.installed().map { ModuleItem(it) }
-            }
-            _uiState.update { it.copy(loading = false, modules = modules) }
-            loadUpdateInfo()
-        } else {
-            _uiState.update { it.copy(loading = false) }
+        if (!moduleLoaded) {
+            _uiState.value = UiState(loading = false)
+            return
         }
-    }
-
-    private suspend fun loadUpdateInfo() {
-        withContext(Dispatchers.IO) {
-            _uiState.update { state ->
-                state.copy(
-                    modules = state.modules.map { item ->
-                        if (item.module.fetch()) {
-                            item.copy(showUpdate = item.module.updateInfo != null)
-                        } else {
-                            item
-                        }
-                    }
-                )
+        val previous = _uiState.value.modules.associateBy { it.module.base.name }
+        val modules = withContext(Dispatchers.IO) {
+            LocalModule.installed().map { module ->
+                val cached = previous[module.base.name]?.takeIf { module.sameUpdateSource(it.module) }
+                ModuleItem(module, updateInfo = cached?.updateInfo)
+            }
+        }
+        _uiState.value = UiState(loading = false, modules = modules)
+        // A state update may retry. Fetch each URL once, outside the update lambda.
+        for (item in modules) {
+            val module = item.module
+            if (withContext(Dispatchers.IO) { module.fetch() }) {
+                _uiState.update { state ->
+                    state.copy(modules = state.modules.map {
+                        if (it.module === module) it.copy(updateInfo = module.updateInfo) else it
+                    })
+                }
             }
         }
     }
@@ -124,7 +122,7 @@ class ModuleViewModel : AsyncLoadViewModel() {
     private val changingModules = mutableSetOf<String>()
 
     private fun updateModule(item: ModuleItem, change: () -> Boolean) {
-        if (!changingModules.add(item.module.id)) return
+        if (!changingModules.add(item.module.base.name)) return
         viewModelScope.launch {
             try {
                 val (success, refreshed) = withContext(Dispatchers.IO) {
@@ -135,12 +133,14 @@ class ModuleViewModel : AsyncLoadViewModel() {
                 }
                 _uiState.update { state ->
                     state.copy(modules = state.modules.map {
-                        if (it.module.id == item.module.id) refreshed else it
+                        if (it.module.base.name == item.module.base.name) {
+                            it.copy(isEnabled = refreshed.isEnabled, isRemoved = refreshed.isRemoved)
+                        } else it
                     })
                 }
                 if (!success) showSnackbar(CoreR.string.module_update_failed)
             } finally {
-                changingModules.remove(item.module.id)
+                changingModules.remove(item.module.base.name)
             }
         }
     }
