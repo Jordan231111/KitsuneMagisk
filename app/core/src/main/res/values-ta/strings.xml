@@ -81,6 +81,7 @@
     <string name="log_data_none">பதிவு செய்யப்படாது, உங்கள் SU இயக்கப்பட்ட பயன்பாடுகளைப் பயன்படுத்த முயற்சிக்கவும்</string>
     <string name="log_data_magisk_none">மேஜிஸ்க் பதிவுகள் காலியாக உள்ளன, அது வித்தியாசமானது</string>
     <string name="menuSaveLog">பதிவைச் சேமிக்கவும்</string>
+    <string name="log_save_failed">பதிவைச் சேமிக்க முடியவில்லை</string>
     <string name="menuClearLog">இப்போது பதிவை அழிக்கவும்</string>
     <string name="logs_cleared">Lபதிவு வெற்றிகரமாக அழிக்கப்பட்டது</string>
     <string name="pid">பிஐடி: %1$d</string>

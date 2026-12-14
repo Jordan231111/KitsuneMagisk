@@ -83,6 +83,7 @@
     <string name="log_data_none">Әрекет логы бос, root құқығын қажет ететін қолданбаларды көбірек қолданып көріңіз.</string>
     <string name="log_data_magisk_none">Magisk логы бос, біртүрлі екен</string>
     <string name="menuSaveLog">Логты сақтау</string>
+    <string name="log_save_failed">Журналды сақтау мүмкін болмады</string>
     <string name="menuClearLog">Логты тазалау</string>
     <string name="logs_cleared">Лог сәтті тазаланды</string>
     <string name="pid">PID: %1$d</string>

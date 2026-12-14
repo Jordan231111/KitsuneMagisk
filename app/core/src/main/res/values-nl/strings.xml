@@ -79,6 +79,7 @@
     <string name="log_data_none">Er is nog niks gelogd. Gebruik meer apps met superuserrechten!</string>
     <string name="log_data_magisk_none">Het Magisk-logboek is leeg. Dit is ongebruikelijk.</string>
     <string name="menuSaveLog">Logboek opslaan</string>
+    <string name="log_save_failed">Het logboek kon niet worden opgeslagen</string>
     <string name="menuClearLog">Logboek wissen</string>
     <string name="logs_cleared">Het logboek is gewist.</string>
     <string name="pid">PID: %1$d</string>

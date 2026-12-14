@@ -83,6 +83,7 @@
     <string name="log_data_none">Nincs naplózás, próbáld többet használni a root alkalmazásokat</string>
     <string name="log_data_magisk_none">A Magisk naplók üresek, ez furcsa</string>
     <string name="menuSaveLog">Napló mentés</string>
+    <string name="log_save_failed">Nem sikerült menteni a naplót</string>
     <string name="menuClearLog">Napló törlése most</string>
     <string name="logs_cleared">A napló sikeresen törölve</string>
     <string name="pid">PID: %1$d</string>
