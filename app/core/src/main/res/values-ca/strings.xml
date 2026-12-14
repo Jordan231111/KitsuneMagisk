@@ -19,10 +19,8 @@
     <string name="home_package">Paquet</string>
     <string name="home_app_title">App</string>
 
-    <string name="home_notice_content">Descarregui Magisk NOMÉS des de la pàgina oficial de GitHub. Fitxers d\'altres fonts desconegudes poden ser maliciosos!</string>
     <string name="home_support_title">Doni suport</string>
     <string name="home_item_source">Codi font</string>
-    <string name="home_support_content">Magisk és, i sempre serà, gratis i codi lliure. De totes maneres, pot mostrar el seu interès fent una petita donació.</string>
     <string name="home_installed_version">Instal·lat</string>
     <string name="home_latest_version">Última</string>
     <string name="invalid_update_channel">Canal d\'actualització invàlid</string>
@@ -33,22 +31,16 @@
     <string name="keep_force_encryption">Mantenir el xifrat forçat</string>
     <string name="keep_dm_verity">Mantenir AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Mode de Recuperació</string>
-    <string name="install_options_title">Opcions</string>
-    <string name="install_method_title">Mètode</string>
-    <string name="install_next">Següent</string>
-    <string name="install_start">Endavant</string>
     <string name="manager_download_install">Premi per baixar i instal·lar</string>
     <string name="direct_install">Instal·lació directa (Recomanat)</string>
     <string name="install_inactive_slot">Instal·la a la ranura inactiva (Després d\'una OTA)</string>
     <string name="install_inactive_slot_msg">El teu dispositiu serà FORÇAT a arrancar en l\'actual ranura inactiva després del reinici!\nUtilitza aquesta opció NOMÉS quan l\'OTA s\'hagi fet.\nContinuar?</string>
-    <string name="setup_title">Instal·lació addicional</string>
     <string name="select_patch_file">Selecciona i arranja un arxiu</string>
     <string name="patch_file_msg">Selecciona una imatge crua (*.img) o un ODIN tarfile (*.tar)</string>
     <string name="reboot_delay_toast">Reinici en 5 segons…</string>
     <string name="flash_screen_title">Instal·lació</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Petició de superusuari</string>
     <string name="touch_filtered_warning">Com que una aplicació està ofuscant la petició de superusuari, Magisk no pot verificar la seva resposta</string>
     <string name="deny">Denegar</string>
     <string name="prompt">Preguntar</string>
@@ -93,7 +85,6 @@
     <string name="show_system_app">Mostra aplicacions del sistema</string>
     <string name="show_os_app">Mostra aplicacions del SO</string>
     <string name="hide_filter_hint">Filtra per nom</string>
-    <string name="hide_search">Cerca</string>
 
     <!--Module-->
     <string name="no_info_provided">(No hi ha informació)</string>
@@ -109,14 +100,9 @@
     <string name="update_available">Actualització Disponible</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Mode del tema</string>
-    <string name="settings_dark_mode_message">Seleccioni el mode que més s\'adeqüi al seu estil!</string>
-    <string name="settings_dark_mode_light">Sempre clar</string>
-    <string name="settings_dark_mode_system">Seguir al sistema</string>
-    <string name="settings_dark_mode_dark">Sempre fosc</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Seguir al sistema</string>
+    <string name="color_mode_light">Sempre clar</string>
+    <string name="color_mode_dark">Sempre fosc</string>
     <string name="settings_download_path_title">Directori de baixades</string>
     <string name="settings_download_path_message">Els arxius es desaran a %1$s</string>
     <string name="settings_hide_app_title">Amagar Magisk Manager</string>
@@ -136,8 +122,6 @@
     <string name="settings_hosts_summary">Suport per aplicacions tipus Adblock fora de la partició del sistema</string>
     <string name="settings_hosts_toast">Agregat el mòdul Systemless Hosts</string>
     <string name="settings_app_name_hint">Nou nom</string>
-    <string name="settings_app_name_helper">Es refarà l\'aplicació amb aquest nom</string>
-    <string name="settings_app_name_error">Format invàlid</string>
     <string name="settings_su_app_adb">Aplicacions i ADB</string>
     <string name="settings_su_app">Només aplicacions</string>
     <string name="settings_su_adb">Només ADB</string>
@@ -155,7 +139,6 @@
     <string name="settings_su_reauth_title">Demanar després d\'una actualització</string>
     <string name="settings_su_reauth_summary">Demanar permisos de superusuari novament si una aplicació és actualitzada o reinstal·lada</string>
     <string name="settings_su_tapjack_title">Activa la protecció contra \'TapJacking\'</string>
-    <string name="settings_su_tapjack_summary">El diàleg per donar permisos de superusuari no respondrà mentre estigui ofuscat per alguna altra finestra o superposició</string>
     <string name="settings_customization">Personalització</string>
     <string name="setting_add_shortcut_summary">Afegeix una bonica drecera a la pantalla d\'inici en cas que el nom i la icona siguin difícils de reconèixer després d\'amagar l\'aplicació.</string>
     <string name="settings_doh_title">DNS sobre HTTPS</string>
@@ -204,7 +187,6 @@
     <string name="setup_fail">Instal·lació fallida</string>
     <string name="env_fix_title">Es requereix instal·lació addicional</string>
     <string name="env_fix_msg">El teu dispositiu necessita instal·lació addicional per Magisk per funcionar correctament. Es baixarà el ZIP d\'instal·lació de Magisk, vol procedir a la instal·lació ara?</string>
-    <string name="setup_msg">S\'està executant la configuració de l\'entorn…</string>
     <string name="unsupport_magisk_title">Versió de Magisk incompatible</string>
     <string name="unsupport_magisk_msg">Aquesta versió de Magisk Manager no suporta versions de Magisk més petites que la %1$s.\n\nL\'aplicació es comportarà com si Magisk no estigués instal·lat, si us plau actualitzi Magisk com més aviat millor.</string>
     <string name="external_rw_permission_denied">Ha de donar permís d\'emmagatzematge per activar aquesta funcionalitat</string>

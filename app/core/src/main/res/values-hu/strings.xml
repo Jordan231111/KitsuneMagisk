@@ -8,7 +8,6 @@
     <string name="install">Telepítés</string>
     <string name="section_home">Kezdőlap</string>
     <string name="section_theme">Témák</string>
-    <string name="denylist">Tiltólista</string>
 
     <!--Home-->
     <string name="no_connection">Nincs elérhető kapcsolat</string>
@@ -20,11 +19,8 @@
     <string name="home_package">Csomag</string>
     <string name="home_app_title">App</string>
 
-    <string name="home_notice_content">A Magisk-et CSAK a hivatalos GitHub oldalról töltsd le. Az ismeretlen forrásból származó fájlok rosszindulatúak lehetnek!</string>
     <string name="home_support_title">Támogass minket</string>
-    <string name="home_follow_title">Kövess minket</string>
     <string name="home_item_source">Forrás</string>
-    <string name="home_support_content">A Magisk ingyenes, nyílt forráskódú és mindig az is marad. Adományoddal azonban jelezheted, hogy törődsz vele.</string>
     <string name="home_installed_version">Telepítve</string>
     <string name="home_latest_version">Legújabb</string>
     <string name="invalid_update_channel">Érvénytelen frissítési csatorna</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">Az erőltetett titkosítás megőrzése</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity megőrzése</string>
     <string name="recovery_mode">Recovery mód</string>
-    <string name="install_options_title">Lehetőségek</string>
-    <string name="install_method_title">Módszer</string>
-    <string name="install_next">Tovább</string>
-    <string name="install_start">Hajrá</string>
     <string name="manager_download_install">Nyomd a letöltéshez és telepítéshez</string>
     <string name="direct_install">Közvetlen telepítés (ajánlott)</string>
     <string name="install_inactive_slot">Telepítés inaktív slot-ba (OTA után)</string>
     <string name="install_inactive_slot_msg">Eszközöd újraindítás után KÉNYSZERÍTVE az aktuális inaktív slot-ból indulásra!\nEzt az opciót csak az OTA befejezése után használd.\nFolytatod?</string>
-    <string name="setup_title">További beállítások</string>
     <string name="select_patch_file">Fájl kiválasztás és módosítása</string>
     <string name="patch_file_msg">Válassz ki egy raw image-et (*.img) vagy egy ODIN tar fájlt (*.tar)</string>
     <string name="reboot_delay_toast">Újraindítás 5 másodpercen belül…</string>
     <string name="flash_screen_title">Telepítés</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superuser kérés</string>
     <string name="touch_filtered_warning">Mivel egy alkalmazás eltakar egy Superuser kérést, a Magisk nem tudja ellenőrizni a válaszod</string>
     <string name="deny">Elutasít</string>
     <string name="prompt">Kérdés</string>
@@ -95,7 +85,6 @@
     <string name="show_system_app">Rendszerappok megjelenítése</string>
     <string name="show_os_app">OS-appok megjelenítése</string>
     <string name="hide_filter_hint">Szűrés névre</string>
-    <string name="hide_search">Keresés</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nincs információ)</string>
@@ -110,19 +99,13 @@
     <string name="module_action_install_external">Telepítés tárhelyről</string>
     <string name="update_available">Frissítés érhető el</string>
     <string name="suspend_text_riru">A modul felfüggesztve, mert a %1$s engedélyezve van</string>
-    <string name="suspend_text_zygisk">A modul felfüggesztve, mert a %1$s nincs engedélyezve</string>
     <string name="zygisk_module_unloaded">A Zygisk modul nem lett betöltve inkompatibilitás miatt</string>
     <string name="module_empty">Nincs telepített modul</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Téma mód</string>
-    <string name="settings_dark_mode_message">Válaszd ki a stílusodhoz leginkább illő módot!</string>
-    <string name="settings_dark_mode_light">Mindig világos</string>
-    <string name="settings_dark_mode_system">Rendszer követése</string>
-    <string name="settings_dark_mode_dark">Mindig sötét</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Rendszer követése</string>
+    <string name="color_mode_light">Mindig világos</string>
+    <string name="color_mode_dark">Mindig sötét</string>
     <string name="settings_download_path_title">Letöltési útvonal</string>
     <string name="settings_download_path_message">A fájlok a következő helyre kerülnek: %1$s</string>
     <string name="settings_hide_app_title">A Magisk app elrejtése</string>
@@ -139,16 +122,10 @@
     <string name="settings_update_custom">Egyéni</string>
     <string name="settings_update_custom_msg">Adj meg egy egyéni csatorna URL-t</string>
     <string name="settings_zygisk_summary">Futtassa a Magisk egyes részeit a zigóta démonban</string>
-    <string name="settings_denylist_title">Tiltólista kényszerítés</string>
-    <string name="settings_denylist_summary">A tiltólistán lévő folyamatok minden Magisk módosítást visszaállítanak</string>
-    <string name="settings_denylist_config_title">Tiltólista konfigurálás</string>
-    <string name="settings_denylist_config_summary">Válaszd ki a tiltólistára felvenni kívánt folyamatokat</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">Systemless hosts támogatás a hirdetésblokkoló alkalmazásokhoz</string>
     <string name="settings_hosts_toast">Systemless hosts modul hozzáadva</string>
     <string name="settings_app_name_hint">Új név</string>
-    <string name="settings_app_name_helper">Az alkalmazás ezzel a névvel lesz újracsomagolva</string>
-    <string name="settings_app_name_error">Érvénytelen formátum</string>
     <string name="settings_su_app_adb">Appok és ADB</string>
     <string name="settings_su_app">Csak Appok</string>
     <string name="settings_su_adb">Csak ADB</string>
@@ -166,7 +143,6 @@
     <string name="settings_su_reauth_title">Frissítés után hitelesítse újra</string>
     <string name="settings_su_reauth_summary">Az appok frissítés után kérjenek ismét Superuser engedélyeket</string>
     <string name="settings_su_tapjack_title">Tapjacking védelem</string>
-    <string name="settings_su_tapjack_summary">A Superuser kérés párbeszédpanel nem válaszol a bevitelre, ha más ablak vagy átfedés eltakarja</string>
     <string name="settings_customization">Testreszabás</string>
     <string name="setting_add_shortcut_summary">Adjon hozzá egy szép parancsikont a kezdőképernyőhöz arra az esetre, ha a nevet és az ikont nehéz felismerni az alkalmazás elrejtése után</string>
     <string name="settings_doh_title">DNS HTTPS-en keresztül</string>
@@ -218,7 +194,6 @@
     <string name="setup_fail">A beállítás nem sikerült</string>
     <string name="env_fix_title">További beállítást igényel</string>
     <string name="env_fix_msg">A Magisk megfelelő működéséhez az eszközön további beállításokra van szükség. Folytatod és újraindítod?</string>
-    <string name="setup_msg">Futási környezet beállítása…</string>
     <string name="unsupport_magisk_title">Nem támogatott Magisk verzió</string>
     <string name="unsupport_magisk_msg">Az alkalmazás ezen verziója nem támogatja a %1$s-nál régebbi Magisk-verziókat.\n\nAz alkalmazás úgy fog viselkedni, mintha nem lenne telepítve a Magisk. A lehető leghamarabb frissítsd a Magisk-et..</string>
     <string name="unsupport_general_title">Rendellenes állapot</string>

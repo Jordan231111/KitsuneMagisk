@@ -21,7 +21,6 @@
 
     <string name="home_support_title">Podržite nas</string>
     <string name="home_item_source">Izvor</string>
-    <string name="home_support_content">Magisk je i uvijek će biti besplatan i otvoren. Međutim, možete nam pokazati da vam je stalo slanjem male donacije.</string>
     <string name="home_installed_version">Instalirana</string>
     <string name="home_latest_version">Najnovija</string>
     <string name="invalid_update_channel">Nevažeći kanal ažuriranja</string>
@@ -32,22 +31,16 @@
     <string name="keep_force_encryption">Zadrži prisilno šifirannje</string>
     <string name="keep_dm_verity">Zadrži AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Recovery način</string>
-    <string name="install_options_title">Opcije</string>
-    <string name="install_method_title">Metoda</string>
-    <string name="install_next">Dalje</string>
-    <string name="install_start">Krenimo</string>
     <string name="manager_download_install">Dodirnite za preuzimanje i instalaciju</string>
     <string name="direct_install">Izravna instalacija (preporučeno)</string>
     <string name="install_inactive_slot">Instaliraj u neaktivni utor (Nakon OTA)</string>
     <string name="install_inactive_slot_msg">Vaš će se uređaj prisiliti pokrenuti s trenutnog neaktivnog mjesta nakon ponovnog pokretanja!\nKoristite tu opciju samo nakon što je OTA dovršena.\nContinue?</string>
-    <string name="setup_title">Dodatno postavljanje</string>
     <string name="select_patch_file">Odaberite patch datoteku</string>
     <string name="patch_file_msg">Odaberite raw (*.img) ili ODIN tarfile (*.tar)</string>
     <string name="reboot_delay_toast">Ponovno pokretanje za 5 sekundi…</string>
     <string name="flash_screen_title">Instalacija</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superuser zahtjev</string>
     <string name="deny">Odbij</string>
     <string name="prompt">Upit</string>
     <string name="grant">Odobri</string>
@@ -90,7 +83,6 @@
     <!-- MagiskHide -->
     <string name="show_system_app">Prikaži sistemske aplikacije</string>
     <string name="hide_filter_hint">Filtriraj prema nazivu</string>
-    <string name="hide_search">Traži</string>
 
     <!--Module -->
     <string name="no_info_provided">(Nema podataka)</string>
@@ -105,14 +97,9 @@
     <string name="update_available">Ažuriranje dostupno</string>
 
     <!--Settings -->
-    <string name="settings_dark_mode_title">Teme</string>
-    <string name="settings_dark_mode_message">Odaberite temu koja najbolje odgovara vašem stilu!</string>
-    <string name="settings_dark_mode_light">Uvijek svijetla</string>
-    <string name="settings_dark_mode_system">Prati sustav</string>
-    <string name="settings_dark_mode_dark">Uvijek crna</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Prati sustav</string>
+    <string name="color_mode_light">Uvijek svijetla</string>
+    <string name="color_mode_dark">Uvijek crna</string>
     <string name="settings_download_path_title">Putanja preuzimanja</string>
     <string name="settings_download_path_message">Datoteke će biti spremljene u %1$s</string>
     <string name="language">Jezik</string>
@@ -128,8 +115,6 @@
     <string name="settings_hosts_summary">Podrška za hostove bez sistema za Adblock aplikacije</string>
     <string name="settings_hosts_toast">Dodan je modul hosta bez sistema</string>
     <string name="settings_app_name_hint">Novi naziv</string>
-    <string name="settings_app_name_helper">Aplikacija će se prepakirati na ovaj naziv</string>
-    <string name="settings_app_name_error">Nevažeći format</string>
     <string name="settings_su_app_adb">Aplikacije i ADB</string>
     <string name="settings_su_app">Samo aplikacije</string>
     <string name="settings_su_adb">Samo ADB</string>
@@ -192,7 +177,6 @@
     <string name="restore_fail">Izvorna Sig. kopija ne postoji!</string>
     <string name="setup_fail">Postavljanje nije uspjelo</string>
     <string name="env_fix_title">Zahtijeva dodatno postavljanje</string>
-    <string name="setup_msg">Postavljanje okruženja za pokretanje…</string>
     <string name="unsupport_magisk_title">Nepodržana Magisk verzija</string>
     <string name="external_rw_permission_denied">Odobrite dopuštenje za pohranu da biste omogućili ovu funkciju</string>
     <string name="add_shortcut_title">Dodaj prečac na početni zaslon</string>

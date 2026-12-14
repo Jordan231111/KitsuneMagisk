@@ -8,7 +8,6 @@
     <string name="install">Quraşdır</string>
     <string name="section_home">Əsas Səhifə</string>
     <string name="section_theme">Mövzular</string>
-    <string name="denylist">Rəddedilənlər siyahısı</string>
 
     <!--Home-->
     <string name="no_connection">Bağlantı yoxdur</string>
@@ -20,11 +19,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">Tətbiq</string>
 
-    <string name="home_notice_content">Magiski YALNIZ rəsmi GitHub səhifəsindən endirin. Bilinməyən mənbələrdəki fayllar zərərli ola bilər!</string>
     <string name="home_support_title">Bizə Dəstək ol</string>
-    <string name="home_follow_title">Bizi İzləyin</string>
     <string name="home_item_source">Mənbə</string>
-    <string name="home_support_content">Magisk pulsuzdur və həmişə belə qalacaq. Amma istəsən bizə dəstək ola bilərsən.</string>
     <string name="home_installed_version">Qurulan</string>
     <string name="home_latest_version">Ən son versiya</string>
     <string name="invalid_update_channel">Keçərsiz yeniləmə kanalı</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">Zorla şifrələməni saxla</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity saxla</string>
     <string name="recovery_mode">Xilasetmə Modu</string>
-    <string name="install_options_title">Ayarlar</string>
-    <string name="install_method_title">Metod</string>
-    <string name="install_next">Növbəti</string>
-    <string name="install_start">Başlat</string>
     <string name="manager_download_install">Endirmək və quraşdırmaq üçün bas</string>
     <string name="direct_install">Birbaşa Quraşdır (Tövsiyyə olunur)</string>
     <string name="install_inactive_slot">Aktiv olmayan Slot\'a quraşdır (OTA\'dan sonra)</string>
     <string name="install_inactive_slot_msg">Cihazınız yenidən başladıqdan sonra aktiv olmayan slotda başlamağa MƏCBUR ediləcək!\nBu seçimi ancaq OTA bitdikdən sonra tətbiq edin.\nDavam edilsin?</string>
-    <string name="setup_title">Əlavə Sazlamalar</string>
     <string name="select_patch_file">Fayl seç və yamaqla</string>
     <string name="patch_file_msg">(*.img) yaxud ODIN (*.tar) seç</string>
     <string name="reboot_delay_toast">5 saniyəyə yenidən başlayacaq…</string>
     <string name="flash_screen_title">Quraşdırılma</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Super İstifadəçi İcazəsi</string>
     <string name="touch_filtered_warning">Hansısa tətbiq Super İstifadəçi icazəsini pozduğuna görə, Magisk göstərişinizi yerinə yetirə bilmir</string>
     <string name="deny">İmtina et</string>
     <string name="prompt">İstək</string>
@@ -97,7 +87,6 @@
     <string name="show_system_app">Sistem tətbiqlərini göstər</string>
     <string name="show_os_app">Əməliyyat sistemi tətbiqlərini göstər</string>
     <string name="hide_filter_hint">Adla sırala</string>
-    <string name="hide_search">Axtar</string>
 
     <!--Module-->
     <string name="no_info_provided">(Məlumat verilməyib)</string>
@@ -112,21 +101,15 @@
     <string name="module_action_install_external">Yaddaşdan yüklə</string>
     <string name="update_available">Yeniləmə Mövcuddur</string>
     <string name="suspend_text_riru">%1$s açıq olduğundan Magisk modulu dayandırıldı</string>
-    <string name="suspend_text_zygisk">%1$s qapalı olduğu üçün Magisk modulu dayandırıldı</string>
     <string name="zygisk_module_unloaded">Zygisk modulu uyğunsuzluq səbəbindən açılmadı</string>
     <string name="module_empty">Yüklü modul yoxdur</string>
     <string name="confirm_install">%1$s modulu yüklənsin?</string>
     <string name="confirm_install_title">Yükləmə Təsdiqi</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Mövzu Modu</string>
-    <string name="settings_dark_mode_message">Zövqünüzə uyğun modu seçin!</string>
-    <string name="settings_dark_mode_light">Həmişə Açıq</string>
-    <string name="settings_dark_mode_system">Sistemə Uyğun</string>
-    <string name="settings_dark_mode_dark">Həmişə Qaranlıq</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Sistemə Uyğun</string>
+    <string name="color_mode_light">Həmişə Açıq</string>
+    <string name="color_mode_dark">Həmişə Qaranlıq</string>
     <string name="settings_download_path_title">Endirmə yolu</string>
     <string name="settings_download_path_message">Fayllar %1$s\'a yerləşdiriləcək</string>
     <string name="settings_hide_app_title">Magisk tətbiqini gizlət</string>
@@ -143,16 +126,10 @@
     <string name="settings_update_custom">Özəl</string>
     <string name="settings_update_custom_msg">Özəl kanal URL\'si daxil et</string>
     <string name="settings_zygisk_summary">Magiskin bəzi hissələrini zygote daemonda aç</string>
-    <string name="settings_denylist_title">İstisnaları Məcbur İşlət</string>
-    <string name="settings_denylist_summary">İstisnalar siyahısındakı proseslər Magisk əlavələrini tərsinə çevirəcək</string>
-    <string name="settings_denylist_config_title">İstisnaları Ayarla</string>
-    <string name="settings_denylist_config_summary">İstisnalara yerləşdiriləcək prosesi seçin</string>
     <string name="settings_hosts_title">Sistemsiz hostlar</string>
     <string name="settings_hosts_summary">Reklam əngəlləyici tətbiqlər üçün host faylları</string>
     <string name="settings_hosts_toast">Sistemsiz hostların əlavəsi quruldu</string>
     <string name="settings_app_name_hint">Yeni Ad</string>
-    <string name="settings_app_name_helper">Tətbiq bu adla yenidən paketlənəcək</string>
-    <string name="settings_app_name_error">Keçərsiz Format</string>
     <string name="settings_su_app_adb">Tətbiqlər və ADB</string>
     <string name="settings_su_app">Yalmız Tətbiqlər</string>
     <string name="settings_su_adb">Yalnız ADB</string>
@@ -170,7 +147,6 @@
     <string name="settings_su_reauth_title">Yüksəltdikdən sonra yenidən səlahiyətləndir</string>
     <string name="settings_su_reauth_summary">Tətbiqləri yüksəltdikdən sonra Super İstifadəçi icazəsi istə</string>
     <string name="settings_su_tapjack_title">Saxta Ekran (Tapjacking) Qoruması</string>
-    <string name="settings_su_tapjack_summary">Super İstifadəçi icazə pəncərəsi digər pəncərələr tərəfindən əngəlləndikdə heçbir girişə cavab verməyəcək</string>
     <string name="settings_customization">Özəlləşdirmə</string>
     <string name="setting_add_shortcut_summary">Tətbiqi gizlətdikdən sonra tapmaq çətin olmasın deyə ana ekrana qısayol əlavə et</string>
     <string name="settings_doh_title">HTTPS üzərindən DNS</string>
@@ -222,7 +198,6 @@
     <string name="setup_fail">Qurma uğursuz oldu</string>
     <string name="env_fix_title">Əlavə yükləməyə ethiyac var</string>
     <string name="env_fix_msg">Cihazınız Magiskin düzgün işləməsi üçün əlavə yükləməyə ehtiyac duyur. Yenidən başlatmaq istəyirsiniz?</string>
-    <string name="setup_msg">Yüklənir…</string>
     <string name="unsupport_magisk_title">Bu Magisk versiyası dəstəklənmir</string>
     <string name="unsupport_magisk_msg">Tətbiqin bu versiyası Magiskin %1$s versiyasından aşağıları dəstəkləmir.\n\nTətbiq sanki Magisk heç yoxmuş kimi davranacaq, lütfən Magiski yüksəldin.</string>
     <string name="unsupport_general_title">Anormal Hal</string>

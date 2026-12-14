@@ -8,7 +8,6 @@
     <string name="install">Instalovat</string>
     <string name="section_home">Domů</string>
     <string name="section_theme">Témata</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Bez připojení</string>
@@ -18,11 +17,9 @@
     <string name="not_available">N/A</string>
     <string name="hide">Skrýt</string>    <string name="home_package">Balíček</string>
     <string name="home_app_title">Aplikace</string>    <string name="reinstall">Přeinstalovat</string>
-    <string name="home_notice_content">Stahujte Magisk POUZE z oficiální stránky na GitHubu. Soubory z neznámých zdrojů mohou být škodlivé!</string>
     <string name="home_support_title">Podpořte nás</string>
-    <string name="home_follow_title">Sledujte nás</string>
     <string name="home_item_source">Zdroj</string>
-    <string name="home_support_content">Magisk je a vždy bude zdarma a s otevřeným zdrojovým kódem. Projevit svou podporu nám však můžete přispěním finančního daru.</string>    <string name="home_installed_version">Nainstalováno</string>
+    <string name="home_installed_version">Nainstalováno</string>
     <string name="home_latest_version">Nejnovější</string>
     <string name="invalid_update_channel">Neplatný kanál aktualizace</string>    <string name="uninstall_magisk_title">Odinstalovat Magisk</string>
     <string name="uninstall_magisk_msg">Všechny moduly budou deaktivovány/odstraněny!\nOprávnění root budou odebrána!\nVeškeré interní úložiště, které nebylo zašifrováno pomocí Magisku, bude znovu zašifrováno!</string>
@@ -31,24 +28,17 @@
     <string name="keep_force_encryption">Ponechat Force Encryption</string>
     <string name="keep_dm_verity">Ponechat AVB 2.0/DM-Verity</string>
     <string name="recovery_mode">Režim Recovery</string>
-    <string name="install_options_title">Možnosti</string>
-    <string name="install_method_title">Způsob</string>
-    <string name="install_next">Další</string>
-    <string name="install_start">Spustit</string>
     <string name="manager_download_install">Stiskněte pro stažení a instalaci</string>
     <string name="direct_install">Přímá instalace (doporučeno)</string>    <string name="install_inactive_slot">Instalace do druhého slotu (po OTA)</string>    <string name="install_inactive_slot_msg">Vaše zařízení bude po restartu VYNUCENĚ spuštěno do aktuálního neaktivního slotu!\nTuto možnost použijte pouze po dokončení OTA.\nChcete pokračovat?</string>
-    <string name="setup_title">Další nastavení</string>
     <string name="select_patch_file">Vybrat a opravit soubor</string>
     <string name="patch_file_msg">Vyberte soubor RAW (*.img), soubor TAR pro ODIN (*.tar), nebo payload.bin (*.bin)</string>
     <string name="reboot_delay_toast">Restartování za 5 sekund…</string>
     <string name="flash_screen_title">Instalace</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Požadavek SuperUsera</string>
     <string name="touch_filtered_warning">Magisk nemůže ověřit Vaši odpověď, protože aplikace zavírá požadavek SuperUsera</string>
     <string name="deny">Zakázat</string>
     <string name="prompt">Zeptat se</string>
-    <string name="restrict">Omezit</string>
     <string name="grant">Povolit</string>
     <string name="su_warning">Povolí plný přístup k Vašemu zařízení.\nZakažte, pokud si nejste jisti!</string>
     <string name="forever">Trvale</string>
@@ -101,7 +91,6 @@
     <string name="sort_by_update_time">Seřadit dle času aktualizace</string>
     <string name="sort_reverse">Obrácené řazení</string>
     <string name="menu_sort">Seřadit</string>
-    <string name="hide_search">Vyhledávání</string>
 
     <!--Module-->
     <string name="no_info_provided">(žádné informace)</string>
@@ -118,18 +107,12 @@
     <string name="module_action_install_external">Instalace z úložiště</string>
     <string name="update_available">Dostupná aktualizace</string>
     <string name="suspend_text_riru">Modul byl pozastaven, protože je povolen %1$s</string>
-    <string name="suspend_text_zygisk">Modul byl pozastaven, protože %1$s není povoleno</string>
     <string name="zygisk_module_unloaded">Modul Zygisk nebyl načten z důvodu nekompatibility</string>
     <string name="module_empty">Není nainstalován žádný modul</string>
     <string name="confirm_install">Instalovat modul %1$s?</string>
     <string name="confirm_install_title">Potvrzení instalace</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Režim motivu</string>
-    <string name="settings_dark_mode_message">Vyberte režim, který nejlépe vyhovuje Vašemu stylu!</string>
-    <string name="settings_dark_mode_light">Světlý</string>
-    <string name="settings_dark_mode_system">Dle systému</string>
-    <string name="settings_dark_mode_dark">Tmavý</string>
     <string name="settings_download_path_title">Složka pro stahování</string>
     <string name="settings_download_path_message">Soubory budou uloženy do %1$s.</string>
     <string name="settings_hide_app_title">Skrýt aplikaci Magisk</string>
@@ -147,16 +130,10 @@
     <string name="settings_update_custom">Vlastní</string>
     <string name="settings_update_custom_msg">Vložte vlastní URL</string>
     <string name="settings_zygisk_summary">Spustí části Magisku v démonu Zygote</string>
-    <string name="settings_denylist_title">Vynutit DenyList</string>
-    <string name="settings_denylist_summary">Na procesy v Denylistu nebudou aplikovány žádné změny, nebo modifikace způsobené Magiskem</string>
-    <string name="settings_denylist_config_title">Nastavit DenyList</string>
-    <string name="settings_denylist_config_summary">Vyberte procesy, které mají být zahrnuty v DenyListu</string>
     <string name="settings_hosts_title">Nesystémoví hostitelé</string>
     <string name="settings_hosts_summary">Přidá modul pro podporu nesystémových hostitelů v aplikaci AdBlock</string>
     <string name="settings_hosts_toast">Modul nesystémových hostitelů přidán</string>
     <string name="settings_app_name_hint">Nový název</string>
-    <string name="settings_app_name_helper">Název aplikace bude nahrazen tímto názvem</string>
-    <string name="settings_app_name_error">Neplatný formát</string>
     <string name="settings_su_app_adb">Aplikace a ADB</string>
     <string name="settings_su_app">Pouze aplikace</string>
     <string name="settings_su_adb">Pouze ADB</string>
@@ -174,10 +151,7 @@
     <string name="settings_su_reauth_title">Opětovné ověření po aktualizaci</string>
     <string name="settings_su_reauth_summary">Opětovné ověření oprávnění SuperUsera po aktualizaci aplikace</string>
     <string name="settings_su_tapjack_title">Povolit ochranu před TapJack</string>
-    <string name="settings_su_tapjack_summary">Okno dialogu SuperUsera nebude reagovat na kliknutí v případě, že je zavřené nebo překryté jiným oknem</string>
     <string name="settings_su_auth_title">Ověření uživatele</string>
-    <string name="settings_su_auth_summary">Požadovat ověření uživatele při požadavcích Superusera</string>
-    <string name="settings_su_auth_insecure">Na zařízení není nastavena žádná metoda ověřování</string>
     <string name="settings_su_restrict_title">Omezit oprávnění uživatele root</string>
     <string name="settings_su_restrict_summary">Ve výchozím nastavení omezí novým aplikacím oprávnění Superusera. Upozornění: většina aplikací tím přestane fungovat. Toto nepovolujte, pokud nevíte, co děláte</string>
     <string name="settings_customization">Přizpůsobit</string>
@@ -227,7 +201,6 @@
     <string name="close">Zavřít</string>
     <string name="release_notes">Seznam změn</string>
     <string name="flashing">Flashuji…</string>    <string name="done">Dokončeno!</string>
-    <string name="done_action">Akce %1$s byla dokončena</string>
     <string name="failure">Nepodařilo se!</string>
     <string name="hide_app_title">Skrývám aplikaci Magisk…</string>
     <string name="open_link_failed_toast">Nebyla nalezena žádná aplikace pro otevření odkazu</string>
@@ -240,7 +213,6 @@
     <string name="env_fix_title">Vyžadováno dodatečné nastavení</string>
     <string name="env_fix_msg">Aby mohl Magisk správně fungovat, je třeba zařízení dodatečně nastavit. Chcete pokračovat a restartovat zařízení?</string>
     <string name="env_full_fix_msg">Aby vaše zařízení správně fungovalo, potřebuje se Magisk znovu flashnout. Nainstalujte znovu Magisk v aplikaci, režim Recovery nemůže získat správné informace o zařízení.</string>
-    <string name="setup_msg">Probíhá nastavení prostředí…</string>
     <string name="unsupport_magisk_title">Nepodporovaná verze Magisk</string>
     <string name="unsupport_magisk_msg">Tato verze aplikace nepodporuje Magisk ve verzi nižší než %1$s.\n\nAplikace se bude chovat, jako by žádný Magisk nebyl nainstalován. Aktualizujte prosím Magisk co nejdříve.</string>
     <string name="unsupport_general_title">Abnormální stav</string>
