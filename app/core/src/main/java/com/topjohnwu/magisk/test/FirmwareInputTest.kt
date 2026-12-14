@@ -3,26 +3,73 @@ package com.topjohnwu.magisk.test
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
 import com.topjohnwu.magisk.core.tasks.TarProcessor
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.superuser.nio.FileSystemManager
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 
 @Keep
 @RunWith(AndroidJUnit4::class)
 class FirmwareInputTest {
+    private fun session(operation: suspend () -> Boolean) =
+        object : MagiskInstallImpl(mutableListOf(), mutableListOf()) {
+            override suspend fun operations() = operation()
+        }
+
+    @Test
+    fun cancellationReleasesInstallerForRetry() = runBlocking(Dispatchers.IO) {
+        val entered = CompletableDeferred<Unit>()
+        val running = async {
+            session {
+                entered.complete(Unit)
+                awaitCancellation()
+            }.exec()
+        }
+        try {
+            withTimeout(10_000) { entered.await() }
+            assertFalse(session { error("Competing session started") }.exec())
+        } finally {
+            running.cancelAndJoin()
+        }
+        assertTrue(running.isCancelled)
+        assertTrue(session { true }.exec())
+    }
+
+    @Test
+    fun failureReleasesInstallerForRetry() = runBlocking(Dispatchers.IO) {
+        val failure = IOException("Interrupted input")
+        try {
+            session { throw failure }.exec()
+            fail("Failed operation reported success")
+        } catch (e: IOException) {
+            assertEquals(failure.message, e.message)
+        }
+        assertFalse(session { false }.exec())
+        assertTrue(session { true }.exec())
+    }
+
     @Test
     fun testTarProcessor() = runBlocking(Dispatchers.IO) {
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
