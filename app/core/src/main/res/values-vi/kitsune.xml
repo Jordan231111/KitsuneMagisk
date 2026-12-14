@@ -21,6 +21,8 @@
     <string name="system_mode_running">Chế độ hệ thống đang hoạt động.</string>
     <string name="system_mode_ordinary">Dùng cách cài đặt qua ảnh khởi động thông thường khi được hỗ trợ.</string>
     <string name="system_mode_state">Giao dịch đã ghi: %1$s</string>
+    <string name="unsupport_package_msg">Dịch vụ Magisk đã cài đặt thuộc về một trình quản lý khác. Hãy dùng trình quản lý đi kèm với dịch vụ đó.</string>
+    <string name="unsupport_protocol_msg">Trình quản lý và dịch vụ Magisk sử dụng hai phiên bản giao thức khác nhau. Hãy cài đặt cả hai từ cùng một bản phát hành KitsuneMagisk.</string>
     <string name="manager_refresh">Làm mới</string>
     <string name="manager_diagnostics">Xuất chẩn đoán</string>
     <string name="su_auth_migration">Sinh trắc học của trình quản lý cũ nay dùng xác thực Android. Hãy duy trì khóa màn hình.</string>

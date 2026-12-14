@@ -244,7 +244,7 @@ fun HomeScreen(
                     state = uiState.appState,
                     version = uiState.managerInstalledVersion,
                     remoteVersion = uiState.managerRemoteVersion,
-                    progress = uiState.managerProgress,
+                    progress = viewModel.managerProgress.collectAsStateWithLifecycle().value,
                     isHidden = isHidden,
                     onManagerPressed = viewModel::onManagerPressed,
                     onHideRestorePressed = onAppMigration,
@@ -524,7 +524,7 @@ private fun AppCard(
     state: HomeViewModel.State,
     version: String,
     remoteVersion: String,
-    progress: Int,
+    progress: Int?,
     isHidden: Boolean,
     onManagerPressed: () -> Unit,
     onHideRestorePressed: (() -> Unit)?,
@@ -608,12 +608,17 @@ private fun AppCard(
             AppDetailRow(label = stringResource(CoreR.string.home_installed_version), value = version)
             AppDetailRow(label = stringResource(CoreR.string.home_package), value = LocalContext.current.packageName)
 
-            if (progress in 1..99) {
+            if (progress != null) {
                 Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { progress / 100f },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (progress in 1..99) {
+                    LinearProgressIndicator(
+                        progress = { progress / 100f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    // Waiting for the first bytes or verifying the completed download.
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
             }
         }
     }

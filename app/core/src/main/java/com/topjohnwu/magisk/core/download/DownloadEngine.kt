@@ -61,6 +61,9 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
         const val SUBJECT_KEY = "subject"
         private const val REQUEST_CODE = 1
 
+        private val managerDownloads = ManagerDownloadProgress()
+        val managerProgress = managerDownloads.percent
+
         private val progressBroadcast = MutableLiveData<Pair<Float, Subject>?>()
 
         private fun broadcast(progress: Float, subject: Subject) {
@@ -151,6 +154,7 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
     @Synchronized
     fun cancel() {
         job.cancel()
+        managerDownloads.cancel(job)
         for (index in 0 until notifications.size())
             Notifications.mgr.cancel(notifications.keyAt(index))
         notifications.clear()
@@ -163,13 +167,16 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
         CoroutineScope(job + Dispatchers.IO).launch {
             try {
                 if (subject is Subject.App) {
-                    val coroutine = currentCoroutineContext()
-                    processor.handleApp(subject) { current, total ->
-                        coroutine.ensureActive()
-                        broadcast(current.toFloat() / total, subject)
-                        notifyUpdate(subject.notifyId) {
-                            it.setContentTitle(subject.title)
-                                .setProgress(1000, (current * 1000 / total).toInt(), false)
+                    managerDownloads.track(job) { report ->
+                        val coroutine = currentCoroutineContext()
+                        processor.handleApp(subject) { current, total ->
+                            coroutine.ensureActive()
+                            report(current, total)
+                            broadcast(current.toFloat() / total, subject)
+                            notifyUpdate(subject.notifyId) {
+                                it.setContentTitle(subject.title)
+                                    .setProgress(1000, (current * 1000 / total).toInt(), false)
+                            }
                         }
                     }
                 } else {

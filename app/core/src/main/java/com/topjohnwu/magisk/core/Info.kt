@@ -83,8 +83,8 @@ object Info {
             isRooted -> code
             else -> -1
         }
-        val isUnsupported = code > 0 && (code < Const.Version.MIN_VERCODE ||
-            identity?.isCompatible == false)
+        val isBelowMinimum = code in 1 until Const.Version.MIN_VERCODE
+        val isUnsupported = isBelowMinimum || (code > 0 && identity?.isCompatible == false)
         val isActive = versionCode > 0 && !isUnsupported
         val matchesApp get() = identity?.matchesApp == true
     }

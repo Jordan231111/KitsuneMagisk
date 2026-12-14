@@ -37,6 +37,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.VMFactory
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
@@ -77,7 +78,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     private val intentState = MutableStateFlow<Intent?>(null)
     private val requestedTab = MutableStateFlow<Int?>(null)
     internal val showInvalidState = MutableStateFlow(false)
-    internal val showUnsupported = MutableStateFlow<List<Pair<Int, Int>>>(emptyList())
+    internal val showUnsupported = MutableStateFlow<List<Pair<Int, String>>>(emptyList())
     internal val showShortcutPrompt = MutableStateFlow(false)
     internal val showInstall = MutableStateFlow(false)
 
@@ -344,22 +345,19 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     }
 
     private fun showUnsupportedMessage() {
-        val messages = mutableListOf<Pair<Int, Int>>()
-
-        if (Info.env.isUnsupported) {
-            messages.add(CoreR.string.unsupport_magisk_title to CoreR.string.unsupport_magisk_msg)
-        }
+        val messages = mutableListOf<Pair<Int, String>>()
+        runtimeWarning(Info.env)?.let { messages.add(it) }
         if (!Info.isEmulator && Info.env.isActive && System.getenv("PATH")
                 ?.split(':')
                 ?.filterNot { File("$it/magisk").exists() }
                 ?.any { File("$it/su").exists() } == true) {
-            messages.add(CoreR.string.unsupport_general_title to CoreR.string.unsupport_other_su_msg)
+            messages.add(CoreR.string.unsupport_general_title to getString(CoreR.string.unsupport_other_su_msg))
         }
         if (applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0) {
-            messages.add(CoreR.string.unsupport_general_title to CoreR.string.unsupport_system_app_msg)
+            messages.add(CoreR.string.unsupport_general_title to getString(CoreR.string.unsupport_system_app_msg))
         }
         if (applicationInfo.flags and ApplicationInfo.FLAG_EXTERNAL_STORAGE != 0) {
-            messages.add(CoreR.string.unsupport_general_title to CoreR.string.unsupport_external_storage_msg)
+            messages.add(CoreR.string.unsupport_general_title to getString(CoreR.string.unsupport_external_storage_msg))
         }
 
         if (messages.isNotEmpty()) {
@@ -378,10 +376,19 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     }
 }
 
+internal fun Context.runtimeWarning(env: Info.Env): Pair<Int, String>? = when {
+    !env.isUnsupported -> null
+    env.isBelowMinimum -> CoreR.string.unsupport_magisk_title to
+        getString(CoreR.string.unsupport_magisk_msg, Const.Version.MIN_VERSION)
+    env.identity?.applicationId != BuildConfig.APP_PACKAGE_NAME ->
+        CoreR.string.unsupport_general_title to getString(CoreR.string.unsupport_package_msg)
+    else -> CoreR.string.unsupport_general_title to getString(CoreR.string.unsupport_protocol_msg)
+}
+
 @Composable
 private fun MainActivityDialogs(
     showInvalid: Boolean,
-    unsupportedMessages: List<Pair<Int, Int>>,
+    unsupportedMessages: List<Pair<Int, String>>,
     showShortcut: Boolean,
     onInvalidConfirmed: () -> Unit,
     onShortcutConfirmed: () -> Unit,
@@ -414,10 +421,10 @@ private fun MainActivityDialogs(
     val currentUnsupported = unsupportedMessages.getOrNull(currentUnsupportedIndex)
     LaunchedEffect(currentUnsupported) {
         if (currentUnsupported != null) {
-            val (titleRes, msgRes) = currentUnsupported
+            val (titleRes, message) = currentUnsupported
             unsupportedDialog.showConfirm(
                 title = resources.getString(titleRes),
-                content = resources.getString(msgRes),
+                content = message,
             )
         }
     }
