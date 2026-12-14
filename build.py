@@ -51,25 +51,25 @@ force_out = False
 ###################
 
 
-def vprint(str):
+def vprint(msg):
     if args.verbose > 0:
-        print(str)
+        print(msg)
 
 
 def mv(source: Path, target: Path):
     try:
         shutil.move(source, target)
         vprint(f"mv {source} -> {target}")
-    except:
-        pass
+    except (OSError, shutil.Error) as e:
+        error(f"Cannot move {source} -> {target}: {e}")
 
 
 def cp(source: Path, target: Path):
     try:
         shutil.copyfile(source, target)
         vprint(f"cp {source} -> {target}")
-    except:
-        pass
+    except (OSError, shutil.Error) as e:
+        error(f"Cannot copy {source} -> {target}: {e}")
 
 
 def export_stub(manager_apk: Path, target: Path):
@@ -94,28 +94,35 @@ def export_stub(manager_apk: Path, target: Path):
 
 def rm(file: Path):
     try:
-        os.remove(file)
-        vprint(f"rm {file}")
-    except FileNotFoundError as e:
-        pass
+        file.unlink(missing_ok=True)
+    except PermissionError:
+        if not is_windows or file.is_symlink():
+            raise
+        file.chmod(stat.S_IWRITE)
+        file.unlink(missing_ok=True)
+    vprint(f"rm {file}")
 
 
-def rm_on_error(func, path, _):
-    # Removing a read-only file on Windows will get "WindowsError: [Error 5] Access is denied"
-    # Clear the "read-only" bit and retry
-    try:
-        os.chmod(path, stat.S_IWRITE)
-        os.unlink(path)
-    except FileNotFoundError as e:
-        pass
+def rm_on_error(func, path, exc):
+    # Before Python 3.12 rmtree passes an exc_info tuple instead of an exception.
+    reason = exc[1] if isinstance(exc, tuple) else exc
+    if isinstance(reason, FileNotFoundError):
+        return
+    if not is_windows or not isinstance(reason, PermissionError) or Path(path).is_symlink():
+        raise reason
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
 
 def rm_rf(path: Path):
+    if path.is_symlink() or not path.is_dir():
+        rm(path)
+        return
     vprint(f"rm -rf {path}")
     if sys.version_info >= (3, 12):
-        shutil.rmtree(path, ignore_errors=False, onexc=rm_on_error)
+        shutil.rmtree(path, onexc=rm_on_error)
     else:
-        shutil.rmtree(path, ignore_errors=False, onerror=rm_on_error)
+        shutil.rmtree(path, onerror=rm_on_error)
 
 
 def remove_test_native_cache(path: Path):
@@ -336,7 +343,7 @@ def build_rust_src(targets: set[str]):
     os.chdir(Path("native", "src"))
 
     # Start building the build commands
-    cmds = ["cargo", "build", "-p", "", "--locked"]
+    cmds = ["cargo", "build", "--locked"]
     if args.release:
         cmds.append("-r")
         profile = "release"
@@ -351,11 +358,8 @@ def build_rust_src(targets: set[str]):
         cmds.append("--target")
         cmds.append(triple)
 
-    for tgt in targets:
-        cmds[3] = tgt
-        proc = execv(cmds)
-        if proc.returncode != 0:
-            error("Build binary failed!")
+    for tgt in sorted(targets):
+        execv([*cmds, "-p", tgt])
 
     os.chdir(Path("..", ".."))
 
@@ -371,17 +375,6 @@ def build_rust_src(targets: set[str]):
             mv(source, target)
 
 
-def write_if_diff(file_name: Path, text: str):
-    do_write = True
-    if file_name.exists():
-        with open(file_name, "r") as f:
-            orig = f.read()
-        do_write = orig != text
-    if do_write:
-        with open(file_name, "w") as f:
-            f.write(text)
-
-
 def dump_flags_native():
     info = build_info.variant_info(config["buildInfo"], "release" if args.release else "debug")
     flag_txt = "#pragma once\n"
@@ -393,7 +386,7 @@ def dump_flags_native():
 
     native_gen_path = Path("native", "out", "generated")
     native_gen_path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    write_if_diff(native_gen_path / "flags.h", flag_txt)
+    build_info.write_if_changed(native_gen_path / "flags.h", flag_txt)
 
     rust_flag_txt = f'pub const MAGISK_VERSION: &str = "{config["version"]}";\n'
     rust_flag_txt += f'pub const MAGISK_VER_CODE: i32 = {config["versionCode"]};\n'
@@ -402,7 +395,7 @@ def dump_flags_native():
     rust_flag_txt += f'pub const PROTOCOL_VERSION: i32 = {info["protocol_version"]};\n'
     rust_flag_txt += f'pub const BUILD_INFO: &str = r#"{build_info.encoded(info)}"#;\n'
     rust_flag_txt += f'pub const BUILD_FEATURES: &str = {json.dumps(chr(10).join(info["capabilities"]))};\n'
-    write_if_diff(native_gen_path / "flags.rs", rust_flag_txt)
+    build_info.write_if_changed(native_gen_path / "flags.rs", rust_flag_txt)
 
 
 def build_native():
@@ -435,7 +428,7 @@ def dump_flags_app():
 
     app_build_dir = Path("app", "build")
     app_build_dir.mkdir(parents=True, exist_ok=True)
-    write_if_diff(app_build_dir / "flags.prop", flag_txt)
+    build_info.write_if_changed(app_build_dir / "flags.prop", flag_txt)
 
 
 def build_apk(module: str, output_name=None):
@@ -555,8 +548,12 @@ def cleanup():
         ensure_jdk()
         header("* Cleaning app")
         os.chdir("app")
-        execv([paths().gradlew, ":clean"])
-        os.chdir("..")
+        try:
+            result = execv([paths().gradlew, ":clean"])
+        finally:
+            os.chdir("..")
+        if result.returncode:
+            raise SystemExit(128 - result.returncode if result.returncode < 0 else result.returncode)
 
 
 def build_all():
@@ -746,18 +743,18 @@ def setup_avd():
 
 
 def patch_avd_file():
-    input = Path(args.image)
+    input_file = Path(args.image)
     output = Path(args.output)
 
-    header(f"* Patching {input.name}")
+    header(f"* Patching {input_file.name}")
 
     push_files(Path("scripts", "host_patch.sh"))
 
-    proc = execv([adb_path(), "push", input, "/data/local/tmp"])
+    proc = execv([adb_path(), "push", input_file, "/data/local/tmp"])
     if proc.returncode != 0:
         error("adb push failed!")
 
-    src_file = f"/data/local/tmp/{input.name}"
+    src_file = f"/data/local/tmp/{input_file.name}"
     out_file = f"{src_file}.magisk"
 
     proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/host_patch.sh", src_file])
@@ -778,27 +775,27 @@ def patch_avd_file():
 
 # We allow using several functionality without requirement to set ANDROID_HOME
 @functools.cache
-def adb_path():
-    if paths.cache_info().currsize > 1:
-        return paths().adb
-    else:
-        if adb := shutil.which("adb"):
-            return Path(adb)
-        else:
-            error("Command 'adb' cannot be found in PATH")
+def adb_path() -> Path:
+    if "ANDROID_HOME" in os.environ or "ANDROID_SDK_ROOT" in os.environ:
+        if paths().adb.is_file():
+            return paths().adb
+    if adb := shutil.which("adb"):
+        return Path(adb)
+    error("Command 'adb' cannot be found in PATH")
 
 
 def parse_props(file: Path) -> dict[str, str]:
     props = {}
     with open(file, "r") as f:
-        for line in [l.strip(" \t\r\n") for l in f]:
+        for line in f:
+            line = line.strip(" \t\r\n")
             if line.startswith("#") or len(line) == 0:
                 continue
-            prop = line.split("=")
-            if len(prop) != 2:
+            key, sep, value = line.partition("=")
+            if not sep:
                 continue
-            key = prop[0].strip(" \t\r\n")
-            value = prop[1].strip(" \t\r\n")
+            key = key.strip(" \t\r\n")
+            value = value.strip(" \t\r\n")
             if not key or not value:
                 continue
             props[key] = value
@@ -812,7 +809,7 @@ def set_build_abis(abis: set[str]):
     # Check any unknown ABIs
     for k in abis - support_abis.keys():
         error(f"Unknown ABI: {k}")
-    build_abis = {k: support_abis[k] for k in abis if k in support_abis}
+    build_abis = {k: target for k, target in support_abis.items() if k in abis}
 
 
 def load_config():
@@ -869,7 +866,6 @@ def load_config():
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Magisk build script")
-    parser.set_defaults(func=lambda x: None)
     parser.add_argument(
         "-r", "--release", action="store_true", help="compile in release mode"
     )
@@ -882,7 +878,7 @@ def parse_args():
         default="config.prop",
         help="build properties or an external shared Android signing profile (default: config.prop)",
     )
-    subparsers = parser.add_subparsers(title="actions")
+    subparsers = parser.add_subparsers(title="actions", required=True)
 
     all_parser = subparsers.add_parser("all", help="build everything")
 
@@ -906,7 +902,9 @@ def parse_args():
 
     clean_parser = subparsers.add_parser("clean", help="cleanup")
     clean_parser.add_argument(
-        "targets", nargs="*", help="native, cpp, rust, java, or empty to clean all"
+        "targets",
+        nargs="*",
+        help="native, cpp, rust, app, or empty to clean all",
     )
 
     ndk_parser = subparsers.add_parser("ndk", help="setup Magisk NDK")
@@ -977,7 +975,11 @@ def parse_args():
 def main():
     global args
     args = parse_args()
-    args.config = Path(args.config)
+    # CLI paths are relative to the caller. Project outputs stay in the checkout.
+    for name in ("config", "apk", "image", "output", "wrapper_dir"):
+        if value := getattr(args, name, None):
+            setattr(args, name, Path(value).absolute())
+    os.chdir(repo_root)
     load_config()
     args.func()
 
