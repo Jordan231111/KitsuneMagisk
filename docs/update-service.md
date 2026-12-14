@@ -41,6 +41,23 @@ checks the installed package and signer, and a restored manager must satisfy its
 signer checks. The [release gate](https://github.com/Jordan231111/KitsuneMagisk/issues/41)
 tracks independent, access-controlled recovery of the active signing identity.
 
+## If the manager cannot verify an update
+
+Check the clock, connection and selected channel, then press **Refresh**. A higher
+installed version will reject an older public download. If your Android version
+lacks a required HTTPS root certificate, the app may be unable to reach the
+signed metadata at all. The [Android 7.0 and Android 10 comparison](https://github.com/Jordan231111/KitsuneMagisk/issues/57#issuecomment-7695685161)
+records this difference for the public Beta. [Let's Encrypt](https://letsencrypt.org/docs/certificate-compatibility/)
+lists Android 7.1.1 as the starting version for ISRG Root X1 in stock trust stores.
+
+Use an up-to-date device to download the **full manager APK** from
+[project releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
+[Verify its identity](build-info.md#production-signer-transition) against the
+published release before copying it to the older device. Use an in-place update
+only with the same package, matching signer and a newer Android version code.
+If the signatures differ, follow the clean reinstall procedure below. Never
+disable certificate or signature verification to get past a download error.
+
 ## Signer transition
 
 Release 31024 uses certificate
