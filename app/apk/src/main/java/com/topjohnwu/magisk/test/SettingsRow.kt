@@ -71,10 +71,11 @@ internal fun UiAutomation.refreshWindow() {
 // Cuttlefish. Never search background windows for time-limited dialog controls.
 @Suppress("DEPRECATION")
 internal fun UiAutomation.activeDialogButton(
-    pkg: String, message: String, button: String, deadline: Long, delayAfterMessage: Long = 0
+    pkg: String, message: String, button: String, deadline: Long
 ): Rect {
     var window: Int? = null
     var readyAt = Long.MAX_VALUE
+    var previousBounds: Rect? = null
     do {
         refreshWindow()
         val root = rootInActiveWindow
@@ -95,14 +96,24 @@ internal fun UiAutomation.activeDialogButton(
                 if (visible) {
                     if (window == null) {
                         window = root.windowId
-                        readyAt = now + delayAfterMessage
+                        // Exercise the same consent guard on the harmless Settings dialog.
+                        readyAt = now + 1200
                     }
                     if (window != root.windowId) throw AssertionError("The dialog changed during confirmation")
-                    if (now in readyAt until deadline) bounds?.let { return it }
+                    // A newly attached dialog can still move with the task animation.
+                    val current = bounds
+                    if (current != null && current == previousBounds && now in readyAt until deadline) {
+                        return current
+                    }
+                    previousBounds = current
+                } else {
+                    previousBounds = null
                 }
             } finally {
                 root.recycle()
             }
+        } else {
+            previousBounds = null
         }
         SystemClock.sleep(50)
     } while (SystemClock.uptimeMillis() < deadline)
