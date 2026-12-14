@@ -371,6 +371,17 @@ fn sign_chromeos_cmd(image: &Utf8CStr, out: Option<&Utf8CStr>) -> LoggedResult<(
         fd.write_all(kernel)?;
         fd.write_zeros(align_up(kernel.len(), CROS_ALIGN) - kernel.len())?;
         fd.write_all(&chromeos_blob_trailer())?;
+        // The static Android runtime provides syscall but no fsync wrapper.
+        #[cfg(target_os = "android")]
+        {
+            use base::libc::{SYS_fsync, syscall};
+            use std::os::fd::AsRawFd;
+            // SAFETY: fd remains open and the syscall takes only its descriptor.
+            if unsafe { syscall(SYS_fsync, fd.as_raw_fd()) } < 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+        }
+        #[cfg(not(target_os = "android"))]
         fd.sync_all()?;
         drop(fd);
         std::fs::rename(&temporary, out.as_str())
