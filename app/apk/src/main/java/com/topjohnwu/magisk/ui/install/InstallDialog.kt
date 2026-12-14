@@ -159,10 +159,6 @@ fun InstallDialog(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (installUiState.notes.isNotEmpty()) {
-                        MarkdownText(installUiState.notes)
-                    }
-
                     if (!installVm.skipOptions) {
                         InstallOptionsSection()
                     }
@@ -230,6 +226,14 @@ fun InstallDialog(
                                 )
                             }
                         }
+                    }
+
+                    if (installUiState.notes.isNotEmpty()) {
+                        Text(
+                            text = stringResource(CoreR.string.app_changelog),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        MarkdownText(installUiState.notes)
                     }
                 }
             }
