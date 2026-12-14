@@ -43,6 +43,7 @@ class ManagerPreferencesTest {
         val device = UiDevice.getInstance(runner)
         val automation = runner.uiAutomation
         val pkg = appContext.packageName
+        returnToLauncher(device, automation)
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
         val result = AutoCloseInputStream(automation.executeShellCommand(
             "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
