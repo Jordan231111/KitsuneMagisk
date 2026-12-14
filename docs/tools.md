@@ -78,6 +78,10 @@ Supported actions:
     If the certificate/private key pair is not provided, the AOSP
     verity key bundled in the executable will be used.
 
+  verify-module-zip <archive>
+    Check the archive structure and CRCs of unencrypted, stored entries.
+    Other entry contents are checked during extraction.
+
   extract <payload.bin> [partition] [outfile]
     Extract [partition] from <payload.bin> to [outfile].
     If [outfile] is not specified, then output to '[partition].img'.
@@ -95,6 +99,8 @@ Supported actions:
     Supported commands:
       exists ENTRY
         Return 0 if ENTRY exists, else return 1
+      ls [-r] [PATH]
+        List PATH or the archive root. Use -r for recursive output.
       rm [-r] ENTRY
         Remove ENTRY, specify [-r] to remove recursively
       mkdir MODE ENTRY
@@ -109,13 +115,12 @@ Supported actions:
         Extract ENTRY to OUT, or extract all entries to current directory
       test
         Test the cpio's status
-        Return value is 0 or bitwise or-ed of following values:
-        0x1:Magisk    0x2:unsupported
+        The command returns 0 for stock, 1 for Magisk and 2 for unsupported.
       patch
         Apply ramdisk patches
         Configure with env variables: KEEPVERITY KEEPFORCEENCRYPT
-      backup ORIG
-        Create ramdisk backups from ORIG
+      backup ORIG [-n]
+        Create ramdisk backups from ORIG. Use -n to skip compression.
       restore
         Restore ramdisk from ramdisk backup stored within incpio
 
@@ -134,8 +139,9 @@ Supported actions:
         Return values:
         0:valid    1:error
 
-  split <file>
-    Split image.*-dtb into kernel + kernel_dtb
+  split [-n] <file>
+    Split image.*-dtb into kernel and kernel_dtb.
+    Use -n to keep the kernel in its original compressed form.
 
   sha1 <file>
     Print the SHA1 checksum for <file>
