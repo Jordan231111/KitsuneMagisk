@@ -47,8 +47,12 @@ class FlashViewModel : BaseViewModel() {
     private val outItems = object : CallbackList<String>() {
         override fun onAddElement(e: String?) {
             e ?: return
-            items.add(ConsoleItem(e))
-            logItems.add(e)
+            if (items.lastOrNull()?.item?.startsWith('\r') == true) {
+                items[items.lastIndex] = ConsoleItem(e)
+            } else {
+                items.add(ConsoleItem(e))
+            }
+            if (!e.startsWith('\r')) logItems.add(e)
         }
     }
 

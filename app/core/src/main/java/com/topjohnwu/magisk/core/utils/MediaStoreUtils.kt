@@ -99,6 +99,25 @@ object MediaStoreUtils {
         }
     }
 
+    // A failed patch may delete its own output. Never reuse an existing file,
+    // including an input already named magisk_patched.img in Downloads.
+    fun createOutput(name: String): UriFile {
+        val stem = name.substringBeforeLast('.')
+        val extension = name.substringAfterLast('.')
+        for (i in 0..999) {
+            val candidate = if (i == 0) name else "$stem ($i).$extension"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (queryFile(candidate) == null) return insertFile(candidate)
+            } else {
+                val parent = File(Environment.getExternalStorageDirectory(), downloadPath)
+                parent.mkdirs()
+                val file = File(parent, candidate)
+                if (file.createNewFile()) return LegacyUriFile(file)
+            }
+        }
+        throw IOException("No unused output filename available")
+    }
+
     suspend fun saveLogFile(name: String, write: suspend (BufferedWriter) -> Unit): String =
         writeLog(name, { safeName ->
             val file = getFile(safeName)

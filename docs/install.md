@@ -39,6 +39,21 @@ or guess the partition. The
 [upstream installation guide](https://topjohnwu.github.io/Magisk/install.html)
 explains fastboot, recovery and boot-layout differences; use the Kitsune APK for this fork.
 
+### Image inputs on the development branch
+
+Use **Select and patch a file** for a local image. **Download and patch a file** reads a
+direct firmware URL. The server must support byte ranges. If it does not, download the
+original file first and use the local option. Check the exact device and build before
+starting. Existing public APKs may accept fewer formats.
+
+Both routes recognize raw images, supported full OTA payloads, factory ZIPs and Samsung
+AP TAR files. The reader prefers `init_boot.img` to `boot.img`. Random access to an inner
+factory ZIP or `payload.bin` requires an uncompressed archive entry. Incremental OTAs that
+need the old partition are unsupported. Allow space for the working copy and output.
+The manager uses a new filename if the destination exists. Keep your original firmware
+until you have verified the result. A recovery GPT is recognized but cannot be written
+as an ordinary boot image.
+
 ### Samsung phones
 
 Samsung uses an **AP firmware archive** and its own flashing procedure.

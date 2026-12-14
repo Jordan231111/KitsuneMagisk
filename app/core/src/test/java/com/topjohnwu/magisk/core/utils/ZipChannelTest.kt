@@ -217,6 +217,36 @@ class ZipChannelTest {
     }
 
     @Test
+    fun classifiesRawPayloadTarAndRecoveryImages() {
+        for ((type, offset, magic) in listOf(
+            Triple(PatchFileClassifier.Type.RawFile, 0, "ANDROID!"),
+            Triple(PatchFileClassifier.Type.PayloadBin, 0, "CrAU"),
+            Triple(PatchFileClassifier.Type.Tar, 257, "ustar"),
+            Triple(PatchFileClassifier.Type.RecoveryGpt, 512, "EFI PART"),
+        )) {
+            val image = ByteArray(2048)
+            magic.toByteArray().copyInto(image, offset)
+            PatchFileClassifier(ByteArrayChannel(image)).use {
+                assertEquals(type, it.type)
+                assertEquals(image.size.toLong(), it.rawSize)
+                assertArrayEquals(image, it.openStream().use { input -> input.readBytes() })
+            }
+        }
+    }
+
+    @Test
+    fun rejectsNestedArchivesBeyondTheLimitAndCompressedRandomAccess() {
+        var zip = buildZip(ZipItem("boot.img", testData(2048, 13), ZipEntry.STORED))
+        repeat(4) { zip = buildZip(ZipItem("image-test.zip", zip, ZipEntry.STORED)) }
+        assertThrows(IOException::class.java) { PatchFileClassifier(ByteArrayChannel(zip)) }
+        val ota = buildZip(ZipItem("payload.bin", testData(2048, 4), ZipEntry.DEFLATED))
+        PatchFileClassifier(ByteArrayChannel(ota)).use { file ->
+            assertEquals(PatchFileClassifier.Type.PayloadBin, file.type)
+            assertThrows(IOException::class.java) { file.openChannel() }
+        }
+    }
+
+    @Test
     fun rejectsTruncatedOrDamagedEntries() {
         val source = buildZip(ZipItem("boot.img", testData(8192, 9), ZipEntry.STORED))
         source[100] = (source[100].toInt() xor 1).toByte()

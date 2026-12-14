@@ -93,6 +93,13 @@ class PatchFileClassifier @Throws(IOException::class) constructor(
         return zips.last().openStream(entry, rawWrapper)
     }
 
+    fun otaMetadata(): String? {
+        val archive = zips.lastOrNull() ?: return null
+        val metadata = archive.getEntry("META-INF/com/android/metadata") ?: return null
+        if (metadata.size !in 1L..1024L * 1024) return null
+        return archive.openStream(metadata).bufferedReader().use { it.readText() }
+    }
+
     override fun close() {
         zips.asReversed().forEach { it.close() }
         zips.clear()
