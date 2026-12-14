@@ -50,7 +50,9 @@ runs:
       env:
         SCCACHE_DIRECT: false
         SCCACHE_DIR: ${{ github.workspace }}/.sccache
-        SCCACHE_CACHE_SIZE: ${{ (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') && '2G' || '300M' }}
+        # Native checks build both Android profiles across four ABIs. A clean
+        # replay used 450 MiB locally and evicted every Rust hit at 300 MiB.
+        SCCACHE_CACHE_SIZE: ${{ (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-' || inputs.cache-prefix == 'native-') && '2G' || '300M' }}
         SCCACHE_IDLE_TIMEOUT: 0
       run: |
         bash $GITHUB_ACTION_PATH/sccache.sh

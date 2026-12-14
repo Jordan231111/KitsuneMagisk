@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the APK's real MagiskBoot on disposable image fixtures over ADB.
+"""Exercise host MagiskBoot or the APK binary on disposable image fixtures.
 
 These are parser/patch/signing tests, not evidence that an OEM phone boots.
 OpenSSL is an independent AVB1 signature oracle; no production keys are used.
@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import lzma
+import platform
 from pathlib import Path
 import shlex
 import struct
@@ -430,14 +431,59 @@ class Runner:
             self.check(f"zimage:{start}:source-preserved", self.get("zimage.img") == image)
 
 
+class HostRunner(Runner):
+    """Use a private fixture directory separate from the OpenSSL reference files."""
+
+    def __init__(self, binary: Path, work: Path):
+        self.work = work
+        self.directory = work / "images"
+        self.directory.mkdir()
+        self.guest = shlex.quote(str(self.directory))
+        self.binary = binary.resolve(strict=True)
+        self.checks = {}
+
+    def shell(self, command: str, *, ok: tuple[int, ...] = (0,)) -> bytes:
+        return self.run(["sh", "-c", command], ok=ok)
+
+    def boot(self, *args: str, ok: tuple[int, ...] = (0,)) -> bytes:
+        command = shlex.join([str(self.binary), *args])
+        return self.shell(f"cd {self.guest} && {command}", ok=ok)
+
+    def put(self, name: str, data: bytes) -> None:
+        (self.directory / name).write_bytes(data)
+
+    def get(self, name: str) -> bytes:
+        return (self.directory / name).read_bytes()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", default="adb")
-    parser.add_argument("--serial", required=True)
-    parser.add_argument("--apk", required=True, type=Path)
+    parser.add_argument("--serial")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--host", type=Path, help="path to a native host MagiskBoot executable")
+    target.add_argument("--apk", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="kitsune-boot-fixtures-") as temp:
+        if args.host is not None:
+            if args.serial:
+                parser.error("--serial requires --apk")
+            runner = HostRunner(args.host, Path(temp))
+            runner.module_archives()
+            runner.signatures()
+            runner.damaged_compression()
+            runner.vendor_footers()
+            runner.zimage_payloads()
+            report = {"schema": 1, "kind": "host-boot-fixtures",
+                      "binary_sha256": digest(args.host.read_bytes()),
+                      "platform": platform.platform(), "checks": runner.checks,
+                      "physical_boot_qualified": False}
+            args.output.write_text(json.dumps(report, indent=2) + "\n")
+            print(f"Passed {len(runner.checks)} host fixture checks")
+            return
+        if not args.serial:
+            parser.error("--apk requires --serial")
         runner = Runner(args.adb, args.serial, args.apk, Path(temp))
         try:
             runner.setup()
