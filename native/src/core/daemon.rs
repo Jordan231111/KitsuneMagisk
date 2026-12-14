@@ -64,6 +64,7 @@ pub struct MagiskD {
     pub cached_su_info: Mutex<Arc<SuInfo>>,
     pub sdk_int: i32,
     pub is_emulator: bool,
+    pub is_headless: bool,
     is_recovery: bool,
     exe_attr: FileAttr,
 }
@@ -386,6 +387,10 @@ fn daemon_entry() {
     magisk_logging();
     info!("Magisk {MAGISK_FULL_VER} daemon started");
 
+    let is_headless = matches!(
+        get_prop(cstr!("ro.fw.mu.headless_system_user")).as_str(),
+        "true" | "1"
+    );
     let is_emulator = get_prop(cstr!("ro.kernel.qemu")) == "1"
         || get_prop(cstr!("ro.boot.qemu")) == "1"
         || get_prop(cstr!("ro.product.device")).contains("vsoc");
@@ -473,6 +478,7 @@ fn daemon_entry() {
     let daemon = MagiskD {
         sdk_int,
         is_emulator,
+        is_headless,
         is_recovery,
         exe_attr,
         ..Default::default()

@@ -118,9 +118,10 @@ class ManagerContractTest : BaseTest {
         val report = ManagerDiagnostics.collect()
         // Avoid the large vararg array after a suspension point: the API 23
         // x86_64 runtime crashes in setOf here. Compare the same complete key set.
-        assertEquals("android_api,daemon,hide,last_hide_result,last_system_operation," +
+        assertEquals("android_api,daemon,headless_system_user,hide,last_hide_result,last_system_operation," +
             "last_system_success,manager,schema,system_mode,transaction_state,zygisk",
             report.keys().asSequence().sorted().joinToString(","))
+        assertEquals(Info.isHeadlessSystemUser, report.get("headless_system_user"))
         assertFalse(report.toString().contains("android_id"))
         assertFalse(report.toString().contains("serialno"))
     }

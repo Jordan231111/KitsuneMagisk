@@ -13,6 +13,30 @@ ROOT = Path(__file__).resolve().parents[1]
 class SuConsentTest(unittest.TestCase):
     @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
                          "Requires configured ONDK")
+    def test_headless_mode_is_effective_only_while_headless(self):
+        source = (ROOT / "native/src/core/db.rs").read_text()
+        definition = source[source.index("pub enum MultiuserMode"):source.index("impl Default for MntNsMode")]
+        program = "#[derive(Default, PartialEq, Debug, Clone, Copy)]\n" + definition + r"""
+fn main() {
+    use MultiuserMode::*;
+    for saved in [OwnerOnly, OwnerManaged, User] {
+        assert_eq!(saved.effective(false), saved);
+        assert_eq!(saved.effective(true), User);
+        assert_eq!(saved.effective(false), saved);
+    }
+    assert_eq!(MultiuserMode::default(), OwnerOnly);
+}
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'profiles.rs'
+            path.write_text(program)
+            exe = path.with_suffix('')
+            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+                            str(path), "-o", str(exe)], check=True, capture_output=True)
+            subprocess.run([str(exe)], check=True, timeout=10)
+
+    @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
+                         "Requires configured ONDK")
     def test_cold_manager_launch_and_hung_child_cleanup(self):
         source = (ROOT / "native/src/core/su/connect.rs").read_text()
         function = source.split("fn wait_for_launcher(", 1)[1].split("\nimpl Extra", 1)[0]

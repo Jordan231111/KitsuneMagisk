@@ -281,7 +281,10 @@ impl MagiskD {
                     (-1, String::new())
                 };
 
-            // If it's the manager, allow it silently
+            // A matching app ID in another profile is not this user's manager.
+            if self.is_headless && mgr_uid >= 0 && to_user_id(mgr_uid) != to_user_id(uid) {
+                return Ok(Arc::new(SuInfo::deny(uid)));
+            }
             if to_app_id(uid) == to_app_id(mgr_uid) {
                 return Ok(Arc::new(SuInfo::allow(uid)));
             }
@@ -303,8 +306,10 @@ impl MagiskD {
                 _ => {}
             };
 
-            // If still not determined, check if manager exists
-            if access.policy == SuPolicy::Query && mgr_uid < 0 {
+            // A headless system account has no person to answer a prompt.
+            if access.policy == SuPolicy::Query
+                && (mgr_uid < 0 || (self.is_headless && to_user_id(uid) == 0))
+            {
                 return Ok(Arc::new(SuInfo::deny(uid)));
             }
 

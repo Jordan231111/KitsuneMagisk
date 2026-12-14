@@ -1375,6 +1375,33 @@ fi
                     )
                     self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
 
+    def test_instrumentation_pins_the_foreground_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text("""#!/bin/sh
+if [ "$5" = get-current-user ]; then echo 10; exit; fi
+[ "$5" = instrument ] && [ "$8" = --user ] && [ "$9" = 10 ] || exit 9
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.First'
+echo 'INSTRUMENTATION_STATUS: test=method'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 1'
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.First'
+echo 'INSTRUMENTATION_STATUS: test=method'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 0'
+echo 'OK (1 test)'
+echo 'INSTRUMENTATION_CODE: -1'
+""")
+            adb.chmod(0o700)
+            for user, status in (("10", 0), ("11", 1), ("-1", 1), ("all", 1)):
+                env = dict(os.environ, ANDROID_SERIAL="fixture", AVD_INSTRUMENT_USER=user,
+                           PATH=f"{directory}:{os.environ['PATH']}")
+                result = subprocess.run(
+                    ["bash", "-ec", "source scripts/test_common.sh; run_instrumentation .First runner"],
+                    env=env, capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+
     def test_instrumentation_timeout_preserves_adb_failure_status(self):
         source = Path("scripts/test_common.sh").read_text(encoding="utf-8")
         runner = source[

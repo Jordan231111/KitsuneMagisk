@@ -557,7 +557,7 @@ private fun SuperuserSection(
             summary = multiuserDescriptions.getOrElse(multiuserMode) { "" },
             items = multiuserEntries,
             selectedIndex = multiuserMode,
-            enabled = Const.USER_ID == 0,
+            enabled = Const.USER_ID == 0 && !Info.usesHeadlessProfiles,
             onSelectedIndexChange = {
                 multiuserMode = it
                 Config.suMultiuserMode = it

@@ -57,8 +57,16 @@ if timeout < 1:
 serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
+user = os.environ.get("AVD_INSTRUMENT_USER", "0")
+if not re.fullmatch(r"0|[1-9][0-9]{0,4}", user):
+    raise SystemExit("Invalid instrumentation user")
+if user != "0":
+    current = subprocess.check_output(["adb", "-s", serial, "shell", "am", "get-current-user"],
+                                      text=True, timeout=10).strip()
+    if current != user:
+        raise SystemExit("Instrumentation user is no longer in the foreground")
 command = [
-    "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", "0",
+    "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", user,
     "-e", "class", test_class, component,
 ]
 

@@ -72,6 +72,7 @@ object ManagerDiagnostics {
         val out = JSONObject().put("schema", 1)
             .put("manager", JSONObject(BuildConfig.BUILD_INFO_JSON))
             .put("android_api", Build.VERSION.SDK_INT)
+            .put("headless_system_user", Info.isHeadlessSystemUser)
             .put("system_mode", Info.isSystemMode)
             .put("transaction_state", systemState())
             .put("last_hide_result", lastOrNull(HidePolicy.lastResult))
