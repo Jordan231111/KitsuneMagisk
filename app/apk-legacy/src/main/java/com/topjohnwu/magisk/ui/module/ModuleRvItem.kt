@@ -74,5 +74,5 @@ class LocalModuleRvItem(
         isRemoved = !isRemoved
     }
 
-    override fun itemSameAs(other: LocalModuleRvItem): Boolean = item.id == other.item.id
+    override fun itemSameAs(other: LocalModuleRvItem): Boolean = item.base.name == other.item.base.name
 }

@@ -1,5 +1,7 @@
 <resources>
-    <string name="upgrade_msg">Aggiorna alla versione completa di Magisk per completare l\'installazione. Vuoi procedere con il download e l\'installazione?</string>
-    <string name="no_internet_msg">Controlla la connessione a Internet! È necessaria per l\'aggiornamento alla versione completa di Magisk.</string>
+    <string name="upgrade_msg">Aggiorna alla versione completa di KitsuneMagisk per completare l\'installazione. Vuoi procedere con il download e l\'installazione?</string>
+    <string name="no_internet_msg">Controlla la connessione a Internet! È necessaria per l\'aggiornamento alla versione completa di KitsuneMagisk.</string>
     <string name="dling">Download in corso</string>
+    <string name="verification_error_msg">Impossibile verificare l’aggiornamento. Controlla la connessione e l’ora del dispositivo e riprova, oppure installa l’app completa dalle versioni del progetto.</string>
+    <string name="manual_update">Versioni del progetto</string>
 </resources>

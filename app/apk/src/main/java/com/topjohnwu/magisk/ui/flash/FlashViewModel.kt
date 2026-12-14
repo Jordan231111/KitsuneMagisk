@@ -16,7 +16,6 @@ import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.displayName
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.appendLineOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
@@ -223,8 +222,7 @@ class FlashViewModel : BaseViewModel() {
             val name = "magisk_install_log_%s.log".format(
                 System.currentTimeMillis().toTime(timeFormatStandard)
             )
-            val file = MediaStoreUtils.getFile(name)
-            file.uri.outputStream().bufferedWriter().use { writer ->
+            val message = MediaStoreUtils.saveLogFile(name) { writer ->
                 val transcript = emulator?.screen?.transcriptText
                 if (flashAction == Const.Value.FLASH_ZIP && transcript != null) {
                     writer.write(transcript)
@@ -237,7 +235,7 @@ class FlashViewModel : BaseViewModel() {
                     }
                 }
             }
-            showSnackbar(file.toString())
+            showSnackbar(message)
         }
     }
 

@@ -117,6 +117,8 @@ jobs:
 
       - name: Setup environment
         uses: ./.github/actions/setup
+        with:
+          cache-prefix: native-
 
       - name: Test SU consent parser and socket deadlines
         run: python3 -m unittest discover -s tests -p test_su_consent.py -v
@@ -171,6 +173,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           is-asset-build: ${{ matrix.variant == 'release' }}
+          cache-prefix: ${{ matrix.variant == 'debug' && 'debug-' || '' }}
 
       - name: Create disposable release signer
         if: matrix.variant == 'release'
@@ -297,6 +300,15 @@ jobs:
       - name: Test build
         run: python build.py -v -c .github/ci.prop all
 
+      - name: Run manager JVM tests
+        if: runner.os == 'Linux'
+        working-directory: app
+        run: ../scripts/env.py ./gradlew :core:testDebugUnitTest
+
+      - name: Check incremental stub resources
+        if: runner.os == 'Linux'
+        run: scripts/env.py python3 tools/check_stub_resources.py
+
       - name: Stop gradle daemon
         run: python scripts/env.py ${{ runner.os == 'Windows' && 'cmd.exe /d /c app\gradlew.bat' || './app/gradlew' }} --stop
 
@@ -327,6 +339,10 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v6
+
+      - name: Fetch the reference decoder for boot fixtures
+        if: matrix.version == 35
+        run: git submodule update --init --depth 1 -- native/src/external/xz-embedded
 
       - name: Download build artifacts
         uses: actions/download-artifact@v7
@@ -393,6 +409,10 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v6
+
+      - name: Fetch the reference decoder for boot fixtures
+        if: matrix.version == 29
+        run: git submodule update --init --depth 1 -- native/src/external/xz-embedded
 
       - name: Download build artifacts
         uses: actions/download-artifact@v7

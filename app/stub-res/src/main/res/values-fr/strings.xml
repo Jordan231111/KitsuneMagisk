@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Une mise à niveau de Magisk Manager en version complète est nécessaire afin de terminer l’installation. Souhaitez‑vous procéder à son téléchargement et son installation ?</string>
-    <string name="no_internet_msg">Veuillez vous connecter à Internet ! Une mise à niveau complète de Magisk Manager est requise.</string>
+    <string name="upgrade_msg">Une mise à niveau de KitsuneMagisk Manager en version complète est nécessaire afin de terminer l’installation. Souhaitez‑vous procéder à son téléchargement et son installation ?</string>
+    <string name="no_internet_msg">Veuillez vous connecter à Internet ! Une mise à niveau complète de KitsuneMagisk Manager est requise.</string>
     <string name="dling">Téléchargement en cours</string>
+    <string name="verification_error_msg">Impossible de vérifier la mise à jour. Vérifiez la connexion et l’heure de l’appareil, puis réessayez ou installez l’application complète depuis les versions du projet.</string>
+    <string name="manual_update">Versions du projet</string>
 </resources>

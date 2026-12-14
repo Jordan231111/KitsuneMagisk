@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Täienda seadistuse lõpetamiseks Magiski täisversioonile. Kas laadid alla ja installid?</string>
-    <string name="no_internet_msg">Palun ühendu Internetti! Nõutud on Magiski täisversioonile täiendamine.</string>
+    <string name="upgrade_msg">Täienda seadistuse lõpetamiseks KitsuneMagiski täisversioonile. Kas laadid alla ja installid?</string>
+    <string name="no_internet_msg">Palun ühendu Internetti! Nõutud on KitsuneMagiski täisversioonile täiendamine.</string>
     <string name="dling">Allalaadimine</string>
+    <string name="verification_error_msg">Uuendust ei saanud kontrollida. Kontrolli ühendust ja seadme kellaaega ning proovi uuesti või paigalda rakenduse täisversioon projekti väljalasete lehelt.</string>
+    <string name="manual_update">Projekti väljalasked</string>
 </resources>

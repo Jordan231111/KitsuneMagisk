@@ -270,7 +270,7 @@ class ManagerContractTest : BaseTest {
             Config.suAutoResponse = auto
             Config.suDefaultTimeout = timeout
             Config.suTapjack = tapjack
-            device.pressHome()
+            returnToLauncher(device, uiAutomation)
         }
     }
 

@@ -78,6 +78,10 @@ maintained Kitsune translations. [Manager contract](manager-contract.md)
   the ONDK Rust compiler for the local machine, the host C++23 compiler, and the pinned
   LZ4 and CXX sources. Install the Xcode command line tools on macOS or a C++23 toolchain
   on Linux. Use `./build.py -v host --test` to include the Rust unit tests.
+  The RISC-V compression fixture checks the system decoder against a
+  fixed stream first. On older liblzma versions the test builds the independent
+  `xzminidec` utility in a temporary directory. Initialize the pinned
+  `native/src/external/xz-embedded` submodule and install Make and a C compiler.
   Run `scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json`
   with OpenSSL on PATH to check synthetic archives, signatures and recovery from malformed
   inputs. Android packaging, the app’s patch workflow and actual device boots need their own checks.

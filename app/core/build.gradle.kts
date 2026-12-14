@@ -89,6 +89,7 @@ dependencies {
     // Most instrumentation tests live in this module.
     // However, we don't want to bundle test dependencies.
     // That's why we make it compileOnly.
+    testImplementation(libs.junit4)
     compileOnly(libs.test.junit)
     compileOnly(libs.test.uiautomator)
 }

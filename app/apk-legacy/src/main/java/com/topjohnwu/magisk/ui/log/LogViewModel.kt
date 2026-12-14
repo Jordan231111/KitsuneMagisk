@@ -12,7 +12,6 @@ import com.topjohnwu.magisk.core.ktx.timeFormatStandard
 import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.repository.LogRepository
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.databinding.bindExtra
 import com.topjohnwu.magisk.databinding.diffList
 import com.topjohnwu.magisk.databinding.set
@@ -69,8 +68,7 @@ class LogViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val filename = "magisk_log_%s.log".format(
                 System.currentTimeMillis().toTime(timeFormatStandard))
-            val logFile = MediaStoreUtils.getFile(filename)
-            logFile.uri.outputStream().bufferedWriter().use { file ->
+            val message = MediaStoreUtils.saveLogFile(filename) { file ->
                 file.write("---Detected Device Info---\n\n")
                 file.write("isAB=${Info.isAB}\n")
                 file.write("isSAR=${Info.isSAR}\n")
@@ -97,7 +95,7 @@ class LogViewModel(
                 ProcessBuilder("logcat", "-d").start()
                     .inputStream.reader().use { it.copyTo(file) }
             }
-            SnackbarEvent(logFile.toString()).publish()
+            SnackbarEvent(message).publish()
         }
     }
 
