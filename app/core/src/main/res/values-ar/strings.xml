@@ -84,6 +84,8 @@
     <string name="log_data_none">لا توجد سجلات. جرّب استخدام تطبيقات الروت أكثر.</string>
     <string name="log_data_magisk_none">سجلات Magisk فارغة، هذا غريب.</string>
     <string name="menuSaveLog">حفظ السجل</string>
+    <string name="firmware_open_google">فتح البرنامج الثابت على Google</string>
+    <string name="firmware_use_match">استخدام رابط البرنامج الثابت المطابق</string>
     <string name="log_save_failed">تعذر حفظ السجل</string>
     <string name="menuClearLog">مسح السجل الآن</string>
     <string name="logs_cleared">تم مسح السجل بنجاح</string>    <string name="back">رجوع</string>    <string name="enabled">مفعّل</string>

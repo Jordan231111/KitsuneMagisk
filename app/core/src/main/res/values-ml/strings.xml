@@ -83,6 +83,8 @@
     <string name="log_data_none">നിങ്ങൾക്ക് ലോഗുകൾ ഒന്നുമില്ലലോ, റൂട്ട് ആപ്പുകൾ കൂടുതൽ ഉപയോഗിക്കൂ</string>
     <string name="log_data_magisk_none">മജിസ്‌ക് ലോഗുകൾ കാലിയാണ്, \nഎവിടെയോ എന്തോ ഒരു തകരാറു പോലെ</string>
     <string name="menuSaveLog">ലോഗ് സേവ് ചെയ്യുക</string>
+    <string name="firmware_open_google">Google-ൽ ഫേംവെയർ തുറക്കുക</string>
+    <string name="firmware_use_match">അനുയോജ്യമായ ഫേംവെയറിന്റെ URL ഉപയോഗിക്കുക</string>
     <string name="log_save_failed">ലോഗ് സംരക്ഷിക്കാനായില്ല</string>
     <string name="menuClearLog">ലോഗ് മായ്‌ക്കുക</string>
     <string name="logs_cleared">ലോഗ് മായ്ച്ചു</string>

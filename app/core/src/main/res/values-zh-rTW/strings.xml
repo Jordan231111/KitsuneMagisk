@@ -83,6 +83,8 @@
     <string name="log_data_none">您的紀錄是空的，請嘗試使用具備需要超級使用者權限的應用程式。</string>
     <string name="log_data_magisk_none">Magisk 的紀錄是空的，很奇怪……</string>
     <string name="menuSaveLog">儲存紀錄</string>
+    <string name="firmware_open_google">在 Google 開啟韌體</string>
+    <string name="firmware_use_match">使用相符的韌體網址</string>
     <string name="log_save_failed">無法儲存紀錄</string>
     <string name="menuClearLog">清除紀錄</string>
     <string name="logs_cleared">已成功清除紀錄</string>

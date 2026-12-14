@@ -83,6 +83,8 @@
     <string name="log_data_none">Nie masz żadnych logów, spróbuj użyć aplikacji wymagających roota</string>
     <string name="log_data_magisk_none">Logi Magisk są puste, to jest dziwne</string>
     <string name="menuSaveLog">Zapisz log</string>
+    <string name="firmware_open_google">Otwórz oprogramowanie na stronie Google</string>
+    <string name="firmware_use_match">Użyj adresu URL zgodnego oprogramowania</string>
     <string name="log_save_failed">Nie udało się zapisać dziennika</string>
     <string name="menuClearLog">Wyczyść log</string>
     <string name="logs_cleared">Log został pomyślnie wyczyszczony</string>

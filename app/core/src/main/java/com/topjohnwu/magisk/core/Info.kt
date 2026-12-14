@@ -62,6 +62,12 @@ object Info {
             || getProperty("ro.kernel.qemu", "0") == "1"
             || getProperty("ro.boot.qemu", "0") == "1"
 
+    val isGooglebook get() =
+        AppContext.packageManager.hasSystemFeature("com.google.desktop.gms")
+
+    val isPixel get() = !isEmulator && !isGooglebook &&
+        Build.BRAND.equals("google", ignoreCase = true) && Build.MODEL.startsWith("Pixel")
+
     val isConnected = MutableLiveData(false)
 
     val showSuperUser: Boolean get() {

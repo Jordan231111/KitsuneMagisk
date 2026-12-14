@@ -79,6 +79,8 @@
     <string name="log_data_none">Er is nog niks gelogd. Gebruik meer apps met superuserrechten!</string>
     <string name="log_data_magisk_none">Het Magisk-logboek is leeg. Dit is ongebruikelijk.</string>
     <string name="menuSaveLog">Logboek opslaan</string>
+    <string name="firmware_open_google">Firmware openen op Google</string>
+    <string name="firmware_use_match">URL van de bijbehorende firmware gebruiken</string>
     <string name="log_save_failed">Het logboek kon niet worden opgeslagen</string>
     <string name="menuClearLog">Logboek wissen</string>
     <string name="logs_cleared">Het logboek is gewist.</string>

@@ -27,6 +27,8 @@
 
     <!--Log Fragment-->
     <string name="menuSaveLog">เก็บบันทึก</string>
+    <string name="firmware_open_google">เปิดเฟิร์มแวร์ใน Google</string>
+    <string name="firmware_use_match">ใช้ URL ของเฟิร์มแวร์ที่ตรงกัน</string>
     <string name="log_save_failed">บันทึกไฟล์บันทึกไม่สำเร็จ</string>
     <string name="menuClearLog">ล้างบันทึก</string>
     <string name="logs_cleared">บันทึกถูกล้างแล้ว</string>

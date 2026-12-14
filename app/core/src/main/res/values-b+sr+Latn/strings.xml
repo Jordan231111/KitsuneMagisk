@@ -85,6 +85,8 @@
     <string name="log_data_none">Nemate logova. Pokušajte koristiti korenske aplikacije više.</string>
     <string name="log_data_magisk_none">Magisk logovi su prazni, to je čudno.</string>
     <string name="menuSaveLog">Sačuvaj log</string>
+    <string name="firmware_open_google">Otvori firmver na Google-u</string>
+    <string name="firmware_use_match">Koristi URL odgovarajućeg firmvera</string>
     <string name="log_save_failed">Čuvanje dnevnika nije uspelo</string>
     <string name="menuClearLog">Ukloni log</string>
     <string name="logs_cleared">Log uspešno uklonjen</string>    <string name="back">Nazad</string>    <string name="enabled">Omogućeno</string>

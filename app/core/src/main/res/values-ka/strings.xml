@@ -81,6 +81,8 @@
     <string name="log_data_none">თქვენი ლოგი ცარიელია, სცადეთ Root-ზე დაფუძნებული პროგრამების გამოყენება.</string>
     <string name="log_data_magisk_none">Magisk-ის ლოგები ცარიელია, უცნაურია.</string>
     <string name="menuSaveLog">ლოგის შენხავა</string>
+    <string name="firmware_open_google">მიკროპროგრამის Google-ში გახსნა</string>
+    <string name="firmware_use_match">შესაბამისი მიკროპროგრამის URL-ის გამოყენება</string>
     <string name="log_save_failed">ლოგის შენახვა ვერ მოხერხდა</string>
     <string name="menuClearLog">ლოგის გასუფთავება</string>
     <string name="logs_cleared">ლოგი წარმატებით გასუფთავდა.</string>

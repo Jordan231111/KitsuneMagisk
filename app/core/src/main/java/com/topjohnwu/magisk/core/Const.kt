@@ -42,6 +42,10 @@ object Const {
     }
 
     object Url {
+        const val GOOGLEBOOK_RECOVERY_URL =
+            "https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json"
+        const val PIXEL_FACTORY_IMAGES_URL =
+            "https://developers.google.com/android/images"
         const val PATREON_URL = "https://www.patreon.com/topjohnwu"
         const val SOURCE_CODE_URL = "https://github.com/Jordan231111/KitsuneMagisk"
 

@@ -83,6 +83,8 @@
     <string name="log_data_none">Qeyd yoxdur, root icazəli tətbiqlərdən daha çox istifadə edin</string>
     <string name="log_data_magisk_none">Qəribədir, Magisk qeydləri boşdur</string>
     <string name="menuSaveLog">Qeydləri saxla</string>
+    <string name="firmware_open_google">Proqram təminatını Google-da aç</string>
+    <string name="firmware_use_match">Uyğun proqram təminatının URL-ni istifadə et</string>
     <string name="log_save_failed">Qeydləri saxlamaq mümkün olmadı</string>
     <string name="menuClearLog">Qeydləri sil</string>
     <string name="logs_cleared">Qeydlər silindi</string>

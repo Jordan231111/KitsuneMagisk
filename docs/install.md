@@ -54,6 +54,14 @@ The manager uses a new filename if the destination exists. Keep your original fi
 until you have verified the result. A recovery GPT is recognized but cannot be written
 as an ordinary boot image.
 
+On eligible Pixels and Googlebooks, the URL dialog can also show an official
+firmware source. Check the model and build before using it. If Google requires
+[acknowledgment of the factory-image terms](https://developers.google.com/android/images),
+open the Google page and review them yourself. A matching URL is only filled
+when you choose it. You can still paste a direct HTTPS URL or use a local file
+if the catalog is unavailable. Googlebook discovery alone does not qualify
+writing a recovery disk.
+
 ### Samsung phones
 
 Samsung uses an **AP firmware archive** and its own flashing procedure.

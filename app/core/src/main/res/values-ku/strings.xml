@@ -83,6 +83,8 @@
     <string name="log_data_none">هیچ تۆمارێک نییە، ئەو ئەپانەی ڕۆتیان پێویستە زوزو بەکاریبێنە</string>
     <string name="log_data_magisk_none">تۆمارەکانی ماجیسک بەتاڵن، باشە بۆ؟</string>
     <string name="menuSaveLog">تۆمارەکان هەڵبگرە</string>
+    <string name="firmware_open_google">کردنەوەی فیرموێر لە Google</string>
+    <string name="firmware_use_match">بەکارهێنانی بەستەری فیرموێری گونجاو</string>
     <string name="log_save_failed">تۆمارەکە هەڵنەگیرا</string>
     <string name="menuClearLog">تۆمارەکان بسڕەوە</string>
     <string name="logs_cleared">بەسەرکەوتویی تۆمارەکان سڕانەوە</string>

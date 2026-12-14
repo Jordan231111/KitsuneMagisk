@@ -82,6 +82,8 @@
     <string name="log_data_none">Não há registros. Tente usar mais seus apps root.</string>
     <string name="log_data_magisk_none">Os registros do Magisk estão vazios, isso é estranho.</string>
     <string name="menuSaveLog">Salvar registros</string>
+    <string name="firmware_open_google">Abrir o firmware no Google</string>
+    <string name="firmware_use_match">Usar o URL do firmware correspondente</string>
     <string name="log_save_failed">Não foi possível salvar o registro</string>
     <string name="menuClearLog">Limpar registros agora</string>
     <string name="logs_cleared">Registros limpo com sucesso</string>

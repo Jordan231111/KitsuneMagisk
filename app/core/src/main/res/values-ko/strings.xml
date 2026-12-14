@@ -82,6 +82,8 @@
     <string name="log_data_none">로그가 없습니다. 슈퍼유저 권한을 필요로 하는 앱을 사용하십시오.</string>
     <string name="log_data_magisk_none">Magisk 로그가 없습니다.</string>
     <string name="menuSaveLog">로그 저장</string>
+    <string name="firmware_open_google">Google에서 펌웨어 열기</string>
+    <string name="firmware_use_match">일치하는 펌웨어 URL 사용</string>
     <string name="log_save_failed">로그를 저장하지 못했습니다</string>
     <string name="menuClearLog">로그 삭제</string>
     <string name="logs_cleared">로그 삭제 완료.</string>

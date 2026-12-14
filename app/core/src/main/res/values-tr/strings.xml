@@ -81,6 +81,8 @@
     <string name="log_data_none">Günlüğünüz boş. Root uygulamalarınızı daha fazla kullanmayı deneyin.</string>
     <string name="log_data_magisk_none">Magisk günlükleri boş, bu çok garip.</string>
     <string name="menuSaveLog">Günlüğü kaydet</string>
+    <string name="firmware_open_google">Donanım yazılımını Google’da aç</string>
+    <string name="firmware_use_match">Eşleşen donanım yazılımının adresini kullan</string>
     <string name="log_save_failed">Günlük kaydedilemedi</string>
     <string name="menuClearLog">Günlüğü şimdi temizle</string>
     <string name="logs_cleared">Günlük başarıyla temizlendi</string>    <string name="back">Geri</string>    <string name="enabled">Etkin</string>
