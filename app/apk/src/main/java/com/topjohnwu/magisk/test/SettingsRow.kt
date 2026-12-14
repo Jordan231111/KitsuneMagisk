@@ -67,6 +67,49 @@ internal fun UiAutomation.refreshWindow() {
     if (Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo = serviceInfo
 }
 
+// A system window with no accessibility root can take seconds to query on
+// Cuttlefish. Never search background windows for time-limited dialog controls.
+@Suppress("DEPRECATION")
+internal fun UiAutomation.activeDialogButton(
+    pkg: String, message: String, button: String, deadline: Long, delayAfterMessage: Long = 0
+): Rect {
+    var window: Int? = null
+    var readyAt = Long.MAX_VALUE
+    do {
+        refreshWindow()
+        val root = rootInActiveWindow
+        if (root != null) {
+            try {
+                var visible = false
+                var bounds: Rect? = null
+                root.visit(pkg) { node, row ->
+                    when (node.text?.toString()) {
+                        message -> visible = !node.bounds().isEmpty
+                        button -> if (row != null && node.isEnabled && !row.bounds.isEmpty) {
+                            bounds = row.bounds
+                        }
+                    }
+                    visible && bounds != null
+                }
+                val now = SystemClock.uptimeMillis()
+                if (visible) {
+                    if (window == null) {
+                        window = root.windowId
+                        readyAt = now + delayAfterMessage
+                    }
+                    check(window == root.windowId) { "The dialog changed during confirmation" }
+                    if (now in readyAt until deadline) bounds?.let { return it }
+                }
+            } finally {
+                root.recycle()
+            }
+        }
+        SystemClock.sleep(50)
+    } while (SystemClock.uptimeMillis() < deadline)
+    throw AssertionError(if (window == null) "Dialog message must be visible in $pkg"
+        else "Dialog control '$button' must be enabled and accessible in $pkg")
+}
+
 @Suppress("DEPRECATION")
 private fun UiAutomation.visitList(pkg: String, action: (AccessibilityNodeInfo, ClickableRow?) -> Boolean): Boolean {
     refreshWindow()

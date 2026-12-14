@@ -74,6 +74,31 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testActiveDialogRequiresMatchingForegroundTextAndButton() {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        val device = UiDevice.getInstance(runner)
+        val automation = runner.uiAutomation
+        val pkg = appContext.packageName
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val label = appContext.getString(CoreR.string.settings_color_mode)
+        val dismiss = appContext.getString(android.R.string.cancel)
+        returnToLauncher(device, automation)
+        try {
+            AutoCloseInputStream(automation.executeShellCommand(
+                "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+            )).use { it.readBytes() }
+            assertHomeLabel(device, automation, pkg, label, click = true)
+            val button = automation.activeDialogButton(pkg, label, dismiss,
+                android.os.SystemClock.uptimeMillis() + 10000)
+            assertTrue(device.click(button.centerX(), button.centerY()))
+            assertTrue(device.wait(Until.gone(By.text(dismiss)), 5000))
+            assertHomeLabel(device, automation, pkg, label)
+        } finally {
+            returnToLauncher(device, automation)
+        }
+    }
+
+    @Test
     fun testSettingsSharesPendingReadAndAllowsRetryAfterFailure() {
         val runner = InstrumentationRegistry.getInstrumentation()
         var reads = 0
