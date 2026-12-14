@@ -84,6 +84,7 @@
     <string name="log_data_none">Non ci sono eventi, prova ad utilizzare un\'app che richiede i permessi di root.</string>
     <string name="log_data_magisk_none">Il registro eventi di Magisk è vuoto, questo è davvero strano.</string>
     <string name="menuSaveLog">Salva registro eventi</string>
+    <string name="log_save_failed">Impossibile salvare il registro</string>
     <string name="menuClearLog">Svuota il registro eventi</string>
     <string name="logs_cleared">Registro eventi svuotato correttamente.</string>    <string name="back">Indietro</string>    <string name="enabled">Abilitato</string>
     <string name="disabled">Disabilitato</string>
