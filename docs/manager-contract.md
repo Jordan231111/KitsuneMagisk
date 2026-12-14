@@ -7,6 +7,23 @@ and automatic on-device checks, with no required host authorization or full data
 PR13 merged with scoped manager and SU lifecycle evidence. The acceptance record
 identifies tested commits, APKs, emulator lanes and limits. [PR13 acceptance](manager-pr13.json)
 
+## Moving from the View manager to Compose
+
+Use the [View sources at c35e91a37](https://github.com/Jordan231111/KitsuneMagisk/tree/c35e91a37/app/apk-legacy) and the [original controls](https://github.com/Jordan231111/KitsuneMagisk/blob/8e854f378ebabe427f02d65615ddee57af5b53d0/app/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsItems.kt) as comparison points. The following is a workflow checklist. Runtime evidence applies only to the named build and route.
+
+| View entry or dialog | Compose destination and required result |
+|---|---|
+| Main, Home, update notes and environment repair | Home and Settings remain reachable from the launcher and shortcuts. Show version, package and protocol problems distinctly. Check update, cancel, retry and rotate during transfer. The App card tracks the active manager download. Keep project and upstream links separate. |
+| Theme, dark mode and language | Settings → Color mode, Themes and Language. Keep the eight historical ordinals, light, dark and system choices, Android language override and Next defaults. Change a choice and restart. |
+| App settings and downloads | Preserve channel, custom feed, DNS, checks, path, output naming, eligible shortcut and package actions. Test rejected URLs, denied permissions, missing file providers and retry. On API 23–29 request write access for public output. Check installation approval separately on API 26+. |
+| Install, URL, second-slot and uninstall dialogs | Home → Install retains file, URL, direct, inactive-slot and eligible System Mode paths. Require the relevant confirmation, check prior data and backup hashes and cancel without writes. Keep restore and uninstall distinct. |
+| Module picker, online install, Markdown, action and flash | Modules retains local confirmation, changelog, download, enable, removal, undo and action output. Check unavailable providers, offline updates, pending restart, interrupted operations and no replay after process death. |
+| Access request, policies and revoke dialog | Keep denial, restricted and full access distinct. Only an explicit access change can enable a denied row. Check duration, shared UID, reauthentication, notification, logging, expiry and cancellation on both sides of a profile switch. |
+| Core and access settings | Check eligibility, existing configuration, provider, hosts, authentication, tap protection, access scope, multiple users, namespace, default response, timeout, notifications and restrictions. Keep saved settings separate from authorization. Preserve older platform fallbacks. |
+| Reboot menu and logs | Home shows available reboot targets and reads Safe Mode on open. With a failed save the state becomes unknown. Check the two log views, refresh, clear, export, full storage and the separate diagnostic report. |
+
+The View module had no separate test source set. Keep the shared Android runner and the Compose preference, update, intent, terminal, policy and lifecycle tests. Run debug and production with touch, keyboard, large text and an accessibility service where permitted. The [device matrix](device-qualification.md) covers installed backend and recovery checks separately from APK replacement.
+
 ## Hide and SuList
 
 The list and settings use `magisk --hide`, never raw SQL or the upstream negative
