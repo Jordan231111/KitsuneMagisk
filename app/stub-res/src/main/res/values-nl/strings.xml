@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Installeer de volledige Magisk Manager om de installatie af te ronden. Wil je dit nu doen?</string>
-    <string name="no_internet_msg">Maak verbinding met het internet! Het installeren van de volledige Magisk Manager is vereist.</string>
+    <string name="upgrade_msg">Installeer de volledige KitsuneMagisk Manager om de installatie af te ronden. Wil je dit nu doen?</string>
+    <string name="no_internet_msg">Maak verbinding met het internet! Het installeren van de volledige KitsuneMagisk Manager is vereist.</string>
     <string name="dling">Bezig met downloaden...</string>
+    <string name="verification_error_msg">De update kon niet worden geverifieerd. Controleer de verbinding en de tijd op je apparaat en probeer het opnieuw, of installeer de volledige app via de projectversies.</string>
+    <string name="manual_update">Projectversies</string>
 </resources>

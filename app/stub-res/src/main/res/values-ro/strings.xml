@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Treci la versiunea completă Magisk pentru a finaliza configurarea. Descarci și instalezi?</string>
-    <string name="no_internet_msg">Te rugăm să te conectezi la internet! Este necesară actualizarea la versiunea completă Magisk.</string>
+    <string name="upgrade_msg">Treci la versiunea completă KitsuneMagisk pentru a finaliza configurarea. Descarci și instalezi?</string>
+    <string name="no_internet_msg">Te rugăm să te conectezi la internet! Este necesară actualizarea la versiunea completă KitsuneMagisk.</string>
     <string name="dling">Se descarcă</string>
+    <string name="verification_error_msg">Actualizarea nu a putut fi verificată. Verifică conexiunea și ora dispozitivului și încearcă din nou sau instalează aplicația completă din versiunile proiectului.</string>
+    <string name="manual_update">Versiunile proiectului</string>
 </resources>

@@ -1,5 +1,7 @@
 <resources>
-    <string name="upgrade_msg">Обновите Magisk для завершения установки. Продолжить?</string>
-    <string name="no_internet_msg">Пожалуйста, подключитесь к Интернету! Требуется обновление Magisk.</string>
+    <string name="upgrade_msg">Обновите KitsuneMagisk для завершения установки. Продолжить?</string>
+    <string name="no_internet_msg">Пожалуйста, подключитесь к Интернету! Требуется обновление KitsuneMagisk.</string>
     <string name="dling">Загрузка</string>
+    <string name="verification_error_msg">Не удалось проверить обновление. Проверьте подключение и время на устройстве, затем повторите попытку или установите полное приложение со страницы выпусков проекта.</string>
+    <string name="manual_update">Выпуски проекта</string>
 </resources>

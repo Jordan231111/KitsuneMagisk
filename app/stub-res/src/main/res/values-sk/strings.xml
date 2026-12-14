@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrade_msg">Pre dokončenie inštalácie sa vyžaduje upgrade Magisk Managera. Stiahnuť a nainštalovať?</string>
-    <string name="no_internet_msg">Pripojte sa na internet! Upgrade Magisk Managera je potrebný.</string>
+    <string name="upgrade_msg">Pre dokončenie inštalácie sa vyžaduje upgrade KitsuneMagisk Managera. Stiahnuť a nainštalovať?</string>
+    <string name="no_internet_msg">Pripojte sa na internet! Upgrade KitsuneMagisk Managera je potrebný.</string>
     <string name="dling">Sťahuje sa</string>
+    <string name="verification_error_msg">Aktualizáciu sa nepodarilo overiť. Skontrolujte pripojenie a čas zariadenia a skúste to znova alebo nainštalujte úplnú aplikáciu z vydaní projektu.</string>
+    <string name="manual_update">Vydania projektu</string>
 </resources>
