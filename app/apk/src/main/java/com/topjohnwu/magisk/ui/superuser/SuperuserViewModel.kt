@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -61,13 +63,22 @@ class SuperuserViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    @SuppressLint("InlinedApi")
+    // Read and publish each snapshot in order with edits. Authentication
+    // stays outside this lock, and the database still rejects stale edits.
+    private val policyChanges = Mutex()
+
     override suspend fun doLoadWork() {
+        policyChanges.withLock { refreshPolicies() }
+    }
+
+    @SuppressLint("InlinedApi")
+    private suspend fun refreshPolicies() {
         if (!Info.showSuperUser) {
-            _uiState.update { it.copy(loading = false) }
+            _uiState.update { it.copy(loading = false, policies = emptyList(), error = false) }
             return
         }
-        _uiState.update { it.copy(loading = true, error = false) }
+        // Keep the existing rows and their scroll position through a refresh.
+        _uiState.update { it.copy(error = false) }
         try {
             withContext(Dispatchers.IO) {
                 db.deleteOutdated()
@@ -127,10 +138,10 @@ class SuperuserViewModel(
     private fun editPolicy(action: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                action()
+                policyChanges.withLock { action() }
             } catch (_: java.io.IOException) {
                 showSnackbar(R.string.hide_operation_error)
-                startLoading()
+                reload()
             }
         }
     }

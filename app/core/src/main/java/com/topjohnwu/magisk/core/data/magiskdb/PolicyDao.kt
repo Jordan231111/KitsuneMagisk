@@ -8,6 +8,8 @@ private const val ACTIVE = "(until=0 OR until>strftime(\"%s\", \"now\"))"
 
 class PolicyDao : MagiskDB() {
 
+    class StalePolicyException : java.io.IOException("The superuser policy has changed")
+
     suspend fun deleteOutdated() {
         val query = "DELETE FROM ${Table.POLICY} WHERE NOT $ACTIVE"
         exec(query)
@@ -46,8 +48,10 @@ class PolicyDao : MagiskDB() {
         val query = "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
             "WHERE uid=${current.uid} AND until=${current.until} AND $ACTIVE " +
             "AND ${current.fields(" AND ")}; SELECT changes() AS changed"
-        if (exec(query) { it["changed"] }.singleOrNull() != "1") {
-            throw java.io.IOException("The superuser policy could not be updated")
+        when (exec(query) { it["changed"] }.singleOrNull()) {
+            "1" -> return
+            "0" -> throw StalePolicyException()
+            else -> throw java.io.IOException("The superuser policy could not be updated")
         }
     }
 
