@@ -75,6 +75,23 @@ private fun PrintStream.byteField(name: String, bytes: ByteArray) {
     println("}")
 }
 
+// A large array initializer can exceed the JVM method size limit. Keep each
+// resource initializer small and expose the same contiguous byte array to Android.
+private fun PrintStream.resourceTable(bytes: ByteArray) {
+    val chunkSize = 4096
+    for (offset in bytes.indices step chunkSize) {
+        byteField("part$offset", bytes.copyOfRange(offset, minOf(offset + chunkSize, bytes.size)))
+    }
+    println("public static byte[] res() {")
+    println("byte[] result = new byte[${bytes.size}];")
+    for (offset in bytes.indices step chunkSize) {
+        val length = minOf(chunkSize, bytes.size - offset)
+        println("System.arraycopy(part$offset(), 0, result, $offset, $length);")
+    }
+    println("return result;")
+    println("}")
+}
+
 @CacheableTask
 private abstract class ManifestUpdater: DefaultTask() {
     @get:Input
@@ -254,7 +271,7 @@ private fun genEncryptedResources(res: ByteArray, outDir: File) {
 
         it.byteField("key", key)
         it.byteField("iv", iv)
-        it.byteField("res", bos.toByteArray())
+        it.resourceTable(bos.toByteArray())
 
         it.println("}")
     }

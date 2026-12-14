@@ -49,9 +49,19 @@ gradle.beforeProject { project ->
             first = change("First installer prompt")
             if first != generate(*args):
                 raise RuntimeError("Unchanged resources unexpectedly regenerated the installer")
-            updated = change("Updated installer prompt")
+            # A resource table larger than one Java initializer must still compile.
+            # Deterministic, poorly compressible text makes the size independent
+            # of the number of locales already present in the normal app.
+            updated = change(hashlib.shake_256(b"stub resource fixture").hexdigest(12_000))
             if first == updated:
                 raise RuntimeError("Installer retained a stale prompt after a resource change")
+            compile_result = subprocess.run(
+                ["javac", "-d", str(root), str(BUNDLE)], capture_output=True, text=True,
+            )
+            if compile_result.returncode:
+                # A compiler diagnostic may echo the whole generated resource.
+                raise RuntimeError("Installer resource compilation failed: " +
+                                   compile_result.stderr.partition("\n")[0])
         finally:
             restored = generate()  # Remove the overlay from the generated bundle on failure too.
         if restored == updated:
