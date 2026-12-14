@@ -23,7 +23,7 @@ internal fun terminalCommand(
     // script launches the platform shell. Match ShellInit before ash starts.
     val bb = busybox.shellQuoted()
     val child = "ASH_STANDALONE=1 $bb sh -c ${script.shellQuoted()}"
-    return "$bb script -q -c ${child.shellQuoted()} /dev/null"
+    return "SHELL=/system/bin/sh $bb script -q -c ${child.shellQuoted()} /dev/null"
 }
 
 private val mainHandler = Handler(Looper.getMainLooper())

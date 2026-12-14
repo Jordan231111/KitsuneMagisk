@@ -49,7 +49,7 @@ class TerminalCommandTest : BaseTest {
                     result.path
                 )
                 val process = ProcessBuilder("/system/bin/sh", "-c", command)
-                    .redirectErrorStream(true).start()
+                    .redirectErrorStream(true).apply { environment().remove("SHELL") }.start()
                 process.outputStream.close()
                 val output = process.inputStream.bufferedReader().use { it.readText() }
                 assertEquals(output, 0, process.waitFor())
