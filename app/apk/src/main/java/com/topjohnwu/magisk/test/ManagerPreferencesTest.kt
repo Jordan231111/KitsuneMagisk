@@ -13,6 +13,7 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
@@ -22,6 +23,7 @@ import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
+import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
@@ -163,6 +165,38 @@ class ManagerPreferencesTest {
             assertEquals(ManagerPalette.NEXT, ManagerPalette.fromPreferences(prefs))
             prefs.edit().putInt(Config.Key.THEME_ORDINAL, ManagerPalette.AMOLED.ordinal).apply()
             assertEquals(ManagerPalette.AMOLED, ManagerPalette.fromPreferences(prefs))
+        } finally {
+            prefs.edit().clear().apply()
+        }
+    }
+
+    @Test
+    fun testAppearanceUsesStoredViewManagerValuesWithoutRewritingThem() {
+        val prefs = appContext.getSharedPreferences("appearance-migration", 0)
+        val original = listOf(
+            ManagerPalette.PIPLUP, ManagerPalette.AMOLED, ManagerPalette.RAYQUAZA,
+            ManagerPalette.ZAPDOS, ManagerPalette.CHARMELEON, ManagerPalette.MEW,
+            ManagerPalette.SALAMENCE, ManagerPalette.FRAXURE
+        )
+        try {
+            prefs.edit().clear().apply()
+            assertEquals(ColorMode.MONET_SYSTEM, readColorMode(prefs))
+            original.forEachIndexed { ordinal, palette ->
+                prefs.edit().clear().putInt(Config.Key.THEME_ORDINAL, ordinal).apply()
+                assertEquals(ColorMode.SYSTEM, readColorMode(prefs))
+                for ((night, expected) in listOf(-1 to ColorMode.SYSTEM, 1 to ColorMode.LIGHT, 2 to ColorMode.DARK)) {
+                    prefs.edit().putInt(Config.Key.DARK_THEME, night).apply()
+                    val saved = prefs.all
+                    assertEquals(palette, ManagerPalette.fromPreferences(prefs))
+                    assertEquals(expected, readColorMode(prefs))
+                    assertEquals(saved, prefs.all)
+                }
+                prefs.edit().putInt(Config.Key.COLOR_MODE, ColorMode.MONET_LIGHT.value).apply()
+                assertEquals(ColorMode.MONET_LIGHT, readColorMode(prefs))
+                assertEquals(palette, ManagerPalette.fromPreferences(prefs))
+            }
+            prefs.edit().putInt(Config.Key.THEME_ORDINAL, Int.MAX_VALUE).apply()
+            assertEquals(ManagerPalette.NEXT, ManagerPalette.fromPreferences(prefs))
         } finally {
             prefs.edit().clear().apply()
         }
