@@ -17,6 +17,7 @@ import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
@@ -151,6 +152,14 @@ class ManagerPreferencesTest {
         assertEquals(InstallViewModel.Method.DOWNLOAD, vm.uiState.value.method)
         assertEquals(Route.Flash(Const.Value.DOWNLOAD, remote.toString()),
             withTimeout(2000) { vm.navEvents.first() })
+    }
+
+    @Test
+    fun testModuleLabelSurvivesMissingProviderAndNamesItsSource() = runBlocking {
+        val missing = Uri.parse("content://missing.example/test%0A%E2%80%AE.zip")
+        assertEquals("test.zip (missing.example)", missing.moduleLabel())
+        assertEquals("module.zip (missing.example)", Uri.parse("content://missing.example/").moduleLabel())
+        assertEquals("a (2).zip", Uri.parse("file:///Download/a%20(2).zip").moduleLabel())
     }
 
     @Test

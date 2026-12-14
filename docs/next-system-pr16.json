@@ -90,6 +90,7 @@
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/flash/FlashViewModel.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/log/LogViewModel.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/module/ActionViewModel.kt",
+    "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/module/ModuleFragment.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/module/ModuleRvItem.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsItems.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/superuser/PolicyRvItem.kt",
