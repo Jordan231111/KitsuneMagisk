@@ -133,6 +133,11 @@ jobs:
       - name: Test package lookup during manager migration
         run: scripts/env.py python3 -m unittest discover -s tests -p test_package_lookup.py -v
 
+      - name: Test macOS MagiskBoot
+        run: |
+          ./build.py host
+          scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json
+
       - name: Test compressed image format detection
         run: scripts/env.py python3 -m unittest discover -s tests -p test_boot_format.py -v
 
@@ -282,6 +287,12 @@ jobs:
 
       - name: Setup environment
         uses: ./.github/actions/setup
+
+      - name: Test Linux MagiskBoot
+        if: runner.os == 'Linux'
+        run: |
+          ./build.py -r host
+          scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json
 
       - name: Test build
         run: python build.py -v -c .github/ci.prop all

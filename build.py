@@ -346,7 +346,7 @@ def build_rust_src(targets: set[str]):
     os.chdir(Path("native", "src"))
 
     # Start building the build commands
-    cmds = ["cargo", "build", "--locked"]
+    cmds = ["cargo", "build", "--lib", "--locked"]
     if args.release:
         cmds.append("-r")
         profile = "release"
@@ -637,6 +637,36 @@ def clippy_cli():
     os.chdir(Path("..", ".."))
 
 
+def build_host():
+    if os_name not in ("darwin", "linux"):
+        error("Host MagiskBoot requires macOS or Linux")
+    ensure_cargo()
+    dump_flags_native()
+    target = subprocess.check_output(["rustc", "-vV"], text=True)
+    host = next(line.removeprefix("host: ") for line in target.splitlines() if line.startswith("host: "))
+    profile = "release" if args.release else "debug"
+    header(f"* Building MagiskBoot for {host} ({profile})")
+    command = [
+        "cargo", "build", "--locked", "-p", "magiskboot", "--bin", "magiskboot",
+        "--target", host, "--target-dir", "../out/rust",
+    ]
+    if args.release:
+        command.append("--release")
+    try:
+        os.chdir(Path("native", "src"))
+        execv(command)
+    finally:
+        os.chdir(repo_root)
+    result = config["outdir"] / "magiskboot"
+    temporary = result.with_name(f".magiskboot.{os.getpid()}.tmp")
+    try:
+        shutil.copy2(Path("native", "out", "rust", host, profile, "magiskboot"), temporary)
+        temporary.replace(result)
+    finally:
+        temporary.unlink(missing_ok=True)
+    header(f"Output: {result}")
+
+
 def cargo_cli():
     ensure_cargo()
     global force_out
@@ -893,7 +923,7 @@ def load_config():
 
     builds_code = args.func in {
         build_all, build_native, build_app, build_app_legacy, build_stub, build_test,
-        gen_ide, cargo_cli, clippy_cli,
+        gen_ide, cargo_cli, clippy_cli, build_host,
     } or getattr(args, "build", False)
     if builds_code:
         try:
@@ -1002,6 +1032,7 @@ def parse_args():
 
     # Set callbacks
     all_parser.set_defaults(func=build_all)
+    subparsers.add_parser("host", help="build MagiskBoot for the local machine").set_defaults(func=build_host)
     native_parser.set_defaults(func=build_native)
     cargo_parser.set_defaults(func=cargo_cli)
     clippy_parser.set_defaults(func=clippy_cli)
