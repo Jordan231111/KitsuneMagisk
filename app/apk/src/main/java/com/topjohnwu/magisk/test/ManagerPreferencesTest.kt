@@ -31,6 +31,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,47 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testCustomChannelCancellationAndSettingsRecreation() {
+        val prefs = Config.prefs
+        val channel = prefs.all[Config.Key.RELEASE_CHANNEL] as Int?
+        val url = prefs.getString(Config.Key.CUSTOM_CHANNEL, null)
+        val dir = prefs.getString(Config.Key.DOWNLOAD_DIR, null)
+        val random = prefs.all[Config.Key.RAND_NAME] as Boolean?
+        try {
+            Config.updateChannel = Config.Value.BETA_CHANNEL
+            Config.customChannelUrl = ""
+            val vm = SettingsViewModel()
+            assertFalse(vm.selectChannel(Config.Value.CUSTOM_CHANNEL))
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannel)
+            assertEquals(Config.Value.BETA_CHANNEL, SettingsViewModel().appSettings.value.channel)
+
+            val custom = "https://example.invalid/updates/beta.json"
+            vm.saveCustomUrl(" $custom ")
+            vm.setDownloadDir("Kitsune downloads")
+            vm.setRandomName(!vm.appSettings.value.randomName)
+            val saved = vm.appSettings.value
+            assertEquals(Config.Value.CUSTOM_CHANNEL, saved.channel)
+            assertEquals(custom, saved.customUrl)
+            assertEquals("Kitsune downloads", saved.downloadDir)
+            assertEquals(Config.randName, saved.randomName)
+            assertEquals(saved, SettingsViewModel().appSettings.value)
+
+            Config.updateChannel = Config.Value.STABLE_CHANNEL
+            vm.refreshAppSettings()
+            assertEquals(Config.Value.STABLE_CHANNEL, vm.appSettings.value.channel)
+        } finally {
+            val edit = prefs.edit()
+            if (channel == null) edit.remove(Config.Key.RELEASE_CHANNEL)
+            else edit.putInt(Config.Key.RELEASE_CHANNEL, channel)
+            if (random == null) edit.remove(Config.Key.RAND_NAME)
+            else edit.putBoolean(Config.Key.RAND_NAME, random)
+            edit.putString(Config.Key.CUSTOM_CHANNEL, url)
+                .putString(Config.Key.DOWNLOAD_DIR, dir).commit()
+            com.topjohnwu.magisk.core.Info.resetUpdate()
+        }
+    }
 
     @Test
     fun testDownloadPathRowIsReadable() {

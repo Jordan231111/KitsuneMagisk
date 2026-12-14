@@ -298,13 +298,8 @@ fun MainScreen(
                     }
                     Tab.SETTINGS -> {
                         val vm: SettingsViewModel = viewModel(factory = VMFactory)
-                        LaunchedEffect(onAuthenticate) {
-                            if (onAuthenticate != null) {
-                                vm.authenticate = onAuthenticate
-                            }
-                        }
                         CollectNavEvents(vm, navigator)
-                        SettingsScreen(vm, isHidden, onAppMigration, isCurrentPage)
+                        SettingsScreen(vm, isHidden, onAppMigration, isCurrentPage, onAuthenticate)
                     }
                 }
             }

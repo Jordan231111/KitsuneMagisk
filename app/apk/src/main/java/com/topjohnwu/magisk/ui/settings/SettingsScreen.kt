@@ -70,6 +70,7 @@ fun SettingsScreen(
     isHidden: Boolean,
     onAppMigration: (() -> Unit)?,
     isCurrentPage: Boolean,
+    onAuthenticate: ((onSuccess: () -> Unit) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
@@ -102,12 +103,12 @@ fun SettingsScreen(
             first = {
                 androidx.compose.runtime.key(configRevision) {
                     Column { CustomizationSection(viewModel = viewModel) }
-                    if (hasRootSections) Column { AppSettingsSection(isHidden, onAppMigration) }
+                    if (hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
                 }
             },
             second = {
                 androidx.compose.runtime.key(configRevision) {
-                    if (!hasRootSections) Column { AppSettingsSection(isHidden, onAppMigration) }
+                    if (!hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
                     if (showSystemMode) {
                         SettingsArrow(
                             title = stringResource(CoreR.string.system_mode_title),
@@ -116,7 +117,7 @@ fun SettingsScreen(
                         )
                     }
                     if (Info.env.isActive) Column { MagiskSection(viewModel, isCurrentPage) }
-                    if (Info.showSuperUser) Column { SuperuserSection(viewModel = viewModel) }
+                    if (Info.showSuperUser) Column { SuperuserSection(viewModel, onAuthenticate) }
                 }
             }
         )
@@ -221,12 +222,18 @@ private fun CustomizationSection(
 
 @Composable
 private fun AppSettingsSection(
+    viewModel: SettingsViewModel,
     isHidden: Boolean,
     onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val resources = LocalResources.current
 
+    val settings by viewModel.appSettings.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshAppSettings()
+        onPauseOrDispose {}
+    }
     SmallTitle(text = stringResource(CoreR.string.home_app_title))
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -241,38 +248,33 @@ private fun AppSettingsSection(
             val labels = resources.getStringArray(CoreR.array.update_channel)
             updateChannelValues.map { labels[it] }
         }
-        var updateChannel by remember {
-            mutableIntStateOf(Config.updateChannelIndex)
-        }
-        var showUrlDialog by remember { mutableStateOf(false) }
+        var showUrlDialog by rememberSaveable { mutableStateOf(false) }
 
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_update_channel_title),
             items = updateChannelEntries,
-            selectedIndex = updateChannelValues.indexOf(updateChannel).coerceAtLeast(0),
+            selectedIndex = updateChannelValues.indexOf(settings.channel).coerceAtLeast(0),
             onSelectedIndexChange = { index ->
-                updateChannel = updateChannelValues[index]
-                Config.updateChannel = updateChannel
-                if (updateChannel == Config.Value.CUSTOM_CHANNEL && Config.customChannelUrl.isBlank()) {
-                    showUrlDialog = true
-                }
+                showUrlDialog = !viewModel.selectChannel(updateChannelValues[index])
             }
         )
 
         // Update Channel URL (for custom channel)
-        if (updateChannel == Config.Value.CUSTOM_CHANNEL) {
+        if (showUrlDialog) {
+            UpdateChannelUrlDialog(
+                initial = settings.customUrl,
+                onSave = viewModel::saveCustomUrl,
+                onDismiss = { showUrlDialog = false }
+            )
+        }
+        if (settings.channel == Config.Value.CUSTOM_CHANNEL) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
-            if (showUrlDialog) {
-                UpdateChannelUrlDialog(
-                    onDismiss = { showUrlDialog = false }
-                )
-            }
             SettingsArrow(
                 title = stringResource(CoreR.string.settings_update_custom),
-                summary = Config.customChannelUrl.ifBlank { null },
+                summary = settings.customUrl.ifBlank { null },
                 onClick = { showUrlDialog = true }
             )
         }
@@ -283,15 +285,11 @@ private fun AppSettingsSection(
         )
 
         // DoH Toggle
-        var doh by remember { mutableStateOf(Config.doh) }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_doh_title),
             summary = stringResource(CoreR.string.settings_doh_description),
-            checked = doh,
-            onCheckedChange = {
-                doh = it
-                Config.doh = it
-            }
+            checked = settings.dnsOverHttps,
+            onCheckedChange = viewModel::setDnsOverHttps
         )
 
         HorizontalDivider(
@@ -300,27 +298,20 @@ private fun AppSettingsSection(
         )
 
         // Update Checker
-        var checkUpdate by remember { mutableStateOf(Config.checkUpdate) }
-        LifecycleResumeEffect(Unit) {
-            checkUpdate = Config.checkUpdate
-            onPauseOrDispose {}
-        }
         val context = LocalContext.current
         val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            checkUpdate = granted
-            Config.checkUpdate = granted
+            viewModel.setUpdateChecks(granted)
             if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
         }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
             summary = stringResource(CoreR.string.settings_check_update_summary),
-            checked = checkUpdate,
+            checked = settings.checkUpdates,
             onCheckedChange = { newValue ->
                 if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    checkUpdate = newValue
-                    Config.checkUpdate = newValue
+                    viewModel.setUpdateChecks(newValue)
                 }
             }
         )
@@ -331,15 +322,17 @@ private fun AppSettingsSection(
         )
 
         // Download Path
-        var showDownloadDialog by remember { mutableStateOf(false) }
+        var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
         if (showDownloadDialog) {
             DownloadPathDialog(
+                initial = settings.downloadDir,
+                onSave = viewModel::setDownloadDir,
                 onDismiss = { showDownloadDialog = false }
             )
         }
         SettingsArrow(
             title = stringResource(CoreR.string.settings_download_path_title),
-            summary = MediaStoreUtils.fullPath(Config.downloadDir),
+            summary = MediaStoreUtils.fullPath(settings.downloadDir),
             onClick = {
                 showDownloadDialog = true
             }
@@ -363,15 +356,11 @@ private fun AppSettingsSection(
         }
 
         // Patched image filename
-        var randName by remember { mutableStateOf(Config.randName) }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_random_name_title),
             summary = stringResource(CoreR.string.settings_random_name_description),
-            checked = randName,
-            onCheckedChange = {
-                randName = it
-                Config.randName = it
-            }
+            checked = settings.randomName,
+            onCheckedChange = viewModel::setRandomName
         )
     }
 }
@@ -479,6 +468,7 @@ private fun MagiskSection(
 @Composable
 private fun SuperuserSection(
     viewModel: SettingsViewModel,
+    onAuthenticate: ((onSuccess: () -> Unit) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val resources = LocalResources.current
@@ -517,7 +507,7 @@ private fun SuperuserSection(
             checked = suAuth,
             enabled = Info.isDeviceSecure,
             onCheckedChange = { newValue ->
-                viewModel.withAuth {
+                onAuthenticate?.invoke {
                     try {
                         Config.suAuth = newValue
                         suAuth = Config.suAuth
@@ -617,7 +607,7 @@ private fun SuperuserSection(
                     autoResponse = newIndex
                     Config.suAutoResponse = newIndex
                 }
-                if (Config.suAuth) viewModel.withAuth(doIt) else doIt()
+                if (Config.suAuth) onAuthenticate?.invoke(doIt) else doIt()
             }
         )
 
@@ -706,10 +696,12 @@ private fun SuperuserSection(
 
 @Composable
 private fun UpdateChannelUrlDialog(
+    initial: String,
+    onSave: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var url by rememberSaveable { mutableStateOf(Config.customChannelUrl) }
+    var url by rememberSaveable { mutableStateOf(initial) }
     val valid = remember(url) {
         runCatching { com.topjohnwu.magisk.update.UpdateClient.channelForUrl(url.trim()) }.isSuccess
     }
@@ -721,7 +713,7 @@ private fun UpdateChannelUrlDialog(
         confirmText = stringResource(android.R.string.ok),
         confirmEnabled = valid,
         onConfirm = {
-            Config.customChannelUrl = url.trim()
+            onSave(url)
             onDismiss()
         },
         dismissText = stringResource(android.R.string.cancel),
@@ -742,10 +734,12 @@ private fun UpdateChannelUrlDialog(
 
 @Composable
 private fun DownloadPathDialog(
+    initial: String,
+    onSave: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var path by rememberSaveable { mutableStateOf(Config.downloadDir) }
+    var path by rememberSaveable { mutableStateOf(initial) }
 
     MagiskDialog(
         modifier = modifier,
@@ -753,7 +747,7 @@ private fun DownloadPathDialog(
         title = stringResource(CoreR.string.settings_download_path_title),
         confirmText = stringResource(android.R.string.ok),
         onConfirm = {
-            Config.downloadDir = path
+            onSave(path)
             onDismiss()
         },
         dismissText = stringResource(android.R.string.cancel),
