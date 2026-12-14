@@ -20,6 +20,8 @@
     <string name="home_package">패키지</string>
     <string name="home_app_title">앱</string>
 
+    <string name="kitsune_notice">KitsuneMagisk는 Magisk를 기반으로 합니다. 이 프로젝트의 검증된 릴리스에서 업데이트를 다운로드하세요.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk는 Magisk를 기반으로 합니다. 이 링크를 통한 후원금은 원본 Magisk 프로젝트의 관리자를 지원합니다.</string>
     <string name="home_notice_content">공식 Github 페이지에서 Magisk를 다운로드하십시오. 알 수 없는 출처에서 받은 파일이 위험할 수 있습니다!</string>
     <string name="home_support_title">후원하기</string>
     <string name="home_item_source">소스</string>

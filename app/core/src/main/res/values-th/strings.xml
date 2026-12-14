@@ -141,4 +141,6 @@
 
     <string name="patch_file_msg">เลือกไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
     <string name="download_dialog_msg">ลิงก์ HTTPS ของอิมเมจ, ZIP ของ OTA, ZIP อิมเมจจากโรงงาน หรือ TAR ของ AP</string>
+    <string name="kitsune_notice">KitsuneMagisk พัฒนาต่อยอดจาก Magisk โปรดดาวน์โหลดการอัปเดตจากรุ่นที่ผ่านการตรวจสอบแล้วของโครงการนี้</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk พัฒนาต่อยอดจาก Magisk การบริจาคผ่านลิงก์เหล่านี้จะช่วยสนับสนุนผู้ดูแลโครงการ Magisk ต้นฉบับ</string>
 </resources>

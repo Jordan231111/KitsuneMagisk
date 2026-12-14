@@ -20,6 +20,8 @@
     <string name="home_package">Csomag</string>
     <string name="home_app_title">App</string>
 
+    <string name="kitsune_notice">A KitsuneMagisk alapja a Magisk. A frissítéseket a projekt ellenőrzött kiadásai közül töltsd le.</string>
+    <string name="kitsune_upstream_support">A KitsuneMagisk alapja a Magisk. Az ezeken a hivatkozásokon küldött adományok az eredeti Magisk karbantartóit támogatják.</string>
     <string name="home_notice_content">A Magisk-et CSAK a hivatalos GitHub oldalról töltsd le. Az ismeretlen forrásból származó fájlok rosszindulatúak lehetnek!</string>
     <string name="home_support_title">Támogass minket</string>
     <string name="home_follow_title">Kövess minket</string>

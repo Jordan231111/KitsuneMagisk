@@ -18,6 +18,8 @@
     <string name="not_available">غير متاح</string>
     <string name="hide">إخفاء</string>    <string name="home_package">الحزمة</string>
     <string name="home_app_title">التطبيق</string>    <string name="reinstall">إعادة التثبيت</string>
+    <string name="kitsune_notice">يعتمد KitsuneMagisk على Magisk. احصل على التحديثات من إصدارات هذا المشروع التي تم التحقق منها.</string>
+    <string name="kitsune_upstream_support">تدعم التبرعات عبر هذه الروابط القائمين على مشروع Magisk الأصلي الذي يستند إليه KitsuneMagisk.</string>
     <string name="home_notice_content">قم بتنزيل Magisk من صفحة GitHub الرسمية فقط. الملفات من مصادر مجهولة قد تكون ضارة!</string>
     <string name="home_support_title">ادعمنا</string>
     <string name="home_follow_title">تابعنا</string>

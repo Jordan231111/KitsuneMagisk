@@ -199,4 +199,6 @@
     <string name="external_rw_permission_denied">Odobrite dopuštenje za pohranu da biste omogućili ovu funkciju</string>
     <string name="add_shortcut_title">Dodaj prečac na početni zaslon</string>
     <string name="app_not_found">Nije pronađena nijedna aplikacijaza obradu ove radnju</string>
+    <string name="kitsune_notice">KitsuneMagisk se temelji na Magisku. Ažuriranja preuzimajte iz provjerenih izdanja ovog projekta.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk se temelji na Magisku. Donacije putem ovih poveznica pomažu timu koji održava izvorni Magisk.</string>
 </resources>

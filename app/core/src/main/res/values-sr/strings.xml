@@ -19,6 +19,8 @@
     <string name="not_available">N/A</string>
     <string name="hide">Сакриј</string>    <string name="home_package">Пакет</string>
     <string name="home_app_title">Апл.</string>    <string name="reinstall">Поново инсталирај</string>
+    <string name="kitsune_notice">KitsuneMagisk је заснован на Magisk-у. Ажурирања преузимајте из проверених издања овог пројекта.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk је заснован на Magisk-у. Донације преко ових веза подржавају тим који одржава изворни Magisk.</string>
     <string name="home_notice_content">Преузмите Magisk САМО са званичне GitHub странице. Фајлови из непознатих извора могу бити малициозни!</string>
     <string name="home_support_title">Подржите нас</string>
     <string name="home_follow_title">Запратите нас</string>

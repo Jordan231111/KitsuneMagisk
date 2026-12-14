@@ -18,6 +18,8 @@
     <string name="not_available">Н/Д</string>
     <string name="hide">Сховати</string>    <string name="home_package">Пакунок</string>
     <string name="home_app_title">Застосунок</string>    <string name="reinstall">Перевстановити</string>
+    <string name="kitsune_notice">KitsuneMagisk створено на основі Magisk. Завантажуйте оновлення з перевірених випусків цього проєкту.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk створено на основі Magisk. Пожертви за цими посиланнями підтримують команду оригінального проєкту Magisk.</string>
     <string name="home_notice_content">Завантажуйте Magisk ЛИШЕ з офіційної сторінки на GitHub. Файли з невідомих джерел можуть містити шкідливий функціонал!</string>
     <string name="home_support_title">Підтримати нас</string>
     <string name="home_follow_title">Слідкуйте за нами</string>

@@ -19,6 +19,8 @@
     <string name="hide">הסתרה</string>
     <string name="home_package">חבילה</string>
     <string name="home_app_title">יישום</string>
+    <string name="kitsune_notice">KitsuneMagisk מבוסס על Magisk. יש להוריד עדכונים מהגרסאות המאומתות של המיזם הזה.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk מבוסס על Magisk. תרומות דרך הקישורים האלה תומכות בצוות שמתחזק את מיזם Magisk המקורי.</string>
     <string name="home_notice_content">יש להוריד את Magisk רק מהדף הרשמי של GitHub. קבצים ממקורות לא ידועים יכולים להיות זדוניים!</string>
     <string name="home_support_title">תמיכה בנו</string>
     <string name="home_follow_title">עקבו אחרינו</string>

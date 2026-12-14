@@ -21,6 +21,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">Aplikasi</string>
     <string name="reinstall">Pasang ulang</string>
+    <string name="kitsune_notice">KitsuneMagisk berbasis Magisk. Unduh pembaruan dari rilis terverifikasi proyek ini.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk berbasis Magisk. Donasi melalui tautan ini mendukung pengelola proyek Magisk asli.</string>
     <string name="home_notice_content">Unduh Magisk HANYA dari halaman GitHub resmi. Berkas dari sumber yang tidak dikenal dapat berbahaya!</string>
     <string name="home_support_title">Dukung Kami</string>
     <string name="home_follow_title">Ikuti Kami</string>

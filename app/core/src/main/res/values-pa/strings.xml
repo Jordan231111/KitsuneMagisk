@@ -201,4 +201,6 @@
     <string name="add_shortcut_title">ਹੋਮਸਕ੍ਰੀਨ \'ਤੇ ਸ਼ਾਰਟਕੱਟ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="app_not_found">ਇਸ ਐਕਸ਼ਨ ਨੂੰ ਸੰਭਾਲਣ ਲਈ ਕੋਈ ਐਪਲੀਕੇਸ਼ਨ ਨਹੀਂ ਮਿਲੀ</string>
 
+    <string name="kitsune_notice">KitsuneMagisk, Magisk ’ਤੇ ਆਧਾਰਿਤ ਹੈ। ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀਆਂ ਪ੍ਰਮਾਣਿਤ ਰਿਲੀਜ਼ਾਂ ਤੋਂ ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰੋ।</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk, Magisk ’ਤੇ ਆਧਾਰਿਤ ਹੈ। ਇਨ੍ਹਾਂ ਲਿੰਕਾਂ ਰਾਹੀਂ ਦਿੱਤਾ ਦਾਨ ਮੂਲ Magisk ਪ੍ਰੋਜੈਕਟ ਦੀ ਸੰਭਾਲ ਕਰਨ ਵਾਲੀ ਟੀਮ ਦੀ ਮਦਦ ਕਰਦਾ ਹੈ।</string>
 </resources>

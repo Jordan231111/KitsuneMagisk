@@ -19,6 +19,8 @@
     <string name="hide">Chhupao</string>
     <string name="home_package">Package</string>
     <string name="home_app_title">App</string>
+    <string name="kitsune_notice">KitsuneMagisk, Magisk par bana hai. Updates is project ki verified releases se download karein.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk, Magisk par bana hai. In links se kiya gaya donation original Magisk ki team ko milta hai.</string>
     <string name="home_notice_content">Hamesha Magisk ko uske official github release source se download karein. Unofficial source ki file khatarnak ho sakti hai.</string>
     <string name="home_support_title">Humein Support karo</string>
     <string name="home_follow_title">Humein Karo</string>

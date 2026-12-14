@@ -64,7 +64,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:padding="@dimen/l1"
-                        android:text="@string/home_notice_content"
+                        android:text="@string/kitsune_notice"
                         android:textAppearance="@style/AppearanceFoundation.Caption.OnPrimary"
                         app:layout_constraintEnd_toStartOf="@+id/home_notice_hide"
                         app:layout_constraintStart_toStartOf="parent"
@@ -157,7 +157,7 @@
                         android:layout_marginStart="@dimen/l1"
                         android:layout_marginTop="@dimen/l_50"
                         android:layout_marginEnd="@dimen/l1"
-                        android:text="@string/home_support_content"
+                        android:text="@string/kitsune_upstream_support"
                         android:textAppearance="@style/AppearanceFoundation.Caption.Variant" />
 
                     <LinearLayout

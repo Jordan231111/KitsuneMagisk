@@ -20,6 +20,8 @@
     <string name="home_package">パッケージ ID </string>
     <string name="home_app_title">アプリ</string>
 
+    <string name="kitsune_notice">KitsuneMagisk は Magisk をベースにしています。更新はこのプロジェクトの検証済みリリースから入手してください。</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk は Magisk をベースにしています。これらのリンクからの寄付は、元の Magisk プロジェクトの開発者を支援します。</string>
     <string name="home_notice_content">Magisk は必ず公式の GitHub ページからダウンロードしてください。その他の提供元では悪意あるコードを含んでいる可能性があります!</string>
     <string name="home_support_title">サポートする</string>
     <string name="home_follow_title">フォローする</string>

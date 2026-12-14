@@ -19,6 +19,8 @@
     <string name="home_package">პაკეტი</string>
     <string name="home_app_title">აპი</string>
 
+    <string name="kitsune_notice">KitsuneMagisk ეფუძნება Magisk-ს. განახლებები ჩამოტვირთეთ ამ პროექტის დადასტურებული გამოშვებებიდან.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk ეფუძნება Magisk-ს. ამ ბმულებით გაღებული შემოწირულობები Magisk-ის თავდაპირველი პროექტის გუნდს ეხმარება.</string>
     <string name="home_notice_content">გადმოიწერეთ Magisk მხოლოდ ოფიციალური GitHub-ის გვერდიდან. სხვა წყაროებიდან გადმოწერილი ფაილები შესაძლოა სახიფათო იყოს!</string>
     <string name="home_support_title">მხარდაჭერა</string>
     <string name="home_item_source">წყარო</string>

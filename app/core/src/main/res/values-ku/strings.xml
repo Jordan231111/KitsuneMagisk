@@ -20,6 +20,8 @@
     <string name="home_package">پاکێج</string>
     <string name="home_app_title">ئەپ</string>
 
+    <string name="kitsune_notice">KitsuneMagisk لەسەر بنەمای Magisk دروست کراوە. نوێکردنەوەکان لە وەشانە پشتڕاستکراوەکانی ئەم پڕۆژەیە دابگرە.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk لەسەر بنەمای Magisk دروست کراوە. بەخشین لەم بەستەرانەوە پشتگیری لە تیمی پڕۆژەی ڕەسەنی Magisk دەکات.</string>
     <string name="home_notice_content">تەنها لە گیتهەبی فەرمی ماجیسک دابگرە، لە شوێنی تر لەوانەیە زیانبەخش بێت</string>
     <string name="home_support_title">پشتگیریمان بکە</string>
     <string name="home_follow_title">شوێنمان بکەوە</string>

@@ -20,6 +20,8 @@
     <string name="home_package">Pachet</string>
     <string name="home_app_title">Aplicație</string>
 
+    <string name="kitsune_notice">KitsuneMagisk se bazează pe Magisk. Descarcă actualizările din versiunile verificate ale acestui proiect.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk se bazează pe Magisk. Donațiile prin aceste linkuri susțin echipa care întreține proiectul Magisk original.</string>
     <string name="home_notice_content">Descarcă Magisk NUMAI de pe pagina oficială GitHub. Fișierele din surse necunoscute pot fi rău intenționate!</string>
     <string name="home_support_title">Sprijină-ne</string>
     <string name="home_follow_title">Urmărește-ne</string>

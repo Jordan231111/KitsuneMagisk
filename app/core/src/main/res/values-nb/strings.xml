@@ -19,6 +19,8 @@
     <string name="home_package">Pakke</string>
     <string name="home_app_title">Program</string>
 
+    <string name="kitsune_notice">KitsuneMagisk er basert på Magisk. Last ned oppdateringer fra prosjektets verifiserte utgivelser.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk er basert på Magisk. Bidrag via disse lenkene støtter dem som vedlikeholder det opprinnelige Magisk-prosjektet.</string>
     <string name="home_notice_content">Kun last ned Magisk fra den offisielle GitHub siden. Filer fra ukjente kilder kan være skadelige!</string>
     <string name="home_support_title">Kronerulling</string>
     <string name="home_item_source">Kildekode</string>

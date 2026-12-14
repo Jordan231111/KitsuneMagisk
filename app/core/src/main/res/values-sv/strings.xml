@@ -18,6 +18,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
 
+    <string name="kitsune_notice">KitsuneMagisk bygger på Magisk. Hämta uppdateringar från projektets verifierade utgåvor.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk bygger på Magisk. Donationer via dessa länkar stöder dem som underhåller det ursprungliga Magisk-projektet.</string>
     <string name="home_notice_content">Ladda endast ned magisk från den officiella GitHub-sidan. Filer från okända källor kan innehålla skadlig kod!</string>
     <string name="home_support_title">Stöd oss</string>
     <string name="home_item_source">Källa</string>

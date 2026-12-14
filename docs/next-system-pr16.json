@@ -95,6 +95,7 @@
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsItems.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/superuser/PolicyRvItem.kt",
     "app/apk-legacy/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserViewModel.kt",
+    "app/apk-legacy/src/main/res/layout/fragment_home_md2.xml",
     "app/apk-legacy/src/main/res/layout/fragment_install_md2.xml",
     "app/apk-legacy/src/main/res/layout/item_module_md2.xml",
     "app/apk/build.gradle.kts",

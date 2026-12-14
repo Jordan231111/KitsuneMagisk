@@ -20,6 +20,8 @@
     <string name="home_package">Pakett</string>
     <string name="home_app_title">Rakendus</string>
 
+    <string name="kitsune_notice">KitsuneMagisk põhineb Magiskil. Laadi uuendused alla selle projekti kontrollitud väljalasetest.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk põhineb Magiskil. Nende linkide kaudu tehtud annetused toetavad algse Magiski hooldajaid.</string>
     <string name="home_notice_content">Laadi Magisk alla vaid ametlikult GitHubi lehelt. Tundmatutest allikatest laaditud failid võivad olla pahatahtlikud!</string>
     <string name="home_support_title">Toeta meid</string>
     <string name="home_item_source">Lähtekood</string>

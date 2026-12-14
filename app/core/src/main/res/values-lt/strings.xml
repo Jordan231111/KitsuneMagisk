@@ -20,6 +20,8 @@
     <string name="home_package">Paketas</string>
     <string name="home_app_title">Programėlė</string>
 
+    <string name="kitsune_notice">„KitsuneMagisk“ pagrįsta „Magisk“. Atnaujinimus atsisiųskite iš patvirtintų šio projekto laidų.</string>
+    <string name="kitsune_upstream_support">„KitsuneMagisk“ pagrįsta „Magisk“. Aukodami per šias nuorodas remiate pradinio „Magisk“ projekto prižiūrėtojus.</string>
     <string name="home_notice_content">Magisk siųskites TIK iš oficialiojo GitHub puslapio. Failai iš nežinomų šaltinių gali būti kenkėjiški!</string>
     <string name="home_support_title">Palaikykite mus</string>
     <string name="home_follow_title">Sekite mus</string>

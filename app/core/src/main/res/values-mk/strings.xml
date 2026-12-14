@@ -150,4 +150,6 @@
     <!-- MagiskHide -->
     <string name="show_system_app">Прикажи ги системските апликации</string>
 
+    <string name="kitsune_notice">KitsuneMagisk се заснова на Magisk. Преземајте ажурирања од проверените изданија на овој проект.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk се заснова на Magisk. Донациите преку овие врски го поддржуваат тимот на оригиналниот Magisk.</string>
 </resources>

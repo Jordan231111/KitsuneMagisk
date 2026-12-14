@@ -19,6 +19,8 @@
     <string name="hide">پنهان کردن</string>
     <string name="home_package">پکیج</string>
     <string name="home_app_title">برنامه</string>
+    <string name="kitsune_notice">KitsuneMagisk بر پایهٔ Magisk ساخته شده است. به‌روزرسانی‌ها را از نسخه‌های تأییدشدهٔ این پروژه دریافت کنید.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk بر پایهٔ Magisk ساخته شده است. کمک‌های مالی از طریق این پیوندها به پشتیبانان پروژهٔ اصلی Magisk می‌رسد.</string>
     <string name="home_notice_content">Magisk را فقط از صفحه رسمی GitHub دانلود کنید. فایل‌ها از منابع ناشناس می‌توانند مخرب باشند!</string>
     <string name="home_follow_title">ما را دنبال کنید</string>
     <string name="home_support_title">حمایت ما</string>

@@ -20,6 +20,8 @@
     <string name="home_package">Paquet</string>
     <string name="home_app_title">Application</string>
 
+    <string name="kitsune_notice">KitsuneMagisk repose sur Magisk. Téléchargez les mises à jour depuis les versions vérifiées de ce projet.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk repose sur Magisk. Les dons effectués via ces liens soutiennent l’équipe du projet Magisk d’origine.</string>
     <string name="home_notice_content">Ne téléchargez Magisk qu’uniquement depuis la page GitHub officielle. Les fichiers provenant de sources inconnues peuvent être malveillants !</string>
     <string name="home_support_title">Soutenez‑nous</string>
     <string name="home_follow_title">Suivez-nous</string>

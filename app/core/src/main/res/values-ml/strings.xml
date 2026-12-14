@@ -20,6 +20,8 @@
     <string name="home_package">പാക്കേജ്</string>
     <string name="home_app_title">ആപ്പ്</string>
 
+    <string name="kitsune_notice">Magisk അടിസ്ഥാനമാക്കിയാണ് KitsuneMagisk നിർമ്മിച്ചിരിക്കുന്നത്. ഈ പദ്ധതിയുടെ സ്ഥിരീകരിച്ച റിലീസുകളിൽ നിന്ന് അപ്ഡേറ്റുകൾ നേടുക.</string>
+    <string name="kitsune_upstream_support">Magisk അടിസ്ഥാനമാക്കിയാണ് KitsuneMagisk നിർമ്മിച്ചിരിക്കുന്നത്. ഈ ലിങ്കുകൾ വഴിയുള്ള സംഭാവനകൾ യഥാർഥ Magisk പദ്ധതി പരിപാലിക്കുന്നവരെ സഹായിക്കുന്നു.</string>
     <string name="home_notice_content">ഔദ്യോഗിക ഗിറ്റ്ഹബ് പേജിൽ നിന്ന് മാത്രം മജിസ്‌ക് ഡൗൺലോഡ് ചെയ്യുക. അജ്ഞാത ഉറവിടങ്ങളിൽ നിന്നുള്ള ഫയലുകൾ ക്ഷുദ്രകരമാകാം!</string>
     <string name="home_support_title">ഞങ്ങളെ തുണയ്‌ക്കുക</string>
     <string name="home_follow_title">ഞങ്ങളെ ഫോളോ ചെയ്യുക</string>
