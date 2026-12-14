@@ -294,7 +294,7 @@ abstract class MagiskInstallImpl protected constructor(
         }
     }
 
-    private class TransferProgress(val total: Long, val console: MutableList<String>) {
+    private class TransferProgress(private var total: Long, val console: MutableList<String>) {
         private class Meter {
             var bytes = 0L
             var at = SystemClock.elapsedRealtime()
@@ -321,6 +321,12 @@ abstract class MagiskInstallImpl protected constructor(
             meter.update(bytes, now)
             val percent = if (total > 0) " (%.1f%%)".format(100.0 * read.bytes / total) else ""
             console.add("\rRead : ${read.describe(now)}$percent\nWrite: ${write.describe(now)}")
+        }
+
+        fun payloadRead(bytes: Long, partitionBytes: Long) {
+            // OTA reads only the selected partition, often a fraction of the archive.
+            total = partitionBytes
+            update(read, bytes)
         }
 
         fun input(stream: InputStream) = ProgressInputStream(stream) { update(read, it) }
@@ -362,7 +368,8 @@ abstract class MagiskInstallImpl protected constructor(
                                 console.add("  ${it.substringAfter('-')}")
                             }
                         }
-                        OtaPayloadExtractor(srcBoot, console, logs).extract(file.openChannel())
+                        OtaPayloadExtractor(srcBoot, console, logs, progress::payloadRead)
+                            .extract(file.openChannel())
                     } else {
                         console.add(file.entryPath?.let { "- Extracting: $it (${file.size} bytes)" }
                             ?: "- Copying image to cache")

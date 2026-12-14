@@ -9,6 +9,8 @@ import com.topjohnwu.magisk.core.utils.DataChannel
 import kotlinx.coroutines.runBlocking
 import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.DataOutputStream
@@ -27,13 +29,19 @@ class OtaPayloadExtractorTest {
     )
     private val zero = InstallOperation(type = InstallOperation.Type.ZERO, dst_extents = listOf(Extent(1, 1)))
 
-    private fun extract(ops: List<InstallOperation>, bytes: ByteArray): ByteArray {
+    private fun extract(
+        ops: List<InstallOperation>, bytes: ByteArray, failClose: Boolean = false,
+        progress: (Long, Long) -> Unit = { _, _ -> }
+    ): ByteArray {
         val info = PartitionInfo(expected.size.toLong(),
             MessageDigest.getInstance("SHA-256").digest(expected).toByteString())
         val partition = PartitionUpdate("init_boot", new_partition_info = info, operations = ops)
         val manifest = DeltaArchiveManifest(block_size = block, partitions = listOf(partition)).encode()
         val src = File.createTempFile("payload", ".bin")
-        val out = File.createTempFile("image", ".img")
+        val directory = kotlin.io.path.createTempDirectory("ota-test").toFile()
+        val out = File(directory, "image.img")
+        val original = "previous image".toByteArray()
+        out.writeBytes(original)
         try {
             DataOutputStream(src.outputStream()).use {
                 it.writeBytes("CrAU")
@@ -45,13 +53,23 @@ class OtaPayloadExtractorTest {
                 it.write(bytes)
             }
             runBlocking {
-                val reader = OtaPayloadExtractor(out, mutableListOf(), mutableListOf())
-                reader.extract(DataChannel.File(src.inputStream().channel))
+                val reader = OtaPayloadExtractor(out, mutableListOf(), mutableListOf(), progress)
+                reader.extract(object : DataChannel.File(src.inputStream().channel) {
+                    override fun close() {
+                        super.close()
+                        if (failClose) throw IOException("Closing test input")
+                    }
+                })
             }
             return out.readBytes()
+        } catch (e: Exception) {
+            assertArrayEquals(original, out.readBytes())
+            throw e
         } finally {
             src.delete()
-            out.delete()
+            val remaining = directory.list()!!.toList()
+            directory.deleteRecursively()
+            assertEquals(listOf("image.img"), remaining)
         }
     }
 
@@ -59,6 +77,35 @@ class OtaPayloadExtractorTest {
     fun writesDiscontiguousExtentsAndZerosBeforeHashing() {
         val fill = replace.copy(data_length = block.toLong(), dst_extents = listOf(Extent(1, 1)))
         assertArrayEquals(expected, extract(listOf(replace, fill, zero), last + first))
+    }
+
+    @Test
+    fun countsPayloadBytesAcrossOperationsAndSkipsZeroFill() {
+        val one = replace.copy(data_length = block.toLong(), dst_extents = listOf(Extent(0, 1)))
+        val two = one.copy(data_offset = block.toLong(), dst_extents = listOf(Extent(2, 1)))
+        val reads = mutableListOf<Pair<Long, Long>>()
+        val bytes = extract(listOf(one, zero, two), first + last) { n, total -> reads.add(n to total) }
+        assertArrayEquals(expected, bytes)
+        assertEquals(2L * block to 2L * block, reads.last())
+        assertTrue(reads.all { it.second == 2L * block })
+        assertTrue(reads.zipWithNext().all { it.first.first <= it.second.first })
+    }
+
+    @Test
+    fun failedInputCloseDoesNotPublishVerifiedBytes() {
+        val failure = assertThrows(IOException::class.java) {
+            extract(listOf(replace, zero), last + first, failClose = true)
+        }
+        assertEquals("Closing test input", failure.message)
+    }
+
+    @Test
+    fun cancellationKeepsPreviousImageAndRemovesStaging() {
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            extract(listOf(replace, zero), last + first) { _, _ ->
+                throw kotlinx.coroutines.CancellationException()
+            }
+        }
     }
 
     @Test

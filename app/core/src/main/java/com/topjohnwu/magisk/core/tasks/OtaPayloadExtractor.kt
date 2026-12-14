@@ -4,6 +4,7 @@ import chromeos_update_engine.DeltaArchiveManifest
 import chromeos_update_engine.InstallOperation
 import chromeos_update_engine.PartitionUpdate
 import com.topjohnwu.magisk.core.utils.DataChannel
+import com.topjohnwu.magisk.core.utils.ProgressInputStream
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
@@ -21,33 +22,38 @@ class OtaPayloadExtractor(
     private val outFile: File,
     private val console: MutableList<String>,
     private val logs: MutableList<String>,
+    private val onRead: (bytes: Long, total: Long) -> Unit = { _, _ -> },
 ) {
     @Throws(IOException::class)
     suspend fun extract(channel: DataChannel) {
-        channel.use {
-            val manifest = readPayloadHeader(it)
-            val dataBase = channel.position()
-
-            val partition = findPartition(manifest)
-            console.add("- Found partition ${partition.partition_name}")
-
-            val actualHash = extractPartition(it, manifest, dataBase, partition)
-
-            val newPartitionInfo = partition.new_partition_info
-            if (newPartitionInfo?.hash == null) {
-                logs.add("Hash verification skipped")
-                return
+        var pending: File? = null
+        try {
+            val staged = channel.use {
+                val manifest = readPayloadHeader(it)
+                val dataBase = channel.position()
+                val partition = findPartition(manifest)
+                console.add("- Found partition ${partition.partition_name}")
+                val file = File.createTempFile("ota-", ".part", outFile.absoluteFile.parentFile)
+                pending = file
+                val actual = extractPartition(it, manifest, dataBase, partition, file)
+                val expected = partition.new_partition_info?.hash?.toByteArray()
+                if (expected == null) {
+                    logs.add("Hash verification skipped")
+                } else {
+                    if (!expected.contentEquals(actual)) {
+                        fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
+                        throw IOException("Hash mismatch, expected ${expected.hex()}, but got ${actual.hex()}")
+                    }
+                    logs.add("Hash verification passed")
+                }
+                file
             }
-
-            fun toHex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
-
-            val expectedHash = newPartitionInfo.hash.toByteArray()
-            if (!expectedHash.contentEquals(actualHash)) {
-                throw IOException(
-                    "Hash mismatch, expected ${toHex(expectedHash)}, but got ${toHex(actualHash)}"
-                )
-            }
-            logs.add("Hash verification passed")
+            // Finish all reads, closes and integrity checks before publishing.
+            currentCoroutineContext().ensureActive()
+            if (!staged.renameTo(outFile)) throw IOException("Could not publish extracted image")
+            pending = null
+        } finally {
+            if (pending?.delete() == false) logs.add("Could not remove incomplete OTA image")
         }
     }
 
@@ -81,7 +87,8 @@ class OtaPayloadExtractor(
         channel: DataChannel,
         manifest: DeltaArchiveManifest,
         dataBase: Long,
-        partition: PartitionUpdate
+        partition: PartitionUpdate,
+        staged: File
     ): ByteArray {
         val size = partition.new_partition_info?.size ?: 0L
         val block = (manifest.block_size ?: 4096).toLong()
@@ -89,8 +96,15 @@ class OtaPayloadExtractor(
             throw IOException("Invalid partition geometry")
         val buffer = ByteArray(64 * 1024)
         val count = partition.operations.size
-        RandomAccessFile(outFile, "rw").use { output ->
-            output.setLength(0)
+        val total = partition.operations.fold(0L) { sum, operation ->
+            if (operation.type == InstallOperation.Type.ZERO) return@fold sum
+            val length = operation.data_length ?: 0L
+            if (length <= 0 || length > Long.MAX_VALUE - sum)
+                throw IOException("Invalid OTA transfer size")
+            sum + length
+        }
+        var consumed = 0L
+        RandomAccessFile(staged, "rw").use { output ->
             output.setLength(size)
             partition.operations.forEachIndexed { index, operation ->
                 currentCoroutineContext().ensureActive()
@@ -98,7 +112,12 @@ class OtaPayloadExtractor(
                 val zero = operation.type == InstallOperation.Type.ZERO
                 if (operation.dst_extents.isEmpty()) throw IOException("Missing destination extent")
                 if (zero) buffer.fill(0)
-                operationInput(channel, operation, dataBase).use { input ->
+                val previous = consumed
+                val stream = operationInput(channel, operation, dataBase) { bytes ->
+                    consumed = previous + bytes
+                    onRead(consumed, total)
+                }
+                stream.use { input ->
                     for (extent in operation.dst_extents) {
                         val start = extent.start_block ?: -1L
                         val blocks = extent.num_blocks ?: 0L
@@ -131,13 +150,15 @@ class OtaPayloadExtractor(
         }
     }
 
-    private fun operationInput(channel: DataChannel, op: InstallOperation, dataBase: Long): InputStream? {
+    private fun operationInput(
+        channel: DataChannel, op: InstallOperation, dataBase: Long, progress: (Long) -> Unit
+    ): InputStream? {
         if (op.type == InstallOperation.Type.ZERO) return null
         val offset = op.data_offset ?: 0L
         val length = op.data_length ?: 0L
         if (offset < 0 || length <= 0 || length > channel.size() - dataBase - offset)
             throw IOException("Invalid OTA operation range")
-        val input = channel.stream(dataBase + offset, length)
+        val input = ProgressInputStream(channel.stream(dataBase + offset, length), progress)
         try {
             return when (op.type) {
                 InstallOperation.Type.REPLACE -> input
