@@ -18,6 +18,8 @@
     <string name="hide">Ocultar</string>
     <string name="home_package">Nombre de paquete:</string>
     <string name="home_app_title">App</string>
+    <string name="kitsune_notice">KitsuneMagisk se basa en Magisk. Descarga las actualizaciones de las versiones verificadas de este proyecto.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk se basa en Magisk. Las donaciones de estos enlaces apoyan al equipo que mantiene el proyecto Magisk original.</string>
     <string name="home_support_title">Apóyanos</string>
     <string name="home_item_source">Código fuente</string>
     <string name="home_installed_version">Versión instalada:</string>
@@ -216,4 +218,30 @@
     <string name="reboot_apply_change">Reinicia para aplicar los cambios</string>
     <string name="restore_app_confirmation">Se restaurará la app oculta de vuelta a la original. ¿Quieres continuar?</string>
 
+
+    <string name="not_installed">No instalado</string>
+    <string name="reinstall">Reinstalar</string>
+    <string name="download_dialog_title">Ingresa la URL de la imagen</string>
+    <string name="notification">Notificación</string>
+    <string name="back">Atrás</string>
+    <string name="granted">Concedido</string>
+    <string name="denied">Denegado</string>
+    <string name="sort_by_name">Ordenar por nombre</string>
+    <string name="sort_by_package_name">Ordenar por nombre de paquete</string>
+    <string name="sort_by_install_time">Ordenar por fecha de instalación</string>
+    <string name="sort_by_update_time">Ordenar por fecha de actualización</string>
+    <string name="sort_reverse">Orden inverso</string>
+    <string name="menu_sort">Ordenar</string>
+    <string name="reboot_safe_mode">Modo seguro</string>
+    <string name="module_action">Acción</string>
+    <string name="settings_su_restrict_title">Restringir las capacidades de root</string>
+    <string name="settings_su_restrict_summary">Restringirá por defecto las nuevas apps de superusuario. Advertencia: esto hará que la mayoría de las apps dejen de funcionar. No lo actives a menos que sepas lo que haces.</string>
+    <string name="settings_color_mode">Modo de color</string>
+    <string name="su_notification_channel">Notificaciones de superusuario</string>
+    <string name="su_notification_granted_title">Superusuario concedido</string>
+    <string name="su_notification_denied_title">Superusuario denegado</string>
+    <string name="enabled">Habilitado</string>
+    <string name="disabled">Deshabilitado</string>
+    <string name="close">Cerrar</string>
+    <string name="download_dialog_msg">Imagen por HTTPS, ZIP de actualización OTA, ZIP de fábrica o TAR de AP</string>
 </resources>

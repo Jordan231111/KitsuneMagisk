@@ -17,6 +17,8 @@
     <string name="not_available">Н/Д</string>
     <string name="hide">Сховати</string>    <string name="home_package">Пакунок</string>
     <string name="home_app_title">Застосунок</string>    <string name="reinstall">Перевстановити</string>
+    <string name="kitsune_notice">KitsuneMagisk створено на основі Magisk. Завантажуйте оновлення з перевірених випусків цього проєкту.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk створено на основі Magisk. Пожертви за цими посиланнями підтримують команду оригінального проєкту Magisk.</string>
     <string name="home_support_title">Підтримати нас</string>
     <string name="home_item_source">Джерело</string>
     <string name="home_installed_version">Встановлено</string>
@@ -133,7 +135,6 @@
     <string name="settings_update_channel_title">Канал оновлення</string>
     <string name="settings_update_stable">Стабільний реліз</string>
     <string name="settings_update_beta">Бета реліз</string>
-    <string name="settings_update_debug">Налагодження</string>
     <string name="settings_update_custom">Власний</string>
     <string name="settings_update_custom_msg">Вставте власний URL</string>
     <string name="settings_zygisk_summary">Запускати частини Magisk в сервісі zygote</string>
@@ -166,9 +167,6 @@
     <string name="color_mode_system">Системний</string>
     <string name="color_mode_light">Світлий</string>
     <string name="color_mode_dark">Темний</string>
-    <string name="color_mode_monet_system">Monet (системний)</string>
-    <string name="color_mode_monet_light">Monet (світлий)</string>
-    <string name="color_mode_monet_dark">Monet (темний)</string>
     <string name="setting_add_shortcut_summary">Додати ярлик на домашній екран для зручного сприйняття застосунку після його приховування</string>
     <string name="settings_doh_title">DNS поверх HTTPS</string>
     <string name="settings_doh_description">Відключити DoH (при нестабільному підключенні)</string>

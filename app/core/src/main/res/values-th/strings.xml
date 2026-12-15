@@ -136,8 +136,144 @@
     <!--Superuser logs-->
     <string name="target_uid">UID เป้าหมาย: %1$d</string>
 
+    <string name="patch_file_msg">เลือกไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
+    <string name="download_dialog_msg">ลิงก์ HTTPS ของอิมเมจ, ZIP ของ OTA, ZIP อิมเมจจากโรงงาน หรือ TAR ของ AP</string>
+    <string name="kitsune_notice">KitsuneMagisk พัฒนาต่อยอดจาก Magisk โปรดดาวน์โหลดการอัปเดตจากรุ่นที่ผ่านการตรวจสอบแล้วของโครงการนี้</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk พัฒนาต่อยอดจาก Magisk การบริจาคผ่านลิงก์เหล่านี้จะช่วยสนับสนุนผู้ดูแลโครงการ Magisk ต้นฉบับ</string>
     <string name="color_mode_system">ตามระบบ</string>
     <string name="color_mode_light">สว่าง</string>
     <string name="color_mode_dark">มืด</string>
 
+    <!-- Navigation and Home -->
+    <string name="section_home">หน้าหลัก</string>
+    <string name="section_theme">ธีม</string>
+    <string name="theme_system_colors">สีของระบบ</string>
+    <string name="module_enable_named">เปิดใช้ %1$s</string>
+    <string name="su_access_named">สิทธิ์ Superuser ของ %1$s</string>
+    <string name="no_connection">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="loading">กำลังโหลด…</string>
+    <string name="not_available">ไม่มีข้อมูล</string>
+    <string name="not_installed">ยังไม่ได้ติดตั้ง</string>
+    <string name="hide">ปิดประกาศ</string>
+    <string name="home_package">แพ็กเกจ</string>
+    <string name="home_app_title">แอป</string>
+    <string name="reinstall">ติดตั้งอีกครั้ง</string>
+    <string name="home_support_title">สนับสนุนเรา</string>
+    <string name="home_latest_version">รุ่นล่าสุด</string>
+    <string name="kitsune_credits">ผู้ร่วมพัฒนา Kitsune และ Magisk</string>
+    <string name="manager_refresh">รีเฟรช</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="yes">ใช่</string>
+    <string name="no">ไม่ใช่</string>
+    <string name="enabled">เปิดใช้งานอยู่</string>
+    <string name="disabled">ปิดใช้งานอยู่</string>
+    <string name="done">เสร็จแล้ว</string>
+    <string name="failure">ไม่สำเร็จ</string>
+
+    <!-- Installation and updates -->
+    <string name="update_unavailable">ไม่มีการอัปเดตที่ผ่านการตรวจสอบ โปรดตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์ หรือติดตั้งรุ่นที่ตรงกันและมีลายเซ็นด้วยตนเอง</string>
+    <string name="update_feed_hint">ใช้ฟีด HTTPS ที่โครงการลงลายเซ็นไว้ โดย URL ต้องลงท้ายด้วย stable.json, beta.json หรือ canary.json</string>
+    <string name="recovery_mode">โหมดกู้คืน</string>
+    <string name="select_patch_file">เลือกไฟล์แล้วแพตช์</string>
+    <string name="download_patch_file">ดาวน์โหลดไฟล์แล้วแพตช์</string>
+    <string name="download_dialog_title">ป้อน URL ของไฟล์อิมเมจ</string>
+    <string name="reboot_delay_toast">จะรีสตาร์ทในอีก 5 วินาที…</string>
+    <string name="flash_screen_title">การติดตั้ง</string>
+    <string name="ota_restart">ติดตั้งเสร็จแล้ว ให้เลือกรีสตาร์ทในหน้าการอัปเดตระบบของ Android เพื่ออัปเดตให้เสร็จสมบูรณ์</string>
+    <string name="env_fix_msg">ต้องตั้งค่าอุปกรณ์เพิ่มเติมเพื่อให้ Magisk ทำงานได้ตามปกติ ต้องการดำเนินการต่อแล้วรีสตาร์ทไหม</string>
+    <string name="env_full_fix_msg">ต้องแฟลช Magisk อีกครั้งจึงจะทำงานได้ตามปกติ โปรดติดตั้ง Magisk อีกครั้งผ่านแอป เนื่องจากโหมดกู้คืนอ่านข้อมูลอุปกรณ์ได้ไม่ถูกต้อง</string>
+    <string name="reboot_apply_change">รีสตาร์ทเพื่อให้การเปลี่ยนแปลงมีผล</string>
+    <string name="reboot_userspace">ซอฟต์รีบูต</string>
+    <string name="reboot_edl">รีสตาร์ทเข้าโหมด EDL</string>
+    <string name="reboot_safe_mode">โหมดปลอดภัย</string>
+
+    <!-- System Mode and recovery -->
+    <string name="direct_install_system_mode">System Mode</string>
+    <string name="system_mode_title">System Mode</string>
+    <string name="system_mode_warning">ต้องการติดตั้ง Magisk ในพาร์ทิชันระบบไหม แอปจะตรวจสอบความเข้ากันได้โดยอัตโนมัติ เมื่อติดตั้งเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
+    <string name="system_mode_unavailable">System Mode ต้องใช้สิทธิ์ root เริ่มต้นจากผู้ผลิต หรือต้องมี System Mode ติดตั้งอยู่แล้ว หากอุปกรณ์ได้รับสิทธิ์ root จาก Magisk ตามปกติ ให้ติดตั้ง Magisk แบบปกติ</string>
+    <string name="system_mode_uninstall_msg">ถอนการติดตั้ง System Mode นี้ โดยเก็บโมดูล นโยบายสิทธิ์ root และสคริปต์ของผู้ใช้ไว้ เมื่อเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
+    <string name="system_mode_recovery">กู้คืน System Mode</string>
+    <string name="system_mode_recovery_msg">กู้คืนการติดตั้ง System Mode ที่หยุดชะงักโดยใช้บันทึกการติดตั้งที่เก็บไว้ เมื่อเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
+    <string name="system_mode_status_summary">สถานะการติดตั้งและการกู้คืน</string>
+    <string name="system_mode_running">System Mode กำลังทำงาน</string>
+    <string name="system_mode_ordinary">หากอุปกรณ์รองรับ ให้ติดตั้งผ่านอิมเมจบูตตามปกติ</string>
+    <string name="system_mode_state">สถานะการดำเนินการที่บันทึกไว้: %1$s</string>
+    <string name="system_mode_status_unauthorized">ต้องมีสิทธิ์ root จึงจะอ่านบันทึกการติดตั้ง System Mode ได้</string>
+    <string name="system_mode_install_summary">เปิดตัวเลือกการติดตั้งในหน้าหลัก แล้วเลือก System Mode แอปจะตรวจสอบความเข้ากันได้โดยอัตโนมัติ</string>
+    <string name="system_mode_emulator_install">เปิดตัวเลือกการติดตั้งในหน้าหลัก แล้วเลือก %1$s เพื่ออัปเดตไฟล์ที่ติดตั้งไว้</string>
+    <string name="system_mode_unverified_files">พบไฟล์ System Mode แต่แอปจัดการต้องมีสิทธิ์ root จึงจะตรวจสอบบันทึกการติดตั้งได้ หากการอัปเดตหยุดชะงัก ให้รีสตาร์ทอุปกรณ์หนึ่งครั้งแล้วรีเฟรชหน้านี้ หากใช้โปรแกรมจำลอง ให้ปิดโปรแกรมจำลองโดยสมบูรณ์แล้วเปิดใหม่ หากรีเซ็ตพาร์ทิชันข้อมูลผู้ใช้ไปแล้ว ให้กู้คืนอิมเมจระบบเดิมที่ตรงกันก่อนติดตั้ง System Mode อีกครั้ง</string>
+    <string name="system_mode_recovery_help">เมื่อกู้คืนเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์ หากใช้โปรแกรมจำลอง ให้ปิดอินสแตนซ์นั้นโดยสมบูรณ์แล้วเปิดใหม่</string>
+    <string name="system_mode_missing_receipt">ยังมีไฟล์อยู่ในตำแหน่งติดตั้ง System Mode แต่ไม่พบบันทึกการติดตั้ง หากรีเซ็ตพาร์ทิชันข้อมูลผู้ใช้ไปแล้ว ให้กู้คืนอิมเมจระบบเดิมที่ตรงกันก่อนติดตั้ง System Mode อีกครั้ง</string>
+    <string name="emulator_update_runtime">อัปเดตไฟล์รันไทม์ของโปรแกรมจำลอง</string>
+    <string name="emulator_update_runtime_summary">อัปเดตไฟล์ Magisk ที่ติดตั้งไว้ โดยเก็บอิมเมจบูตปัจจุบันไว้</string>
+
+    <!-- Superuser and accessibility -->
+    <string name="touch_filtered_warning">มีแอปบังหน้าต่างขอสิทธิ์ Superuser อยู่ Magisk จึงตรวจสอบคำตอบของคุณไม่ได้</string>
+    <string name="notification">การแจ้งเตือน</string>
+    <string name="superuser_toggle_notification">การแจ้งเตือน</string>
+    <string name="superuser_toggle_revoke">เพิกถอนสิทธิ์</string>
+    <string name="superuser_policy_none">ยังไม่มีแอปขอสิทธิ์ Superuser</string>
+    <string name="settings_su_tapjack_title">ป้องกันการหลอกให้แตะ</string>
+    <string name="settings_su_auth_title">การยืนยันตัวตนของผู้ใช้</string>
+    <string name="settings_su_restrict_title">จำกัดขอบเขตสิทธิ์ root</string>
+    <string name="settings_su_restrict_summary">แอปที่เพิ่งได้รับสิทธิ์ Superuser จะมีสิทธิ์ root จำกัดโดยค่าเริ่มต้น โปรดระวัง การตั้งค่านี้จะทำให้แอปส่วนใหญ่ใช้งานไม่ได้ เปิดใช้เฉพาะเมื่อคุณเข้าใจผลกระทบ</string>
+    <string name="su_auth_summary">ใช้ Android ยืนยันตัวตนเมื่อให้สิทธิ์ใหม่ สิทธิ์ที่ให้ไว้ก่อนหน้านี้ยังคงมีผลจนกว่าจะเพิกถอน</string>
+    <string name="su_auth_unavailable">โปรดตั้งค่าการล็อกหน้าจออุปกรณ์ ระบบจะปฏิเสธการให้สิทธิ์ใหม่ที่ต้องยืนยันตัวตนจนกว่าจะยืนยันตัวตนได้</string>
+    <string name="su_auth_migration">หากเคยใช้ข้อมูลไบโอเมตริกยืนยันตัวตนในแอปจัดการรุ่นเก่า ตอนนี้ Android จะเป็นผู้ยืนยันตัวตนแทน โปรดเปิดใช้การล็อกหน้าจออุปกรณ์ไว้</string>
+    <string name="su_user_label">ผู้ใช้ Android %1$d</string>
+    <string name="su_prompt_protection_summary">ป้องกันการแตะเมื่อมีสิ่งบังคำขอสิทธิ์ root และไม่ให้โปรแกรมอ่านหน้าจอควบคุมคำขอเหล่านี้ ปิดตัวเลือกนี้หากต้องการใช้บริการช่วยเหลือพิเศษที่คุณเชื่อถือ</string>
+
+    <!-- Logs and diagnostics -->
+    <string name="manager_diagnostics">ส่งออกข้อมูลการวินิจฉัย</string>
+    <string name="log_data_none">ยังไม่มีบันทึกการใช้สิทธิ์ root</string>
+    <string name="log_data_magisk_none">ไม่พบข้อมูลในบันทึกของ Magisk ซึ่งอาจผิดปกติ</string>
+    <string name="pid">PID: %1$d</string>
+    <string name="target_pid">PID เป้าหมาย: %s</string>
+    <string name="selinux_context">บริบท SELinux: %s</string>
+    <string name="supp_group">กลุ่มเสริม: %s</string>
+    <string name="granted">อนุญาตแล้ว</string>
+    <string name="denied">ปฏิเสธแล้ว</string>
+
+    <!-- Modules -->
+    <string name="module_version_author">%1$s โดย %2$s</string>
+    <string name="module_state_remove">ลบ</string>
+    <string name="module_action">เรียกใช้</string>
+    <string name="module_state_restore">ยกเลิกการลบ</string>
+    <string name="module_action_install_external">ติดตั้งจากพื้นที่เก็บข้อมูล</string>
+    <string name="suspend_text_riru">ระงับการทำงานของโมดูลเนื่องจากเปิดใช้ %1$s อยู่</string>
+    <string name="zygisk_module_unloaded">ไม่ได้โหลดโมดูล Zygisk เนื่องจากเข้ากันไม่ได้</string>
+    <string name="module_empty">ยังไม่ได้ติดตั้งโมดูล</string>
+    <string name="confirm_install">ต้องการติดตั้งโมดูล %1$s ไหม</string>
+    <string name="confirm_install_title">ยืนยันการติดตั้ง</string>
+    <string name="module_update_failed">อัปเดตการตั้งค่าโมดูลได้ไม่ครบ โปรดรีเฟรชรายการแล้วลองอีกครั้ง</string>
+
+    <!-- Settings and notifications -->
+    <string name="settings_download_path_title">ตำแหน่งดาวน์โหลด</string>
+    <string name="settings_download_path_message">ไฟล์จะถูกบันทึกไว้ที่ %1$s</string>
+    <string name="settings_customization">การปรับแต่ง</string>
+    <string name="settings_color_mode">โหมดสี</string>
+    <string name="settings_doh_title">DNS over HTTPS</string>
+    <string name="settings_doh_description">ช่วยแก้ปัญหาการปลอมแปลงผลการค้นหา DNS ในบางประเทศ</string>
+    <string name="updated_channel">อัปเดตเสร็จแล้ว</string>
+    <string name="su_notification_channel">การแจ้งเตือน Superuser</string>
+    <string name="updated_title">อัปเดต Magisk แล้ว</string>
+    <string name="updated_text">แตะเพื่อเปิดแอป</string>
+    <string name="su_notification_granted_title">อนุญาตสิทธิ์ Superuser แล้ว</string>
+    <string name="su_notification_denied_title">ปฏิเสธสิทธิ์ Superuser แล้ว</string>
+
+    <!-- Compatibility and permissions -->
+    <string name="unsupport_magisk_title">ไม่รองรับ Magisk รุ่นนี้</string>
+    <string name="unsupport_magisk_msg">แอปรุ่นนี้ไม่รองรับ Magisk รุ่นที่ต่ำกว่า %1$s\n\nแอปจะทำงานเสมือนว่ายังไม่ได้ติดตั้ง Magisk โปรดอัปเดต Magisk โดยเร็วที่สุด</string>
+    <string name="unsupport_general_title">พบสถานะผิดปกติ</string>
+    <string name="unsupport_system_app_msg">ไม่รองรับการเรียกใช้แอปนี้เป็นแอประบบ โปรดเปลี่ยนกลับเป็นแอปผู้ใช้</string>
+    <string name="unsupport_other_su_msg">ตรวจพบไฟล์ \"su\" ที่ไม่ได้มาจาก Magisk โปรดนำเครื่องมือจัดการสิทธิ์ root อื่นที่ขัดแย้งกันออก หรือติดตั้ง Magisk อีกครั้ง หรือทำทั้งสองอย่าง</string>
+    <string name="unsupport_external_storage_msg">Magisk ติดตั้งอยู่ในพื้นที่เก็บข้อมูลภายนอก โปรดย้ายแอปไปยังพื้นที่เก็บข้อมูลภายใน</string>
+    <string name="unsupport_package_msg">บริการ Magisk ที่ติดตั้งอยู่เป็นของแอปจัดการอื่น โปรดใช้แอปจัดการที่มาพร้อมกับบริการนั้น</string>
+    <string name="unsupport_protocol_msg">แอปจัดการและบริการ Magisk ใช้โปรโตคอลคนละรุ่น โปรดติดตั้งทั้งสองส่วนจาก KitsuneMagisk รุ่นเดียวกัน</string>
+    <string name="external_rw_permission_denied">โปรดให้สิทธิ์เข้าถึงพื้นที่เก็บข้อมูลเพื่อใช้ฟังก์ชันนี้</string>
+    <string name="post_notifications_denied">โปรดอนุญาตการแจ้งเตือนเพื่อใช้ฟังก์ชันนี้</string>
+    <string name="install_unknown_denied">โปรดอนุญาตให้ \"ติดตั้งแอปที่ไม่รู้จัก\" เพื่อใช้ฟังก์ชันนี้</string>
+    <string name="app_not_found">ไม่พบแอปที่รองรับการดำเนินการนี้</string>
+    <string name="hide_operation_error">บริการหลักไม่สามารถดำเนินการให้เสร็จสิ้นได้ โปรดรีเฟรชหรืออัปเดตแอปและบริการหลักพร้อมกัน</string>
 </resources>

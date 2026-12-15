@@ -17,6 +17,8 @@
     <string name="hide">Esconder</string>
     <string name="home_package">Paquete</string>
     <string name="home_app_title">Aplicación</string>
+    <string name="kitsune_notice">KitsuneMagisk básase en Magisk. Baxa los anovamientos de les versiones verificaes d’esti proyeutu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk básase en Magisk. Los donativos d’estos enllaces son pa quien caltién el proyeutu orixinal Magisk.</string>
     <string name="home_support_title">Collaboración</string>
     <string name="home_item_source">Códigu fonte</string>
     <string name="home_installed_version">Versión instalada</string>

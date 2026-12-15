@@ -19,6 +19,8 @@
     <string name="home_package">Kifurushi</string>
     <string name="home_app_title">Programu</string>
 
+    <string name="kitsune_notice">KitsuneMagisk inategemea Magisk. Pakua masasisho kutoka kwenye matoleo yaliyothibitishwa ya mradi huu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk inategemea Magisk. Michango kupitia viungo hivi inasaidia timu inayodumisha mradi wa awali wa Magisk.</string>
     <string name="home_support_title">Support Us</string>
     <string name="home_item_source">Source</string>
     <string name="home_installed_version">Installed</string>

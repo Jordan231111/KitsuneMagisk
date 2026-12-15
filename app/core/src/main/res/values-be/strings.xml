@@ -17,6 +17,8 @@
     <string name="hide">Схаваць</string>
     <string name="home_package">Пакунак</string>
     <string name="home_app_title">Праграма</string>
+    <string name="kitsune_notice">KitsuneMagisk заснаваны на Magisk. Спампоўвайце абнаўленні з правераных выпускаў гэтага праекта.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk заснаваны на Magisk. Ахвяраванні па гэтых спасылках падтрымліваюць распрацоўшчыкаў арыгінальнага Magisk.</string>
     <string name="home_support_title">Падтрымайце нас</string>
     <string name="home_item_source">Зыходны код</string>
     <string name="home_installed_version">Усталявана</string>

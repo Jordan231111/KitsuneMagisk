@@ -18,6 +18,8 @@
     <string name="hide">Ocultar</string>
     <string name="home_package">Pacote</string>
     <string name="home_app_title">App</string>
+    <string name="kitsune_notice">O KitsuneMagisk baseia-se no Magisk. Transfira as atualizações a partir das versões verificadas deste projeto.</string>
+    <string name="kitsune_upstream_support">O KitsuneMagisk baseia-se no Magisk. Os donativos através destas ligações apoiam a equipa que mantém o projeto Magisk original.</string>
     <string name="home_support_title">Apoie-nos</string>
     <string name="home_item_source">Fonte</string>
     <string name="home_installed_version">Instalado</string>
@@ -124,7 +126,6 @@
     <string name="settings_update_channel_title">Canal de atualização</string>
     <string name="settings_update_stable">Estável</string>
     <string name="settings_update_beta">Beta</string>
-    <string name="settings_update_debug">Debug</string>
     <string name="settings_update_custom">Personalizado</string>
     <string name="settings_update_custom_msg">Introduza um URL de canal personalizado</string>
     <string name="settings_zygisk_summary">Executa partes do Magisk no Zygote</string>

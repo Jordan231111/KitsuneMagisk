@@ -18,6 +18,8 @@
     <string name="hide">Chhupao</string>
     <string name="home_package">Package</string>
     <string name="home_app_title">App</string>
+    <string name="kitsune_notice">KitsuneMagisk, Magisk par bana hai. Updates is project ki verified releases se download karein.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk, Magisk par bana hai. In links se kiya gaya donation original Magisk ki team ko milta hai.</string>
     <string name="home_support_title">Humein Support karo</string>
     <string name="home_item_source">Source</string>
     <string name="home_installed_version">Jo version install hai</string>
@@ -124,7 +126,6 @@
     <string name="settings_update_channel_title">Update channel</string>
     <string name="settings_update_stable">Stable</string>
     <string name="settings_update_beta">Beta</string>
-    <string name="settings_update_debug">Debug</string>
     <string name="settings_update_custom">Custom</string>
     <string name="settings_update_custom_msg">Apna custom channel URL daaloL</string>
     <string name="settings_zygisk_summary">Magisk ke kuch parts ko Zygote daemon mein run karo</string>

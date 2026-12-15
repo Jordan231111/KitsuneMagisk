@@ -19,6 +19,8 @@
     <string name="home_package">Десте атауы</string>
     <string name="home_app_title">Қолданба</string>
 
+    <string name="kitsune_notice">KitsuneMagisk Magisk негізінде жасалған. Жаңартуларды осы жобаның тексерілген шығарылымдарынан жүктеп алыңыз.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk Magisk негізінде жасалған. Осы сілтемелер арқылы берілген қайырымдылық бастапқы Magisk жобасының тобына көмектеседі.</string>
     <string name="home_support_title">Бізді қолдау</string>
     <string name="home_item_source">Бастапқы коды</string>
     <string name="home_installed_version">Орнатылған</string>

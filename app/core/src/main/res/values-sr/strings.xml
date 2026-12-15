@@ -18,6 +18,8 @@
     <string name="not_available">N/A</string>
     <string name="hide">Сакриј</string>    <string name="home_package">Пакет</string>
     <string name="home_app_title">Апл.</string>    <string name="reinstall">Поново инсталирај</string>
+    <string name="kitsune_notice">KitsuneMagisk је заснован на Magisk-у. Ажурирања преузимајте из проверених издања овог пројекта.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk је заснован на Magisk-у. Донације преко ових веза подржавају тим који одржава изворни Magisk.</string>
     <string name="home_support_title">Подржите нас</string>
     <string name="home_item_source">Извор</string>
     <string name="home_installed_version">Инсталирано</string>
@@ -134,7 +136,6 @@
     <string name="settings_update_channel_title">Канал ажурирања</string>
     <string name="settings_update_stable">Стабилно</string>
     <string name="settings_update_beta">Бета</string>
-    <string name="settings_update_debug">Debug</string>
     <string name="settings_update_custom">Прилагођено</string>
     <string name="settings_update_custom_msg">Унеси прилагођени URL канала</string>
     <string name="settings_zygisk_summary">Покрени делове Magisk-а у Zygote daemon-у</string>
@@ -167,9 +168,6 @@
     <string name="color_mode_system">Системско</string>
     <string name="color_mode_light">Светло</string>
     <string name="color_mode_dark">Тамно</string>
-    <string name="color_mode_monet_system">Monet (Системско)</string>
-    <string name="color_mode_monet_light">Monet (Светло)</string>
-    <string name="color_mode_monet_dark">Monet (Тамно)</string>
     <string name="setting_add_shortcut_summary">Додај лепу пречицу на почетни екран у случају да се име и иконица не препознају лако након скривања апликације</string>
     <string name="settings_doh_title">DNS преко HTTPS-а</string>
     <string name="settings_doh_description">Заобилазно решење DNS тровања у неким нацијама</string>

@@ -36,7 +36,7 @@
     <string name="install_inactive_slot">Cài đặt vào vùng không hoạt động (Sau OTA)</string>
     <string name="install_inactive_slot_msg">Thiết bị của bạn sẽ bị BUỘC khởi động vào vị trí không hoạt động hiện tại sau khi khởi động lại!\nChỉ sử dụng tùy chọn này sau khi hoàn tất OTA.\nTiếp tục chứ?</string>
     <string name="select_patch_file">Chọn và vá tệp</string>
-    <string name="patch_file_msg">Chọn đĩa ảnh (*.img) hoặc tệp tarfile ODIN (*.tar)</string>
+    <string name="patch_file_msg">Chọn tệp ảnh, payload.bin, ZIP OTA đầy đủ, ZIP ảnh gốc hoặc TAR AP Samsung</string>
     <string name="reboot_delay_toast">Khởi động lại sau 5 giây…</string>
     <string name="flash_screen_title">Cài đặt</string>
 
@@ -213,4 +213,41 @@
     <string name="reboot_apply_change">Khởi động lại để áp dụng các thay đổi</string>
     <string name="restore_app_confirmation">Điều này sẽ khôi phục ứng dụng ẩn về nguyên bản. Bạn chắc chắn muốn làm điều này chứ?</string>
 
+    <string name="download_dialog_msg">Liên kết HTTPS đến ảnh, ZIP OTA, ZIP ảnh gốc hoặc TAR AP</string>
+    <string name="not_installed">Chưa cài đặt</string>
+    <string name="reinstall">Cài đặt lại</string>
+    <string name="update_feed_hint">Hãy dùng nguồn cập nhật HTTPS do dự án ký. Địa chỉ phải kết thúc bằng stable.json, beta.json hoặc canary.json.</string>
+    <string name="download_patch_file">Tải xuống và vá tệp</string>
+    <string name="download_dialog_title">Nhập URL của tệp ảnh</string>
+    <string name="notification">Thông báo</string>
+    <string name="back">Quay lại</string>
+    <string name="target_pid">PID mục tiêu: %s</string>
+    <string name="selinux_context">Ngữ cảnh SELinux: %s</string>
+    <string name="supp_group">Nhóm bổ sung: %s</string>
+    <string name="granted">Đã cấp phép</string>
+    <string name="denied">Đã từ chối</string>
+    <string name="sort_by_name">Sắp xếp theo tên</string>
+    <string name="sort_by_package_name">Sắp xếp theo tên gói</string>
+    <string name="sort_by_install_time">Sắp xếp theo thời gian cài đặt</string>
+    <string name="sort_by_update_time">Sắp xếp theo thời gian cập nhật</string>
+    <string name="sort_reverse">Đảo ngược thứ tự</string>
+    <string name="menu_sort">Sắp xếp</string>
+    <string name="reboot_safe_mode">Chế độ an toàn</string>
+    <string name="module_action">Thao tác</string>
+    <string name="zygisk_external_notice">Zygisk tích hợp đã bị tắt. Mô-đun này cần trình cung cấp Zygisk bên ngoài.</string>
+    <string name="confirm_install">Cài đặt mô-đun %1$s?</string>
+    <string name="confirm_install_title">Xác nhận cài đặt</string>
+    <string name="settings_su_auth_title">Xác thực người dùng</string>
+    <string name="settings_su_restrict_title">Giới hạn quyền root</string>
+    <string name="settings_su_restrict_summary">Mặc định giới hạn quyền root của các ứng dụng mới được cấp quyền Superuser. Cảnh báo: Hầu hết ứng dụng sẽ không hoạt động đúng cách. Chỉ bật khi bạn hiểu rõ tác động của tùy chọn này.</string>
+    <string name="settings_color_mode">Chế độ màu</string>
+    <string name="su_notification_channel">Thông báo của Superuser</string>
+    <string name="su_notification_granted_title">Đã cấp quyền Superuser</string>
+    <string name="su_notification_denied_title">Đã từ chối cấp quyền Superuser</string>
+    <string name="enabled">Đã bật</string>
+    <string name="disabled">Đã tắt</string>
+    <string name="close">Đóng</string>
+    <string name="env_full_fix_msg">Để thiết bị hoạt động bình thường, bạn cần cài đặt lại Magisk. Hãy cài đặt lại Magisk ngay trong ứng dụng vì chế độ khôi phục không thể lấy chính xác thông tin thiết bị.</string>
+    <string name="post_notifications_denied">Hãy cho phép gửi thông báo để dùng tính năng này</string>
+    <string name="module_update_failed">Không thể cập nhật một số tùy chọn của mô-đun. Hãy làm mới danh sách rồi thử lại.</string>
 </resources>

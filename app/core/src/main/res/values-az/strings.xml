@@ -19,6 +19,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">Tətbiq</string>
 
+    <string name="kitsune_notice">KitsuneMagisk Magisk əsasında hazırlanıb. Yeniləmələri bu layihənin təsdiqlənmiş buraxılışlarından əldə edin.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk Magisk əsasında hazırlanıb. Bu keçidlər vasitəsilə edilən ianələr Magisk layihəsini dəstəkləyən komandaya gedir.</string>
     <string name="home_support_title">Bizə Dəstək ol</string>
     <string name="home_item_source">Mənbə</string>
     <string name="home_installed_version">Qurulan</string>

@@ -227,7 +227,6 @@ private fun AppSettingsSection(
     onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val resources = LocalResources.current
 
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
@@ -244,10 +243,11 @@ private fun AppSettingsSection(
         val updateChannelValues = remember {
             listOf(Config.Value.STABLE_CHANNEL, Config.Value.BETA_CHANNEL, Config.Value.CUSTOM_CHANNEL)
         }
-        val updateChannelEntries = remember {
-            val labels = resources.getStringArray(CoreR.array.update_channel)
-            updateChannelValues.map { labels[it] }
-        }
+        val updateChannelEntries = listOf(
+            stringResource(CoreR.string.settings_update_stable),
+            stringResource(CoreR.string.settings_update_beta),
+            stringResource(CoreR.string.settings_update_custom)
+        )
         var showUrlDialog by rememberSaveable { mutableStateOf(false) }
 
         SettingsDropdown(

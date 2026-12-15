@@ -19,6 +19,8 @@
     <string name="home_package">Πακέτο</string>
     <string name="home_app_title">Εφαρμογή</string>
 
+    <string name="kitsune_notice">Το KitsuneMagisk βασίζεται στο Magisk. Λάβετε ενημερώσεις από τις επαληθευμένες εκδόσεις αυτού του έργου.</string>
+    <string name="kitsune_upstream_support">Το KitsuneMagisk βασίζεται στο Magisk. Οι δωρεές μέσω αυτών των συνδέσμων στηρίζουν την ομάδα του αρχικού Magisk.</string>
     <string name="home_support_title">Υποστήριξη</string>
     <string name="home_item_source">Πηγή</string>
     <string name="home_installed_version">Τρέχουσα έκδοση</string>

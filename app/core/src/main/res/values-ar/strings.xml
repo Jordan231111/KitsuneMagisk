@@ -17,6 +17,8 @@
     <string name="not_available">غير متاح</string>
     <string name="hide">إخفاء</string>    <string name="home_package">الحزمة</string>
     <string name="home_app_title">التطبيق</string>    <string name="reinstall">إعادة التثبيت</string>
+    <string name="kitsune_notice">يعتمد KitsuneMagisk على Magisk. احصل على التحديثات من إصدارات هذا المشروع التي تم التحقق منها.</string>
+    <string name="kitsune_upstream_support">تدعم التبرعات عبر هذه الروابط القائمين على مشروع Magisk الأصلي الذي يستند إليه KitsuneMagisk.</string>
     <string name="home_support_title">ادعمنا</string>
     <string name="home_item_source">المصدر</string>
     <string name="home_installed_version">المثبّت</string>
@@ -133,7 +135,6 @@
     <string name="settings_update_channel_title">قناة التحديث</string>
     <string name="settings_update_stable">مستقر</string>
     <string name="settings_update_beta">تجريبي</string>
-    <string name="settings_update_debug">تصحيح أخطاء</string>
     <string name="settings_update_custom">مخصص</string>
     <string name="settings_update_custom_msg">أدخل رابط قناة مخصصة</string>
     <string name="settings_zygisk_summary">تشغيل أجزاء من Magisk داخل عملية Zygote</string>
@@ -166,9 +167,6 @@
     <string name="color_mode_system">النظام</string>
     <string name="color_mode_light">فاتح</string>
     <string name="color_mode_dark">داكن</string>
-    <string name="color_mode_monet_system">Monet (النظام)</string>
-    <string name="color_mode_monet_light">Monet (فاتح)</string>
-    <string name="color_mode_monet_dark">Monet (داكن)</string>
     <string name="setting_add_shortcut_summary">إضافة اختصار واضح على الشاشة الرئيسية في حال أصبح اسم التطبيق وأيقونته صعبَي التمييز بعد الإخفاء</string>
     <string name="settings_doh_title">DNS عبر HTTPS</string>
     <string name="settings_doh_description">حل بديل لتسمم DNS في بعض الدول</string>

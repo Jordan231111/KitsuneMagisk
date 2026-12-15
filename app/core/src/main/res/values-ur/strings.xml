@@ -17,6 +17,8 @@
     <string name="home_package">پیکیج</string>
     <string name="home_app_title">ایپ</string>
 
+    <string name="kitsune_notice">KitsuneMagisk کی بنیاد Magisk پر ہے۔ اپ ڈیٹس اس پروجیکٹ کی تصدیق شدہ ریلیز سے ڈاؤن لوڈ کریں۔</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk کی بنیاد Magisk پر ہے۔ ان لنکس کے ذریعے دیے گئے عطیات اصل Magisk پروجیکٹ کی دیکھ بھال کرنے والی ٹیم کی مدد کرتے ہیں۔</string>
     <string name="home_support_title">ہماری مدد کریں</string>
     <string name="home_item_source">ذریعہ</string>
     <string name="home_installed_version">انسٹال شدہ</string>

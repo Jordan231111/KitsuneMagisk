@@ -19,6 +19,8 @@
     <string name="home_package">Paquet</string>
     <string name="home_app_title">App</string>
 
+    <string name="kitsune_notice">KitsuneMagisk es basa en Magisk. Baixeu les actualitzacions de les versions verificades d’aquest projecte.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk es basa en Magisk. Les donacions d’aquests enllaços ajuden l’equip que manté el Magisk original.</string>
     <string name="home_support_title">Doni suport</string>
     <string name="home_item_source">Codi font</string>
     <string name="home_installed_version">Instal·lat</string>

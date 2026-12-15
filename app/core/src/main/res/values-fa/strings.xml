@@ -18,6 +18,8 @@
     <string name="hide">پنهان کردن</string>
     <string name="home_package">پکیج</string>
     <string name="home_app_title">برنامه</string>
+    <string name="kitsune_notice">KitsuneMagisk بر پایهٔ Magisk ساخته شده است. به‌روزرسانی‌ها را از نسخه‌های تأییدشدهٔ این پروژه دریافت کنید.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk بر پایهٔ Magisk ساخته شده است. کمک‌های مالی از طریق این پیوندها به پشتیبانان پروژهٔ اصلی Magisk می‌رسد.</string>
     <string name="home_support_title">حمایت ما</string>
     <string name="home_item_source">منبع</string>
     <string name="home_installed_version">نصب شده</string>
@@ -124,7 +126,6 @@
     <string name="settings_update_channel_title">کانال بروزرسانی</string>
     <string name="settings_update_stable">پایدار</string>
     <string name="settings_update_beta">آزمایشی</string>
-    <string name="settings_update_debug">اشکال‌زدایی</string>
     <string name="settings_update_custom">شخصی سازی شده</string>
     <string name="settings_update_custom_msg">اضافه کردن یک URL سفارشی</string>
     <string name="settings_zygisk_summary">اجرای بخش‌هایی از Magisk در سرویس Zygote</string>

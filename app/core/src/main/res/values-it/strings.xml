@@ -17,6 +17,8 @@
     <string name="not_available">N/D</string>
     <string name="hide">Nascondi</string>    <string name="home_package">Pacchetto</string>
     <string name="home_app_title">App</string>    <string name="reinstall">Reinstalla</string>
+    <string name="kitsune_notice">KitsuneMagisk si basa su Magisk. Scarica gli aggiornamenti dalle versioni verificate di questo progetto.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk si basa su Magisk. Le donazioni tramite questi link sostengono chi mantiene il progetto Magisk originale.</string>
     <string name="home_support_title">Supportaci</string>
     <string name="home_item_source">Codice sorgente</string>
     <string name="home_installed_version">Installata</string>
@@ -133,7 +135,6 @@
     <string name="settings_update_channel_title">Canale di aggiornamento</string>
     <string name="settings_update_stable">Stabile</string>
     <string name="settings_update_beta">Beta</string>
-    <string name="settings_update_debug">Debug</string>
     <string name="settings_update_custom">Personalizzato</string>
     <string name="settings_update_custom_msg">Inserisci l\'URL del canale personalizzato</string>
     <string name="settings_zygisk_summary">Esegui parti di Magisk nel processo zygote</string>
@@ -166,9 +167,6 @@
     <string name="color_mode_system">Sistema</string>
     <string name="color_mode_light">Chiaro</string>
     <string name="color_mode_dark">Scuro</string>
-    <string name="color_mode_monet_system">Monet (Sistema)</string>
-    <string name="color_mode_monet_light">Monet (Chiaro)</string>
-    <string name="color_mode_monet_dark">Monet (Scuro)</string>
     <string name="setting_add_shortcut_summary">Aggiungi un collegamento alla schermata iniziale se il nome e l\'icona sono difficili da riconoscere dopo aver nascosto l\'app</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">Aggira il DNS poisoning in alcune nazioni</string>

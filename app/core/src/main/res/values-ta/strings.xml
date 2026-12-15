@@ -19,6 +19,8 @@
     <string name="home_package">தொகுப்பு</string>
     <string name="home_app_title">செயலி</string>
 
+    <string name="kitsune_notice">KitsuneMagisk ஆனது Magisk அடிப்படையில் உருவாக்கப்பட்டது. இந்தத் திட்டத்தின் சரிபார்க்கப்பட்ட வெளியீடுகளிலிருந்து புதுப்பிப்புகளைப் பெறுங்கள்.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk ஆனது Magisk அடிப்படையில் உருவாக்கப்பட்டது. இந்த இணைப்புகள் வழியாக அளிக்கும் நன்கொடைகள் மூல Magisk திட்டத்தைப் பராமரிக்கும் குழுவுக்கு உதவும்.</string>
     <string name="home_support_title">எங்களை ஆதரியுங்கள்</string>
     <string name="home_item_source">ஆரம்ப இடம்</string>
     <string name="home_installed_version">நிறுவப்பட்டுள்ளது</string>

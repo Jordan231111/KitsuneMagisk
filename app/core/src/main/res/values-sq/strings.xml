@@ -17,6 +17,8 @@
     <string name="not_available">N/A</string>
     <string name="hide">Fshih</string>    <string name="home_package">Paketa</string>
     <string name="home_app_title">Aplikacioni</string>    <string name="reinstall">Rinstalo</string>
+    <string name="kitsune_notice">KitsuneMagisk bazohet në Magisk. Shkarkoni përditësimet nga versionet e verifikuara të këtij projekti.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk bazohet në Magisk. Dhurimet përmes këtyre lidhjeve mbështesin ekipin që mirëmban projektin origjinal Magisk.</string>
     <string name="home_support_title">Na mbështetni</string>
     <string name="home_item_source">Burimi</string>
     <string name="home_installed_version">I instaluar</string>
@@ -128,7 +130,6 @@
     <string name="settings_update_channel_title">Kanali i përditësimeve</string>
     <string name="settings_update_stable">Stabil (Stable)</string>
     <string name="settings_update_beta">Beta</string>
-    <string name="settings_update_debug">Debug</string>
     <string name="settings_update_custom">I personalizuar</string>
     <string name="settings_update_custom_msg">Vendosni një URL kanali të personalizuar</string>
     <string name="settings_zygisk_summary">Ekzekuto pjesë të Magisk në daemon-in Zygote</string>
@@ -161,9 +162,6 @@
     <string name="color_mode_system">Sistemi</string>
     <string name="color_mode_light">E hapur</string>
     <string name="color_mode_dark">E errët</string>
-    <string name="color_mode_monet_system">Monet (Sistemi)</string>
-    <string name="color_mode_monet_light">Monet (E hapur)</string>
-    <string name="color_mode_monet_dark">Monet (E errët)</string>
     <string name="setting_add_shortcut_summary">Shto një shkurtore në ekranin kryesor në rast se emri dhe ikona janë të vështira për t\'u njohur pas fshehjes së aplikacionit</string>
     <string name="settings_doh_title">DNS mbi HTTPS (DoH)</string>
     <string name="settings_doh_description">Zgjidhje për helmimin e DNS në disa vende</string>

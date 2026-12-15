@@ -19,6 +19,8 @@
     <string name="home_package">Pakiet</string>
     <string name="home_app_title">Aplikacja</string>
 
+    <string name="kitsune_notice">KitsuneMagisk bazuje na Magisku. Pobieraj aktualizacje ze zweryfikowanych wydań tego projektu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk bazuje na Magisku. Darowizny z tych odnośników wspierają opiekunów oryginalnego projektu Magisk.</string>
     <string name="home_support_title">Wesprzyj nas</string>
     <string name="home_item_source">Źródło</string>
     <string name="home_installed_version">Zainstalowany</string>

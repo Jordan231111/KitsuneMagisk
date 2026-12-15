@@ -180,4 +180,6 @@
     <string name="add_shortcut_title">Snelkoppeling maken op startscherm</string>
     <string name="app_not_found">Er is geen app op je apparaat die deze handeling kan uitvoeren</string>
 
+    <string name="kitsune_notice">KitsuneMagisk is gebaseerd op Magisk. Download updates uit de geverifieerde versies van dit project.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk is gebaseerd op Magisk. Donaties via deze links steunen de beheerders van het oorspronkelijke Magisk-project.</string>
 </resources>

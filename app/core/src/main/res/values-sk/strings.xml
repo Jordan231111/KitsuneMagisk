@@ -19,6 +19,8 @@
     <string name="home_package">Balíček</string>
     <string name="home_app_title">App</string>
 
+    <string name="kitsune_notice">KitsuneMagisk vychádza z Magisku. Aktualizácie sťahujte z overených vydaní tohto projektu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk vychádza z Magisku. Príspevky cez tieto odkazy podporujú správcov pôvodného Magisku.</string>
     <string name="home_support_title">Podporte nás</string>
     <string name="home_item_source">Zdroj</string>
     <string name="home_installed_version">Nainštalované</string>

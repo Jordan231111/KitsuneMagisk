@@ -6,9 +6,28 @@
     <string name="logs">Записник</string>
     <string name="settings">Поставки</string>
     <string name="install">Инсталирај</string>
+    <string name="section_home">Почетна</string>
+    <string name="section_theme">Теми</string>
+    <string name="theme_system_colors">Системски бои</string>
+    <string name="module_enable_named">Овозможи го модулот %1$s</string>
+    <string name="su_access_named">Права на супер-корисник за %1$s</string>
+    <string name="back">Назад</string>
     <string name="unsupport_magisk_title">Неподдржана верзија на Magisk</string>
 
     <!--Status Fragment-->
+    <string name="no_connection">Нема достапна врска</string>
+    <string name="loading">Се вчитува…</string>
+    <string name="not_available">Недостапно</string>
+    <string name="not_installed">Не е инсталирано</string>
+    <string name="hide">Скриј го известувањето</string>
+    <string name="home_package">Пакет</string>
+    <string name="home_app_title">Апликација</string>
+    <string name="reinstall">Инсталирај повторно</string>
+    <string name="home_support_title">Поддржете нѐ</string>
+    <string name="home_item_source">Изворен код</string>
+    <string name="home_latest_version">Најнова верзија</string>
+    <string name="update_unavailable">Нема достапно потврдено ажурирање. Проверете ги врската и времето на уредот или рачно инсталирајте го соодветното потпишано издание.</string>
+    <string name="update_feed_hint">Користете извор на ажурирања потпишан од проектот. HTTPS-адресата треба да завршува на stable.json, beta.json или canary.json.</string>
     <string name="invalid_update_channel">Невалиден канал за ажурирања</string>
     <string name="keep_force_encryption">Задржи ја присилната енкрипција</string>
     <string name="keep_dm_verity">Задржи AVB 2.0/dm-verity</string>
@@ -18,6 +37,21 @@
 
     <!--Module Fragment-->
     <string name="no_info_provided">(Нема информации)</string>
+    <string name="reboot_userspace">Рестартирај го само корисничкиот простор</string>
+    <string name="reboot_edl">Рестартирај во режим EDL</string>
+    <string name="reboot_safe_mode">Безбеден режим</string>
+    <string name="module_version_author">%1$s од %2$s</string>
+    <string name="module_state_remove">Отстрани</string>
+    <string name="module_action">Дејство</string>
+    <string name="module_state_restore">Врати</string>
+    <string name="module_action_install_external">Инсталирај од меморијата</string>
+    <string name="suspend_text_riru">Модулот е привремено оневозможен бидејќи е вклучен %1$s</string>
+    <string name="zygisk_external_notice">Вградениот Zygisk е оневозможен. На овој модул му е потребен надворешен обезбедувач на Zygisk.</string>
+    <string name="zygisk_module_unloaded">Модулот за Zygisk не е вчитан поради некомпатибилност</string>
+    <string name="module_empty">Нема инсталирано модули</string>
+    <string name="confirm_install">Да се инсталира модулот %1$s?</string>
+    <string name="confirm_install_title">Потврда за инсталација</string>
+    <string name="module_update_failed">Поставките на модулот не се ажурираа целосно. Освежете ја листата и обидете се повторно.</string>
     <string name="reboot_recovery">Рестартирај во Recovery режим</string>
     <string name="reboot_bootloader">Рестартирај во Bootloader режим</string>
     <string name="reboot_download">Рестартирај во Download режим</string>
@@ -27,6 +61,9 @@
     <string name="home_installed_version">Инсталирано</string>
 
     <!--Log Fragment-->
+    <string name="log_data_none">Записникот е празен. Обидете се повторно откако ќе користите апликација со рут пристап.</string>
+    <string name="log_data_magisk_none">Записникот на Magisk е неочекувано празен.</string>
+    <string name="manager_diagnostics">Извези дијагностички податоци</string>
     <string name="menuSaveLog">Зачувај записник</string>
     <string name="firmware_open_google">Отвори го фирмверот на Google</string>
     <string name="firmware_use_match">Користи ја адресата на соодветниот фирмвер</string>
@@ -40,20 +77,61 @@
     <!-- System Components, Notifications -->
     <string name="update_channel">Magisk Ажурирања</string>
     <string name="progress_channel">Известувања за прогресот</string>
+    <string name="updated_channel">Ажурирањето заврши</string>
+    <string name="su_notification_channel">Известувања за супер-корисник</string>
+    <string name="updated_title">Magisk е ажуриран</string>
+    <string name="updated_text">Допрете за да ја отворите апликацијата</string>
+    <string name="su_notification_granted_title">Одобрен е пристап за супер-корисник</string>
+    <string name="su_notification_denied_title">Одбиен е пристап за супер-корисник</string>
     <string name="download_complete">Преземањето е завршено</string>
     <string name="download_file_error">Грешка при преземање на фајлот</string>
     <string name="magisk_update_title">Достапно е ажурирање на Magisk!</string>
 
     <!-- Installation -->
+    <string name="recovery_mode">Режим за обновување</string>
+    <string name="direct_install_system_mode">Системски режим</string>
+    <string name="system_mode_warning">Да се инсталира Magisk на системската партиција? Апликацијата автоматски ја проверува компатибилноста. Рестартирајте го уредот кога ќе заврши инсталацијата.</string>
+    <string name="system_mode_unavailable">За системскиот режим е потребен почетен рут пристап обезбеден од производителот или постојна инсталација во системски режим. Ако уредот веќе има рут пристап преку стандардна инсталација на Magisk, користете ја стандардната постапка.</string>
+    <string name="system_mode_uninstall_msg">Отстранете ја оваа инсталација во системски режим. Корисничките модули, правилата за рут пристап и скриптите ќе се зачуваат. Потоа рестартирајте го уредот.</string>
+    <string name="system_mode_recovery">Обнови го системскиот режим</string>
+    <string name="system_mode_recovery_msg">Обновете ја прекинатата инсталација во системски режим со зачуваната трансакција. Потоа рестартирајте го уредот.</string>
+    <string name="download_patch_file">Преземи и измени датотека</string>
+    <string name="download_dialog_title">Внесете ја URL-адресата на сликата</string>
+    <string name="download_dialog_msg">Слика преку HTTPS, OTA ZIP, фабрички ZIP или AP TAR</string>
+    <string name="flash_screen_title">Инсталација</string>
+    <string name="ota_restart">Инсталацијата заврши. За да го завршите ажурирањето, изберете „Рестартирај“ во поставките за системски ажурирања на Android.</string>
+    <string name="emulator_update_runtime">Ажурирај ги извршните датотеки на емулаторот</string>
+    <string name="emulator_update_runtime_summary">Ажурирајте ги инсталираните датотеки на Magisk и задржете ја тековната слика за подигнување.</string>
     <string name="manager_download_install">Притисни за преземање и инсталирање.</string>
     <string name="direct_install">Директна инсталација (Препорачано)</string>
     <string name="install_inactive_slot">Инсталирај во неактивен слот (по ОТА)</string>
     <string name="install_inactive_slot_msg">Вашиот уред ќе биде ПРИНУДЕН да се подигне на тековниот неактивен слот по рестартирањето!\nОваа опција користете ја само откако OTA ажурирање е направено.\nПродолжи?</string>
-    <string name="select_patch_file">Избери и обнови ја датотеката</string>
-    <string name="patch_file_msg">Избери само image датотека (*.img) или ODIN tar датотека (*.tar)</string>
+    <string name="select_patch_file">Избери и измени датотека</string>
+    <string name="patch_file_msg">Избери системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR.</string>
     <string name="reboot_delay_toast">Рестартирање за 5 секунди…</string>
 
     <!--Toasts, Dialogs-->
+    <string name="yes">Да</string>
+    <string name="no">Не</string>
+    <string name="enabled">Овозможено</string>
+    <string name="disabled">Оневозможено</string>
+    <string name="done">Готово!</string>
+    <string name="failure">Неуспешно!</string>
+    <string name="manager_refresh">Освежи</string>
+    <string name="env_fix_msg">На уредот му е потребно дополнително поставување за Magisk да работи правилно. Дали сакате да продолжите и да го рестартирате уредот?</string>
+    <string name="env_full_fix_msg">За Magisk да работи правилно, потребна е повторна инсталација. Инсталирајте го повторно преку апликацијата. Во режимот за обновување не може да се добијат точни податоци за уредот.</string>
+    <string name="unsupport_magisk_msg">Оваа верзија на апликацијата не поддржува верзии на Magisk постари од %1$s.\n\nАпликацијата ќе работи како Magisk да не е инсталиран. Ажурирајте го Magisk што е можно поскоро.</string>
+    <string name="unsupport_general_title">Неочекувана состојба</string>
+    <string name="unsupport_system_app_msg">Оваа апликација не може да работи како системска апликација. Вратете ја како корисничка апликација.</string>
+    <string name="unsupport_other_su_msg">Откриена е извршна датотека \"su\" што не е дел од Magisk. Отстранете го другото решение за рут пристап или повторно инсталирајте го Magisk.</string>
+    <string name="unsupport_external_storage_msg">Magisk е инсталиран во надворешната меморија. Преместете ја апликацијата во внатрешната меморија.</string>
+    <string name="unsupport_package_msg">Инсталираната услуга на Magisk е наменета за друг управувач. Користете го управувачот испорачан со таа услуга.</string>
+    <string name="unsupport_protocol_msg">Управувачот и услугата на Magisk користат различни верзии на протоколот. Инсталирајте ги двата дела од истото издание на KitsuneMagisk.</string>
+    <string name="external_rw_permission_denied">Дозволете пристап до меморијата за да ја користите оваа функција</string>
+    <string name="post_notifications_denied">Дозволете известувања за да ја користите оваа функција</string>
+    <string name="install_unknown_denied">Овозможете \"Инсталирај непознати апликации\" за да ја користите оваа функција</string>
+    <string name="app_not_found">Не е пронајдена апликација за ова дејство</string>
+    <string name="reboot_apply_change">Рестартирајте го уредот за да се применат промените</string>
     <string name="repo_install_title">Инсталирај %1$s %2$s(%3$d)</string>
     <string name="download">Преземи</string>
     <string name="reboot">Рестартирај</string>
@@ -70,6 +148,13 @@
     <string name="env_fix_title">Потребни е дополнително поставување</string>
 
     <!--Settings Activity -->
+    <string name="settings_download_path_title">Патека за преземања</string>
+    <string name="settings_download_path_message">Датотеките ќе се зачуваат во %1$s</string>
+    <string name="settings_zygisk_summary">Извршувај делови од Magisk во системскиот процес Zygote</string>
+    <string name="settings_customization">Приспособување</string>
+    <string name="settings_color_mode">Режим на бои</string>
+    <string name="settings_doh_title">DNS преку HTTPS</string>
+    <string name="settings_doh_description">Помага во земји каде што се подметнуваат лажни одговори на DNS</string>
     <string name="language">Јазик</string>
     <string name="system_default">(Стандарден системски)</string>
     <string name="settings_check_update_title">Провери за ажурирања</string>
@@ -83,6 +168,14 @@
     <string name="settings_hosts_summary">Поддршка за несистемски хостови за Adblock апликации.</string>
     <string name="settings_hosts_toast">Додаден е модул за несистемски хостови</string>
 
+    <string name="settings_su_tapjack_title">Заштита од измамнички допири</string>
+    <string name="settings_su_auth_title">Потврда на идентитетот</string>
+    <string name="settings_su_restrict_title">Ограничи ги рут овластувањата</string>
+    <string name="settings_su_restrict_summary">Рут овластувањата на новите апликации со пристап за супер-корисник ќе бидат стандардно ограничени. Предупредување! Повеќето апликации нема да работат правилно. Вклучете ја оваа поставка само ако ги разбирате последиците.</string>
+    <string name="su_auth_summary">Потврдете го идентитетот преку Android при секое ново одобрување. Постојните дозволи важат додека не ги одземете.</string>
+    <string name="su_auth_unavailable">Поставете заклучување на екранот. Новите барања за кои е потребна потврда на идентитетот ќе се одбиваат додека таа не стане достапна.</string>
+    <string name="su_auth_migration">Наместо биометриската проверка на стариот управувач, сега се користи проверката на идентитетот на Android. Оставете го вклучено заклучувањето на екранот.</string>
+    <string name="su_prompt_protection_summary">Блокира допири на прекриени делови од барањата за рут пристап и управување со нив преку читач на екран. Исклучете ја оваа заштита само за услуги за пристапност на кои им верувате.</string>
     <string name="settings_su_app_adb">Апликации и АДБ</string>
     <string name="settings_su_app">Само апликации</string>
     <string name="settings_su_adb">Само АДБ</string>
@@ -117,6 +210,12 @@
     <string name="isolate_summary">Секоја рут сесија ќе има свој изолиран именски простор.</string>
 
     <!--Superuser-->
+    <string name="touch_filtered_warning">Друга апликација го прекрива барањето за пристап за супер-корисник, па Magisk не може да го потврди вашиот одговор.</string>
+    <string name="notification">Известување</string>
+    <string name="superuser_toggle_notification">Известувања</string>
+    <string name="superuser_toggle_revoke">Одземи го пристапот</string>
+    <string name="superuser_policy_none">Сѐ уште ниту една апликација не побарала пристап за супер-корисник.</string>
+    <string name="su_user_label">Корисник на Android %1$d</string>
     <string name="deny">Одбиј</string>
     <string name="prompt">Прашај</string>
     <string name="grant">Одобри</string>
@@ -141,14 +240,34 @@
     <string name="none">Ниеден</string>
 
     <!--Superuser logs-->
+    <string name="target_pid">Целен PID: %s</string>
+    <string name="selinux_context">Контекст на SELinux: %s</string>
+    <string name="supp_group">Дополнителна група: %s</string>
+    <string name="granted">Одобрено</string>
+    <string name="denied">Одбиено</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Целен UID: %1$d</string>
 
     <!-- MagiskHide -->
     <string name="show_system_app">Прикажи ги системските апликации</string>
 
+    <string name="system_mode_title">Системски режим</string>
+    <string name="system_mode_status_summary">Состојба на инсталацијата и обновување</string>
+    <string name="system_mode_running">Системскиот режим е активен.</string>
+    <string name="system_mode_ordinary">Користете ја стандардната инсталација преку слика за подигнување ако уредот ја поддржува.</string>
+    <string name="system_mode_state">Забележана трансакција: %1$s</string>
+    <string name="system_mode_status_unauthorized">За да се прочита записот за инсталацијата во системски режим, потребен е рут пристап.</string>
+    <string name="system_mode_install_summary">На почетниот екран отворете ги опциите за инсталација и изберете „Системски режим“. Компатибилноста се проверува автоматски.</string>
+    <string name="system_mode_emulator_install">За да ги ажурирате инсталираните датотеки, на почетниот екран отворете ги опциите за инсталација и изберете „%1$s“.</string>
+    <string name="system_mode_unverified_files">Датотеките за системскиот режим се присутни, но на управувачот му е потребен рут пристап за да го провери записот за инсталацијата. Ако ажурирањето се прекинало, рестартирајте го уредот еднаш и освежете го овој екран. Ако користите емулатор, целосно затворете го и отворете го повторно. Ако корисничките податоци биле избришани при ресетирање, вратете ја соодветната оригинална системска слика пред повторно да го инсталирате системскиот режим.</string>
+    <string name="system_mode_recovery_help">Рестартирајте го уредот по обновувањето. Ако користите емулатор, целосно затворете го и отворете го повторно.</string>
+    <string name="system_mode_missing_receipt">Во патеката за инсталација на системскиот режим има датотеки, но недостасува записот за инсталацијата. Ако корисничките податоци биле избришани при ресетирање, вратете ја соодветната оригинална системска слика пред повторно да го инсталирате системскиот режим.</string>
+    <string name="kitsune_credits">Соработници на Kitsune и Magisk</string>
+    <string name="kitsune_notice">KitsuneMagisk се заснова на Magisk. Преземајте ажурирања од проверените изданија на овој проект.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk се заснова на Magisk. Донациите преку овие врски го поддржуваат тимот на оригиналниот Magisk.</string>
     <string name="color_mode_system">Системски</string>
     <string name="color_mode_light">Светол</string>
     <string name="color_mode_dark">Темен</string>
 
+    <string name="hide_operation_error">Основниот сервис не можеше да ја заврши операцијата. Освежете го приказот или ажурирајте ги апликацијата и сервисот заедно.</string>
 </resources>
