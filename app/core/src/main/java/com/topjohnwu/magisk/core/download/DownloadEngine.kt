@@ -152,13 +152,14 @@ class DownloadEngine(
                             report(current, total)
                             notifyUpdate(subject.notifyId) {
                                 it.setContentTitle(subject.title)
-                                    .setProgress(1000, (current * 1000 / total).toInt(), false)
+                                    .setProgress(1000, transferPermille(current, total), false)
                             }
                         }
                     }
                 } else {
-                    val stream = network.fetchFile(subject.url).toProgressStream(subject)
-                    processor.handle(stream, subject)
+                    network.fetchFile(subject.url).use { response ->
+                        processor.handle(response.toProgressStream(subject), subject)
+                    }
                 }
                 currentCoroutineContext().ensureActive()
                 val activity = AppContext.foregroundActivity
@@ -264,7 +265,7 @@ class DownloadEngine(
             notifyUpdate(id) { notification ->
                 if (max > 0) {
                     notification
-                        .setProgress(max.toInt(), it.toInt(), false)
+                        .setProgress(1000, transferPermille(it, max), false)
                         .setContentText("%.2f / %.2f MB".format(progress, total))
                 } else {
                     notification.setContentText("%.2f MB / ??".format(progress))
