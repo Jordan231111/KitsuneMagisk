@@ -6,7 +6,9 @@ import android.os.PowerManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -66,6 +68,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -455,6 +458,10 @@ private fun InstallButton(
     }
 }
 
+// Reserve the logo and button chrome plus a readable title and action at the user's text scale.
+internal fun stackCoreAction(widthDp: Float, fontScale: Float) =
+    widthDp < 64f + 56f + (136f + 48f) * fontScale
+
 @Composable
 private fun CoreCard(
     state: HomeViewModel.State,
@@ -475,51 +482,56 @@ private fun CoreCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(18.dp)) {
+            val logo = @Composable {
                 Icon(
                     painter = painterResource(CoreR.drawable.ic_magisk_outline),
                     contentDescription = null,
                     tint = if (isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(48.dp)
                 )
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = stringResource(CoreR.string.magisk),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = if (isInstalled) {
-                            version.ifEmpty { stringResource(CoreR.string.not_available) }
-                        } else {
-                            stringResource(CoreR.string.not_installed)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isInstalled) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        }
-                    )
+            }
+            val details = @Composable {
+                Text(
+                    text = stringResource(CoreR.string.magisk),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = if (isInstalled) {
+                        version.ifEmpty { stringResource(CoreR.string.not_available) }
+                    } else stringResource(CoreR.string.not_installed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isInstalled) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error
+                )
+            }
+            val action = @Composable {
+                if (actionLabel != null) {
+                    InstallButton(label = actionLabel, onClick = onInstallClicked, isPrimary = !isInstalled)
                 }
             }
 
-            if (actionLabel != null) {
-                InstallButton(
-                    label = actionLabel,
-                    onClick = onInstallClicked,
-                    isPrimary = !isInstalled,
-                )
+            if (stackCoreAction(maxWidth.value, LocalDensity.current.fontScale)) {
+                Column(Modifier.fillMaxWidth()) {
+                    details()
+                    Spacer(Modifier.height(12.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        logo()
+                        action()
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    logo()
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) { details() }
+                    action()
+                }
             }
         }
     }
@@ -553,9 +565,10 @@ private fun AppCard(
                 .fillMaxWidth()
                 .padding(18.dp)
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -637,14 +650,16 @@ private fun AppDetailRow(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = label,
+            modifier = Modifier.padding(end = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

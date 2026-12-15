@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,9 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
@@ -130,6 +135,24 @@ fun InstallDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            // The edge-to-edge dialog owns a window separate from the activity.
+            val view = LocalView.current
+            val window = (view.parent as? DialogWindowProvider)?.window
+            val lightTop = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+            val lightBottom = MaterialTheme.colorScheme.background.luminance() > 0.5f
+            if (window != null) {
+                DisposableEffect(view, window, lightTop, lightBottom) {
+                    val controller = WindowCompat.getInsetsController(window, view)
+                    val oldTop = controller.isAppearanceLightStatusBars
+                    val oldBottom = controller.isAppearanceLightNavigationBars
+                    controller.isAppearanceLightStatusBars = lightTop
+                    controller.isAppearanceLightNavigationBars = lightBottom
+                    onDispose {
+                        controller.isAppearanceLightStatusBars = oldTop
+                        controller.isAppearanceLightNavigationBars = oldBottom
+                    }
+                }
+            }
             val scrollState = rememberScrollState()
             Scaffold(
                 modifier = modifier.fillMaxSize(),
@@ -159,10 +182,6 @@ fun InstallDialog(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (installUiState.notes.isNotEmpty()) {
-                        MarkdownText(installUiState.notes)
-                    }
-
                     if (!installVm.skipOptions) {
                         InstallOptionsSection()
                     }
@@ -230,6 +249,14 @@ fun InstallDialog(
                                 )
                             }
                         }
+                    }
+
+                    if (installUiState.notes.isNotEmpty()) {
+                        Text(
+                            text = stringResource(CoreR.string.app_changelog),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        MarkdownText(installUiState.notes)
                     }
                 }
             }
