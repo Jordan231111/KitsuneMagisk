@@ -43,9 +43,11 @@ import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.install.FirmwareUrlDraft
+import com.topjohnwu.magisk.ui.install.InstallChoices
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
+import com.topjohnwu.magisk.ui.install.isLocalPatchInput
 import com.topjohnwu.magisk.ui.install.loadInstallNotes
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
@@ -313,6 +315,9 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testDialogActionWrapping() = assertDialogActionWrapping()
+
+    @Test
     fun testActiveDialogRequiresMatchingForegroundTextAndButton() {
         val runner = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(runner)
@@ -505,6 +510,45 @@ class ManagerPreferencesTest {
         } finally {
             root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun testInstallChoicesSurviveRecreationWithoutOverwritingHiddenPresets() {
+        val original = InstallChoices(Config.keepVerity, Config.keepEnc, Config.recovery)
+        val edits = InstallChoices(!Config.keepVerity, !Config.keepEnc, !Config.recovery)
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeBundle(Bundle().apply { putParcelable("choices", edits) })
+            parcel.setDataPosition(0)
+            val state = checkNotNull(parcel.readBundle(InstallChoices::class.java.classLoader))
+            @Suppress("DEPRECATION")
+            val restored = checkNotNull(state.getParcelable<InstallChoices>("choices"))
+            assertEquals(edits, restored)
+            restored.applyVisible(false, true, false)
+            assertEquals(original.keepVerity, Config.keepVerity)
+            assertEquals(edits.keepEnc, Config.keepEnc)
+            assertEquals(original.recovery, Config.recovery)
+            restored.applyVisible(true, true, true)
+            InstallChoices().applyVisible(true, true, true)
+            assertEquals(edits, InstallChoices(Config.keepVerity, Config.keepEnc, Config.recovery))
+        } finally {
+            original.applyVisible(true, true, true)
+            parcel.recycle()
+        }
+    }
+
+    @Test
+    fun testPickerCannotSubmitANetworkAddressOrAnOversizedSavedRoute() {
+        for (value in listOf("file:///sdcard/Download/image", "content://picker/image", "content://provider")) {
+            assertTrue(value, Uri.parse(value).isLocalPatchInput())
+        }
+        for (value in listOf("https://example.org/image", "http://example.org/image", "content:///image",
+            "file://host/image", "file:relative", "image")) {
+            assertFalse(value, Uri.parse(value).isLocalPatchInput())
+        }
+        val limit = "content://picker/".padEnd(MAX_FIRMWARE_URL_LENGTH, 'a')
+        assertTrue(Uri.parse(limit).isLocalPatchInput())
+        assertFalse(Uri.parse(limit + "b").isLocalPatchInput())
     }
 
     @Test

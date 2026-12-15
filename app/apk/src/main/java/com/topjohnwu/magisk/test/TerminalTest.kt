@@ -2,11 +2,14 @@ package com.topjohnwu.magisk.test
 
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.appendLineOnMain
 import com.topjohnwu.magisk.terminal.appendOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
+import com.topjohnwu.magisk.ui.flash.FlashViewModel
+import com.topjohnwu.magisk.ui.flash.FlashViewModel.State
 import com.topjohnwu.magisk.ui.flash.runTerminalOperation
 import com.topjohnwu.magisk.ui.module.ActionViewModel
 import com.topjohnwu.magisk.ui.module.moduleActionCommand
@@ -50,6 +53,27 @@ class TerminalTest : BaseTest {
 @Keep
 @RunWith(AndroidJUnit4::class)
 class TerminalCommandTest : BaseTest {
+    @Test
+    fun completedFileResultsSurviveRestorationWithoutReplayingAnOperation() {
+        for (action in listOf(Const.Value.PATCH_FILE, Const.Value.DOWNLOAD, Const.Value.FLASH_ZIP)) {
+            for (saved in listOf(null, State.FLASHING, State.SUCCESS, State.CANCELLED, State.FAILED)) {
+                val vm = FlashViewModel()
+                vm.flashAction = action
+                val expected = if (action == Const.Value.FLASH_ZIP || saved == null || saved == State.FLASHING)
+                    State.FAILED else saved
+                instrumentation.runOnMainSync {
+                    vm.onEmulatorCreated(TerminalEmulator(80, 24, 8, 16, null))
+                    vm.recoverAfterProcessDeath(saved)
+                    vm.recoverAfterProcessDeath(State.SUCCESS)
+                    vm.startFlashing()
+                }
+                assertEquals(expected, vm.flashState.value)
+                assertFalse(vm.canCancelInput.value)
+                assertFalse(vm.showReboot.value)
+            }
+        }
+    }
+
     @Test
     fun silentActionsReportTheirResultAndCannotReplay() = runBlocking {
         val launches = AtomicInteger()

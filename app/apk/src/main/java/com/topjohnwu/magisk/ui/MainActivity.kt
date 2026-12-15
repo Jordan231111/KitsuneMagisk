@@ -77,6 +77,7 @@ import com.topjohnwu.magisk.ui.superuser.SuperuserDetailScreen
 import com.topjohnwu.magisk.ui.superuser.SuperuserViewModel
 import com.topjohnwu.magisk.view.Shortcuts
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
@@ -303,16 +304,21 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                 entry<Route.Flash> { key ->
                                     val vm: FlashViewModel = viewModel(factory = VMFactory)
                                     var started by rememberSaveable { mutableStateOf(false) }
+                                    var fileResult by rememberSaveable { mutableStateOf<FlashViewModel.State?>(null) }
                                     LaunchedEffect(key) {
                                         if (vm.flashAction.isEmpty()) {
                                             vm.flashAction = key.action
                                             vm.flashUri = key.additionalData?.toUri()
                                             if (started) {
-                                                vm.recoverAfterProcessDeath()
+                                                vm.recoverAfterProcessDeath(fileResult)
                                             } else {
                                                 started = true
                                                 vm.startFlashing()
                                             }
+                                        }
+                                        // Save only a completed file result. Never persist the terminal transcript.
+                                        if (vm.isFileOperation) {
+                                            fileResult = vm.flashState.first { it != FlashViewModel.State.FLASHING }
                                         }
                                     }
                                     FlashScreen(vm, onBack = { navigator.pop() })
