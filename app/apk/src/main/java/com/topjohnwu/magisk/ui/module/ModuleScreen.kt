@@ -112,6 +112,7 @@ fun ModuleScreen(
             title = stringResource(CoreR.string.confirm_install_title),
             onDismissRequest = { pendingLocalModule = null },
             onDismiss = { pendingLocalModule = null },
+            scrollable = true,
             confirmEnabled = label != null,
             onConfirm = dropUnlessResumed {
                 if (pendingLocalModule == uri && label != null) {
