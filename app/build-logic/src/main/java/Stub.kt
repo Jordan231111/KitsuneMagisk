@@ -293,10 +293,11 @@ fun Project.setupStubApk() {
 
             val componentJavaOutDir = layout.buildDirectory
                 .dir("generated/${variantLowered}/components").get().asFile
-            componentJavaOutDir.deleteRecursively()
 
-            // Names change on every configuration; never retain old classes.
-            componentJavaOutDir.deleteRecursively()
+            // Names change on every configuration. Never retain old classes.
+            check(!componentJavaOutDir.exists() || componentJavaOutDir.deleteRecursively()) {
+                "Cannot remove stale installer components in $componentJavaOutDir"
+            }
             val (factory, app) = genStubClasses(componentJavaOutDir)
 
             val manifestUpdater =
