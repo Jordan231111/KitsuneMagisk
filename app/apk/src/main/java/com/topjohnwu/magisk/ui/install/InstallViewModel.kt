@@ -27,6 +27,17 @@ import com.topjohnwu.magisk.core.R as CoreR
 internal val allowSystemMode get() = Info.isRooted && Build.VERSION.SDK_INT >= 25 &&
     (!Info.hasMagiskState || Info.isSystemMode)
 
+// Keep the local picker distinct from an explicit HTTPS request. A picker URI
+// also enters the saved navigation stack, just like the bounded URL draft.
+internal fun Uri.isLocalPatchInput(): Boolean {
+    if (toString().length > MAX_FIRMWARE_URL_LENGTH) return false
+    return when (scheme) {
+        "content" -> !authority.isNullOrBlank()
+        "file" -> authority.isNullOrEmpty() && path?.startsWith('/') == true
+        else -> false
+    }
+}
+
 private inline fun <T> withNotesCache(action: () -> T): T? = try {
     action()
 } catch (e: IOException) {
@@ -126,6 +137,11 @@ class InstallViewModel(svc: NetworkService) : BaseViewModel() {
 
     // The picker can return to a fresh ViewModel after process death.
     fun onPatchFileSelected(uri: Uri) {
+        if (!uri.isLocalPatchInput()) {
+            showSnackbar(AppContext.getString(CoreR.string.failure) + " " +
+                AppContext.getString(CoreR.string.patch_file_msg))
+            return
+        }
         _uiState.update { it.copy(method = Method.PATCH, patchUri = uri) }
         install()
     }

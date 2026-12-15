@@ -89,8 +89,16 @@ fun InstallDialog(
 ) {
     val installUiState by installVm.uiState.collectAsStateWithLifecycle()
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
+    // The picker outlives the options dialog and can return to a new process.
+    var choices by rememberSaveable { mutableStateOf(InstallChoices()) }
+    fun applyChoices() {
+        if (!installVm.skipOptions) choices.applyVisible(!Info.isSAR, Info.isFDE, !Info.ramdisk)
+    }
     val filePicker = rememberFilePicker("*/*") { uri ->
-        uri?.let { installVm.onPatchFileSelected(it) }
+        if (uri != null) {
+            applyChoices()
+            installVm.onPatchFileSelected(uri)
+        }
     }
 
     val secondSlotDialog = rememberConfirmDialog()
@@ -141,6 +149,7 @@ fun InstallDialog(
             onDismiss = { showDownloadDialog = false },
             onConfirm = { url ->
                 showDownloadDialog = false
+                applyChoices()
                 installVm.onDownloadUrlSelected(url)
             }
         )
@@ -215,7 +224,10 @@ fun InstallDialog(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     if (!installVm.skipOptions) {
-                        InstallOptionsSection()
+                        InstallOptionsSection(choices, onChange = {
+                            choices = it
+                            applyChoices()
+                        })
                     }
 
                     Card(
@@ -246,6 +258,7 @@ fun InstallDialog(
                                 title = stringResource(if (Info.isEmulator) CoreR.string.emulator_update_runtime else CoreR.string.direct_install),
                                 summary = if (Info.isEmulator) stringResource(CoreR.string.emulator_update_runtime_summary) else null,
                                 onClick = {
+                                    applyChoices()
                                     onDismiss()
                                     installVm.selectMethod(InstallViewModel.Method.DIRECT)
                                     installVm.install()
@@ -257,6 +270,7 @@ fun InstallDialog(
                             SettingsArrow(
                                 title = stringResource(CoreR.string.install_inactive_slot),
                                 onClick = {
+                                    applyChoices()
                                     onDismiss()
                                     installVm.selectMethod(InstallViewModel.Method.INACTIVE_SLOT)
                                 },
@@ -296,8 +310,24 @@ fun InstallDialog(
     }
 }
 
+// Only user edits survive recreation. Hidden controls keep the current device presets.
+@Parcelize
+internal data class InstallChoices(
+    val keepVerity: Boolean? = null,
+    val keepEnc: Boolean? = null,
+    val recovery: Boolean? = null,
+) : Parcelable {
+    fun applyVisible(showVerity: Boolean, showEnc: Boolean, showRecovery: Boolean) {
+        if (showVerity && keepVerity != null) Config.keepVerity = keepVerity
+        if (showEnc && keepEnc != null) Config.keepEnc = keepEnc
+        if (showRecovery && recovery != null) Config.recovery = recovery
+    }
+}
+
 @Composable
 private fun InstallOptionsSection(
+    choices: InstallChoices,
+    onChange: (InstallChoices) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -306,36 +336,24 @@ private fun InstallOptionsSection(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         if (!Info.isSAR) {
-            var keepVerity by remember { mutableStateOf(Config.keepVerity) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.keep_dm_verity),
-                checked = keepVerity,
-                onCheckedChange = {
-                    keepVerity = it
-                    Config.keepVerity = it
-                }
+                checked = choices.keepVerity ?: Config.keepVerity,
+                onCheckedChange = { onChange(choices.copy(keepVerity = it)) }
             )
         }
         if (Info.isFDE) {
-            var keepEnc by remember { mutableStateOf(Config.keepEnc) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.keep_force_encryption),
-                checked = keepEnc,
-                onCheckedChange = {
-                    keepEnc = it
-                    Config.keepEnc = it
-                }
+                checked = choices.keepEnc ?: Config.keepEnc,
+                onCheckedChange = { onChange(choices.copy(keepEnc = it)) }
             )
         }
         if (!Info.ramdisk) {
-            var recovery by remember { mutableStateOf(Config.recovery) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.recovery_mode),
-                checked = recovery,
-                onCheckedChange = {
-                    recovery = it
-                    Config.recovery = it
-                }
+                checked = choices.recovery ?: Config.recovery,
+                onCheckedChange = { onChange(choices.copy(recovery = it)) }
             )
         }
     }
