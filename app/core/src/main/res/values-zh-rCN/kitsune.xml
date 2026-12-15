@@ -21,6 +21,8 @@
     <string name="system_mode_running">系统模式已启用。</string>
     <string name="system_mode_ordinary">设备支持时，请使用普通启动镜像安装。</string>
     <string name="system_mode_state">已记录的事务：%1$s</string>
+    <string name="unsupport_package_msg">已安装的 Magisk 服务属于其他管理器。请使用该服务随附的管理器。</string>
+    <string name="unsupport_protocol_msg">管理器与 Magisk 服务使用的协议版本不同。请安装同一 KitsuneMagisk 版本中的管理器和服务。</string>
     <string name="manager_refresh">刷新</string>
     <string name="manager_diagnostics">导出诊断信息</string>
     <string name="su_auth_migration">旧版管理器生物识别现使用 Android 身份验证。请保持设备屏幕锁已设置。</string>

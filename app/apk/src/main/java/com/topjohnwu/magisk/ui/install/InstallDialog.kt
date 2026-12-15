@@ -1,8 +1,6 @@
 package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +50,8 @@ import com.topjohnwu.magisk.ui.component.MarkdownText
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
+import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -65,7 +65,7 @@ fun InstallDialog(
 ) {
     val installUiState by installVm.uiState.collectAsStateWithLifecycle()
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val filePicker = rememberFilePicker("*/*") { uri ->
         uri?.let { installVm.onPatchFileSelected(it) }
     }
 
@@ -90,8 +90,8 @@ fun InstallDialog(
 
     LaunchedEffect(installUiState.requestFilePicker) {
         if (installUiState.requestFilePicker) {
-            filePicker.launch("*/*")
             installVm.onFilePickerConsumed()
+            filePicker()
         }
     }
 
@@ -176,7 +176,7 @@ fun InstallDialog(
                     ) {
                         SettingsArrow(
                             title = stringResource(CoreR.string.select_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.PATCH)
                             },
@@ -184,7 +184,7 @@ fun InstallDialog(
 
                         SettingsArrow(
                             title = stringResource(CoreR.string.download_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.DOWNLOAD)
                             },

@@ -11,6 +11,7 @@ import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.ktx.await
 import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.toast
@@ -42,7 +43,6 @@ class HomeViewModel(
         val isNoticeVisible: Boolean = Config.safetyNotice,
         val appState: State = State.LOADING,
         val managerRemoteVersion: String = "",
-        val managerProgress: Int = 0,
         val showUninstall: Boolean = false,
         val managerUpdate: UpdateInfo? = null,
         val showManagerInstall: UpdateInfo? = null,
@@ -55,6 +55,7 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    val managerProgress = DownloadEngine.managerProgress
     private var envCheckJob: Job? = null
 
     val magiskState get() = _uiState.value.magiskState

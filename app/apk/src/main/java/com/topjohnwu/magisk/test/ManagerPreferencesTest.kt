@@ -1,5 +1,8 @@
 package com.topjohnwu.magisk.test
 
+import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
+import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
@@ -22,6 +25,8 @@ import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.component.launchPicker
+import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
@@ -35,6 +40,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +55,34 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testUnavailableFilePickerDoesNotPreventRetry() {
+        assertTrue(!launchPicker { throw ActivityNotFoundException() })
+        assertTrue(!launchPicker { throw SecurityException() })
+        var launches = 0
+        assertTrue(launchPicker { launches++ })
+        assertEquals(1, launches)
+    }
+
+    @Test
+    fun testOutputPermissionFollowsStorageBackendAndInstallSource() {
+        for (sdk in listOf(23, 25, 26, 29, 30, 35)) {
+            val writes = if (sdk < 30) WRITE_EXTERNAL_STORAGE else null
+            val installs = if (sdk >= 26) REQUEST_INSTALL_PACKAGES else null
+            // Patches, logs and module downloads never need install-source approval.
+            assertEquals(writes, missingOutputPermission(sdk, false) { false })
+            assertNull(missingOutputPermission(sdk, false) {
+                assertEquals(WRITE_EXTERNAL_STORAGE, it)
+                true
+            })
+            // Recheck both permissions when returning from Android Settings.
+            assertEquals(writes ?: installs, missingOutputPermission(sdk, true) { false })
+            assertEquals(installs, missingOutputPermission(sdk, true) { it == WRITE_EXTERNAL_STORAGE })
+            assertEquals(writes, missingOutputPermission(sdk, true) { it == REQUEST_INSTALL_PACKAGES })
+            assertNull(missingOutputPermission(sdk, true) { true })
+        }
+    }
 
     @Test
     fun testDownloadPathRowIsReadable() {

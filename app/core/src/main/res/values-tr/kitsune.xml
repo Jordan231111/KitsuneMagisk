@@ -21,6 +21,8 @@
     <string name="system_mode_running">Sistem Modu etkin.</string>
     <string name="system_mode_ordinary">Desteklendiğinde normal önyükleme imajı kurulumunu kullanın.</string>
     <string name="system_mode_state">Kayıtlı işlem: %1$s</string>
+    <string name="unsupport_package_msg">Yüklü Magisk hizmeti farklı bir yöneticiye ait. Bu hizmetle birlikte gelen yöneticiyi kullanın.</string>
+    <string name="unsupport_protocol_msg">Yönetici ve Magisk hizmeti farklı protokol sürümleri kullanıyor. İkisini de aynı KitsuneMagisk sürümünden yükleyin.</string>
     <string name="manager_refresh">Yenile</string>
     <string name="manager_diagnostics">Tanılamayı dışa aktar</string>
     <string name="su_auth_migration">Eski yönetici biyometrisi artık Android doğrulamasını kullanır. Ekran kilidini ayarlı tutun.</string>

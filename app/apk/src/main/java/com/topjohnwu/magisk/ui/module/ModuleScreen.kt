@@ -1,8 +1,6 @@
 package com.topjohnwu.magisk.ui.module
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -79,6 +77,8 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
+import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.utils.textHolder
 import com.topjohnwu.magisk.core.R as CoreR
@@ -95,10 +95,10 @@ fun ModuleScreen(
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
 
-    var pendingOnlineModule by rememberSaveable { mutableStateOf<OnlineModule?>(null) }
+    val pendingOnlineModule by viewModel.pendingOnlineModule.collectAsStateWithLifecycle()
     var pendingLocalModule by rememberSaveable { mutableStateOf<Uri?>(null) }
 
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val filePicker = rememberFilePicker("application/zip") { uri ->
         pendingLocalModule = uri
     }
 
@@ -122,28 +122,27 @@ fun ModuleScreen(
         }
     }
 
-    DisposableEffect(onRegisterFab) {
-        onRegisterFab?.invoke { filePicker.launch("application/zip") }
+    DisposableEffect(onRegisterFab, filePicker) {
+        onRegisterFab?.invoke(filePicker)
         onDispose {
             onRegisterFab?.invoke(null)
         }
     }
 
     pendingOnlineModule?.let { module ->
+        var autoLaunch by rememberSaveable { mutableStateOf(false) }
+        val download = rememberExternalStoragePermissionLauncher {
+            if (context is MainActivity && viewModel.pendingOnlineModule.compareAndSet(module, null)) {
+                DownloadEngine.startWithActivity(context, OnlineModuleSubject(module, autoLaunch))
+            }
+        }
         OnlineModuleDialog(
             item = module,
             onDownload = { install ->
-                (context as? MainActivity)?.let { activity ->
-                    DownloadEngine.startWithActivity(
-                        activity,
-                        OnlineModuleSubject(module, install)
-                    )
-                }
-                pendingOnlineModule = null
+                autoLaunch = install
+                download()
             },
-            onDismiss = {
-                pendingOnlineModule = null
-            }
+            onDismiss = { viewModel.pendingOnlineModule.compareAndSet(module, null) }
         )
     }
 
@@ -158,7 +157,7 @@ fun ModuleScreen(
         floatingActionButton = {
             if (onRegisterFab == null) {
                 FloatingActionButton(
-                    onClick = { filePicker.launch("application/zip") },
+                    onClick = filePicker,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     content = {
@@ -235,7 +234,7 @@ fun ModuleScreen(
                     viewModel = viewModel,
                     onUpdateClick = { onlineModule ->
                         if (onlineModule != null && Info.isConnected.value == true) {
-                            pendingOnlineModule = onlineModule
+                            viewModel.pendingOnlineModule.value = onlineModule
                         } else if (onlineModule != null) {
                             viewModel.showSnackbar(CoreR.string.no_connection)
                         }
