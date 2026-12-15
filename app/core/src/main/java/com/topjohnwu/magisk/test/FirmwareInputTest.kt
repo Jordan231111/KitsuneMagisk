@@ -8,6 +8,7 @@ import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
 import com.topjohnwu.magisk.core.tasks.TarProcessor
+import com.topjohnwu.magisk.core.tasks.cleanupInstallationFiles
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CompletableDeferred
@@ -64,8 +65,10 @@ class FirmwareInputTest {
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val dir = File(cache, "flash")
         val output = mutableListOf<String>()
+        var launches = 0
         fun attempt() = FlashZip(Uri.parse("content://missing.example/test.zip"), output, mutableListOf()) {
-            error("A missing input must never reach the installer")
+            launches++
+            false
         }
         assertTrue(session {
             assertTrue(dir.mkdir())
@@ -81,7 +84,46 @@ class FirmwareInputTest {
             true
         }.exec())
         assertFalse(attempt().exec())
+        assertEquals("A missing input must never reach the installer", 0, launches)
         assertFalse("Failed preparation left a workspace", dir.exists())
+        assertTrue(session { true }.exec())
+    }
+
+    @Test
+    fun cleanupFailuresWarnWithoutChangingTheInstallerResult() = runBlocking(Dispatchers.IO) {
+        val warnings = mutableListOf<String>()
+        var launches = 0
+        for (success in listOf(true, false)) {
+            val result = session {
+                try {
+                    launches++
+                    success
+                } finally {
+                    cleanupInstallationFiles(warnings) {
+                        if (success) throw IOException("Shell disconnected")
+                        false
+                    }
+                }
+            }.exec()
+            assertEquals(success, result)
+        }
+        assertEquals(2, launches)
+        assertEquals(2, warnings.size)
+        assertTrue(warnings.all { it.contains("temporary installation files") })
+        val original = IOException("Interrupted input")
+        try {
+            session {
+                try {
+                    throw original
+                } finally {
+                    cleanupInstallationFiles(warnings) { throw SecurityException("Storage unavailable") }
+                }
+            }.exec()
+            fail("Failed operation reported success")
+        } catch (e: IOException) {
+            assertTrue(e === original)
+        }
+        assertEquals(3, warnings.size)
         assertTrue(session { true }.exec())
     }
 

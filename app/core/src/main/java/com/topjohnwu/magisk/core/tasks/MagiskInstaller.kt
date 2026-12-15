@@ -682,7 +682,9 @@ abstract class MagiskInstallImpl protected constructor(
                     (isolatedPatch || !success && !systemModeOperation)
                 ) {
                     withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
-                        Shell.cmd("rm -rf \"$installDir\"").exec()
+                        cleanupInstallationFiles(console) {
+                            Shell.cmd("rm -rf \"$installDir\"").exec().isSuccess
+                        }
                     }
                 }
             } finally {

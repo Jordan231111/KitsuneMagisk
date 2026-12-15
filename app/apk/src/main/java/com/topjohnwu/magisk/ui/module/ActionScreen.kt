@@ -16,7 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
@@ -44,7 +47,15 @@ fun ActionScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(actionName) },
+                title = {
+                    val label = actionState.resultLabel
+                    Text(
+                        text = if (label == null) actionName else "${stringResource(label)} · $actionName",
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
