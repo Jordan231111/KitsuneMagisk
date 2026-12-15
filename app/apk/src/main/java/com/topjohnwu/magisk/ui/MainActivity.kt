@@ -78,6 +78,7 @@ import com.topjohnwu.magisk.ui.superuser.SuperuserViewModel
 import com.topjohnwu.magisk.view.Shortcuts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
@@ -144,6 +145,22 @@ internal class PendingDownload(private val start: (Subject) -> Unit) : Lifecycle
     }
 }
 
+// A pending Install dialog belongs to its Home request. A later explicit
+// destination supersedes both while a terminal screen covers the pager.
+internal data class PendingDestination(val tab: Int? = null, val install: Boolean = false) {
+    fun receive(intent: Intent): PendingDestination {
+        if (intent.action == Intent.ACTION_APPLICATION_PREFERENCES) return PendingDestination(Tab.SETTINGS.ordinal)
+        return when (intent.getStringExtra(Const.Key.OPEN_SECTION)) {
+            Const.Nav.HOME -> PendingDestination(Tab.HOME.ordinal)
+            Const.Nav.INSTALL -> PendingDestination(Tab.HOME.ordinal, install = true)
+            Const.Nav.SUPERUSER -> PendingDestination(Tab.SUPERUSER.ordinal)
+            Const.Nav.MODULES -> PendingDestination(Tab.MODULES.ordinal)
+            Const.Nav.SETTINGS -> PendingDestination(Tab.SETTINGS.ordinal)
+            else -> this
+        }
+    }
+}
+
 class MainActivity : ComponentActivity(), SplashScreenHost {
 
     override val extension = ActivityExtension(this)
@@ -160,11 +177,10 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     }
 
     private val intentState = MutableStateFlow<Intent?>(null)
-    private val requestedTab = MutableStateFlow<Int?>(null)
+    private val destination = MutableStateFlow(PendingDestination())
     internal val showInvalidState = MutableStateFlow(false)
     internal val showUnsupported = MutableStateFlow<List<Pair<Int, String>>>(emptyList())
     internal val showShortcutPrompt = MutableStateFlow(false)
-    internal val showInstall = MutableStateFlow(false)
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base.wrap())
@@ -174,8 +190,10 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         freshLaunch = savedInstanceState == null
         savedInstanceState?.let(pendingDownload::restore)
         intentState.value = if (savedInstanceState?.getBoolean("intent_consumed") == true) null else intent
-        requestedTab.value = savedInstanceState?.getInt("pending_tab", -1)?.takeIf { it >= 0 }
-        showInstall.value = savedInstanceState?.getBoolean("pending_install") == true
+        destination.value = PendingDestination(
+            savedInstanceState?.getInt("pending_tab", -1)?.takeIf { it >= 0 },
+            savedInstanceState?.getBoolean("pending_install") == true
+        )
         splashController.preOnCreate()
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(pendingDownload)
@@ -217,8 +235,8 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("intent_consumed", intentState.value == null)
-        outState.putInt("pending_tab", requestedTab.value ?: -1)
-        outState.putBoolean("pending_install", showInstall.value)
+        outState.putInt("pending_tab", destination.value.tab ?: -1)
+        outState.putBoolean("pending_install", destination.value.install)
         pendingDownload.save(outState)
     }
 
@@ -279,11 +297,14 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                     val superuserVm: SuperuserViewModel = viewModel(
                                         viewModelStoreOwner = this@MainActivity, factory = VMFactory
                                     )
+                                    val pending by destination.collectAsStateWithLifecycle()
                                     MainScreen(
-                                        requestedTab = requestedTab.collectAsStateWithLifecycle().value,
-                                        onTabHandled = { requestedTab.compareAndSet(it, null) },
-                                        openInstall = showInstall.collectAsStateWithLifecycle().value,
-                                        onInstallHandled = { showInstall.value = false },
+                                        requestedTab = pending.tab,
+                                        onTabHandled = { tab ->
+                                            destination.update { if (it.tab == tab) it.copy(tab = null) else it }
+                                        },
+                                        openInstall = pending.install,
+                                        onInstallHandled = { destination.update { it.copy(install = false) } },
                                         onInstallManager = { update ->
                                             startDownload(Subject.App(update))
                                         },
@@ -409,7 +430,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                 if (busy()) return@LaunchedEffect
                 val label = uri.moduleLabel()
                 if (busy()) return@LaunchedEffect
-                requestedTab.value = Tab.MODULES.ordinal
+                destination.value = PendingDestination(Tab.MODULES.ordinal)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
                 val result = try {
                     confirmation.awaitConfirm(
@@ -433,27 +454,13 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     private fun requestDestination(currentIntent: Intent) {
         // A plain launcher intent resumes the current page. For an explicit destination,
         // the main screen consumes the request when it becomes visible again.
-        getRequestedTab(currentIntent)?.let { requestedTab.value = it }
-        if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
-            showInstall.value = true
-        }
+        destination.update { it.receive(currentIntent) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         intentState.value = intent
-    }
-
-    private fun getRequestedTab(intent: Intent): Int? {
-        if (intent.action == Intent.ACTION_APPLICATION_PREFERENCES) return Tab.SETTINGS.ordinal
-        return when (intent.getStringExtra(Const.Key.OPEN_SECTION)) {
-            Const.Nav.HOME, Const.Nav.INSTALL -> Tab.HOME.ordinal
-            Const.Nav.SUPERUSER -> Tab.SUPERUSER.ordinal
-            Const.Nav.MODULES -> Tab.MODULES.ordinal
-            Const.Nav.SETTINGS -> Tab.SETTINGS.ordinal
-            else -> null
-        }
     }
 
     @SuppressLint("InlinedApi")

@@ -36,6 +36,7 @@ import com.topjohnwu.magisk.ui.Tab
 import com.topjohnwu.magisk.ui.pageFor
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.PendingDownload
+import com.topjohnwu.magisk.ui.PendingDestination
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
@@ -312,6 +313,20 @@ class ManagerPreferencesTest {
             if (Config.downloadDir == draft) Config.downloadDir = initial
             device.pressHome()
         }
+    }
+
+    @Test
+    fun testExplicitShortcutReplacesPendingInstallAndPlainResumePreservesIt() {
+        fun open(section: String) = Intent(Intent.ACTION_MAIN).putExtra(Const.Key.OPEN_SECTION, section)
+        val install = PendingDestination().receive(open(Const.Nav.INSTALL))
+        assertEquals(PendingDestination(Tab.HOME.ordinal, install = true), install)
+        assertEquals(install, install.receive(Intent(Intent.ACTION_MAIN)))
+        assertEquals(install, install.receive(open("unknown")))
+        assertEquals(PendingDestination(Tab.HOME.ordinal), install.receive(open(Const.Nav.HOME)))
+        assertEquals(PendingDestination(Tab.MODULES.ordinal), install.receive(open(Const.Nav.MODULES)))
+        val settings = install.receive(open(Const.Nav.SETTINGS))
+        assertEquals(PendingDestination(Tab.SETTINGS.ordinal), settings.receive(Intent(Intent.ACTION_MAIN)))
+        assertEquals(settings, install.receive(open(Const.Nav.INSTALL).setAction(Intent.ACTION_APPLICATION_PREFERENCES)))
     }
 
     @Test
