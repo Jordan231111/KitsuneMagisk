@@ -8,7 +8,6 @@
     <string name="install">Cài đặt</string>
     <string name="section_home">Trang chủ</string>
     <string name="section_theme">Chủ đề</string>
-    <string name="denylist">Danh sách loại trừ</string>
 
     <!--Home-->
     <string name="no_connection">Không có kết nối</string>
@@ -20,10 +19,8 @@
     <string name="home_package">Gói</string>
     <string name="home_app_title">Ứng dụng</string>
 
-    <string name="home_notice_content">Chỉ nên tải Magisk từ trang GitHub chính thức. Tải tệp từ các nguồn không rõ có thể gây hại!</string>
     <string name="home_support_title">Hỗ trợ chúng tôi</string>
     <string name="home_item_source">Nguồn</string>
-    <string name="home_support_content">Magisk sẽ, và luôn luôn là, miễn phí và mã nguồn mở. Tuy nhiên, bạn có thể cho chúng tôi thấy rằng bạn quan tâm bằng cách gửi một khoản đóng góp nhỏ.</string>
     <string name="home_installed_version">Cài đặt</string>
     <string name="home_latest_version">Mới nhất</string>
     <string name="invalid_update_channel">Kênh cập nhật không hợp lệ</string>
@@ -34,22 +31,16 @@
     <string name="keep_force_encryption">Giữ bắt buộc mã hóa</string>
     <string name="keep_dm_verity">Giữ AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Chế độ Recovery</string>
-    <string name="install_options_title">Tùy chọn</string>
-    <string name="install_method_title">Phương pháp</string>
-    <string name="install_next">Kế tiếp</string>
-    <string name="install_start">Đi nào</string>
     <string name="manager_download_install">Nhấn để tải xuống và cài đặt</string>
     <string name="direct_install">Cài đặt trực tiếp (Khuyến nghị)</string>
     <string name="install_inactive_slot">Cài đặt vào vùng không hoạt động (Sau OTA)</string>
     <string name="install_inactive_slot_msg">Thiết bị của bạn sẽ bị BUỘC khởi động vào vị trí không hoạt động hiện tại sau khi khởi động lại!\nChỉ sử dụng tùy chọn này sau khi hoàn tất OTA.\nTiếp tục chứ?</string>
-    <string name="setup_title">Thiết lập bổ sung</string>
     <string name="select_patch_file">Chọn và vá tệp</string>
     <string name="patch_file_msg">Chọn đĩa ảnh (*.img) hoặc tệp tarfile ODIN (*.tar)</string>
     <string name="reboot_delay_toast">Khởi động lại sau 5 giây…</string>
     <string name="flash_screen_title">Cài đặt</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Yêu cầu Superuser</string>
     <string name="touch_filtered_warning">Vì một ứng dụng đang che phủ yêu cầu Superuser, Magisk không thể xác minh phản hồi của bạn</string>
     <string name="deny">Từ chối</string>
     <string name="prompt">Nhắc nhở</string>
@@ -94,7 +85,6 @@
     <string name="show_system_app">Hiển thị các ứng dụng hệ thống</string>
     <string name="show_os_app">Hiển thị các ứng dụng hệ điều hành</string>
     <string name="hide_filter_hint">Lọc theo tên</string>
-    <string name="hide_search">Tìm kiếm</string>
 
     <!--Module-->
     <string name="no_info_provided">(Không cung cấp thông tin)</string>
@@ -109,20 +99,14 @@
     <string name="module_action_install_external">Cài đặt từ bộ nhớ</string>
     <string name="update_available">Cập nhật có sẵn</string>
     <string name="suspend_text_riru">Mô-đun bị vô hiệu hóa vì %1$s được bật</string>
-    <string name="suspend_text_zygisk">Mô-đun bị vô hiệu hóa vì %1$s không được bật</string>
     <string name="zygisk_module_unloaded">Không thể tải mô-đun Zygisk vì không tương thích</string>
     <string name="module_empty">Chưa có mô-đun nào được cài đặt!</string>
 
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Chế độ chủ đề</string>
-    <string name="settings_dark_mode_message">Chọn chế độ phù hợp nhất với phong cách của bạn!</string>
-    <string name="settings_dark_mode_light">Luôn sáng</string>
-    <string name="settings_dark_mode_system">Theo hệ thống</string>
-    <string name="settings_dark_mode_dark">Luôn tối</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Theo hệ thống</string>
+    <string name="color_mode_light">Luôn sáng</string>
+    <string name="color_mode_dark">Luôn tối</string>
     <string name="settings_download_path_title">Đường dẫn tải xuống</string>
     <string name="settings_download_path_message">Các tệp sẽ được lưu vào %1$s</string>
     <string name="settings_hide_app_title">Ẩn ứng dụng Magisk</string>
@@ -139,16 +123,10 @@
     <string name="settings_update_custom">Kênh tùy chỉnh</string>
     <string name="settings_update_custom_msg">Chèn một URL tùy chỉnh</string>
     <string name="settings_zygisk_summary">Khởi chạy các thành phần của Magisk trong tiến trình nền zygote</string>
-    <string name="settings_denylist_title">Thực thi danh sách loại trừ</string>
-    <string name="settings_denylist_summary">Mọi sửa đổi do Magisk thực hiện sẽ bị loại khỏi các quy trình trong danh sách loại trừ</string>
-    <string name="settings_denylist_config_title">Cấu hình DenyList</string>
-    <string name="settings_denylist_config_summary">Chọn các quy trình được đưa vào DenyList</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">Hỗ trợ systemless hosts cho các ứng dụng chặn quảng cáo</string>
     <string name="settings_hosts_toast">Đã thêm mô-đun systemless hosts</string>
     <string name="settings_app_name_hint">Tên mới</string>
-    <string name="settings_app_name_helper">Ứng dụng sẽ được đóng gói lại với tên này</string>
-    <string name="settings_app_name_error">Định dạng không hợp lệ</string>
     <string name="settings_su_app_adb">Ứng dụng và ADB</string>
     <string name="settings_su_app">Chỉ ứng dụng</string>
     <string name="settings_su_adb">Chỉ ADB</string>
@@ -166,7 +144,6 @@
     <string name="settings_su_reauth_title">Xác thực lại sau khi nâng cấp</string>
     <string name="settings_su_reauth_summary">Xác thực lại quyền Superuser sau khi nâng cấp ứng dụng</string>
     <string name="settings_su_tapjack_title">Bảo vệ khỏi Tapjacking</string>
-    <string name="settings_su_tapjack_summary">Hộp thoại nhắc Superuser sẽ không trả lời đầu vào khi bị che khuất bởi bất kỳ cửa sổ hoặc lớp phủ nào khác</string>
     <string name="settings_customization">Tùy biến</string>
     <string name="setting_add_shortcut_summary">Thêm một phím tắt đẹp vào màn hình trong trường hợp khó tìm ra tên và biểu tượng sau khi ẩn ứng dụng</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
@@ -218,7 +195,6 @@
     <string name="setup_fail">Thiết lập không thành công</string>
     <string name="env_fix_title">Yêu cầu thiết lập bổ sung</string>
     <string name="env_fix_msg">Thiết bị của bạn cần thiết lập bổ sung để Magisk hoạt động bình thường. Bạn có muốn tiếp tục và khởi động lại không?</string>
-    <string name="setup_msg">Đang chạy thiết lập môi trường…</string>
     <string name="unsupport_magisk_title">Phiên bản Magisk không được hỗ trợ</string>
     <string name="unsupport_magisk_msg">Phiên bản hiện tại của ứng dụng không hỗ trợ phiên bản Magisk thấp hơn %1$s.\n\nỨng dụng sẽ hoạt động như thể Magisk chưa được cài đặt. Vui lòng nâng cấp lên phiên bản mới nhất.</string>
     <string name="unsupport_general_title">Trạng thái bất thường</string>

@@ -8,7 +8,6 @@
     <string name="install">Instalo</string>
     <string name="section_home">Kreu</string>
     <string name="section_theme">Temat</string>
-    <string name="denylist">Lista e mohimit (DenyList)</string>
 
     <!--Home-->
     <string name="no_connection">Nuk ka lidhje në rrjet</string>
@@ -18,11 +17,9 @@
     <string name="not_available">N/A</string>
     <string name="hide">Fshih</string>    <string name="home_package">Paketa</string>
     <string name="home_app_title">Aplikacioni</string>    <string name="reinstall">Rinstalo</string>
-    <string name="home_notice_content">Shkarkoni Magisk VETËM nga faqja zyrtare në GitHub. Skedarët nga burime të panjohura mund të jenë të dëmshëm!</string>
     <string name="home_support_title">Na mbështetni</string>
-    <string name="home_follow_title">Na ndiqni</string>
     <string name="home_item_source">Burimi</string>
-    <string name="home_support_content">Magisk është dhe do të jetë gjithmonë falas dhe me kod të hapur. Megjithatë, ju mund të tregoni vlerësimin tuaj duke bërë një donacion.</string>    <string name="home_installed_version">I instaluar</string>
+    <string name="home_installed_version">I instaluar</string>
     <string name="home_latest_version">I fundit</string>
     <string name="invalid_update_channel">Kanal përditësimi i pavlefshëm</string>    <string name="uninstall_magisk_title">Çinstalo Magisk</string>
     <string name="uninstall_magisk_msg">Të gjitha modulet do të çaktivizohen/hiqen!\nRoot do të hiqet!\nÇdo hapësirë ruajtëse e brendshme e çkoduar përmes Magisk do të ri-enkriptohet!</string>
@@ -31,24 +28,17 @@
     <string name="keep_force_encryption">Ruaj enkriptimin e detyruar</string>
     <string name="keep_dm_verity">Ruaj AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Mënyra Recovery</string>
-    <string name="install_options_title">Opsionet</string>
-    <string name="install_method_title">Metoda</string>
-    <string name="install_next">Tjetër</string>
-    <string name="install_start">Le t\'ia fillojmë</string>
     <string name="manager_download_install">Shtypni për të shkarkuar dhe instaluar</string>
     <string name="direct_install">Instalim direkt (I rekomanduar)</string>    <string name="install_inactive_slot">Instalo në slotin joaktiv (Pas OTA)</string>    <string name="install_inactive_slot_msg">Pajisja juaj do të DETYROHET të ndizet në slotin aktual joaktiv pas rinisjes!\nPërdoreni këtë opsion vetëm pasi të ketë përfunduar OTA.\nVazhdoni?</string>
-    <string name="setup_title">Konfigurim shtesë</string>
     <string name="select_patch_file">Zgjidhni dhe arnoni një skedar</string>
     <string name="patch_file_msg">Zgjidhni një imazh raw (*.img), një ODIN tarfile (*.tar) ose një payload.bin (*.bin)</string>
     <string name="reboot_delay_toast">Duke u rinisur pas 5 sekondave…</string>
     <string name="flash_screen_title">Instalimi</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Ky aplikacion po kërkon leje root. Kjo i jep akses të plotë pajisjes suaj. Mohoni nëse nuk jeni të sigurt!</string>
     <string name="touch_filtered_warning">Për shkak se një aplikacion po mbulon kërkesën e Superpërdoruesit, Magisk nuk mund të verifikojë përgjigjen tuaj.</string>
     <string name="deny">Refuzo</string>
     <string name="prompt">Pyet</string>
-    <string name="restrict">Kufizo</string>
     <string name="grant">Lejo</string>
     <string name="su_warning">Jep akses të plotë në pajisjen tuaj.\nRefuzojeni nëse nuk jeni të sigurt!</string>
     <string name="forever">Përgjithmonë</string>
@@ -101,7 +91,6 @@
     <string name="sort_by_update_time">Rendit sipas kohës së përditësimit</string>
     <string name="sort_reverse">Renditje e kundërt</string>
     <string name="menu_sort">Rendit</string>
-    <string name="hide_search">Kërko</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nuk është dhënë informacion)</string>
@@ -118,18 +107,12 @@
     <string name="module_action_install_external">Instalo nga hapësira ruajtëse</string>
     <string name="update_available">Përditësim i disponueshëm</string>
     <string name="suspend_text_riru">Moduli është pezulluar sepse %1$s është i aktivizuar</string>
-    <string name="suspend_text_zygisk">Moduli është pezulluar sepse %1$s nuk është i aktivizuar</string>
     <string name="zygisk_module_unloaded">Moduli Zygisk nuk u ngarkua për shkak të papajtueshmërisë</string>
     <string name="module_empty">Asnjë modul i instaluar</string>
     <string name="confirm_install">Të instalohet moduli %1$s?</string>
     <string name="confirm_install_title">Konfirmimi i instalimit</string>
 
    <!--Settings-->
-    <string name="settings_dark_mode_title">Tema</string>
-    <string name="settings_dark_mode_message">Zgjidhni stilin që ju përshtatet më shumë!</string>
-    <string name="settings_dark_mode_light">Gjithmonë e hapur</string>
-    <string name="settings_dark_mode_system">Sipas sistemit</string>
-    <string name="settings_dark_mode_dark">Gjithmonë e errët</string>
     <string name="settings_download_path_title">Shtegu i shkarkimit</string>
     <string name="settings_download_path_message">Skedarët do të ruhen në %1$s</string>
     <string name="settings_hide_app_title">Fshih aplikacionin Magisk</string>
@@ -147,16 +130,10 @@
     <string name="settings_update_custom">I personalizuar</string>
     <string name="settings_update_custom_msg">Vendosni një URL kanali të personalizuar</string>
     <string name="settings_zygisk_summary">Ekzekuto pjesë të Magisk në daemon-in Zygote</string>
-    <string name="settings_denylist_title">Detyro DenyList</string>
-    <string name="settings_denylist_summary">Proceset në listën e mohimit do të kenë të gjitha modifikimet e Magisk të anuluara</string>
-    <string name="settings_denylist_config_title">Konfiguro DenyList</string>
-    <string name="settings_denylist_config_summary">Zgjidhni proceset që do të përfshihen në listën e mohimit</string>
     <string name="settings_hosts_title">Hosts pa sistem (Systemless)</string>
     <string name="settings_hosts_summary">Mbështetje për skedarët hosts për aplikacionet e bllokimit të reklamave</string>
     <string name="settings_hosts_toast">U shtua moduli systemless hosts</string>
     <string name="settings_app_name_hint">Emri i ri</string>
-    <string name="settings_app_name_helper">Aplikacioni do të ri-paketohet me këtë emër</string>
-    <string name="settings_app_name_error">Format i pavlefshëm</string>
     <string name="settings_su_app_adb">Aplikacionet dhe ADB</string>
     <string name="settings_su_app">Vetëm aplikacionet</string>
     <string name="settings_su_adb">Vetëm ADB</string>
@@ -174,10 +151,7 @@
     <string name="settings_su_reauth_title">Ri-autentikohu pas përditësimit</string>
     <string name="settings_su_reauth_summary">Kërko përsëri leje Superpërdoruesi pas përditësimit të aplikacioneve</string>
     <string name="settings_su_tapjack_title">Mbrojtja nga Tapjacking</string>
-    <string name="settings_su_tapjack_summary">Dialogu i kërkesës për Superpërdorues nuk do t\'u përgjigjet prekjeve kur mbulohet nga ndonjë dritare ose shtresë tjetër</string>
     <string name="settings_su_auth_title">Autentikimi i përdoruesit</string>
-    <string name="settings_su_auth_summary">Kërko autentikim të përdoruesit gjatë kërkesave për Superpërdorues</string>
-    <string name="settings_su_auth_insecure">Asnjë metodë autentikimi nuk është konfiguruar në pajisje</string>
     <string name="settings_su_restrict_title">Kufizo aftësitë e root</string>
     <string name="settings_su_restrict_summary">Do të kufizojë aplikacionet e reja të Superpërdoruesit si parazgjedhje. Paralajmërim: kjo do të prishë shumicën e aplikacioneve. Mos e aktivizoni nëse nuk e dini çfarë po bëni.</string>
     <string name="settings_customization">Personalizimi</string>
@@ -227,7 +201,6 @@
     <string name="close">Mbyll</string>
     <string name="release_notes">Shënimet e versionit</string>
     <string name="flashing">Duke u flash-uar…</string>    <string name="done">U krye!</string>
-    <string name="done_action">U krye veprimi i %1$s</string>
     <string name="failure">Dështoi!</string>
     <string name="hide_app_title">Duke fshehur aplikacionin Magisk…</string>
     <string name="open_link_failed_toast">Nuk u gjet asnjë aplikacion për të hapur lidhjen</string>
@@ -240,7 +213,6 @@
     <string name="env_fix_title">Kërkohet konfigurim shtesë</string>
     <string name="env_fix_msg">Pajisja juaj ka nevojë për konfigurim shtesë që Magisk të punojë siç duhet. Dëshironi të vazhdoni dhe të rinisni pajisjen?</string>
     <string name="env_full_fix_msg">Pajisja juaj ka nevojë të riflash-ojë Magisk që të punojë siç duhet. Ju lutemi ri-instaloni Magisk brenda aplikacionit, mënyra Recovery nuk mund të marrë informacionin e saktë të pajisjes.</string>
-    <string name="setup_msg">Duke ekzekutuar konfigurimin e mjedisit…</string>
     <string name="unsupport_magisk_title">Version i Magisk i pambështetur</string>
     <string name="unsupport_magisk_msg">Ky version i aplikacionit nuk mbështet versione të Magisk më të ulëta se %1$s.\n\nAplikacioni do të sillet sikur nuk ka Magisk të instaluar. Ju lutemi përditësoni Magisk sa më shpejt të jetë e mundur.</string>
     <string name="unsupport_general_title">Gjendje jonormale</string>

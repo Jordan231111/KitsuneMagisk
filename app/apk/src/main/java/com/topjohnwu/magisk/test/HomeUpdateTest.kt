@@ -14,12 +14,22 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.ui.home.SafeModeSelection
+import com.topjohnwu.magisk.ui.home.stackCoreAction
+import com.topjohnwu.magisk.ui.runtimeWarning
 import com.topjohnwu.magisk.update.UpdateClient
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +47,70 @@ class HomeUpdateTest : BaseTest {
         val index = config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("app") ?: -1
         if (index >= 0) return config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index) == true
         return children.any { it.scrollToAppCard() }
+    }
+
+    @Test fun homeReservesRoomForTheTitleAndAction() {
+        // 320 dp viewport, 16 dp outer gutters and 18 dp card padding on each side.
+        assertTrue(stackCoreAction(252f, 2f))
+        assertTrue(stackCoreAction(252f, 1f))
+        assertTrue(stackCoreAction(324f, 1.3f))
+        assertTrue(!stackCoreAction(324f, 1f))
+        assertTrue(!stackCoreAction(640f, 2f))
+    }
+
+    @Test fun safeModeRequiresConfirmedStateAndRecoversAfterWriteFailure() = runBlocking {
+        var writes = 0
+        var failures = 0
+        var enabled = false
+        val pending = CompletableDeferred<Unit>()
+        val selection = SafeModeSelection(this, read = { enabled }, write = {
+            writes++
+            if (writes == 1) {
+                pending.await()
+                throw IOException("write rejected")
+            }
+            enabled = it
+        }, onFailure = { failures++ })
+        selection.toggle()
+        selection.refresh()
+        yield()
+        assertEquals(SafeModeSelection.State.OFF, selection.state.value)
+        selection.toggle()
+        selection.toggle()
+        selection.refresh()
+        yield()
+        assertEquals(1, writes)
+        assertEquals(SafeModeSelection.State.SAVING, selection.state.value)
+        pending.complete(Unit)
+        yield()
+        assertEquals(SafeModeSelection.State.UNKNOWN, selection.state.value)
+        assertEquals(1, failures)
+        selection.refresh()
+        yield()
+        selection.toggle()
+        yield()
+        assertEquals(SafeModeSelection.State.ON, selection.state.value)
+        assertEquals(2, writes)
+        enabled = false
+        selection.refresh()
+        yield()
+        assertEquals(SafeModeSelection.State.OFF, selection.state.value)
+    }
+
+    @Test fun unsupportedRuntimeExplainsTheActualMismatch() {
+        val code = Const.Version.MIN_VERCODE
+        val identity = RuntimeIdentity.parse(BuildConfig.BUILD_INFO_JSON)!!
+        assertNull(appContext.runtimeWarning(Info.Env()))
+        assertNull(appContext.runtimeWarning(Info.Env(code = code)))
+        assertNull(appContext.runtimeWarning(Info.Env(code = code, identity = identity.copy(buildId = "other"))))
+        val old = appContext.runtimeWarning(Info.Env(code = code - 1))
+        assertEquals(appContext.getString(CoreR.string.unsupport_magisk_msg, Const.Version.MIN_VERSION), old?.second)
+        val other = identity.copy(applicationId = "org.example.manager")
+        assertEquals(appContext.getString(CoreR.string.unsupport_package_msg),
+            appContext.runtimeWarning(Info.Env(code = code, identity = other))?.second)
+        val newer = identity.copy(protocolVersion = BuildConfig.PROTOCOL_VERSION + 1)
+        assertEquals(appContext.getString(CoreR.string.unsupport_protocol_msg),
+            appContext.runtimeWarning(Info.Env(code = code, identity = newer))?.second)
     }
 
     @Test fun failedCheckExplainsRecoveryAndOffersRefresh() {

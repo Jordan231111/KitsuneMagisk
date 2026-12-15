@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.utils
 
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.sanitizeDisplayName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -10,6 +11,14 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 class LogExportTest {
+    @Test
+    fun moduleLabelsAreSingleLineAndKeepVisibleUnicode() {
+        assertEquals("It’s O'Brien.zip", "  It’s O'Brien\n\r\u001b\u202e\u2066.zip ".sanitizeDisplayName())
+        assertEquals("one two", "one\u2028 \u2029two".sanitizeDisplayName())
+        assertEquals("🐾".repeat(100), "🐾".repeat(101).sanitizeDisplayName())
+        assertEquals("", "\u0000\udb40\udc41".sanitizeDisplayName())
+    }
+
     @Test
     fun exportsOneFileEvenWhenModuleNameHasSeparators() = runBlocking {
         val bytes = ByteArrayOutputStream()

@@ -1,18 +1,22 @@
 package com.topjohnwu.magisk.core
 
-import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Notification
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.content.Context
+import android.os.Build
+import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.topjohnwu.magisk.core.base.BaseJobService
 import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.download.DownloadEngine
+import com.topjohnwu.magisk.core.download.DownloadJobIds
 import com.topjohnwu.magisk.core.download.DownloadSession
+import com.topjohnwu.magisk.core.download.DownloadSessions
 import com.topjohnwu.magisk.core.download.Subject
+import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.NoShellException
 import com.topjohnwu.superuser.Shell
@@ -29,73 +33,72 @@ import java.util.concurrent.TimeUnit
 
 class JobService : BaseJobService() {
 
-    private var mSession: Session? = null
+    private val downloads = DownloadSessions<Session> { it.engine.cancel() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var updateJob: Job? = null
 
     @TargetApi(value = 34)
-    inner class Session(
-        private var params: JobParameters
+    private inner class Session(
+        private val params: JobParameters
     ) : DownloadSession {
 
         override val context get() = this@JobService
-        val engine = DownloadEngine(this)
-
-        fun updateParams(params: JobParameters) {
-            this.params = params
-            engine.reattach()
-        }
+        val engine = DownloadEngine(this, params.jobId)
 
         override fun attachNotification(id: Int, builder: Notification.Builder) {
             setNotification(params, id, builder.build(), JOB_END_NOTIFICATION_POLICY_REMOVE)
         }
 
         override fun onDownloadComplete() {
-            jobFinished(params, false)
+            scope.launch(Dispatchers.Main) {
+                // onStopJob may have won the race or a different execution may
+                // already own this ID. Only finish the original session.
+                if (downloads.finish(params.jobId, this@Session)) jobFinished(params, false)
+            }
         }
     }
 
-    @SuppressLint("NewApi")
     override fun onStartJob(params: JobParameters): Boolean {
-        return when (params.jobId) {
-            Const.ID.CHECK_UPDATE_JOB_ID -> checkUpdate(params)
-            Const.ID.DOWNLOAD_JOB_ID -> downloadFile(params)
+        return when {
+            params.jobId == Const.ID.CHECK_UPDATE_JOB_ID -> checkUpdate(params)
+            // Also accept a pending download from the old single-job scheduler.
+            Build.VERSION.SDK_INT >= 34 &&
+                (params.jobId == Const.ID.DOWNLOAD_JOB_ID || params.jobId >= DownloadJobIds.FIRST) ->
+                downloadFile(params)
             else -> false
         }
     }
 
     override fun onStopJob(params: JobParameters?): Boolean {
-        when (params?.jobId) {
+        when (val id = params?.jobId ?: return false) {
             Const.ID.CHECK_UPDATE_JOB_ID -> updateJob?.cancel()
-            Const.ID.DOWNLOAD_JOB_ID -> {
-                mSession?.engine?.cancel()
-                mSession = null
-            }
+            else -> downloads.stop(id)
         }
         return false
     }
 
     override fun onDestroy() {
-        mSession?.engine?.cancel()
+        downloads.stopAll()
         scope.cancel()
         super.onDestroy()
     }
 
     @TargetApi(value = 34)
     private fun downloadFile(params: JobParameters): Boolean {
-        params.transientExtras.classLoader = Subject::class.java.classLoader
-        val subject = params.transientExtras
-            .getParcelable(DownloadEngine.SUBJECT_KEY, Subject::class.java) ?:
-            return false
-
-        val session = mSession?.also {
-            it.updateParams(params)
-        } ?: run {
-            Session(params).also { mSession = it }
+        val session = Session(params)
+        if (!downloads.start(params.jobId, session)) return false
+        return try {
+            params.transientExtras.classLoader = Subject::class.java.classLoader
+            val subject = requireNotNull(params.transientExtras
+                .getParcelable(DownloadEngine.SUBJECT_KEY, Subject::class.java))
+            session.engine.download(subject)
+            true
+        } catch (e: RuntimeException) {
+            downloads.stop(params.jobId)
+            Timber.e(e, "Could not start download job")
+            toast(R.string.download_file_error, Toast.LENGTH_LONG)
+            false
         }
-
-        session.engine.download(subject)
-        return true
     }
 
     private fun checkUpdate(params: JobParameters): Boolean {

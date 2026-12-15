@@ -8,6 +8,8 @@ private const val ACTIVE = "(until=0 OR until>strftime(\"%s\", \"now\"))"
 
 class PolicyDao : MagiskDB() {
 
+    class StalePolicyException : java.io.IOException("The superuser policy has changed")
+
     suspend fun deleteOutdated() {
         val query = "DELETE FROM ${Table.POLICY} WHERE NOT $ACTIVE"
         exec(query)
@@ -40,14 +42,20 @@ class PolicyDao : MagiskDB() {
         }
     }
 
-    suspend fun edit(current: SuPolicy, updated: SuPolicy) {
+    internal fun editStatement(current: SuPolicy, updated: SuPolicy): String {
         require(current.uid == updated.uid && current.until == updated.until)
         // A stale screen must never resurrect a revoked or expired authorization.
-        val query = "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
+        return "UPDATE ${Table.POLICY} SET ${updated.fields(", ")} " +
             "WHERE uid=${current.uid} AND until=${current.until} AND $ACTIVE " +
-            "AND ${current.fields(" AND ")}; SELECT changes() AS changed"
-        if (exec(query) { it["changed"] }.singleOrNull() != "1") {
-            throw java.io.IOException("The superuser policy could not be updated")
+            "AND ${current.fields(" AND ")}"
+    }
+
+    suspend fun edit(current: SuPolicy, updated: SuPolicy) {
+        val query = editStatement(current, updated) + "; SELECT changes() AS changed"
+        when (exec(query) { it["changed"] }.singleOrNull()) {
+            "1" -> return
+            "0" -> throw StalePolicyException()
+            else -> throw java.io.IOException("The superuser policy could not be updated")
         }
     }
 

@@ -256,6 +256,7 @@ test_cf() {
   fi
 
   adb shell sync
+  assert_no_native_crashes
   run_cvd stop
 
   run_cvd start "${cvd_args[@]}" "-init_boot_image=$PWD/magisk_patched.img"

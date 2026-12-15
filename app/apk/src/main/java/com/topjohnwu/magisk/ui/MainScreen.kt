@@ -41,6 +41,7 @@ import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.VMFactory
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.model.module.LocalModule
 import com.topjohnwu.magisk.ui.component.rememberAppMigrationAction
 import com.topjohnwu.magisk.ui.home.HomeScreen
@@ -74,7 +75,7 @@ fun MainScreen(
     onTabHandled: (Int) -> Unit = {},
     openInstall: Boolean = false,
     onInstallHandled: () -> Unit = {},
-    onInstallManager: () -> Unit = {},
+    onInstallManager: (UpdateInfo) -> Unit = {},
     superuserViewModel: SuperuserViewModel? = null,
     onAuthenticate: ((onSuccess: () -> Unit) -> Unit)? = null,
 ) {

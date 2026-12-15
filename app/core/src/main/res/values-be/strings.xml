@@ -17,10 +17,8 @@
     <string name="hide">Схаваць</string>
     <string name="home_package">Пакунак</string>
     <string name="home_app_title">Праграма</string>
-    <string name="home_notice_content">Спампоўваце Magisk ТОЛЬКІ з афіцыйнай старонкі на GitHub. Файлы з невядомых крыніц могуць быць шкоднаснымі!</string>
     <string name="home_support_title">Падтрымайце нас</string>
     <string name="home_item_source">Зыходны код</string>
-    <string name="home_support_content">Magisk ёсць і заўсёды будзе бясплатным праектам з адкрытым зыходным кодам. Але вы заўсёды можаце ахвяраваць нам на распрацоўку.</string>
     <string name="home_installed_version">Усталявана</string>
     <string name="home_latest_version">Апошні</string>
     <string name="invalid_update_channel">Хібны канал абнаўлення</string>
@@ -30,21 +28,15 @@
     <string name="keep_force_encryption">Прымусова захаваць шыфраванне</string>
     <string name="keep_dm_verity">Захаваць AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Рэжым Recovery</string>
-    <string name="install_options_title">Параметры</string>
-    <string name="install_method_title">Метад</string>
-    <string name="install_next">Далей</string>
-    <string name="install_start">Усталяваць</string>
     <string name="manager_download_install">Націсніце, каб спампаваць і ўсталяваць</string>
     <string name="direct_install">Непасрэдная ўсталёўка (рэкамендуецца)</string>
     <string name="install_inactive_slot">Усталяваць у неактыўны слот (пасля OTA)</string>
     <string name="install_inactive_slot_msg">Ваша прылада ПРЫМУСОВА перазапусціцца ў неактыўны слот!\nВыкарыстоўвайце гэты параметр толькі пасля завяршэння OTA.\nПрацягнуць?</string>
-    <string name="setup_title">Дадатковая ўсталёўка</string>
     <string name="select_patch_file">Абраць файл і ўжыць да яго патч</string>
     <string name="patch_file_msg">Абярыце файл вобраза (*.img) альбо архіў ODIN (*.tar)</string>
     <string name="reboot_delay_toast">Перазапуск праз 5 секунд…</string>
     <string name="flash_screen_title">Усталёўка</string>
     <!--Superuser-->
-    <string name="su_request_title">Запыт правоў суперкарыстальніка</string>
     <string name="touch_filtered_warning">Праграма перакрывае запыт на выдачу правоў суперкарыстальніка, таму Magisk не можа апрацаваць ваш адказ</string>
     <string name="deny">Адмовіць</string>
     <string name="prompt">Запытаць</string>
@@ -85,7 +77,6 @@
     <string name="show_system_app">Паказваць сістэмныя праграмы</string>
     <string name="show_os_app">Паказваць сістэмныя праграмы</string>
     <string name="hide_filter_hint">Фільтраваць па назве</string>
-    <string name="hide_search">Пошук</string>
     <!--Module-->
     <string name="no_info_provided">(Няма інфармацыі)</string>
     <string name="reboot_userspace">Праграмны перазапуск</string>
@@ -99,14 +90,9 @@
     <string name="module_action_install_external">Усталяваць са сховішча</string>
     <string name="update_available">Даступныя абнаўленні</string>
     <!--Settings-->
-    <string name="settings_dark_mode_title">Рэжым афармлення</string>
-    <string name="settings_dark_mode_message">Абярыце рэжым, які вам больш даспадобы!</string>
-    <string name="settings_dark_mode_light">Заўсёды светлы</string>
-    <string name="settings_dark_mode_system">Сістэмны</string>
-    <string name="settings_dark_mode_dark">Заўсёды цёмны</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Сістэмны</string>
+    <string name="color_mode_light">Заўсёды светлы</string>
+    <string name="color_mode_dark">Заўсёды цёмны</string>
     <string name="settings_download_path_title">Каталог спамповак</string>
     <string name="settings_download_path_message">Файлы будуць спампоўвацца ў %1$s</string>
     <string name="settings_hide_app_title">Схаваць праграму Magisk</string>
@@ -126,8 +112,6 @@
     <string name="settings_hosts_summary">Падтрымка пазасістэмнага файла hosts для праграм, якія блакуюць рэкламу</string>
     <string name="settings_hosts_toast">Дададзены модуль пазасістэмнага файла hosts</string>
     <string name="settings_app_name_hint">Новая назва</string>
-    <string name="settings_app_name_helper">Праграма будзе перапакаваная з гэтай назвай</string>
-    <string name="settings_app_name_error">Хібны фармат</string>
     <string name="settings_su_app_adb">Праграмы і ADB</string>
     <string name="settings_su_app">Толькі праграмы</string>
     <string name="settings_su_adb">Толькі ADB</string>
@@ -145,7 +129,6 @@
     <string name="settings_su_reauth_title">Паўторная аўтэнтыфікацыя пасля абнаўлення</string>
     <string name="settings_su_reauth_summary">Паўторна запытваць правы суперкарыстальніка пасля абнаўлення праграмы</string>
     <string name="settings_su_tapjack_title">Уключыць абарону ад перахоплівання ўводу</string>
-    <string name="settings_su_tapjack_summary">Дыялог выдачы правоў суперкарыстальніка не будзе адказваць на ўвод, калі па-над ім знаходзяцца іншыя вокны</string>
     <string name="settings_customization">Персаналізацыя</string>
     <string name="setting_add_shortcut_summary">Дадаць на хатні экран прыгожы цэтлік на той выпадак, калі пасля хавання праграмы будзе цяжка разглядзець значок і назву</string>
     <string name="settings_doh_title">DNS паверх HTTPS</string>
@@ -190,7 +173,6 @@
     <string name="setup_fail">Усталяваць не атрымалася</string>
     <string name="env_fix_title">Патрабуецца дадатковая ўсталёўка</string>
     <string name="env_fix_msg">Для карэктнай працы на вашай прыладзе спатрэбіцца ўсталяваць дадатковыя кампаненты. Хочаце працягнуць?</string>
-    <string name="setup_msg">Наладка асяроддзя…</string>
     <string name="unsupport_magisk_title">Непадтрымліваемая версія Magisk</string>
     <string name="unsupport_magisk_msg">Гэтая версія праграмы не падтрымлівае Magisk версіі ніжэй за %1$s.\n\nПраграма будзе працаваць так, як быццам Magisk не ўсталяваны. Як мага хутчэй абнавіце Magisk.</string>
     <string name="unsupport_general_title">Анамальны стан</string>

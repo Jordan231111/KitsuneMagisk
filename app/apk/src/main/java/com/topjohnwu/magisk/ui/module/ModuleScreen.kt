@@ -1,8 +1,6 @@
 package com.topjohnwu.magisk.ui.module
 
-import android.provider.OpenableColumns
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -47,10 +45,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +57,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -70,19 +67,19 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.di.ServiceLocator
-import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.model.module.OnlineModule
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.ui.MainActivity
-import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
-import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
+import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.utils.textHolder
-import kotlinx.coroutines.launch
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,57 +93,55 @@ fun ModuleScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
 
-    val localInstallDialog = rememberConfirmDialog()
-    val confirmInstallTitle = stringResource(CoreR.string.confirm_install_title)
+    val pendingOnlineModule by viewModel.pendingOnlineModule.collectAsStateWithLifecycle()
+    var pendingLocalModule by rememberSaveable { mutableStateOf<Uri?>(null) }
 
-    var pendingOnlineModule by remember { mutableStateOf<OnlineModule?>(null) }
-    var showOnlineDialog by rememberSaveable { mutableStateOf(false) }
+    val filePicker = rememberFilePicker("application/zip") { uri ->
+        pendingLocalModule = uri
+    }
 
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            val displayName = context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (cursor.moveToFirst() && idx >= 0) cursor.getString(idx) else null
-            } ?: uri.lastPathSegment ?: "module.zip"
-            scope.launch {
-                val result = localInstallDialog.awaitConfirm(
-                    title = confirmInstallTitle,
-                    content = resources.getString(CoreR.string.confirm_install, displayName),
-                )
-                if (result == ConfirmResult.Confirmed) {
+    pendingLocalModule?.let { uri ->
+        var label by remember(uri) { mutableStateOf<String?>(null) }
+        LaunchedEffect(uri) { label = uri.moduleLabel() }
+        MagiskDialog(
+            title = stringResource(CoreR.string.confirm_install_title),
+            onDismissRequest = { pendingLocalModule = null },
+            onDismiss = { pendingLocalModule = null },
+            confirmEnabled = label != null,
+            onConfirm = dropUnlessResumed {
+                if (pendingLocalModule == uri && label != null) {
+                    pendingLocalModule = null
                     viewModel.confirmLocalInstall(uri)
                 }
             }
+        ) {
+            Text(label?.let { stringResource(CoreR.string.confirm_install, it) }
+                ?: stringResource(CoreR.string.loading))
         }
     }
 
-    DisposableEffect(onRegisterFab) {
-        onRegisterFab?.invoke { filePicker.launch("application/zip") }
+    DisposableEffect(onRegisterFab, filePicker) {
+        onRegisterFab?.invoke(filePicker)
         onDispose {
             onRegisterFab?.invoke(null)
         }
     }
 
-    if (showOnlineDialog && pendingOnlineModule != null) {
-        OnlineModuleDialog(
-            item = pendingOnlineModule!!,
-            onDownload = { install ->
-                showOnlineDialog = false
-                (context as? MainActivity)?.let { activity ->
-                    DownloadEngine.startWithActivity(
-                        activity,
-                        OnlineModuleSubject(pendingOnlineModule!!, install)
-                    )
-                }
-                pendingOnlineModule = null
-            },
-            onDismiss = {
-                showOnlineDialog = false
-                pendingOnlineModule = null
+    pendingOnlineModule?.let { module ->
+        var autoLaunch by rememberSaveable { mutableStateOf(false) }
+        val download = rememberExternalStoragePermissionLauncher {
+            if (context is MainActivity && viewModel.pendingOnlineModule.compareAndSet(module, null)) {
+                context.startDownload(OnlineModuleSubject(module, autoLaunch))
             }
+        }
+        OnlineModuleDialog(
+            item = module,
+            onDownload = { install ->
+                autoLaunch = install
+                download()
+            },
+            onDismiss = { viewModel.pendingOnlineModule.compareAndSet(module, null) }
         )
     }
 
@@ -161,7 +156,7 @@ fun ModuleScreen(
         floatingActionButton = {
             if (onRegisterFab == null) {
                 FloatingActionButton(
-                    onClick = { filePicker.launch("application/zip") },
+                    onClick = filePicker,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     content = {
@@ -238,8 +233,9 @@ fun ModuleScreen(
                     viewModel = viewModel,
                     onUpdateClick = { onlineModule ->
                         if (onlineModule != null && Info.isConnected.value == true) {
-                            pendingOnlineModule = onlineModule
-                            showOnlineDialog = true
+                            viewModel.pendingOnlineModule.value = onlineModule
+                        } else if (onlineModule != null) {
+                            viewModel.showSnackbar(CoreR.string.no_connection)
                         }
                     }
                 )
@@ -339,6 +335,15 @@ private fun ModuleCard(
                 }
             }
 
+            if (item.isUpdated) {
+                Text(
+                    text = stringResource(CoreR.string.reboot_apply_change),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.primary,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -351,7 +356,7 @@ private fun ModuleCard(
                         if (item.showAction) {
                             FilledTonalButton(
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                onClick = { viewModel.runAction(item.module.base.name, item.module.name) },
+                                onClick = dropUnlessResumed { viewModel.runAction(item.module.base.name, item.module.name) },
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,

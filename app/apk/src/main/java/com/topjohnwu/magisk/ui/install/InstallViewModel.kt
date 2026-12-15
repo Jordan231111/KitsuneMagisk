@@ -104,18 +104,15 @@ class InstallViewModel(svc: NetworkService) : BaseViewModel() {
         _uiState.update { it.copy(showSystemModeWarning = false) }
     }
 
+    // The picker can return to a fresh ViewModel after process death.
     fun onPatchFileSelected(uri: Uri) {
-        _uiState.update { it.copy(patchUri = uri) }
-        if (_uiState.value.method == Method.PATCH) {
-            install()
-        }
+        _uiState.update { it.copy(method = Method.PATCH, patchUri = uri) }
+        install()
     }
 
     fun onDownloadUrlSelected(uri: Uri) {
-        _uiState.update { it.copy(patchUri = uri) }
-        if (_uiState.value.method == Method.DOWNLOAD) {
-            install()
-        }
+        _uiState.update { it.copy(method = Method.DOWNLOAD, patchUri = uri) }
+        install()
     }
 
     fun install() {

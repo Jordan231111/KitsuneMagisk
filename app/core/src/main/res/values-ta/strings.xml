@@ -19,10 +19,8 @@
     <string name="home_package">தொகுப்பு</string>
     <string name="home_app_title">செயலி</string>
 
-    <string name="home_notice_content">அதிகாரப்பூர்வ கிட்ஹப் பக்கத்திலிருந்து மட்டுமே மேகிஸ்கை பதிவிறக்கவும். அறியப்படாத மூலங்களிலிருந்து வரும் கோப்புகள் தீங்கிழைக்கும்!</string>
     <string name="home_support_title">எங்களை ஆதரியுங்கள்</string>
     <string name="home_item_source">ஆரம்ப இடம்</string>
-    <string name="home_support_content">மேஜிஸ்க் என்பது எப்போதும் இலவசமாகவும் திறந்த மூலமாகவும் இருக்கும். ஒரு சிறிய நன்கொடை அனுப்புவதன் மூலம் நீங்கள் அக்கறை காட்டுகிறீர்கள் என்பதை எங்களுக்குக் காட்டலாம்.</string>
     <string name="home_installed_version">நிறுவப்பட்டுள்ளது</string>
     <string name="home_latest_version">அண்மை</string>
     <string name="invalid_update_channel">புதுப்பிப்பு சேனல் தவறானது</string>
@@ -33,22 +31,16 @@
     <string name="keep_force_encryption">குறியாக்கத்தைப் பாதுகாக்கவும்</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verityயை பாதுகாக்கவும்</string>
     <string name="recovery_mode">மீட்பு செயல்முறை</string>
-    <string name="install_options_title">விருப்பங்கள்</string>
-    <string name="install_method_title">செயல்முறை</string>
-    <string name="install_next">அடுத்தது</string>
-    <string name="install_start">போகலாம்</string>
     <string name="manager_download_install">பதிவிறக்கி நிறுவ இந்த பொத்தானை அழுத்தவும்</string>
     <string name="direct_install">நேரடி நிறுவல் (பரிந்துரைக்கப்படுகிறது)</string>
     <string name="install_inactive_slot">செயலற்ற ஸ்லாட்டுக்கு நிறுவவும் (OTA க்குப் பிறகு)</string>
     <string name="install_inactive_slot_msg">மறுதொடக்கம் செய்தபின் தற்போதைய செயலற்ற ஸ்லாட்டுக்கு துவக்க உங்கள் சாதனம் கட்டாயப்படுத்தப்படும்!\nOTA முடிந்தபின் மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும்.\nதொடரவா?</string>
-    <string name="setup_title">கூடுதல் அமைப்பு</string>
     <string name="select_patch_file">ஒரு கோப்பைத் தேர்ந்தெடுத்து ஒட்டவும்</string>
     <string name="patch_file_msg">மூல படம் (* .img) அல்லது ODIN டார்ஃபைல் (* .tar) ஐத் தேர்ந்தெடுக்கவும்</string>
     <string name="reboot_delay_toast">5 வினாடிகளில் மீண்டும் துவக்குகிறது…</string>
     <string name="flash_screen_title">நிறுவல்</string>
 
     <!--Superuser-->
-    <string name="su_request_title">சூப்பர் யூசர் கோரிக்கை</string>
     <string name="touch_filtered_warning">ஒரு பயன்பாடு ஒரு சூப்பர் யூசர் கோரிக்கையை மறைப்பதால், மேகிஸ்கால் உங்கள் பதிலைச் சரிபார்க்க முடியாது</string>
     <string name="deny">மறு</string>
     <string name="prompt">உடனடி</string>
@@ -93,7 +85,6 @@
     <string name="show_system_app">தொலைபேசி பயன்பாடுகளைக் காட்டு</string>
     <string name="show_os_app">OS பயன்பாடுகளைக் காட்டு</string>
     <string name="hide_filter_hint">பெயரால் வடிகட்டவும்</string>
-    <string name="hide_search">தேடல்</string>
 
     <!--Module-->
     <string name="no_info_provided">(எந்த தகவலும் வழங்கப்படவில்லை)</string>
@@ -109,14 +100,9 @@
     <string name="update_available">புதுப்பிப்பு கிடைக்கிறது</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">தீம் பயன்முறை</string>
-    <string name="settings_dark_mode_message">உங்கள் பாணிக்கு மிகவும் பொருத்தமான பயன்முறையைத் தேர்ந்தெடுக்கவும்!</string>
-    <string name="settings_dark_mode_light">எப்போதும் ஒளி</string>
-    <string name="settings_dark_mode_system">தொலைபேசி அமைப்புகளைப் பின்பற்றவும்</string>
-    <string name="settings_dark_mode_dark">எப்போதும் இருண்டது</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">தொலைபேசி அமைப்புகளைப் பின்பற்றவும்</string>
+    <string name="color_mode_light">எப்போதும் ஒளி</string>
+    <string name="color_mode_dark">எப்போதும் இருண்டது</string>
     <string name="settings_download_path_title">பதிவிறக்க இடம்</string>
     <string name="settings_download_path_message">%1$s ல் கோப்புகள் சேமிக்கப்படும்</string>
     <string name="settings_hide_app_title">மேஜிஸ்க் செயலியை மறைக்கவும்</string>
@@ -136,8 +122,6 @@
     <string name="settings_hosts_summary">கணினி இல்லாத ஹோஸ்ட்கள் Adblock பயன்பாடுகளுக்கு ஆதரவளிக்கின்றன</string>
     <string name="settings_hosts_toast">கணினி இல்லாத ஹோஸ்ட்கள் தொகுதி சேர்க்கப்பட்டது</string>
     <string name="settings_app_name_hint">புதிய பெயர்</string>
-    <string name="settings_app_name_helper">பயன்பாடு இந்த பெயருக்கு மீண்டும் தொகுக்கப்படும்</string>
-    <string name="settings_app_name_error">தவறான வடிவம்</string>
     <string name="settings_su_app_adb">பயன்பாடுகள் மற்றும் ADB</string>
     <string name="settings_su_app">பயன்பாடுகள் மட்டும்</string>
     <string name="settings_su_adb">ADB மட்டும்</string>
@@ -155,7 +139,6 @@
     <string name="settings_su_reauth_title">மேம்படுத்தப்பட்ட பிறகு மீண்டும் அங்கீகரிக்கவும்</string>
     <string name="settings_su_reauth_summary">பயன்பாட்டு மேம்படுத்தல்களுக்குப் பிறகு சூப்பர் யூசர் அனுமதிகளை மீண்டும் அங்கீகரிக்கவும்</string>
     <string name="settings_su_tapjack_title">டாப்ஜாகிங் பாதுகாப்பை இயக்கு</string>
-    <string name="settings_su_tapjack_summary">வேறு எந்த சாளரத்தாலும் அல்லது மேலடுக்கினாலும் மறைக்கப்படும்போது சூப்பர் யூசர் வரியில் உரையாடல் உள்ளீட்டிற்கு பதிலளிக்காது</string>
     <string name="settings_customization">தனிப்பயனாக்கம்</string>
     <string name="setting_add_shortcut_summary">பயன்பாட்டை மறைத்தபின் பெயர் மற்றும் ஐகான் அடையாளம் காண கடினமாக இருந்தால் முகப்புத் திரையில் அழகான குறுக்குவழியைச் சேர்க்கவும்</string>
     <string name="settings_doh_title">HTTPS வழியாக டி.என்.எஸ்</string>
@@ -204,7 +187,6 @@
     <string name="setup_fail">அமைப்பு தோல்வியுற்றது</string>
     <string name="env_fix_title">கூடுதல் அமைப்பு தேவை</string>
     <string name="env_fix_msg">மேகிஸ்க் சரியாக வேலை செய்ய உங்கள் சாதனத்திற்கு கூடுதல் அமைப்பு தேவை. மறுதொடக்கம் செய்ய விரும்புகிறீர்களா??</string>
-    <string name="setup_msg">சூழல் அமைப்பை இயக்குகிறது…</string>
     <string name="unsupport_magisk_title">ஆதரிக்கப்படாத மேஜிஸ்க் பதிப்பு</string>
     <string name="unsupport_magisk_msg">பயன்பாட்டின் இந்த பதிப்பு மேஜிஸ்க் பதிப்பை %1$s ஐ விடக் குறைவாக ஆதரிக்காது.</string>
     <string name="external_rw_permission_denied">இந்த செயல்பாட்டை இயக்க சேமிப்பக அனுமதி வழங்கவும்</string>

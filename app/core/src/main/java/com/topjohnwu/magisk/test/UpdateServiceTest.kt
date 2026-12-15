@@ -14,6 +14,7 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
 import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
 import com.topjohnwu.magisk.core.download.DownloadEngine
+import com.topjohnwu.magisk.core.download.DownloadJobIds
 import com.topjohnwu.magisk.core.download.DownloadSession
 import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.model.UpdateInfo
@@ -59,8 +60,12 @@ class UpdateServiceTest : BaseTest {
 
     private class Session(override val context: Context) : DownloadSession {
         val attached = AtomicInteger()
+        val notificationId = AtomicInteger()
         val finished = CountDownLatch(1)
-        override fun attachNotification(id: Int, builder: Notification.Builder) { attached.incrementAndGet() }
+        override fun attachNotification(id: Int, builder: Notification.Builder) {
+            notificationId.set(id)
+            attached.incrementAndGet()
+        }
         override fun onDownloadComplete() { finished.countDown() }
     }
 
@@ -333,12 +338,36 @@ class UpdateServiceTest : BaseTest {
     @Test fun stoppedDownloadSessionCannotRestart() {
         val session = Session(isolated)
         val engine = DownloadEngine(session)
-        engine.notifyUpdate(Notifications.nextId()) {}
+        val id = Notifications.nextId()
+        engine.notifyUpdate(id) {}
+        assertEquals(id, session.notificationId.get())
         assertEquals(1, session.attached.get())
         engine.cancel()
-        engine.reattach()
+        engine.notifyUpdate(id) { fail("Stopped worker posted progress") }
         engine.download(Subject.App(UpdateInfo(signedMetadata = "{}", channel = "beta")))
         assertEquals(1, session.attached.get())
+    }
+
+    @Test fun transferJobsOwnDistinctNotificationsEvenForRepeatedSubjectIds() {
+        val first = Session(isolated)
+        val second = Session(isolated)
+        val a = DownloadEngine(first, DownloadJobIds.FIRST)
+        val b = DownloadEngine(second, DownloadJobIds.FIRST + 1)
+        val id = Notifications.nextId()
+        try {
+            a.notifyUpdate(id) {}
+            b.notifyUpdate(id) {}
+            assertEquals(DownloadJobIds.FIRST, first.notificationId.get())
+            assertEquals(DownloadJobIds.FIRST + 1, second.notificationId.get())
+            a.cancel()
+            a.notifyUpdate(id) { fail("Cancelled transfer posted progress") }
+            var updated = false
+            b.notifyUpdate(id) { updated = true }
+            assertTrue(updated)
+        } finally {
+            a.cancel()
+            b.cancel()
+        }
     }
 
     @Test fun interruptedInstallAbandonsSession() {
