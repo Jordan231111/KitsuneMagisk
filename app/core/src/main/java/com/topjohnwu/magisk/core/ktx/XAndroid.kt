@@ -1,7 +1,6 @@
 package com.topjohnwu.magisk.core.ktx
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.ContextWrapper
@@ -18,10 +17,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Process
-import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.core.content.getSystemService
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.utils.APKInstall
@@ -69,24 +65,6 @@ fun Context.unwrap(): Context {
     while (context is ContextWrapper)
         context = context.baseContext
     return context
-}
-
-fun Activity.hideKeyboard() {
-    val view = currentFocus ?: return
-    getSystemService<InputMethodManager>()
-        ?.hideSoftInputFromWindow(view.windowToken, 0)
-    view.clearFocus()
-}
-
-val View.activity: Activity get() {
-    var context = context
-    while(true) {
-        if (context !is ContextWrapper)
-            error("View is not attached to activity")
-        if (context is Activity)
-            return context
-        context = context.baseContext
-    }
 }
 
 @SuppressLint("PrivateApi")

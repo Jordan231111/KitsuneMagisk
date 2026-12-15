@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
@@ -143,7 +144,7 @@ fun SuperuserScreen(
                 PolicyCard(
                     item = item,
                     onToggle = { viewModel.togglePolicy(item) },
-                    onDetail = { navigator.push(Route.SuperuserDetail(item.policy.uid)) },
+                    onDetail = dropUnlessResumed { navigator.push(Route.SuperuserDetail(item.policy.uid)) },
                 )
             }
             item { Spacer(Modifier.height(4.dp)) }
@@ -188,11 +189,19 @@ private fun PolicyCard(
                 }
             },
             supportingContent = {
-                Text(
-                    text = item.packageName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column {
+                    Text(
+                        text = item.packageName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (item.isRestricted) {
+                        Text(
+                            text = stringResource(CoreR.string.settings_su_restrict_title),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
             },
             trailingContent = {
                 val switchLabel = stringResource(CoreR.string.su_access_named, item.packageName)

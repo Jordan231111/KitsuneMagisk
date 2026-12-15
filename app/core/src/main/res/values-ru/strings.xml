@@ -8,7 +8,6 @@
     <string name="install">Установка</string>
     <string name="section_home">Главная</string>
     <string name="section_theme">Темы</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Нет подключения к сети</string>
@@ -20,11 +19,8 @@
     <string name="home_package">Имя пакета</string>
     <string name="home_app_title">Приложение</string>
 
-    <string name="home_notice_content">Скачивайте Magisk только из официального репозитория на GitHub. Файлы из других источников могут содержать вредоносный код!</string>
     <string name="home_support_title">Поддержите нас</string>
-    <string name="home_follow_title">Подпишитесь</string>
     <string name="home_item_source">Исходный код</string>
-    <string name="home_support_content">Magisk был и всегда будет бесплатным и открытым проектом. Однако Вы всегда можете поддержать нас, отправив небольшое пожертвование.</string>
     <string name="home_installed_version">Текущая версия</string>
     <string name="home_latest_version">Последняя версия</string>
     <string name="invalid_update_channel">Некорректный канал обновлений</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">Не отключать шифрование /data</string>
     <string name="keep_dm_verity">Не отключать AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Патчить образ recovery вместо boot</string>
-    <string name="install_options_title">Опции</string>
-    <string name="install_method_title">Способ</string>
-    <string name="install_next">Далее</string>
-    <string name="install_start">Установить</string>
     <string name="manager_download_install">Нажмите для установки</string>
     <string name="direct_install">Автоматическая установка (рекомендуется)</string>
     <string name="install_inactive_slot">Установка во второй слот (после OTA-обновления)</string>
     <string name="install_inactive_slot_msg">Ваше устройство будет принудительно перезагружено в неактивный (противоположный) слот!\nИспользуйте эту опцию только при интеграции Magisk после OTA-обновления!\nПродолжить?</string>
-    <string name="setup_title">Расширенная установка</string>
     <string name="select_patch_file">Пропатчить boot-образ</string>
     <string name="patch_file_msg">Выберите файл образа (*.img) или архив ODIN (*.tar)</string>
     <string name="reboot_delay_toast">Перезагрузка через 5 секунд…</string>
     <string name="flash_screen_title">Установка</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Запрос прав суперпользователя</string>
     <string name="touch_filtered_warning">Одно из приложений отображается поверх окна Magisk, выдача Root-прав недоступна</string>
     <string name="deny">Запретить</string>
     <string name="prompt">Запросить</string>
@@ -98,7 +88,6 @@
     <string name="show_system_app">Системные приложения</string>
     <string name="show_os_app">Встроенные приложения</string>
     <string name="hide_filter_hint">Введите имя</string>
-    <string name="hide_search">Поиск</string>
 
     <!--Module-->
     <string name="no_info_provided">(Нет информации)</string>
@@ -113,21 +102,15 @@
     <string name="module_action_install_external">Установить из хранилища</string>
     <string name="update_available">Доступно обновление</string>
     <string name="suspend_text_riru">Модуль отключён, поскольку активирован %1$s</string>
-    <string name="suspend_text_zygisk">Модуль отключён, поскольку %1$s не активирован</string>
     <string name="zygisk_module_unloaded">Модуль Zygisk не запущен из-за несовместимости</string>
     <string name="module_empty">Модули не установлены</string>
     <string name="confirm_install">Установить модуль %1$s?</string>
     <string name="confirm_install_title">Подтверждение установки</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Оттенок</string>
-    <string name="settings_dark_mode_message">Настройте оформление под себя!</string>
-    <string name="settings_dark_mode_light">Всегда светлый</string>
-    <string name="settings_dark_mode_system">Как в системе</string>
-    <string name="settings_dark_mode_dark">Всегда тёмный</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Как в системе</string>
+    <string name="color_mode_light">Всегда светлый</string>
+    <string name="color_mode_dark">Всегда тёмный</string>
     <string name="settings_download_path_title">Папка для загрузок</string>
     <string name="settings_download_path_message">Файлы будут загружаться в %1$s</string>
     <string name="settings_hide_app_title">Скрытие приложения Magisk</string>
@@ -144,16 +127,10 @@
     <string name="settings_update_custom">Сторонний канал</string>
     <string name="settings_update_custom_msg">Укажите ссылку</string>
     <string name="settings_zygisk_summary">Запускать компоненты Magisk в zygote процессе</string>
-    <string name="settings_denylist_title">Активировать DenyList</string>
-    <string name="settings_denylist_summary">Все изменения, внесённые Magisk-ом, будут скрыты от процессов, отмеченных в DenyList</string>
-    <string name="settings_denylist_config_title">Настройка DenyList</string>
-    <string name="settings_denylist_config_summary">Отметьте процессы для скрытия в DenyList</string>
     <string name="settings_hosts_title">Внесистемный hosts файл</string>
     <string name="settings_hosts_summary">Поддержка внесистемного hosts файла для приложений, блокирующих рекламу</string>
     <string name="settings_hosts_toast">Модуль для внесистемного hosts файла установлен</string>
     <string name="settings_app_name_hint">Введите имя</string>
-    <string name="settings_app_name_helper">Приложение будет пересобрано с этим именем</string>
-    <string name="settings_app_name_error">Некорректный формат</string>
     <string name="settings_su_app_adb">Приложения и ADB</string>
     <string name="settings_su_app">Только приложения</string>
     <string name="settings_su_adb">Только ADB</string>
@@ -172,9 +149,6 @@
     <string name="settings_su_reauth_summary">Повторный запрос прав суперпользователя после обновления приложений</string>
     <string name="settings_su_tapjack_title">Защита от перехвата нажатий</string>
     <string name="settings_su_auth_title">Аутентификация пользователя</string>
-    <string name="settings_su_auth_summary">Требовать аутентификацию пользователя при запросах Superuser</string>
-    <string name="settings_su_auth_insecure">На устройстве не настроен метод аутентификации</string>
-    <string name="settings_su_tapjack_summary">Окно запроса прав суперпользователя будет неактивно пока активированы наложения экрана</string>
     <string name="settings_customization">Персонализация</string>
     <string name="setting_add_shortcut_summary">Добавить ярлык на рабочий стол для удобного восприятия приложения после его скрытия</string>
     <string name="settings_doh_title">DNS поверх HTTPS</string>
@@ -229,7 +203,6 @@
     <string name="env_fix_title">Требуется расширенная установка</string>
     <string name="env_fix_msg">Требуется расширенная установка Magisk для корректной работы. Продолжить и выполнить перезагрузку?</string>
     <string name="env_full_fix_msg">Необходимо переустановить Magisk для корректной работы на вашем устройстве. Пожалуйста, переустановите Magisk в самом приложении (не из recovery).</string>
-    <string name="setup_msg">Настройка рабочей среды…</string>
     <string name="unsupport_magisk_title">Неподдерживаемая версия Magisk</string>
     <string name="unsupport_magisk_msg">Эта версия приложения Magisk не поддерживает версию Magisk ниже %1$s.\n\nПриложение будет работать так, словно Magisk не установлен, пожалуйста, обновите Magisk как можно скорее.</string>
     <string name="unsupport_general_title">Неподдерживаемые условия</string>

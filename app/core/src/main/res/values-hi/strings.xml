@@ -8,7 +8,6 @@
     <string name="install">इंस्टॉल</string>
     <string name="section_home">होम</string>
     <string name="section_theme">थीम</string>
-    <string name="denylist">अस्वीकार सूची</string>
 
     <!--Home-->
     <string name="no_connection">कोई कनेक्शन उपलब्ध नहीं है</string>
@@ -20,11 +19,8 @@
     <string name="home_package">पैकेज</string>
     <string name="home_app_title">ऐप</string>
 
-    <string name="home_notice_content">मैजिस्क केवल आधिकारिक गिटहब पृष्ठ पेज से डाउनलोड करें। अज्ञात स्रोतों से फ़ाइलें दुर्भावनापूर्ण हो सकती हैं!</string>
     <string name="home_support_title">हमें सहयोग दीजिये</string>
-    <string name="home_follow_title">अनुसरण करें</string>
     <string name="home_item_source">स्रोत</string>
-    <string name="home_support_content">मैजिस्क है, और हमेशा मुफ्त और ओपन-सोर्स रहेगा। हालाँकि आप एक छोटा सा दान भेजकर हमारी मदद कर सकते है।</string>
     <string name="home_installed_version">इंस्टॉल्ड</string>
     <string name="home_latest_version">नवीनतम</string>
     <string name="invalid_update_channel">अमान्य अपडेट चैनल</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">फ़ोर्स एन्क्रिप्शन को संरक्षित रखें</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity को संरक्षित रखें</string>
     <string name="recovery_mode">रिकवरी मोड</string>
-    <string name="install_options_title">विकल्प</string>
-    <string name="install_method_title">तरीका</string>
-    <string name="install_next">आगे</string>
-    <string name="install_start">तो चलिए शुरू करते हैं!</string>
     <string name="manager_download_install">डाउनलोड और इंस्टॉल करने के लिए दबाएं</string>
     <string name="direct_install">प्रत्यक्ष इंस्टॉल (अनुशंसित)</string>
     <string name="install_inactive_slot">निष्क्रिय स्लॉट में इंस्टॉल करें (OTA के बाद)</string>
     <string name="install_inactive_slot_msg">आपका डिवाइस रीबूट होने के बाद वर्तमान निष्क्रिय स्लॉट में बूट करने के लिए मजबूर किया जाएगा!\n इस विकल्प का उपयोग सिर्फ OTA हो जाने के बाद करें।\n जारी रखें?</string>
-    <string name="setup_title">अतिरिक्त सेटअप</string>
     <string name="select_patch_file">एक फ़ाइल का चयन और पैच करें</string>
     <string name="patch_file_msg">एक रॉ छवि (* .img) या एक ODIN tarfile (* .tar) का चयन करें</string>
     <string name="reboot_delay_toast">5 सेकंड में रिबूट हो रहा है...</string>
     <string name="flash_screen_title">इंस्टॉलेशन</string>
 
     <!--Superuser-->
-    <string name="su_request_title">सुपरयूज़र अनुरोध</string>
     <string name="touch_filtered_warning">चूंकि एक ऐप सुपरयूज़र अनुरोध को अस्पष्ट कर रहा है, इसलिए मैजिस्क आपकी प्रतिक्रिया को सत्यापित नहीं कर सकता</string>
     <string name="deny">इंकार करें</string>
     <string name="prompt">संकेत दिखाएँ</string>
@@ -95,7 +85,6 @@
     <string name="show_system_app">सिस्टम ऐप्स दिखाएं</string>
     <string name="show_os_app">OS एप्लिकेशन दिखाएं</string>
     <string name="hide_filter_hint">नाम से फ़िल्टर करें</string>
-    <string name="hide_search">खोजें</string>
 
     <!--Module -->
     <string name="no_info_provided">(कोई जानकारी नहीं दी गई)</string>
@@ -110,19 +99,13 @@
     <string name="module_action_install_external">स्टोरेज से इनस्टॉल करें</string>
     <string name="update_available">अपडेट उपलब्ध</string>
     <string name="suspend_text_riru">%1$s सक्रिय होने के कारण मॉड्यूल निलंबित</string>
-    <string name="suspend_text_zygisk">%1$s अक्षम होने के कारण मॉड्यूल निलंबित</string>
     <string name="zygisk_module_unloaded">Zygisk मॉड्यूल असंगतता के कारण लोड होने में असमर्थ</string>
     <string name="module_empty">कोई मॉड्यूल इंस्टॉल्ड नहीं</string>
 
     <!--Settings -->
-    <string name="settings_dark_mode_title">थीम मोड</string>
-    <string name="settings_dark_mode_message">ऐसी थीम का चयन करें जो आपकी शैली के अनुकूल हो!</string>
-    <string name="settings_dark_mode_light">हमेशा सफेद रंग वाली</string>
-    <string name="settings_dark_mode_system">सिस्टम के अनुसार</string>
-    <string name="settings_dark_mode_dark">डार्क मोड</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">सिस्टम के अनुसार</string>
+    <string name="color_mode_light">हमेशा सफेद रंग वाली</string>
+    <string name="color_mode_dark">डार्क मोड</string>
     <string name="settings_download_path_title">डाउनलोड पथ</string>
     <string name="settings_download_path_message">फ़ाइलों को %1$s में सहेजा जाएगा</string>
     <string name="settings_hide_app_title">मैजिस्क ऐप को छिपाएं</string>
@@ -139,16 +122,10 @@
     <string name="settings_update_custom">कस्टम चैनल</string>
     <string name="settings_update_custom_msg">एक कस्टम URL डालें</string>
     <string name="settings_zygisk_summary">मैजिस्क को जाइगोट डेमॉन के कुछ हिस्सों को चलाएं</string>
-    <string name="settings_denylist_title">अस्वीकार सूची लागू करें</string>
-    <string name="settings_denylist_summary">अस्वीकृत सूची की प्रक्रियाओं में सभी मैजिस्क संशोधन पूर्ववत हो जाएंगे</string>
-    <string name="settings_denylist_config_title">अस्वीकार सूची कॉन्फ़िगर करें</string>
-    <string name="settings_denylist_config_summary">अस्वीकार सूची में शामिल की जाने वाली प्रक्रियाओं का चयन करें</string>
     <string name="settings_hosts_title">सिस्टमलेस होस्ट</string>
     <string name="settings_hosts_summary">विज्ञापन ब्लॉक ऐप्स के लिए सिस्टमलेस होस्ट समर्थन:</string>
     <string name="settings_hosts_toast">सिस्टमलेस होस्ट मॉड्यूल जोड़ा गया</string>
     <string name="settings_app_name_hint">नया नाम</string>
-    <string name="settings_app_name_helper">इस नाम से ऐप को फिर से इंस्टॉल किया जाएगा</string>
-    <string name="settings_app_name_error">अवैध प्रारूप</string>
     <string name="settings_su_app_adb">ऐप्स और एडीबी</string>
     <string name="settings_su_app">केवल ऐप्स</string>
     <string name="settings_su_adb">केवल एडीबी</string>
@@ -166,7 +143,6 @@
     <string name="settings_su_reauth_title">अपग्रेड के बाद प्रमाणीकरण</string>
     <string name="settings_su_reauth_summary">एक ऐप अपडेट होने के बाद सुपरयूज़र अनुमति प्रमाणित करें</string>
     <string name="settings_su_tapjack_title">टैपजैकिंग सुरक्षा</string>
-    <string name="settings_su_tapjack_summary">सुपरयुसर प्रॉम्प्ट डायलॉग किसी अन्य विंडो या ओवरले द्वारा अस्पष्ट होने पर इनपुट का जवाब नहीं देगा</string>
     <string name="settings_customization">कस्टमाईजेशन</string>
     <string name="setting_add_shortcut_summary">ऐप को छिपाने के बाद नाम और आइकन को पहचानना मुश्किल है, तो होम स्क्रीन में एक सुंदर शॉर्टकट जोड़ें</string>
     <string name="settings_doh_title">HTTPS पर DNS</string>
@@ -218,7 +194,6 @@
     <string name="setup_fail">सेटअप असफल हुआ</string>
     <string name="env_fix_title">अतिरिक्त सेटअप की आवश्यकता</string>
     <string name="env_fix_msg">मैजिस्क के ठीक से काम करने के लिए आपके डिवाइस को अतिरिक्त सेटअप की आवश्यकता है। क्या आप आगे बढ़ना और रिबूट करना चाहते हैं?</string>
-    <string name="setup_msg">वातावरण सेटअप चल रहा है...</string>
     <string name="unsupport_magisk_title">असमर्थित मैजिस्क संस्करण</string>
     <string name="unsupport_magisk_msg">ऐप का यह संस्करण %1$s से कम के मैजिस्क संस्करणों का समर्थन नहीं करता है।\n\nऐप ऐसा व्यवहार करेगा जैसे कोई मैजिस्क इंस्टॉल नहीं है, कृपया जितनी जल्दी हो सके मैजिस्क को अपग्रेड करें।</string>
     <string name="unsupport_general_title">असामान्य अवस्था</string>

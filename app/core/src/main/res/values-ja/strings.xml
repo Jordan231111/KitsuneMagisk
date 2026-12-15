@@ -8,7 +8,6 @@
     <string name="install">インストール</string>
     <string name="section_home">ホーム</string>
     <string name="section_theme">テーマ</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">インターネット接続なし</string>
@@ -20,11 +19,8 @@
     <string name="home_package">パッケージ ID </string>
     <string name="home_app_title">アプリ</string>
 
-    <string name="home_notice_content">Magisk は必ず公式の GitHub ページからダウンロードしてください。その他の提供元では悪意あるコードを含んでいる可能性があります!</string>
     <string name="home_support_title">サポートする</string>
-    <string name="home_follow_title">フォローする</string>
     <string name="home_item_source">ソース</string>
-    <string name="home_support_content">Magisk はフリーでオープンソースです。寄付を送ると､ Magisk の開発を支援することができます。</string>
     <string name="home_installed_version">インストール済</string>
     <string name="home_latest_version">最新版</string>
     <string name="invalid_update_channel">不正な更新チャンネルです</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">暗号化を維持する</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity を維持する</string>
     <string name="recovery_mode">リカバリーモード</string>
-    <string name="install_options_title">オプション</string>
-    <string name="install_method_title">方法</string>
-    <string name="install_next">次へ</string>
-    <string name="install_start">はじめる</string>
     <string name="manager_download_install">タップしてダウンロード＆インストールします</string>
     <string name="direct_install">直接インストール (推奨)</string>
     <string name="install_inactive_slot">別のスロットにインストール (OTA 後)</string>
     <string name="install_inactive_slot_msg">お使いのデバイスは再起動後に現在とは別のスロットで強制的に起動されます！\nこのオプションは OTA の完了後にのみ使用してください。\n続行しますか？</string>
-    <string name="setup_title">追加セットアップ</string>
     <string name="select_patch_file">パッチするファイルの選択</string>
     <string name="patch_file_msg">イメージファイル (*.img) または ODIN tar ファイル (*.tar) を選択してください</string>
     <string name="reboot_delay_toast">5秒後に再起動します…</string>
     <string name="flash_screen_title">インストール</string>
 
     <!--Superuser-->
-    <string name="su_request_title">スーパーユーザー権限の要求</string>
     <string name="touch_filtered_warning">他のアプリがスーパーユーザー権限の要求ダイアログを隠しているため、Magisk はあなたの応答を確認できません。</string>
     <string name="deny">拒否</string>
     <string name="prompt">尋ねる</string>
@@ -95,7 +85,6 @@
     <string name="show_system_app">システムアプリを表示</string>
     <string name="show_os_app">OS アプリを表示</string>
     <string name="hide_filter_hint">名前で絞り込み</string>
-    <string name="hide_search">検索</string>
 
     <!--Module-->
     <string name="no_info_provided">(情報なし)</string>
@@ -110,19 +99,13 @@
     <string name="module_action_install_external">ストレージからインストール</string>
     <string name="update_available">更新あり</string>
     <string name="suspend_text_riru">モジュールは %1$s が有効化されているため休止しました</string>
-    <string name="suspend_text_zygisk">モジュールは %1$s が有効化されていないため休止しました</string>
     <string name="zygisk_module_unloaded">互換性がないため Zygisk モジュールは読み込まれませんでした</string>
     <string name="module_empty">モジュールをインストールしていません</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">テーマ</string>
-    <string name="settings_dark_mode_message">あなたの好きなスタイルを選びましょう！</string>
-    <string name="settings_dark_mode_light">ライトモード</string>
-    <string name="settings_dark_mode_system">システムに合わせる</string>
-    <string name="settings_dark_mode_dark">ダークモード</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">システムに合わせる</string>
+    <string name="color_mode_light">ライトモード</string>
+    <string name="color_mode_dark">ダークモード</string>
     <string name="settings_download_path_title">ファイルの保存場所</string>
     <string name="settings_download_path_message">ファイルは %1$s に保存されます</string>
     <string name="settings_hide_app_title">Magisk アプリを隠す</string>
@@ -139,16 +122,10 @@
     <string name="settings_update_custom">カスタム</string>
     <string name="settings_update_custom_msg">カスタム URL を入力</string>
     <string name="settings_zygisk_summary">Magisk の一部を Zygote デーモン上で実行します</string>
-    <string name="settings_denylist_title">DenyList を適用</string>
-    <string name="settings_denylist_summary">DenyList 内のプロセスは Magisk の変更がすべて戻されます</string>
-    <string name="settings_denylist_config_title">DenyList を構成</string>
-    <string name="settings_denylist_config_summary">DenyList に含めるプロセスを選択します</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">広告ブロックアプリのための Systemless hosts サポートを有効化します</string>
     <string name="settings_hosts_toast">Systemless hosts モジュールを追加しました</string>
     <string name="settings_app_name_hint">アプリ名</string>
-    <string name="settings_app_name_helper">プロキシアプリはこのアプリ名でインストールされます</string>
-    <string name="settings_app_name_error">不正な形式</string>
     <string name="settings_su_app_adb">アプリと ADB</string>
     <string name="settings_su_app">アプリのみ</string>
     <string name="settings_su_adb">ADB のみ</string>
@@ -166,10 +143,7 @@
     <string name="settings_su_reauth_title">アップグレード後の再認証</string>
     <string name="settings_su_reauth_summary">アプリのアップグレード後にスーパーユーザー権限を再認証します</string>
     <string name="settings_su_tapjack_title">タップジャッキング保護を有効にする</string>
-    <string name="settings_su_tapjack_summary">他のウィンドウやオーバーレイで表示されている間は、スーパーユーザー権限の要求ダイアログが入力に応答しないようにします</string>
     <string name="settings_su_auth_title">ユーザー認証</string>
-    <string name="settings_su_auth_summary">スーパーユーザー権限の要求でユーザー認証を行ないます</string>
-    <string name="settings_su_auth_insecure">端末の認証方法が設定されていません</string>
     <string name="settings_customization">カスタマイズ</string>
     <string name="setting_add_shortcut_summary">アプリを隠した後に見つけられなくなったときは、ここでホーム画面にショートカットを追加できます</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
@@ -221,7 +195,6 @@
     <string name="setup_fail">セットアップに失敗しました</string>
     <string name="env_fix_title">追加のセットアップが必要です</string>
     <string name="env_fix_msg">Magisk を正常に動作させるためには追加のセットアップが必要です。今すぐ再起動しますか？</string>
-    <string name="setup_msg">追加セットアップを実行中…</string>
     <string name="unsupport_magisk_title">対応していない Magisk バージョンです</string>
     <string name="unsupport_magisk_msg">このバージョンのアプリではバージョン %1$s 以下の Magisk に対応していません。\n\nアプリで Magisk を使えないため、すぐに Magisk を更新してください</string>
     <string name="unsupport_general_title">異常な状態です</string>

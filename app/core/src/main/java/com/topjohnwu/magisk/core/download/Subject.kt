@@ -31,9 +31,9 @@ abstract class Subject : Parcelable {
         abstract val module: OnlineModule
         final override val url: String get() = module.zipUrl
         final override val title: String get() = module.downloadFilename
-        final override val file by lazy {
-            MediaStoreUtils.getFile(title).uri
-        }
+        // Only the completed download knows its collision-free destination.
+        final override lateinit var file: Uri
+            internal set
     }
 
     @Parcelize

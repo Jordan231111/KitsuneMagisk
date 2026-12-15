@@ -1,6 +1,12 @@
 package com.topjohnwu.magisk.test
 
+import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
+import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Parcel
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -9,22 +15,46 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.download.Subject
+import com.topjohnwu.magisk.core.model.UpdateInfo
+import com.topjohnwu.magisk.core.model.module.OnlineModule
+import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.model.su.SuPolicy
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
+import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.PendingDownload
+import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
+import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.component.launchPicker
+import com.topjohnwu.magisk.ui.component.missingOutputPermission
+import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.navigation.Navigator
+import com.topjohnwu.magisk.ui.navigation.Route
+import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
+import com.topjohnwu.magisk.ui.superuser.changedAccess
+import com.topjohnwu.magisk.ui.superuser.changedRestriction
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Locale
 import com.topjohnwu.magisk.core.R as CoreR
 
 @Keep
@@ -36,6 +66,95 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testRestrictionEditsCannotGrantAccessToDeniedOrUnknownPolicies() {
+        val denied = SuPolicy(10001, policy = SuPolicy.DENY)
+        assertNull(denied.changedRestriction())
+        for (value in listOf(SuPolicy.QUERY, -1, Int.MAX_VALUE)) {
+            val unknown = denied.copy(policy = value)
+            assertNull(unknown.changedRestriction())
+            assertNull(unknown.changedAccess(false))
+            assertNull(unknown.changedAccess(true))
+        }
+        assertEquals(SuPolicy.RESTRICT, denied.changedAccess(true))
+        assertEquals(SuPolicy.ALLOW, denied.changedAccess(false))
+        val restricted = denied.copy(policy = SuPolicy.RESTRICT)
+        val granted = denied.copy(policy = SuPolicy.ALLOW)
+        assertEquals(SuPolicy.ALLOW, restricted.changedRestriction())
+        assertEquals(SuPolicy.RESTRICT, granted.changedRestriction())
+        for (grant in listOf(restricted, granted)) {
+            assertEquals(SuPolicy.DENY, grant.changedAccess(true))
+            assertEquals(SuPolicy.DENY, grant.changedAccess(false))
+        }
+    }
+
+    @Test
+    fun testNotificationResultSurvivesRecreationAndCanOnlyStartOneDownload() {
+        fun recreate(old: PendingDownload): PendingDownload {
+            val parcel = Parcel.obtain()
+            return try {
+                parcel.writeBundle(Bundle().also(old::save))
+                parcel.setDataPosition(0)
+                val state = checkNotNull(parcel.readBundle(Subject::class.java.classLoader))
+                PendingDownload().apply { restore(state) }
+            } finally {
+                parcel.recycle()
+            }
+        }
+        val json = UpdateInfo("Next", 123, "https://example.org/manager.apk",
+            note = "description", signedMetadata = "signed", channel = "beta")
+        val module = OnlineModule("test", "First", "1", 1, "https://example.org/m.zip", "long notes")
+        val first = PendingDownload()
+        assertTrue(first.offer(Subject.App(json, 42)))
+        assertFalse(first.offer(OnlineModuleSubject(module, false, 43)))
+        val waiting = recreate(first)
+        assertNull(waiting.takeReady())
+        waiting.onPermissionResult()
+        val ready = recreate(waiting)
+        val app = ready.takeReady() as Subject.App
+        assertEquals(json.copy(note = ""), app.json)
+        assertEquals(42, app.notifyId)
+        ready.onPermissionResult()
+        assertNull(ready.takeReady())
+        assertFalse(ready.offer(OnlineModuleSubject(module.copy(name = "a".repeat(65537)), true, 44)))
+        assertTrue(ready.offer(OnlineModuleSubject(module, false, 45)))
+        val restored = recreate(ready)
+        restored.onPermissionResult()
+        val request = restored.takeReady() as OnlineModuleSubject
+        assertEquals(module.copy(changelog = ""), request.module)
+        assertFalse(request.autoLaunch)
+        assertEquals(45, request.notifyId)
+        assertNull(recreate(restored).takeReady())
+    }
+
+    @Test
+    fun testUnavailableFilePickerDoesNotPreventRetry() {
+        assertTrue(!launchPicker { throw ActivityNotFoundException() })
+        assertTrue(!launchPicker { throw SecurityException() })
+        var launches = 0
+        assertTrue(launchPicker { launches++ })
+        assertEquals(1, launches)
+    }
+
+    @Test
+    fun testOutputPermissionFollowsStorageBackendAndInstallSource() {
+        for (sdk in listOf(23, 25, 26, 29, 30, 35)) {
+            val writes = if (sdk < 30) WRITE_EXTERNAL_STORAGE else null
+            val installs = if (sdk >= 26) REQUEST_INSTALL_PACKAGES else null
+            // Patches, logs and module downloads never need install-source approval.
+            assertEquals(writes, missingOutputPermission(sdk, false) { false })
+            assertNull(missingOutputPermission(sdk, false) {
+                assertEquals(WRITE_EXTERNAL_STORAGE, it)
+                true
+            })
+            // Recheck both permissions when returning from Android Settings.
+            assertEquals(writes ?: installs, missingOutputPermission(sdk, true) { false })
+            assertEquals(installs, missingOutputPermission(sdk, true) { it == WRITE_EXTERNAL_STORAGE })
+            assertEquals(writes, missingOutputPermission(sdk, true) { it == REQUEST_INSTALL_PACKAGES })
+            assertNull(missingOutputPermission(sdk, true) { true })
+        }
+    }
 
     @Test
     fun testDownloadPathRowIsReadable() {
@@ -50,13 +169,45 @@ class ManagerPreferencesTest {
         )).reader().use { it.readText() }
         try {
             val settings = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
-            assertTrue("Settings did not open: $result", device.wait(Until.hasObject(settings), 10000))
+            val opened = device.wait(Until.hasObject(settings), 10000)
+            assertTrue("Settings did not open in $pkg (foreground ${device.currentPackageName}): $result", opened)
             assertSettingsRow(device, automation, pkg,
                 appContext.getString(CoreR.string.settings_download_path_title),
                 MediaStoreUtils.fullPath(Config.downloadDir),
                 appContext.getString(CoreR.string.settings_customization))
         } finally {
-            device.pressHome()
+            returnToLauncher(device, automation)
+        }
+    }
+
+    @Test
+    fun testActiveDialogRequiresMatchingForegroundTextAndButton() {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        val device = UiDevice.getInstance(runner)
+        val automation = runner.uiAutomation
+        val pkg = appContext.packageName
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val label = appContext.getString(CoreR.string.settings_color_mode)
+        val dismiss = appContext.getString(android.R.string.cancel)
+        returnToLauncher(device, automation)
+        try {
+            AutoCloseInputStream(automation.executeShellCommand(
+                "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+            )).use { it.readBytes() }
+            assertHomeLabel(device, automation, pkg, label, click = true)
+            // The title and current choice also appear behind the dialog.
+            val current = ThemeState.mode
+            val option = appContext.getString(if (current.appearanceIndex == 2)
+                CoreR.string.color_mode_light else CoreR.string.color_mode_dark)
+            val button = automation.activeDialogButton(pkg, option, dismiss,
+                android.os.SystemClock.uptimeMillis() + 10000)
+            assertTrue("Cancel touch was rejected at $button", device.click(button.centerX(), button.centerY()))
+            assertTrue("Cancel remained visible after one touch at $button",
+                device.wait(Until.gone(By.text(dismiss)), 5000))
+            assertEquals(current, ThemeState.mode)
+            assertHomeLabel(device, automation, pkg, label)
+        } finally {
+            returnToLauncher(device, automation)
         }
     }
 
@@ -116,6 +267,41 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testNavigationKeepsOneRootAndOneTopEntry() {
+        val navigator = Navigator(Route.Main)
+        val route = Route.Flash(Const.Value.PATCH_FILE, "content://fixture/image")
+        repeat(2) { navigator.push(route) }
+        assertEquals(2, navigator.backStack.size)
+        assertTrue(navigator.pop())
+        assertTrue(!navigator.pop())
+        assertEquals(Route.Main, navigator.current())
+        assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
+    }
+
+    @Test
+    fun testPickerResultSurvivesRecreationBeforeNavigationCollection() = runBlocking {
+        val vm = InstallViewModel(ServiceLocator.networkService)
+        val local = Uri.parse("content://fixture/image")
+        val remote = Uri.parse("https://example.org/image")
+        vm.onPatchFileSelected(local)
+        assertEquals(InstallViewModel.Method.PATCH, vm.uiState.value.method)
+        assertEquals(Route.Flash(Const.Value.PATCH_FILE, local.toString()),
+            withTimeout(2000) { vm.navEvents.first() })
+        vm.onDownloadUrlSelected(remote)
+        assertEquals(InstallViewModel.Method.DOWNLOAD, vm.uiState.value.method)
+        assertEquals(Route.Flash(Const.Value.DOWNLOAD, remote.toString()),
+            withTimeout(2000) { vm.navEvents.first() })
+    }
+
+    @Test
+    fun testModuleLabelSurvivesMissingProviderAndNamesItsSource() = runBlocking {
+        val missing = Uri.parse("content://missing.example/test%0A%E2%80%AE.zip")
+        assertEquals("test.zip (missing.example)", missing.moduleLabel())
+        assertEquals("module.zip (missing.example)", Uri.parse("content://missing.example/").moduleLabel())
+        assertEquals("a (2).zip", Uri.parse("file:///Download/a%20(2).zip").moduleLabel())
+    }
+
+    @Test
     fun testLegacyDarkPreferenceUsesOriginalDefaultPalette() {
         val prefs = appContext.getSharedPreferences("appearance-test", 0)
         prefs.edit().clear().apply()
@@ -127,6 +313,38 @@ class ManagerPreferencesTest {
             assertEquals(ManagerPalette.NEXT, ManagerPalette.fromPreferences(prefs))
             prefs.edit().putInt(Config.Key.THEME_ORDINAL, ManagerPalette.AMOLED.ordinal).apply()
             assertEquals(ManagerPalette.AMOLED, ManagerPalette.fromPreferences(prefs))
+        } finally {
+            prefs.edit().clear().apply()
+        }
+    }
+
+    @Test
+    fun testAppearanceUsesStoredViewManagerValuesWithoutRewritingThem() {
+        val prefs = appContext.getSharedPreferences("appearance-migration", 0)
+        val original = listOf(
+            ManagerPalette.PIPLUP, ManagerPalette.AMOLED, ManagerPalette.RAYQUAZA,
+            ManagerPalette.ZAPDOS, ManagerPalette.CHARMELEON, ManagerPalette.MEW,
+            ManagerPalette.SALAMENCE, ManagerPalette.FRAXURE
+        )
+        try {
+            prefs.edit().clear().apply()
+            assertEquals(ColorMode.MONET_SYSTEM, readColorMode(prefs))
+            original.forEachIndexed { ordinal, palette ->
+                prefs.edit().clear().putInt(Config.Key.THEME_ORDINAL, ordinal).apply()
+                assertEquals(ColorMode.SYSTEM, readColorMode(prefs))
+                for ((night, expected) in listOf(-1 to ColorMode.SYSTEM, 1 to ColorMode.LIGHT, 2 to ColorMode.DARK)) {
+                    prefs.edit().putInt(Config.Key.DARK_THEME, night).apply()
+                    val saved = prefs.all
+                    assertEquals(palette, ManagerPalette.fromPreferences(prefs))
+                    assertEquals(expected, readColorMode(prefs))
+                    assertEquals(saved, prefs.all)
+                }
+                prefs.edit().putInt(Config.Key.COLOR_MODE, ColorMode.MONET_LIGHT.value).apply()
+                assertEquals(ColorMode.MONET_LIGHT, readColorMode(prefs))
+                assertEquals(palette, ManagerPalette.fromPreferences(prefs))
+            }
+            prefs.edit().putInt(Config.Key.THEME_ORDINAL, Int.MAX_VALUE).apply()
+            assertEquals(ManagerPalette.NEXT, ManagerPalette.fromPreferences(prefs))
         } finally {
             prefs.edit().clear().apply()
         }
