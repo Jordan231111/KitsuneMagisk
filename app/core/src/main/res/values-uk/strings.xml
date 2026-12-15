@@ -8,6 +8,9 @@
     <string name="install">Встановлення</string>
     <string name="section_home">Домашня</string>
     <string name="section_theme">Теми</string>
+    <string name="theme_system_colors">Системні кольори</string>
+    <string name="module_enable_named">Увімкнути модуль %1$s</string>
+    <string name="su_access_named">Права суперкористувача для %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Немає з\’єднання</string>
@@ -15,6 +18,7 @@
     <string name="loading">Завантаження…</string>
     <string name="update">Оновити</string>
     <string name="not_available">Н/Д</string>
+    <string name="not_installed">Не встановлено</string>
     <string name="hide">Сховати</string>    <string name="home_package">Пакунок</string>
     <string name="home_app_title">Застосунок</string>    <string name="reinstall">Перевстановити</string>
     <string name="kitsune_notice">KitsuneMagisk створено на основі Magisk. Завантажуйте оновлення з перевірених випусків цього проєкту.</string>
@@ -24,7 +28,10 @@
     <string name="home_installed_version">Встановлено</string>
     <string name="home_latest_version">Найновіша</string>
     <string name="invalid_update_channel">Невірний канал оновлення</string>    <string name="uninstall_magisk_title">Видалити Magisk</string>
+    <string name="update_unavailable">Немає перевіреного оновлення. Перевірте підключення до мережі й час на пристрої або вручну встановіть відповідний підписаний випуск.</string>
+    <string name="update_feed_hint">Використовуйте підписаний проєктом канал оновлень HTTPS, адреса якого закінчується на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_msg">Ця дія призведе до вимкнення/видалення всіх модулів! Рут буде повністю видалено!\nВаші дані можуть зашифруватися, якщо вони не зашифровані!\nВпевнені, що бажаєте продовжити?</string>
+    <string name="finish_current_operation">Перш ніж відкрити інший модуль, завершіть поточну операцію та поверніться назад.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Залишити примусове шифрування</string>
@@ -32,6 +39,12 @@
     <string name="recovery_mode">Режим Recovery</string>
     <string name="manager_download_install">Натисніть, щоб завантажити і встановити</string>
     <string name="direct_install">Пряме встановлення (рекомендовано)</string>    <string name="install_inactive_slot">Встановити в неактивний слот (після OTA)</string>    <string name="install_inactive_slot_msg">Ваш пристрій буде примусово перезавантажено в неактивний слот!\nВикористовуйте цю опцію тільки для встановлення OTA.\nПродовжити?</string>
+    <string name="direct_install_system_mode">Системний режим</string>
+    <string name="system_mode_warning">Встановити Magisk у системний розділ? Застосунок автоматично перевірить сумісність. Після встановлення перезавантажте пристрій.</string>
+    <string name="system_mode_unavailable">Для системного режиму потрібен початковий root-доступ від виробника або вже встановлений у системному режимі Magisk. Якщо на пристрої отримано root-доступ звичайним способом через Magisk, скористайтеся звичайним встановленням.</string>
+    <string name="system_mode_uninstall_msg">Видалити Magisk, встановлений у системному режимі. Модулі користувача, правила root-доступу та скрипти збережуться. Після завершення перезавантажте пристрій.</string>
+    <string name="system_mode_recovery">Відновити системний режим</string>
+    <string name="system_mode_recovery_msg">Відновити перерване встановлення в системному режимі за даними збереженої транзакції. Після завершення перезавантажте пристрій.</string>
     <string name="select_patch_file">Вибрати і пропатчити файл</string>
     <string name="patch_file_msg">Виберіть необроблений образ (*.img) або стиснутий файл ODIN (*.tar)</string>
     <string name="download_patch_file">Завантажити і пропатчити файл</string>
@@ -116,6 +129,7 @@
     <string name="module_action_install_external">Встановити зі сховища</string>
     <string name="update_available">Доступне оновлення</string>
     <string name="suspend_text_riru">Модуль призупинено, оскільки %1$s увімкнено</string>
+    <string name="zygisk_external_notice">Вбудований Zygisk вимкнено. Цьому модулю потрібен зовнішній постачальник Zygisk.</string>
     <string name="zygisk_module_unloaded">Модуль Zygisk не завантажено через несумісність</string>
     <string name="module_empty">Немає встановлених модулів</string>
     <string name="confirm_install">Встановити модуль %1$s?</string>
@@ -130,6 +144,7 @@
     <string name="settings_restore_app_summary">Відновити застосунок з оригінального APK та показати його</string>
     <string name="language">Мова</string>
     <string name="system_default">(системна)</string>
+    <string name="settings_update_schedule_failed">Системі Android не вдалося застосувати це налаштування. Щоб повторити спробу, знову відкрийте налаштування.</string>
     <string name="settings_check_update_title">Перевіряти оновлення</string>
     <string name="settings_check_update_summary">Періодично перевіряти оновлення у фоновому режимі</string>
     <string name="settings_update_channel_title">Канал оновлення</string>
@@ -234,4 +249,50 @@
     <string name="app_not_found">Не знайдено застосунок, який повинен опрацювати цю дію</string>
     <string name="reboot_apply_change">Перезавантажити, щоб застосувати зміни</string>
     <string name="restore_app_confirmation">Це відновить прихований застосунок до оригінального. Ви справді бажаєте це зробити?</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Режим вибору</string>
+    <string name="hide_summary">Для вибраних процесів буде відмонтовано файлові системи Magisk і модулів. Після внесення змін перезапустіть застосунки.</string>
+    <string name="sulist_summary">Root-доступ і видимість модулів зберігаються лише для вибраних застосунків. Сам вибір не надає root-доступу.</string>
+    <string name="hide_restart_required">Перезавантажте пристрій, щоб застосувати збережений режим або постачальника. До цього список доступний лише для читання.</string>
+    <string name="hide_invalid_name">Назва процесу неприпустима. Оновіть список і повторіть спробу.</string>
+    <string name="hide_namespace_error">Простір імен монтування недоступний. Перезавантажте пристрій і повторіть спробу.</string>
+    <string name="hide_provider_error">Постачальник не може забезпечити роботу цього режиму. Вимкніть несумісні постачальники або скористайтеся сумісним адаптером.</string>
+    <string name="hide_operation_error">Ядру не вдалося виконати цю операцію. Оновіть дані або одночасно оновіть застосунок і ядро.</string>
+    <string name="hide_provider">Постачальник функції приховування</string>
+    <string name="hide_provider_core">Вбудований / без ін’єкції</string>
+    <string name="hide_provider_external">Зовнішній адаптер</string>
+    <string name="hide_engine">Активний механізм: %1$s</string>
+    <string name="hide_configure">Налаштувати MagiskHide / SuList</string>
+    <string name="hide_list_summary">Змінити вибір для поточного режиму. Зміни стосуються всіх користувачів Android.</string>
+    <string name="su_auth_summary">Підтверджуйте нові дозволи засобами автентифікації Android. Наявні дозволи діють до відкликання.</string>
+    <string name="su_auth_unavailable">Налаштуйте блокування екрана пристрою. Доки автентифікація недоступна, нові запити, що її потребують, відхилятимуться.</string>
+    <string name="system_mode_title">Системний режим</string>
+    <string name="system_mode_status_summary">Стан встановлення та відновлення</string>
+    <string name="system_mode_running">Системний режим активний.</string>
+    <string name="system_mode_ordinary">Якщо пристрій це підтримує, скористайтеся звичайним встановленням через завантажувальний образ.</string>
+    <string name="system_mode_state">Записана транзакція: %1$s</string>
+    <string name="system_mode_status_unauthorized">Для читання запису про встановлення в системному режимі потрібен root-доступ.</string>
+    <string name="system_mode_install_summary">Відкрийте параметри встановлення на вкладці «Домашня» та виберіть «Системний режим». Сумісність буде перевірено автоматично.</string>
+    <string name="system_mode_emulator_install">Відкрийте параметри встановлення на вкладці «Домашня» та виберіть «%1$s», щоб оновити встановлені файли.</string>
+    <string name="system_mode_unverified_files">На пристрої є файли системного режиму, але менеджеру потрібен root-доступ для перевірки запису про встановлення. Якщо оновлення було перервано, один раз перезавантажте пристрій і оновіть дані на цьому екрані. Для емулятора повністю закрийте екземпляр і відкрийте його знову. Якщо дані користувача було скинуто, відновіть відповідний оригінальний образ системи перед повторним встановленням у системному режимі.</string>
+    <string name="system_mode_recovery_help">Після відновлення перезавантажте пристрій. Для емулятора повністю закрийте екземпляр і відкрийте його знову.</string>
+    <string name="system_mode_missing_receipt">Файли залишилися в каталозі встановлення системного режиму, але запис про встановлення відсутній. Якщо дані користувача було скинуто, відновіть відповідний оригінальний образ системи перед повторним встановленням у системному режимі.</string>
+    <string name="unsupport_package_msg">Встановлена служба Magisk належить іншому менеджеру. Використовуйте менеджер, що постачається з цією службою.</string>
+    <string name="unsupport_protocol_msg">Менеджер і служба Magisk використовують різні версії протоколу. Встановіть обидва компоненти з одного випуску KitsuneMagisk.</string>
+    <string name="manager_refresh">Оновити</string>
+    <string name="manager_diagnostics">Експортувати діагностичні дані</string>
+    <string name="su_auth_migration">Замість біометричної перевірки старого менеджера тепер використовується автентифікація Android. Залиште блокування екрана пристрою ввімкненим.</string>
+    <string name="lite_migration">Для збереження попередньої конфігурації Lite виберіть SuList, залиште Zygisk вимкненим і вимкніть модулі перед оновленням.</string>
+    <string name="ota_restart">Встановлення завершено. Щоб завершити оновлення, натисніть «Перезавантажити» в розділі оновлень системи Android.</string>
+    <string name="kitsune_credits">Учасники проєктів Kitsune і Magisk</string>
+    <string name="sulist_disable_required">Щоб вимкнути SuList, виберіть MagiskHide і перезавантажте пристрій.</string>
+    <string name="su_user_label">Користувач Android %1$d</string>
+    <string name="hidden_cleanup">Повну версію застосунку встановлено. Видаліть старий прихований застосунок на цьому екрані.</string>
+    <string name="su_prompt_protection_summary">Блокувати дотики через накладені вікна й керування запитами root-доступу через програми зчитування з екрана. Вимкніть для довірених служб спеціальних можливостей.</string>
+    <string name="hidden_restore_defaults">Після відновлення повної версії застосунку його налаштування буде скинуто до стандартних.</string>
+    <string name="module_update_failed">Не вдалося оновити всі налаштування модуля. Оновіть список і повторіть спробу.</string>
+    <string name="emulator_update_runtime">Оновити файли середовища виконання емулятора</string>
+    <string name="emulator_update_runtime_summary">Оновити встановлені файли Magisk і зберегти поточний завантажувальний образ.</string>
 </resources>

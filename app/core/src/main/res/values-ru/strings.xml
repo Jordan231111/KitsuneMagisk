@@ -26,6 +26,7 @@
     <string name="invalid_update_channel">Некорректный канал обновлений</string>
     <string name="uninstall_magisk_title">Удаление Magisk</string>
     <string name="uninstall_magisk_msg">Все модули будут отключены либо удалены!\nRoot-доступ будет недоступен!\nБудет активировано шифрование /data (если отключалось при установке)!</string>
+    <string name="finish_current_operation">Завершите текущую операцию и вернитесь назад, прежде чем открывать другой модуль.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Не отключать шифрование /data</string>
@@ -121,6 +122,7 @@
     <string name="settings_restore_app_summary">Восстановить приложение Magisk к исходному состоянию</string>
     <string name="language">Язык</string>
     <string name="system_default">По умолчанию</string>
+    <string name="settings_update_schedule_failed">Системе Android не удалось применить эту настройку. Чтобы повторить попытку, снова откройте настройки.</string>
     <string name="settings_check_update_title">Проверка обновлений</string>
     <string name="settings_check_update_summary">Периодически проверять наличие обновлений в фоновом режиме</string>
     <string name="settings_update_channel_title">Источник обновлений</string>

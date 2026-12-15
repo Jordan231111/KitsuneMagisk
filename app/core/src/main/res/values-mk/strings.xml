@@ -33,6 +33,7 @@
     <string name="keep_dm_verity">Задржи AVB 2.0/dm-verity</string>
     <string name="uninstall_magisk_title">Деинсталирај го Magisk</string>
     <string name="uninstall_magisk_msg">Сите модули ќе бидат оневозможени/oтстранети. Рут привилегиите ќе бидат отстранети, а вашите податоци може да се енкриптираат ако моментално не се.</string>
+    <string name="finish_current_operation">Пред да отворите друг модул, завршете ја тековната операција и вратете се назад.</string>
     <string name="update">Ажурирај</string>
 
     <!--Module Fragment-->
@@ -117,6 +118,7 @@
     <string name="disabled">Оневозможено</string>
     <string name="done">Готово!</string>
     <string name="failure">Неуспешно!</string>
+    <string name="hide_app_title">Се крие апликацијата Magisk…</string>
     <string name="manager_refresh">Освежи</string>
     <string name="env_fix_msg">На уредот му е потребно дополнително поставување за Magisk да работи правилно. Дали сакате да продолжите и да го рестартирате уредот?</string>
     <string name="env_full_fix_msg">За Magisk да работи правилно, потребна е повторна инсталација. Инсталирајте го повторно преку апликацијата. Во режимот за обновување не може да се добијат точни податоци за уредот.</string>
@@ -125,16 +127,22 @@
     <string name="unsupport_system_app_msg">Оваа апликација не може да работи како системска апликација. Вратете ја како корисничка апликација.</string>
     <string name="unsupport_other_su_msg">Откриена е извршна датотека \"su\" што не е дел од Magisk. Отстранете го другото решение за рут пристап или повторно инсталирајте го Magisk.</string>
     <string name="unsupport_external_storage_msg">Magisk е инсталиран во надворешната меморија. Преместете ја апликацијата во внатрешната меморија.</string>
+    <string name="unsupport_nonroot_stub_msg">Скриената апликација Magisk не може да продолжи со работа бидејќи е изгубен рут пристапот. Вратете ја оригиналната APK-датотека.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="unsupport_package_msg">Инсталираната услуга на Magisk е наменета за друг управувач. Користете го управувачот испорачан со таа услуга.</string>
     <string name="unsupport_protocol_msg">Управувачот и услугата на Magisk користат различни верзии на протоколот. Инсталирајте ги двата дела од истото издание на KitsuneMagisk.</string>
     <string name="external_rw_permission_denied">Дозволете пристап до меморијата за да ја користите оваа функција</string>
     <string name="post_notifications_denied">Дозволете известувања за да ја користите оваа функција</string>
     <string name="install_unknown_denied">Овозможете \"Инсталирај непознати апликации\" за да ја користите оваа функција</string>
+    <string name="add_shortcut_title">Додај кратенка на почетниот екран</string>
+    <string name="add_shortcut_msg">По криењето на апликацијата можеби тешко ќе ги препознавате нејзиното име и иконата. Дали сакате да додадете препознатлива кратенка на почетниот екран?</string>
     <string name="app_not_found">Не е пронајдена апликација за ова дејство</string>
     <string name="reboot_apply_change">Рестартирајте го уредот за да се применат промените</string>
+    <string name="restore_app_confirmation">Скриената апликација ќе се замени со оригиналната. Дали навистина сакате да го направите тоа?</string>
     <string name="repo_install_title">Инсталирај %1$s %2$s(%3$d)</string>
     <string name="download">Преземи</string>
     <string name="reboot">Рестартирај</string>
+    <string name="close">Затвори</string>
     <string name="release_notes">Белешки за изданието</string>
 
     <string name="flashing">Применувам</string>
@@ -150,13 +158,20 @@
     <!--Settings Activity -->
     <string name="settings_download_path_title">Патека за преземања</string>
     <string name="settings_download_path_message">Датотеките ќе се зачуваат во %1$s</string>
+    <string name="settings_hide_app_title">Скриј ја апликацијата Magisk</string>
+    <string name="settings_hide_app_summary">Инсталирај посредничка апликација со случаен идентификатор на пакетот и име по избор</string>
+    <string name="settings_restore_app_title">Врати ја апликацијата Magisk</string>
+    <string name="settings_restore_app_summary">Откриј ја апликацијата и врати ја оригиналната APK-датотека</string>
     <string name="settings_zygisk_summary">Извршувај делови од Magisk во системскиот процес Zygote</string>
     <string name="settings_customization">Приспособување</string>
     <string name="settings_color_mode">Режим на бои</string>
     <string name="settings_doh_title">DNS преку HTTPS</string>
     <string name="settings_doh_description">Помага во земји каде што се подметнуваат лажни одговори на DNS</string>
+    <string name="settings_random_name_title">Случајно име на излезната датотека</string>
+    <string name="settings_random_name_description">Додели им случајни имиња на изменетите слики и TAR-датотеки за да не бидат откриени според името</string>
     <string name="language">Јазик</string>
     <string name="system_default">(Стандарден системски)</string>
+    <string name="settings_update_schedule_failed">Android не успеа да ја примени оваа поставка. Отворете ги поставките повторно за да се обидете уште еднаш.</string>
     <string name="settings_check_update_title">Провери за ажурирања</string>
     <string name="settings_check_update_summary">Периодично проверувај за ажурирања во позадина.</string>
     <string name="settings_update_channel_title">Канал за ажурирања</string>
@@ -167,6 +182,7 @@
     <string name="settings_hosts_title">Несистемски хостови</string>
     <string name="settings_hosts_summary">Поддршка за несистемски хостови за Adblock апликации.</string>
     <string name="settings_hosts_toast">Додаден е модул за несистемски хостови</string>
+    <string name="settings_app_name_hint">Ново име</string>
 
     <string name="settings_su_tapjack_title">Заштита од измамнички допири</string>
     <string name="settings_su_auth_title">Потврда на идентитетот</string>
@@ -250,6 +266,14 @@
 
     <!-- MagiskHide -->
     <string name="show_system_app">Прикажи ги системските апликации</string>
+    <string name="show_os_app">Прикажи ги основните апликации на системот</string>
+    <string name="hide_filter_hint">Филтрирај по име</string>
+    <string name="sort_by_name">Подреди по име</string>
+    <string name="sort_by_package_name">Подреди по име на пакетот</string>
+    <string name="sort_by_install_time">Подреди по време на инсталирање</string>
+    <string name="sort_by_update_time">Подреди по време на ажурирање</string>
+    <string name="sort_reverse">Обратен редослед</string>
+    <string name="menu_sort">Подреди</string>
 
     <string name="system_mode_title">Системски режим</string>
     <string name="system_mode_status_summary">Состојба на инсталацијата и обновување</string>
@@ -268,6 +292,27 @@
     <string name="color_mode_system">Системски</string>
     <string name="color_mode_light">Светол</string>
     <string name="color_mode_dark">Темен</string>
+    <string name="setting_add_shortcut_summary">Додај препознатлива кратенка на почетниот екран во случај името и иконата тешко да се препознаваат по криењето на апликацијата</string>
 
     <string name="hide_operation_error">Основниот сервис не можеше да ја заврши операцијата. Освежете го приказот или ажурирајте ги апликацијата и сервисот заедно.</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Режим на избор</string>
+    <string name="hide_summary">За избраните процеси ќе се одмонтираат датотечните системи на Magisk и модулите. По промените повторно стартувајте ги апликациите.</string>
+    <string name="sulist_summary">Само избраните апликации ги задржуваат рут пристапот и видливоста на модулите. Самиот избор не доделува рут пристап.</string>
+    <string name="hide_restart_required">Рестартирајте го уредот за да го примените зачуваниот режим или давател. Дотогаш списокот е достапен само за читање.</string>
+    <string name="hide_invalid_name">Името на процесот не е важечко. Освежете го списокот и обидете се повторно.</string>
+    <string name="hide_namespace_error">Именскиот простор за монтирање не е достапен. Рестартирајте го уредот и обидете се повторно.</string>
+    <string name="hide_provider_error">Давателот не може да го примени овој режим. Исклучете ги давателите што се во конфликт или користете компатибилен адаптер.</string>
+    <string name="hide_provider">Давател на функцијата за криење</string>
+    <string name="hide_provider_core">Вграден / без вметнување код</string>
+    <string name="hide_provider_external">Надворешен адаптер</string>
+    <string name="hide_engine">Активен механизам: %1$s</string>
+    <string name="hide_configure">Поставки за MagiskHide / SuList</string>
+    <string name="hide_list_summary">Изменете го изборот за активниот режим. Промените важат за сите корисници на Android.</string>
+    <string name="lite_migration">За да ја задржите претходната конфигурација на Lite, изберете SuList, оставете го Zygisk исклучен и исклучете ги модулите пред ажурирањето.</string>
+    <string name="sulist_disable_required">За да го исклучите SuList, изберете MagiskHide и рестартирајте го уредот.</string>
+    <string name="hidden_cleanup">Инсталирана е целосната верзија на апликацијата. Отстранете ја старата скриена апликација од овој екран.</string>
+    <string name="hidden_restore_defaults">Кога ќе ја вратите целосната верзија на апликацијата, поставките ќе се вратат на стандардните вредности.</string>
 </resources>
