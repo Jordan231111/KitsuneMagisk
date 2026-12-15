@@ -716,6 +716,54 @@ while True:
                         pass
                     process.communicate(timeout=2)
 
+    def test_compiler_archive_tracks_native_files_and_gitlinks(self):
+        action = Path(".github/actions/setup/action.yml").read_text()
+        begin = action.index("      run: |", action.index("id: compiler-inputs"))
+        end = action.index("    - name: Cache sccache", begin)
+        script = action[begin:end].split("\n", 1)[1]
+        key = "key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-"
+        self.assertEqual(2, action.count(key + "${{ steps.compiler-inputs.outputs.digest }}"))
+        self.assertIn('".github/actions/setup/**"', Path(".github/workflows/build.yml").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "cache-key"
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            def fingerprint():
+                git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+                    "commit", "-qm", "cache fixture")
+                output.write_text("")
+                subprocess.run(["bash", "-c", script], cwd=root, check=True,
+                               env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+                value = output.read_text().strip()
+                self.assertRegex(value, r"^digest=[0-9a-f]{40,64}$")
+                return value
+
+            git("init", "-q")
+            for name in ["native/src/core.rs", "app/manager.kt", "build.py"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("first")
+                git("add", name)
+            initial = fingerprint()
+            ref = git("rev-parse", "HEAD")
+            (root / "app/manager.kt").write_text("second")
+            git("add", "app/manager.kt")
+            self.assertEqual(initial, fingerprint())
+            for name in ["native/src/core.rs", "build.py"]:
+                (root / name).write_text("second")
+                git("add", name)
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+            for revision in [ref, git("rev-parse", "HEAD")]:
+                git("update-index", "--add", "--cacheinfo", "160000", revision, "native/external/lib")
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
         test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]
