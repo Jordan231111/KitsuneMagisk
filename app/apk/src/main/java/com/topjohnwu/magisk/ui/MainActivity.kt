@@ -34,6 +34,8 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
 import androidx.core.os.BundleCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -81,7 +83,9 @@ import com.topjohnwu.magisk.core.R as CoreR
 
 // Keep only the transfer, never a dialog callback or the downloaded release notes.
 // The result registry can return before a cold process has finished initialization.
-internal class PendingDownload {
+internal class PendingDownload(private val start: (Subject) -> Unit) : LifecycleEventObserver {
+    private var uiReady = false
+    private var resumed = false
     private var request: Subject? = null
     private var ready = false
 
@@ -102,8 +106,24 @@ internal class PendingDownload {
         return true
     }
 
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        // Android 10+ dispatches ON_RESUME after Activity.onPostResume returns.
+        resumed = event == Lifecycle.Event.ON_RESUME
+        if (resumed) dispatch()
+    }
+
+    fun onUiReady() {
+        uiReady = true
+        dispatch()
+    }
+
     fun onPermissionResult() {
         if (request != null) ready = true
+        dispatch()
+    }
+
+    private fun dispatch() {
+        if (uiReady && resumed) takeReady()?.let(start)
     }
 
     fun takeReady(): Subject? {
@@ -128,8 +148,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     override val extension = ActivityExtension(this)
     override val splashController = SplashController(this)
 
-    private val pendingDownload = PendingDownload()
-    private var uiReady = false
+    private val pendingDownload = PendingDownload { DownloadEngine.start(applicationContext, it) }
     private var freshLaunch = false
     private val updateNotifications = registerForActivityResult(RequestPermission()) { granted ->
         if (!granted) Config.checkUpdate = false
@@ -137,7 +156,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     private val downloadNotifications = registerForActivityResult(RequestPermission()) {
         // A user-initiated transfer can proceed even when notifications are denied.
         pendingDownload.onPermissionResult()
-        dispatchDownload()
     }
 
     private val intentState = MutableStateFlow<Intent?>(null)
@@ -159,6 +177,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         showInstall.value = savedInstanceState?.getBoolean("pending_install") == true
         splashController.preOnCreate()
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(pendingDownload)
         splashController.onCreate(savedInstanceState)
     }
 
@@ -170,11 +189,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     override fun onResume() {
         super.onResume()
         splashController.onResume()
-    }
-
-    override fun onPostResume() {
-        super.onPostResume()
-        dispatchDownload()
     }
 
     private fun needsNotificationPermission() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -197,13 +211,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
             }
         }
         pendingDownload.onPermissionResult()
-        dispatchDownload()
-    }
-
-    private fun dispatchDownload() {
-        if (uiReady && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            pendingDownload.takeReady()?.let { DownloadEngine.start(applicationContext, it) }
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -219,7 +226,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         showUnsupportedMessage()
         askForHomeShortcut()
 
-        uiReady = true
         if (freshLaunch && Config.checkUpdate && needsNotificationPermission()) {
             try {
                 updateNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -230,7 +236,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
             }
         }
         freshLaunch = false
-        dispatchDownload()
+        pendingDownload.onUiReady()
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
