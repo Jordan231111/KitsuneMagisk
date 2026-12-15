@@ -823,6 +823,108 @@ while True:
                         pass
                     process.communicate(timeout=2)
 
+    def test_compiler_archive_tracks_native_files_and_gitlinks(self):
+        action = Path(".github/actions/setup/action.yml").read_text()
+        begin = action.index("      run: |", action.index("id: compiler-inputs"))
+        end = action.index("    - name: Cache sccache", begin)
+        script = action[begin:end].split("\n", 1)[1]
+        key = "key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-"
+        self.assertEqual(2, action.count(key + "${{ steps.compiler-inputs.outputs.digest }}"))
+        self.assertIn('".github/actions/setup/**"', Path(".github/workflows/build.yml").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "cache-key"
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            def fingerprint():
+                git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+                    "commit", "-qm", "cache fixture")
+                output.write_text("")
+                subprocess.run(["bash", "-c", script], cwd=root, check=True,
+                               env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+                value = output.read_text().strip()
+                self.assertRegex(value, r"^digest=[0-9a-f]{40,64}$")
+                return value
+
+            git("init", "-q")
+            for name in ["native/src/core.rs", "app/manager.kt", "build.py"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("first")
+                git("add", name)
+            initial = fingerprint()
+            ref = git("rev-parse", "HEAD")
+            (root / "app/manager.kt").write_text("second")
+            git("add", "app/manager.kt")
+            self.assertEqual(initial, fingerprint())
+            for name in ["native/src/core.rs", "build.py"]:
+                (root / name).write_text("second")
+                git("add", name)
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+            for revision in [ref, git("rev-parse", "HEAD")]:
+                git("update-index", "--add", "--cacheinfo", "160000", revision, "native/external/lib")
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+
+    def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
+        source = Path("scripts/avd.sh").read_text()
+        test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]
+        runner = ". scripts/test_common.sh\n" + test_emu + r"""
+launch_emulator() {
+    if [[ "$1" == -wipe-data* ]]; then export PHASE=setup; else export PHASE=test; fi
+}
+stop_emulator() { echo stop; }
+am_instrument() {
+    case "$PHASE" in setup|test) echo "$PHASE"; PHASE=$PHASE-end ;; esac
+}
+run_transaction_fixtures() { :; }
+run_root_stress() { echo stress; }
+test_emu debug
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "update-fixtures").mkdir()
+            (root / "update-fixtures/valid.json").touch()
+            adb = root / "adb"
+            adb.write_text("""#!/bin/sh
+case "$*" in
+    "-s fixture logcat -d -b all -v threadtime")
+        if [ "$FAIL" = "$PHASE-log" ]; then exit 7; fi
+        echo "$PHASE" ;;
+    "-s fixture logcat -d -b crash -v threadtime")
+        if [ "$FAIL" = "$PHASE" ]; then echo 'Fatal signal 11 (SIGSEGV) in tid 2432 (RenderThread)'; fi ;;
+    "shell "*|"install "*|"push "*) ;;
+    *) exit 9 ;;
+esac
+""")
+            adb.chmod(0o700)
+            boot = root / "native-boot.log"
+            for fail, status, steps, snapshot in (
+                ("setup-log", 7, [], ""),
+                ("setup", 1, [], "setup"),
+                ("setup-end", 1, ["setup"], "setup"),
+                ("test-log", 7, ["setup", "stop"], ""),
+                ("test", 1, ["setup", "stop"], "test"),
+                ("test-end", 1, ["setup", "stop", "test", "stress"], "test"),
+                ("", 0, ["setup", "stop", "test", "stress", "stop"], "test"),
+            ):
+                with self.subTest(fail=fail):
+                    boot.write_text("prior boot")
+                    env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", ANDROID_SERIAL="fixture",
+                               MAGISK_OUT_DIR=directory, AVD_BOOT_FIXTURES="", AVD_QUALIFICATION_DIR="",
+                               AVD_EXPECT_API="", AVD_EXPECT_PAGE_SIZE="", CF_HOME="", FAIL=fail)
+                    result = subprocess.run(["bash", "-ec", runner], env=env, capture_output=True,
+                                            text=True, timeout=10)
+                    self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+                    markers = {"setup", "stop", "test", "stress"}
+                    self.assertEqual(steps, [line for line in result.stdout.splitlines() if line in markers])
+                    self.assertEqual(snapshot, boot.read_text().strip())
+
     def test_native_crash_gate_rejects_crashes_and_unreadable_logs(self):
         source = Path("scripts/test_common.sh").read_text()
         script = source[source.index("assert_no_native_crashes()") : source.index("run_root_stress_batch()")]
@@ -839,6 +941,10 @@ while True:
                 ("Fatal signal 11 (SIGSEGV), code 1", 0, 1),
                 ("Fatal signal 6 (SIGABRT), code -1", 0, 1),
                 ("Fatal signal 31 (SIGSYS), code 1", 0, 1),
+                ("E AndroidRuntime: Process: io.github.jordan231111.magisk, PID: 3730", 0, 1),
+                ("E AndroidRuntime: Process: io.github.jordan231111.magisk.test, PID: 987", 0, 1),
+                ("E AndroidRuntime: Process: io.github.jordan231111.magisk:worker, PID: 123", 0, 1),
+                ("E AndroidRuntime: Process: another.app, PID: 987", 0, 0),
                 ("logcat unavailable", 7, 7),
             ):
                 with self.subTest(log=log):
@@ -1099,6 +1205,7 @@ pin_new_adb_serial() { :; }
 adb() { :; }
 run_setup() { :; }
 am_instrument() { :; }
+assert_no_native_crashes() { printf '%s\tcheck-setup\n' "--group_name=$cvd_group" >> commands; }
 run_tests() { return "$FAIL_TESTS"; }
 ''' + 'if [[ -z "${CF_HOME:-}" ]]; then' + dispatch
             for fail in (False, True):
@@ -1114,7 +1221,7 @@ run_tests() { return "$FAIL_TESTS"; }
                     calls = [line.rstrip("\t").split("\t") for line in log.read_text().splitlines()]
                     self.assertEqual({calls[0][0]}, {call[0] for call in calls})
                     self.assertRegex(calls[0][0], r"^--group_name=kitsune_[0-9]+_[0-9]+$")
-                    cycle = ["stop", "start", "stop", "start"]
+                    cycle = ["stop", "start", "check-setup", "stop", "start"]
                     expected = ["create", *cycle, "bugreport", "rm"] if fail else [
                         "create", *cycle, *cycle, "rm"
                     ]

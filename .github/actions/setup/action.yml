@@ -29,12 +29,24 @@ runs:
         brew install make
         echo 'GNUMAKE=gmake' >> "$GITHUB_ENV"
 
+    # Keep one archive per native input set, including the submodule revisions.
+    # sccache still checks every compile, including generated build identity.
+    - name: Identify native compiler inputs
+      id: compiler-inputs
+      shell: bash
+      run: |
+        set -eo pipefail
+        digest=$(git ls-tree -r HEAD -- native .gitmodules build.py kitsune-build.json \
+          scripts/env.py tools/build_info.py tools/elf-cleaner tools/rustup-wrapper \
+          .github/actions/setup .github/workflows/build.yml | git hash-object --stdin)
+        echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
     - name: Cache sccache
       uses: actions/cache@v5
       if: ${{ github.event_name != 'pull_request' }}
       with:
         path: .sccache
-        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.compiler-inputs.outputs.digest }}
         restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Restore sccache
@@ -42,7 +54,7 @@ runs:
       if: ${{ github.event_name == 'pull_request' }}
       with:
         path: .sccache
-        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.compiler-inputs.outputs.digest }}
         restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Set up sccache

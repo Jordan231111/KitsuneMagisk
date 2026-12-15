@@ -19,6 +19,7 @@ on:
       - "kitsune-build.json"
       - "updates/**"
       - ".gitmodules"
+      - ".github/actions/setup/**"
       - ".github/workflows/build.yml"
   pull_request:
     branches: [next-system]
