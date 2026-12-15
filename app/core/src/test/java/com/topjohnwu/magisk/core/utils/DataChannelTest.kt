@@ -1,5 +1,16 @@
 package com.topjohnwu.magisk.core.utils
 
+import com.topjohnwu.magisk.core.tasks.FileInputControl
+import com.topjohnwu.magisk.core.tasks.copyProviderInput
+import com.topjohnwu.magisk.core.tasks.withInputCancellation
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
@@ -9,11 +20,20 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.InetAddress
+import java.net.Proxy
+import java.net.ServerSocket
+import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class DataChannelTest {
     private val image = ByteArray(40000) { (it * 13).toByte() }
@@ -94,6 +114,144 @@ class DataChannelTest {
         }
         DataChannel.Http(changed, url).use {
             assertThrows(IOException::class.java) { it.stream(30000, 10) }
+        }
+    }
+
+    @Test
+    fun cancellationStopsAnInitialProbeAndABlockedNestedBody() = runBlocking {
+        cancelStalledRequest(nested = false)
+        cancelStalledRequest(nested = true)
+    }
+
+    @Test
+    fun cancelButtonStopsARequestWaitingForHeaders() = runBlocking {
+        val control = FileInputControl()
+        cancelStalledRequest(nested = false, control = control)
+        assertTrue(control.cancelled)
+        assertTrue(!control.canCancel.value)
+    }
+
+    private suspend fun cancelStalledRequest(nested: Boolean, control: FileInputControl? = null) = coroutineScope {
+        ServerSocket(0, 2, InetAddress.getByName("127.0.0.1")).use { server ->
+            server.soTimeout = 10000
+            val blocked = CompletableDeferred<Unit>()
+            val cancelledOn = CompletableDeferred<Thread>()
+            val caller = Thread.currentThread()
+            val requests = DataChannel.Http.Requests()
+            val http = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).build()
+
+            fun Socket.readRequest() {
+                soTimeout = 10000
+                val headers = getInputStream().bufferedReader(Charsets.US_ASCII)
+                while (checkNotNull(headers.readLine()).isNotEmpty()) Unit
+            }
+            fun Socket.respond(start: Int, length: Int, send: Int) {
+                val end = start + length - 1
+                val header = "HTTP/1.1 206 Partial Content\r\nConnection: close\r\n" +
+                    "Content-Range: bytes $start-$end/${image.size}\r\nContent-Length: $length\r\n\r\n"
+                getOutputStream().apply {
+                    write(header.toByteArray(Charsets.US_ASCII))
+                    write(image, start, send)
+                    flush()
+                }
+            }
+            val peer = async(Dispatchers.IO) {
+                if (nested) server.accept().use {
+                    it.readRequest()
+                    it.respond(0, 16384, 16384)
+                }
+                server.accept().use {
+                    it.readRequest()
+                    // Withhold headers on the probe, or the rest of a slice's body.
+                    if (nested) it.respond(30001, 10, 1) else blocked.complete(Unit)
+                    assertEquals("Cancelled read must close its socket", -1, it.getInputStream().read())
+                }
+            }
+            suspend fun read() {
+                withInputCancellation({
+                    cancelledOn.complete(Thread.currentThread())
+                    requests.cancel()
+                }) {
+                    DataChannel.Http(http, "http://127.0.0.1:${server.localPort}/firmware", requests).use {
+                        check(nested) { "A stalled probe returned" }
+                        val slice = it.slice(30000, 100).slice(1, 10)
+                        slice.stream().use { body ->
+                            assertEquals(image[30001].toInt() and 0xff, body.read())
+                            blocked.complete(Unit)
+                            body.read()
+                            error("A stalled body returned")
+                        }
+                    }
+                }
+            }
+            val reader = launch(Dispatchers.IO) {
+                if (control == null) read() else control.read { read() }
+            }
+            withTimeout(5000) {
+                blocked.await()
+                if (control == null) {
+                    reader.cancelAndJoin()
+                } else {
+                    assertTrue(control.canCancel.value)
+                    control.cancel()
+                    reader.join()
+                }
+                peer.await()
+                assertTrue(cancelledOn.await() !== caller)
+            }
+            assertTrue(reader.isCancelled)
+            assertThrows(InterruptedIOException::class.java) { DataChannel.Http(http, url, requests) }
+        }
+        Unit
+    }
+
+    @Test
+    fun closingASliceLeavesItsSiblingUsableAndCancellationStopsCachedReads() {
+        val requests = DataChannel.Http.Requests()
+        val http = client { range(0, 16383) }
+        DataChannel.Http(http, url, requests).use { source ->
+            source.slice(0, 512).close()
+            assertEquals(4, source.read(ByteBuffer.allocate(4)))
+            val nested = source.slice(0, 512).slice(0, 128)
+            requests.cancel()
+            requests.cancel()
+            assertThrows(InterruptedIOException::class.java) { source.read(ByteBuffer.allocate(4)) }
+            assertThrows(InterruptedIOException::class.java) { nested.stream() }
+        }
+    }
+
+    @Test
+    fun idleProviderCanBeCancelledWithoutReadingOrPublishingBytes() = runBlocking {
+        val waiting = CompletableDeferred<Unit>()
+        val idle = CountDownLatch(1)
+        val output = ByteArrayOutputStream()
+        val worker = launch(Dispatchers.IO) {
+            copyProviderInput(image.inputStream(), output) { timeout ->
+                assertTrue(timeout in 1..1000)
+                waiting.complete(Unit)
+                idle.await(timeout.toLong(), TimeUnit.MILLISECONDS)
+            }
+        }
+        withTimeout(3000) {
+            waiting.await()
+            worker.cancelAndJoin()
+        }
+        assertTrue(worker.isCancelled)
+        assertEquals(0, output.size())
+        copyProviderInput(image.inputStream(), output) { true }
+        assertArrayEquals(image, output.toByteArray())
+    }
+
+    @Test
+    fun interruptedReadFailsBeforeStartingAnotherCallAndKeepsTheFlag() {
+        val http = client { error("Unexpected HTTP call") }
+        val thread = Thread.currentThread()
+        try {
+            thread.interrupt()
+            assertThrows(InterruptedIOException::class.java) { DataChannel.Http(http, url) }
+            assertTrue(thread.isInterrupted)
+        } finally {
+            Thread.interrupted()
         }
     }
 

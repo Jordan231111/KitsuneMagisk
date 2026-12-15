@@ -1,14 +1,20 @@
 package com.topjohnwu.magisk.test
 
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.core.tasks.FileInputControl
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
 import com.topjohnwu.magisk.core.tasks.TarProcessor
 import com.topjohnwu.magisk.core.tasks.cleanupInstallationFiles
+import com.topjohnwu.magisk.core.tasks.copyProviderInput
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CompletableDeferred
@@ -40,6 +46,48 @@ class FirmwareInputTest {
         object : MagiskInstallImpl(mutableListOf(), mutableListOf()) {
             override suspend fun operations() = operation()
         }
+
+    @Test
+    fun cancelWhileProviderIsSilentReleasesInstallerBeforeWriterCloses() = runBlocking(Dispatchers.IO) {
+        val control = FileInputControl()
+        val idle = CompletableDeferred<Unit>()
+        val (reader, writer) = ParcelFileDescriptor.createPipe()
+        val output = ByteArrayOutputStream()
+        writer.use {
+            ParcelFileDescriptor.AutoCloseInputStream(reader).use { stream ->
+                val poll = arrayOf(StructPollfd().apply {
+                    fd = stream.fd
+                    events = OsConstants.POLLIN.toShort()
+                })
+                val running = async {
+                    session {
+                        control.read {
+                            copyProviderInput(stream, output) { timeout ->
+                                val ready = Os.poll(poll, timeout) > 0
+                                if (!ready) idle.complete(Unit)
+                                ready
+                            }
+                            control.beforePatch()
+                            error("A cancelled read reached patching")
+                        }
+                    }.exec()
+                }
+                try {
+                    withTimeout(10_000) { idle.await() }
+                    assertTrue(control.canCancel.value)
+                    assertFalse(session { error("Competing session started") }.exec())
+                    control.cancel()
+                    withTimeout(5_000) { running.join() }
+                    assertTrue(running.isCancelled)
+                    assertEquals(0, output.size())
+                    assertFalse(control.canCancel.value)
+                    assertTrue(session { true }.exec())
+                } finally {
+                    running.cancel()
+                }
+            }
+        }
+    }
 
     @Test
     fun cancellationReleasesInstallerForRetry() = runBlocking(Dispatchers.IO) {

@@ -219,8 +219,6 @@ object MediaStoreUtils {
 
     fun Uri.outputStream() = cr.openOutputStream(this, "rwt") ?: throw FileNotFoundException()
 
-    fun Uri.openFd() = cr.openFileDescriptor(this, "r") ?: throw FileNotFoundException()
-
     internal fun String.sanitizeDisplayName(): String {
         val sb = StringBuilder()
         var count = 0
