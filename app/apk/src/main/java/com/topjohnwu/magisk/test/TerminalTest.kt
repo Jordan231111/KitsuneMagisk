@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.test
 
+import android.util.AtomicFile
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.Const
@@ -8,6 +9,8 @@ import com.topjohnwu.magisk.terminal.appendLineOnMain
 import com.topjohnwu.magisk.terminal.appendOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
+import com.topjohnwu.magisk.ui.flash.CompletedFile
+import com.topjohnwu.magisk.ui.flash.FileCompletionStore
 import com.topjohnwu.magisk.ui.flash.FlashViewModel
 import com.topjohnwu.magisk.ui.flash.FlashViewModel.State
 import com.topjohnwu.magisk.ui.flash.runTerminalOperation
@@ -53,6 +56,37 @@ class TerminalTest : BaseTest {
 @Keep
 @RunWith(AndroidJUnit4::class)
 class TerminalCommandTest : BaseTest {
+    @Test
+    fun fileCompletionsSurviveOnlyForTheirOwnOperation() {
+        val dir = File.createTempFile("completion", ".test", appContext.cacheDir)
+        check(dir.delete() && dir.mkdir())
+        try {
+            val file = File(dir, "file-result")
+            fun store() = FileCompletionStore(AtomicFile(file))
+            val completed = CompletedFile(State.SUCCESS, "magisk_patched-31026_aB123 (2).tar")
+            assertNull(store().read("first"))
+            store().save("first", completed)
+            assertEquals(completed, store().read("first"))
+            assertNull(store().read("another"))
+            store().save("other", CompletedFile(State.CANCELLED, "magisk_patched.img"))
+            assertNull(store().read("first"))
+            assertEquals(CompletedFile(State.CANCELLED, null), store().read("other"))
+            for (unsafe in listOf("/user/directory/magisk_patched.img", "https://example.org/file",
+                "unrelated.img", "magisk_patched.img\n")) {
+                store().save("last", CompletedFile(State.SUCCESS, unsafe))
+                assertEquals(CompletedFile(State.SUCCESS, null), store().read("last"))
+                assertFalse(file.readBytes().decodeToString().contains(unsafe))
+            }
+            file.writeBytes(file.readBytes().dropLast(1).toByteArray())
+            assertNull(store().read("last"))
+            store().save("last", CompletedFile(State.FAILED, null))
+            file.appendText("unexpected")
+            assertNull(store().read("last"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun completedFileResultsSurviveRestorationWithoutReplayingAnOperation() {
         for (action in listOf(Const.Value.PATCH_FILE, Const.Value.DOWNLOAD, Const.Value.FLASH_ZIP)) {

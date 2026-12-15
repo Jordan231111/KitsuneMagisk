@@ -89,7 +89,7 @@ class FlashViewModel : BaseViewModel() {
 
     // --- Actions ---
 
-    fun startFlashing() {
+    fun startFlashing(fileId: String? = null) {
         if (started) return
         started = true
         val action = flashAction
@@ -134,19 +134,38 @@ class FlashViewModel : BaseViewModel() {
                 if (!input.cancelled) throw cancelled
                 // The installer has closed the source and released its operation lock.
                 outItems.add("! File operation cancelled")
+                if (isFileOperation && fileId != null) {
+                    withCompletionStore { save(fileId, CompletedFile(State.CANCELLED, null)) }
+                }
                 _flashState.value = State.CANCELLED
                 return@launch
+            }
+            if (isFileOperation && fileId != null) {
+                val state = if (success) State.SUCCESS else State.FAILED
+                withCompletionStore { save(fileId, CompletedFile(state, input.outputName)) }
             }
             onResult(success)
         }
     }
 
-    fun recoverAfterProcessDeath(fileResult: State?) {
+    fun recoverAfterProcessDeath(fileResult: State?, fileId: String? = null) {
         if (started) return
         started = true
         _showReboot.value = false
+        if (isFileOperation && fileId != null) {
+            viewModelScope.launch {
+                val completed = withCompletionStore { read(fileId) }
+                restoreResult(completed?.state ?: fileResult, completed?.name)
+            }
+        } else {
+            restoreResult(fileResult, null)
+        }
+    }
+
+    private fun restoreResult(fileResult: State?, name: String?) {
         if (isFileOperation && fileResult != null && fileResult != State.FLASHING) {
             outItems.add(AppContext.getString(fileResult.resultLabel))
+            if (name != null) outItems.add(name)
             _flashState.value = fileResult
             return
         }

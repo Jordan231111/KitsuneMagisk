@@ -465,6 +465,7 @@ abstract class MagiskInstallImpl protected constructor(
             }
             currentCoroutineContext().ensureActive()
             file = pending.publish()
+            inputControl?.outputName = file.toString().substringAfterLast('/')
         } finally {
             if (!runCatching { pending.discard() }.getOrDefault(false)) {
                 console.add("! Could not remove incomplete output: ${pending.staging}")

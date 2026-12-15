@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.UUID
 import com.topjohnwu.magisk.core.R as CoreR
 
 // Keep only the transfer, never a dialog callback or the downloaded release notes.
@@ -326,15 +327,17 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                     val vm: FlashViewModel = viewModel(factory = VMFactory)
                                     var started by rememberSaveable { mutableStateOf(false) }
                                     var fileResult by rememberSaveable { mutableStateOf<FlashViewModel.State?>(null) }
+                                    var fileId by rememberSaveable { mutableStateOf<String?>(null) }
                                     LaunchedEffect(key) {
                                         if (vm.flashAction.isEmpty()) {
                                             vm.flashAction = key.action
                                             vm.flashUri = key.additionalData?.toUri()
                                             if (started) {
-                                                vm.recoverAfterProcessDeath(fileResult)
+                                                vm.recoverAfterProcessDeath(fileResult, fileId)
                                             } else {
+                                                if (vm.isFileOperation) fileId = UUID.randomUUID().toString()
                                                 started = true
-                                                vm.startFlashing()
+                                                vm.startFlashing(fileId)
                                             }
                                         }
                                         // Save only a completed file result. Never persist the terminal transcript.
