@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -55,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,14 +83,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.window.core.layout.WindowSizeClass
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
-import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.ktx.reboot
+import com.topjohnwu.magisk.core.model.UpdateInfo
+import com.topjohnwu.magisk.ui.component.LoadingDialog
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
-import com.topjohnwu.magisk.ui.component.LoadingDialog
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
@@ -189,7 +193,9 @@ fun HomeScreen(
         )
     }
 
-    val scrollState = rememberLazyListState()
+    val scrollState = rememberLazyGridState()
+    val expanded = currentWindowAdaptiveInfo().windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
 
     Scaffold(
         modifier = modifier,
@@ -213,7 +219,8 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(if (expanded) 2 else 1),
             state = scrollState,
             modifier = Modifier
                 .fillMaxSize()
@@ -221,10 +228,11 @@ fun HomeScreen(
                 .padding(padding)
                 .verticalScrollbar(scrollState, contentPadding = PaddingValues(vertical = 12.dp)),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (uiState.isNoticeVisible) {
-                item("notice") {
+                item("notice", span = { GridItemSpan(maxLineSpan) }) {
                     NoticeCard(onHide = viewModel::hideNotice)
                 }
             }
@@ -253,19 +261,20 @@ fun HomeScreen(
                 )
             }
 
-            item("support_title") {
-                Text(
-                    text = stringResource(CoreR.string.home_support_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
-                )
+            item("support") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(CoreR.string.home_support_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
+                    )
+                    SupportCard(onLinkClicked = viewModel::onLinkPressed)
+                }
             }
 
-            item("support") { SupportCard(onLinkClicked = viewModel::onLinkPressed) }
-
-            item("follow_title") {
+            item("follow_title", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(CoreR.string.kitsune_credits),
                     style = MaterialTheme.typography.labelLarge,
@@ -274,7 +283,9 @@ fun HomeScreen(
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
                 )
             }
-            item("developers") { DevelopersCard(onLinkClicked = viewModel::onLinkPressed) }
+            item("developers", span = { GridItemSpan(maxLineSpan) }) {
+                DevelopersCard(onLinkClicked = viewModel::onLinkPressed)
+            }
         }
     }
 
@@ -918,6 +929,7 @@ private fun ManagerInstallComposableDialog(
         onConfirm = onInstall,
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
+        scrollable = true,
     ) {
         MarkdownTextAsync {
             val text = update.note

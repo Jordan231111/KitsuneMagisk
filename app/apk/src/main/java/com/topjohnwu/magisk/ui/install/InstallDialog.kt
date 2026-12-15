@@ -2,12 +2,16 @@ package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -26,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,18 +40,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.core.layout.WindowSizeClass
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.ui.component.ConfirmResult
@@ -127,6 +134,8 @@ fun InstallDialog(
         )
     }
 
+    val fullScreen = !currentWindowAdaptiveInfo().windowSizeClass
+        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     if (show) {
         Dialog(
             onDismissRequest = onDismiss,
@@ -136,26 +145,36 @@ fun InstallDialog(
             )
         ) {
             // The edge-to-edge dialog owns a window separate from the activity.
-            val view = LocalView.current
-            val window = (view.parent as? DialogWindowProvider)?.window
-            val lightTop = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-            val lightBottom = MaterialTheme.colorScheme.background.luminance() > 0.5f
-            if (window != null) {
-                DisposableEffect(view, window, lightTop, lightBottom) {
-                    val controller = WindowCompat.getInsetsController(window, view)
-                    val oldTop = controller.isAppearanceLightStatusBars
-                    val oldBottom = controller.isAppearanceLightNavigationBars
-                    controller.isAppearanceLightStatusBars = lightTop
-                    controller.isAppearanceLightNavigationBars = lightBottom
-                    onDispose {
-                        controller.isAppearanceLightStatusBars = oldTop
-                        controller.isAppearanceLightNavigationBars = oldBottom
+            if (fullScreen) {
+                val view = LocalView.current
+                val window = (view.parent as? DialogWindowProvider)?.window
+                val lightTop = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+                val lightBottom = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                if (window != null) {
+                    DisposableEffect(view, window, lightTop, lightBottom) {
+                        val controller = WindowCompat.getInsetsController(window, view)
+                        val oldTop = controller.isAppearanceLightStatusBars
+                        val oldBottom = controller.isAppearanceLightNavigationBars
+                        controller.isAppearanceLightStatusBars = lightTop
+                        controller.isAppearanceLightNavigationBars = lightBottom
+                        onDispose {
+                            controller.isAppearanceLightStatusBars = oldTop
+                            controller.isAppearanceLightNavigationBars = oldBottom
+                        }
                     }
                 }
             }
             val scrollState = rememberScrollState()
             Scaffold(
-                modifier = modifier.fillMaxSize(),
+                modifier = if (fullScreen) modifier.fillMaxSize() else modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(24.dp)
+                    .widthIn(max = 560.dp)
+                    .heightIn(max = 800.dp)
+                    .clip(RoundedCornerShape(28.dp)),
+                contentWindowInsets = WindowInsets.safeDrawing,
+                containerColor = if (fullScreen) MaterialTheme.colorScheme.background
+                    else MaterialTheme.colorScheme.surfaceContainerHigh,
                 topBar = {
                     TopAppBar(
                         title = { Text(stringResource(CoreR.string.install)) },
@@ -168,7 +187,8 @@ fun InstallDialog(
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = if (fullScreen) MaterialTheme.colorScheme.surface
+                                else MaterialTheme.colorScheme.surfaceContainerHigh
                         )
                     )
                 }
