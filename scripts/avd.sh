@@ -762,7 +762,8 @@ import time
 
 
 def graphics_events(log):
-    return re.findall(r"^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}\s+(\d+)\s+(\d+) ([DIW] \w+)\s*: (.*)$",
+    return re.findall(r"^((?:\d{4}-)?\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}(?:\d{3})?)"
+                      r"\s+(\d+)\s+(\d+) ([DIW] \w+)\s*: (.*)$",
                       log, re.M)
 
 
@@ -770,7 +771,7 @@ def graphics_identity(cold_log):
     # Registration can rotate out on the first boot. EmuHWC2 is emitted
     # by the same HAL. Require one owner in the pre-stop capture.
     sf, hal = [], set()
-    for pid, _, tag, message in graphics_events(cold_log):
+    for _, pid, _, tag, message in graphics_events(cold_log):
         if tag == "I SurfaceFlinger" and message.startswith("Boot is finished ("):
             sf.append(pid)
         if (tag == "I ServiceManagement" and message.startswith(
@@ -783,32 +784,40 @@ def graphics_identity(cold_log):
 
 
 def client_removed(log, sf, hal):
-    # Each stock boot has one controlled stop. The release can precede
-    # init's exit acknowledgement, so anchor it at the signal to the old PID.
-    requested = stopped = removed = False
+    # Logcat can interleave kernel and userspace messages out of order.
+    # Keep each producer's order and compare their original timestamps.
+    request = signal = destroy = removed = None
+    display_starts = []
     worker = None
-    for pid, tid, tag, message in graphics_events(log):
+    for stamp, pid, tid, tag, message in graphics_events(log):
         if tag == "I init" and message.startswith("Received control message 'stop' for 'surfaceflinger' "):
-            if requested:
+            if request or signal:
                 raise SystemExit("Repeated stock SurfaceFlinger stop")
-            requested = True
+            request = stamp
         elif tag == "I init" and message.startswith("Sending signal 9 to service 'surfaceflinger' "):
             expected = f"Sending signal 9 to service 'surfaceflinger' (pid {sf}) process group..."
-            if not requested or stopped or message != expected:
+            if signal or message != expected:
                 raise SystemExit("Unexpected stock SurfaceFlinger stop")
-            stopped = True
+            signal = stamp
         elif tag == "D ComposerHal" and message in ("destroying composer client", "removed composer client"):
-            if not stopped or removed or pid != hal:
+            if removed or pid != hal:
                 raise SystemExit("Unexpected stock composer teardown")
             if message == "destroying composer client" and worker is None:
+                destroy = stamp
                 worker = tid
             elif message == "removed composer client" and worker == tid:
-                removed = True
+                removed = stamp
             else:
                 raise SystemExit("Ambiguous stock composer teardown")
-        elif requested and tag == "I SurfaceFlinger" and message == "SurfaceFlinger is starting":
-            raise SystemExit("SurfaceFlinger restarted during stock teardown")
-    return removed
+        elif tag == "I SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            display_starts.append(stamp)
+    if request and any(start >= request for start in display_starts):
+        raise SystemExit("SurfaceFlinger restarted during stock teardown")
+    if not all((request, signal, destroy, removed)):
+        return False
+    if not request <= signal < destroy <= removed:
+        raise SystemExit("Stock composer lifetime does not match the requested stop")
+    return True
 
 
 serial, api, boot, cold_log = sys.argv[1:]
@@ -833,7 +842,7 @@ while time.monotonic() < deadline:
             and all(state in ("", "stopped") for state in states[1:]):
         if not graphics:
             break
-        log = probe("logcat", "-d", "-b", "all", "-v", "threadtime",
+        log = probe("logcat", "-d", "-b", "all", "-v", "threadtime", "-v", "year", "-v", "usec",
                     "init:I", "SurfaceFlinger:I", "ComposerHal:D", "*:S")
         if log.returncode == 0 and client_removed(log.stdout, *graphics):
             current = probe("shell", "cat", "/proc/sys/kernel/random/boot_id")

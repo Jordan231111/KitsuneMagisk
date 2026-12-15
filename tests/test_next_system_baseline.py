@@ -558,6 +558,7 @@ int main() {
                 calls.append(command[3])
                 if command[3] == "logcat":
                     self.assertEqual(command[4:9], ["-d", "-b", "all", "-v", "threadtime"])
+                    self.assertEqual(command[9:13], ["-v", "year", "-v", "usec"])
                     output = next(previous, "")
                 elif command[3:] == ["shell", "cat", "/proc/sys/kernel/random/boot_id"]:
                     output = boot
@@ -578,6 +579,23 @@ int main() {
         for baseline in (hal + sf, fallback + sf):
             self.assertEqual(run([stop, stop + begin, full], cold=baseline),
                              ["shell", "shell", "logcat", "shell", "logcat", "shell", "logcat", "shell"])
+        # API 29 x86 delivered destroy, request, removal, signal on #84.
+        # Exercise every interleaving that preserves each producer's order.
+        released = done.replace("09.760", "09.759")
+        for first in range(3):
+            for second in range(first + 1, 4):
+                lines = [begin, released]
+                lines.insert(first, request)
+                lines.insert(second, signal)
+                with self.subTest(first=first, second=second):
+                    self.assertEqual(run([begin + released, "".join(lines)]).count("logcat"), 2)
+        year_boundary = (
+            request.replace("12-15 16:35:08.085", "2026-12-31 23:59:59.999990") +
+            signal.replace("12-15 16:35:08.088", "2026-12-31 23:59:59.999991") +
+            begin.replace("12-15 16:35:09.759", "2027-01-01 00:00:00.000052") +
+            done.replace("12-15 16:35:09.760", "2027-01-01 00:00:00.000053")
+        )
+        self.assertEqual(run([year_boundary]).count("logcat"), 1)
         for api in ("23", "28"):
             self.assertEqual(run([], api=api, cold=""), ["shell", "shell"])
         for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
@@ -586,7 +604,10 @@ int main() {
         for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
                     signal + begin + done, request + begin + done, request + full,
                     full.replace("1750", "1751"), full.replace("1736", "1740"),
-                    stop + begin + done.replace("1906", "1910"), stop + restart + begin + done):
+                    stop + begin + done.replace("1906", "1910"), stop + restart + begin + done,
+                    stop + done + begin, signal + request + begin + done,
+                    full.replace("09.759", "08.087"), full.replace("09.760", "09.758"),
+                    full.replace("08.085", "08.090"), full.replace("09.759", "08.088")):
             with self.subTest(log=bad), self.assertRaises(SystemExit):
                 run([bad])
         with self.assertRaisesRegex(SystemExit, "boot changed"):
