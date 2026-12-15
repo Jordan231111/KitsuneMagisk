@@ -22,7 +22,6 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 
@@ -139,32 +138,39 @@ class FirmwareArchiveTest : BaseTest {
     fun testRecoveryGptProcessor() = runBlocking(Dispatchers.IO) {
         val original = MessageDigest.getInstance("SHA-256")
         val copied = MessageDigest.getInstance("SHA-256")
-        val init = MessageDigest.getInstance("SHA-256")
-        val vendor = MessageDigest.getInstance("SHA-256")
-        var initBytes = 0L
-        DataChannel.Http(ServiceLocator.okhttp, AL_RECOVERY_URL).use { channel ->
-            PatchFileClassifier(channel).use { file ->
-                assertEquals(PatchFileClassifier.Type.RecoveryGpt, file.type)
-                assertEquals(19_230_966_272L, file.size)
-                DigestInputStream(file.openStream(), original).use { input ->
-                    DigestOutputStream(FileOutputStream("/dev/null"), copied).use { output ->
-                        RecoveryGptProcessor(input, file.size).copyVerified(output) { part, bytes, n ->
-                            when (part.name) {
-                                "init_boot_a" -> {
-                                    initBytes += n
-                                    init.update(bytes, 0, n)
-                                }
-                                "vendor_boot_b" -> vendor.update(bytes, 0, n)
+        val prepared = DigestOutputStream(FileOutputStream("/dev/null"), copied).use { output ->
+            RecoveryGptProcessor.prepareArchiveIn(
+                archiveDirectory,
+                openSource = {
+                    val source = DataChannel.Http(ServiceLocator.okhttp, AL_RECOVERY_URL)
+                    try {
+                        // Inspect the ZIP directory independently without expanding the image twice.
+                        source.slice(0, source.size()).use { probe ->
+                            PatchFileClassifier(probe).use { file ->
+                                assertEquals(PatchFileClassifier.Type.RecoveryGpt, file.type)
+                                assertEquals(19_230_966_272L, file.size)
                             }
                         }
+                        source
+                    } catch (failure: Throwable) {
+                        source.close()
+                        throw failure
                     }
-                }
-            }
+                },
+                copyTo = output,
+                observeSource = original
+            )
         }
-        assertEquals(INIT_BOOT_SIZE, initBytes)
-        assertEquals(AL_INIT_BOOT_SHA256, init.digest().joinToString("") { "%02x".format(it) })
-        assertEquals(AL_VENDOR_BOOT_SHA256, vendor.digest().joinToString("") { "%02x".format(it) })
-        assertArrayEquals("Recovery image changed", original.digest(), copied.digest())
+        prepared.use {
+            val sourceDigest = original.digest()
+            assertArrayEquals("Recovery image changed", sourceDigest, copied.digest())
+            assertEquals(19_230_966_272L, it.size)
+            assertEquals(sourceDigest.joinToString("") { b -> "%02x".format(b) }, it.sha256)
+            assertEquals(INIT_BOOT_SIZE, it.initBoot.length())
+            assertEquals(AL_INIT_BOOT_SHA256, calculateSha256(it.initBoot))
+            assertEquals(AL_VENDOR_BOOT_SHA256, calculateSha256(it.vendorBoot))
+        }
+        assertTrue("Temporary recovery inputs remained", archiveDirectory.listFiles()?.isEmpty() == true)
     }
 
     private fun calculateSha256(file: File): String =

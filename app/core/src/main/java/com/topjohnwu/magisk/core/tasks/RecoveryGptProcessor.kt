@@ -14,6 +14,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
+import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.util.zip.CRC32
@@ -25,6 +26,26 @@ import java.util.zip.CRC32
  */
 internal class RecoveryGptProcessor(private val input: InputStream, private val size: Long) {
     data class Partition(val name: String, val offset: Long, val length: Long)
+
+    /** Owns just the two extracted input files, never the archive or replacement files. */
+    class Prepared internal constructor(
+        val initBoot: File, val vendorBoot: File,
+        val initPartition: Partition, val vendorPartition: Partition,
+        val size: Long, val sha256: String
+    ) : java.io.Closeable {
+        private val remaining = mutableListOf(initBoot, vendorBoot)
+
+        @Volatile
+        internal var closed = false
+            private set
+
+        @Synchronized
+        override fun close() {
+            // Revoke staging immediately, but allow retrying only failed deletions.
+            closed = true
+            discardInputs(remaining)
+        }
+    }
 
     // The review describes exactly the bytes written, including gaps, padding and backup GPT.
     // Ownership passes to the caller only after the outer archive also closes successfully.
@@ -145,10 +166,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
 
     /** Inspect the primary only. This does not vouch for the remaining bytes. */
     suspend fun inspect(): List<Partition> {
-        val (table, entries) = readPrimary(object : OutputStream() {
-            override fun write(b: Int) = Unit
-            override fun write(b: ByteArray, off: Int, len: Int) = Unit
-        })
+        val (table, entries) = readPrimary(discard)
         return partitions(table, entries)
     }
 
@@ -156,7 +174,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
     suspend fun copyVerified(
         output: OutputStream,
         observe: (Partition, ByteArray, Int) -> Unit = { _, _, _ -> }
-    ) = reconstruct(output, emptyMap(), { _, _ -> }, observe)
+    ) = reconstruct(output, emptyMap(), { _, _ -> }, observe = observe)
 
     /** Stage an already-open stream. This method owns and closes [input]. */
     suspend fun stageIn(
@@ -168,27 +186,126 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
     }
 
     companion object {
+        private val discard = object : OutputStream() {
+            override fun write(b: Int) = Unit
+            override fun write(b: ByteArray, off: Int, len: Int) = Unit
+        }
+
+        private fun discardInputs(files: MutableList<File>, failure: Throwable? = null) {
+            var error = failure
+            val remaining = files.iterator()
+            while (remaining.hasNext()) {
+                val file = remaining.next()
+                try {
+                    if (!file.delete() && file.exists()) throw IOException("Could not remove recovery input")
+                    remaining.remove()
+                } catch (e: Exception) {
+                    if (error == null) error = e else error.addSuppressed(e)
+                }
+            }
+            if (failure == null && error != null) throw error
+        }
+
+        // Hash the expanded source before any replacement, including both GPTs and all gaps.
+        private suspend fun <T> readArchive(
+            openSource: () -> DataChannel, digest: MessageDigest, observer: MessageDigest? = null,
+            read: suspend (RecoveryGptProcessor) -> T
+        ): T = withContext(Dispatchers.IO) {
+            ensureActive()
+            openSource().use { channel ->
+                PatchFileClassifier(channel).use { file ->
+                    if (file.type != PatchFileClassifier.Type.RecoveryGpt) {
+                        throw IOException("Expected a recovery image")
+                    }
+                    val source = DigestInputStream(file.openStream(), digest)
+                    val stream = if (observer == null) source else DigestInputStream(source, observer)
+                    stream.use { read(RecoveryGptProcessor(it, file.size)) }
+                }
+            }
+        }
+
         /**
-         * Open a fresh channel for the inspected source. Keep the pending file private until
-         * the payload reaches verified EOF and the entry, archive and source all close.
+         * Validate the complete disk in one pass. Only the two required partitions occupy
+         * private storage. The optional copy sink and independent digest remain caller-owned.
          */
+        suspend fun prepareArchiveIn(
+            directory: File,
+            openSource: () -> DataChannel,
+            copyTo: OutputStream? = null,
+            observeSource: MessageDigest? = null,
+            onProgress: (read: Long, total: Long) -> Unit = { _, _ -> }
+        ): Prepared {
+            val owned = mutableListOf<File>()
+            val digest = MessageDigest.getInstance("SHA-256")
+            try {
+                val prepared = readArchive(openSource, digest, observeSource) { reader ->
+                    if (!directory.isDirectory) throw IOException("Recovery input directory unavailable")
+                    fun reserve(prefix: String) = File.createTempFile(prefix, ".part", directory).also { owned.add(it) }
+                    val init = reserve("recovery-init-")
+                    val vendor = reserve("recovery-vendor-")
+                    lateinit var initPart: Partition
+                    lateinit var vendorPart: Partition
+                    init.outputStream().use { first ->
+                        vendor.outputStream().use { second ->
+                            reader.reconstruct(copyTo ?: discard, emptyMap(), onProgress, { parts ->
+                                initPart = parts.single { it.name == "init_boot_a" }
+                                vendorPart = parts.single { it.name == "vendor_boot_b" }
+                                if (directory.usableSpace < initPart.length + vendorPart.length) {
+                                    throw IOException("Not enough space for recovery inputs")
+                                }
+                            }) { part, bytes, count ->
+                                when (part) {
+                                    initPart -> first.write(bytes, 0, count)
+                                    vendorPart -> second.write(bytes, 0, count)
+                                    else -> Unit
+                                }
+                            }
+                            currentCoroutineContext().ensureActive()
+                            first.fd.sync()
+                            second.fd.sync()
+                        }
+                    }
+                    Prepared(init, vendor, initPart, vendorPart, reader.size, UpdateMetadata.toHex(digest.digest()))
+                }
+                // Even a correct primary table can precede a bad backup, ZIP CRC or source close.
+                currentCoroutineContext().ensureActive()
+                if (prepared.initBoot.length() != prepared.initPartition.length ||
+                    prepared.vendorBoot.length() != prepared.vendorPartition.length
+                ) throw IOException("Incomplete recovery inputs")
+                onProgress(prepared.size, prepared.size)
+                currentCoroutineContext().ensureActive()
+                return prepared
+            } catch (failure: Throwable) {
+                discardInputs(owned, failure)
+                throw failure
+            }
+        }
+
+        /** Withhold the result until the second read matches the disk that supplied the inputs. */
         suspend fun stageArchiveIn(
             directory: File,
+            prepared: Prepared,
             replacements: Map<Partition, File>,
             openSource: () -> DataChannel,
             onProgress: (written: Long, total: Long) -> Unit = { _, _ -> }
-        ): Staged = stage(directory, replacements, onProgress) { write ->
-            withContext(Dispatchers.IO) {
-                openSource().use { channel ->
-                    PatchFileClassifier(channel).use { file ->
-                        if (file.type != PatchFileClassifier.Type.RecoveryGpt) {
-                            throw IOException("Expected a recovery image")
-                        }
-                        file.openStream().use { input ->
-                            write(RecoveryGptProcessor(input, file.size))
-                        }
-                    }
+        ): Staged {
+            if (prepared.closed) throw IOException("Recovery inputs are closed")
+            if (replacements.size !in 1..2) throw IOException("Invalid recovery replacement count")
+            val targets = replacements.toMap()
+            if (targets.keys.any { it != prepared.initPartition && it != prepared.vendorPartition }) {
+                throw IOException("Unexpected recovery replacement")
+            }
+            return stage(directory, targets, onProgress) { write ->
+                val digest = MessageDigest.getInstance("SHA-256")
+                val staged = readArchive(openSource, digest) { reader ->
+                    reader.verify(reader.size == prepared.size, "source size changed")
+                    write(reader)
                 }
+                if (prepared.closed) throw IOException("Recovery inputs are closed")
+                if (UpdateMetadata.toHex(digest.digest()) != prepared.sha256) {
+                    throw IOException("Recovery source changed")
+                }
+                staged
             }
         }
 
@@ -243,10 +360,12 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
         output: OutputStream,
         replacements: Map<Partition, File>,
         progress: (Long, Long) -> Unit,
+        onPartitions: (List<Partition>) -> Unit = {},
         observe: (Partition, ByteArray, Int) -> Unit
     ) {
         val (table, entries) = readPrimary(output)
         val parts = partitions(table, entries)
+        onPartitions(parts)
         val lengths = replacements.mapValues { (target, file) ->
             verify(parts.singleOrNull { it.name == target.name } == target, "ambiguous or changed partition")
             val length = file.length()

@@ -29,6 +29,7 @@ class RecoveryGptProcessorTest {
         from: Long = 45,
         to: Long = 48,
         extraSectors: Int = 0,
+        includeOther: Boolean = false,
         changeHeader: (ByteBuffer) -> Unit = {}
     ): ByteArray {
         val end = this.end + extraSectors
@@ -46,6 +47,7 @@ class RecoveryGptProcessorTest {
             name.toByteArray(Charsets.UTF_16LE).copyInto(array, at + 56)
         }
         entry(0, second, from, to)
+        if (includeOther) entry(128, "other", 40, 42)
         entry(256, "init_boot_a", 37, 38)
         val crc = CRC32().apply { update(array) }.value.toInt()
         for ((loc, index, pair) in listOf(Triple(1, 2, end), Triple(end, end - 32, 1))) {
@@ -137,14 +139,196 @@ class RecoveryGptProcessorTest {
         }
     }
 
+    private fun File.zipRecovery(bytes: ByteArray) {
+        ZipOutputStream(outputStream()).use {
+            it.putNextEntry(ZipEntry("folder/recovery_image.bin"))
+            it.write(bytes)
+            it.closeEntry()
+        }
+    }
+
+    private fun File.damageCentralCrc() {
+        val bytes = readBytes()
+        val data = ByteBuffer.wrap(bytes).order(LITTLE_ENDIAN)
+        val central = data.getInt(bytes.size - 6)
+        assertEquals(0x02014b50, data.getInt(central))
+        data.putInt(central + 16, data.getInt(central + 16) xor 1)
+        writeBytes(bytes)
+    }
+
+    @Test fun extractsOnlyTheTwoInputsInEitherPhysicalOrder() = inDirectory { directory ->
+        val archive = File(directory, "source.zip")
+        val sentinel = File(directory, "init_boot_a.img").apply { writeText("existing") }
+        for (start in listOf(34, 45)) {
+            val original = fixture(from = start.toLong(), to = start + 1L, includeOther = true)
+            original.fill(11, 37 * sector, 39 * sector)
+            original.fill(22, start * sector, (start + 2) * sector)
+            archive.zipRecovery(original)
+            val archiveBefore = archive.readBytes()
+            val copied = ByteArrayOutputStream()
+            val observed = MessageDigest.getInstance("SHA-256")
+            val expected = MessageDigest.getInstance("SHA-256").digest(original)
+            var closed = false
+            val prepared = runBlocking {
+                RecoveryGptProcessor.prepareArchiveIn(directory, {
+                    object : DataChannel.File(archive.inputStream().channel) {
+                        override fun close() {
+                            super.close()
+                            closed = true
+                        }
+                    }
+                }, copied, observed) { n, total ->
+                    if (n == total) assertTrue("Reported completion before source close", closed)
+                }
+            }
+            prepared.use {
+                assertTrue(closed)
+                assertArrayEquals(original, copied.toByteArray())
+                assertArrayEquals(expected, observed.digest())
+                assertEquals(expected.joinToString("") { b -> "%02x".format(b) }, it.sha256)
+                assertEquals(original.size.toLong(), it.size)
+                assertArrayEquals(ByteArray(2 * sector) { 11 }, it.initBoot.readBytes())
+                assertArrayEquals(ByteArray(2 * sector) { 22 }, it.vendorBoot.readBytes())
+                assertEquals(setOf(archive, sentinel, it.initBoot, it.vendorBoot), directory.listFiles()!!.toSet())
+            }
+            prepared.initBoot.writeText("different owner")
+            prepared.close()
+            assertEquals("different owner", prepared.initBoot.readText())
+            assertTrue(prepared.initBoot.delete())
+            assertEquals(setOf(archive, sentinel), directory.listFiles()!!.toSet())
+            assertArrayEquals(archiveBefore, archive.readBytes())
+            assertEquals("existing", sentinel.readText())
+        }
+    }
+
+    @Test fun sameLayoutChangesCannotBeHiddenByAReplacement() = inDirectory { directory ->
+        val bytes = fixture()
+        val archive = File(directory, "source.zip").apply { zipRecovery(bytes) }
+        val replacement = File(directory, "new.img").apply { writeText("replacement") }
+        fun open() = DataChannel.File(archive.inputStream().channel)
+        val prepared = runBlocking { RecoveryGptProcessor.prepareArchiveIn(directory, ::open) }
+        prepared.use {
+            val replacements = mapOf(prepared.initPartition to replacement)
+            for (offset in listOf(37 * sector, 40 * sector, 46 * sector)) {
+                // Recreate a valid ZIP and CRC with a change in the replaced extent, a gap or the other input.
+                archive.zipRecovery(bytes.clone().apply { this[offset] = 0 })
+                val failure = assertThrows(IOException::class.java) {
+                    runBlocking {
+                        RecoveryGptProcessor.stageArchiveIn(directory, prepared, replacements, ::open) { n, total ->
+                            assertTrue(n < total)
+                        }
+                    }
+                }
+                assertEquals("Recovery source changed", failure.message)
+                assertEquals(setOf(archive, replacement, prepared.initBoot, prepared.vendorBoot),
+                    directory.listFiles()!!.toSet())
+            }
+            archive.zipRecovery(bytes)
+            runBlocking {
+                RecoveryGptProcessor.stageArchiveIn(directory, prepared, replacements, ::open).use { staged ->
+                    assertEquals(bytes.size.toLong(), staged.file.length())
+                }
+            }
+        }
+        assertEquals("replacement", replacement.readText())
+        assertEquals(setOf(archive, replacement), directory.listFiles()!!.toSet())
+    }
+
+    @Test fun onlyPreparedTargetsCanBeReplacedAndFailedCloseCanRetry() = inDirectory { directory ->
+        val input = File(directory, "input.bin").apply { writeBytes(fixture(includeOther = true)) }
+        fun open() = DataChannel.File(input.inputStream().channel)
+        val prepared = runBlocking { RecoveryGptProcessor.prepareArchiveIn(directory, ::open) }
+        val other = RecoveryGptProcessor.Partition("other", 40L * sector, 3L * sector)
+        fun rejectTarget(target: RecoveryGptProcessor.Partition) {
+            assertThrows(IOException::class.java) {
+                runBlocking {
+                    RecoveryGptProcessor.stageArchiveIn(directory, prepared, mapOf(target to prepared.initBoot),
+                        { error("Rejected selection reopened the source") })
+                }
+            }
+        }
+        rejectTarget(other)
+        rejectTarget(prepared.vendorPartition.copy(offset = other.offset))
+        // Simulate one undeletable path. Its sibling still has to be removed.
+        assertTrue(prepared.initBoot.delete())
+        assertTrue(prepared.initBoot.mkdir())
+        val blocker = File(prepared.initBoot, "retain").apply { writeText("owned elsewhere") }
+        assertThrows(IOException::class.java) { prepared.close() }
+        assertTrue(!prepared.vendorBoot.exists())
+        assertEquals("owned elsewhere", blocker.readText())
+        rejectTarget(prepared.initPartition)
+        prepared.vendorBoot.writeText("different owner")
+        assertTrue(blocker.delete())
+        prepared.close()
+        assertTrue(!prepared.initBoot.exists())
+        assertEquals("different owner", prepared.vendorBoot.readText())
+    }
+
+    @Test fun preparationWithholdsInputsOnBackupCrcAndCloseFailures() = inDirectory { directory ->
+        val source = File(directory, "source.zip")
+        fun reject(failClose: Boolean = false): IOException {
+            val before = source.readBytes()
+            val failure = assertThrows(IOException::class.java) {
+                runBlocking {
+                    RecoveryGptProcessor.prepareArchiveIn(directory, {
+                        object : DataChannel.File(source.inputStream().channel) {
+                            override fun close() {
+                                super.close()
+                                if (failClose) throw IOException("late source close")
+                            }
+                        }
+                    }) { n, total -> assertTrue(n < total) }
+                }
+            }
+            assertArrayEquals(before, source.readBytes())
+            assertEquals(listOf(source), directory.listFiles()!!.toList())
+            return failure
+        }
+        source.zipRecovery(fixture())
+        assertEquals("late source close", reject(failClose = true).message)
+        source.damageCentralCrc()
+        assertTrue(reject().message.orEmpty().contains("CRC"))
+        source.zipRecovery(fixture().apply { this[67 * sector] = 0 })
+        assertTrue(reject().message.orEmpty().contains("backup"))
+        source.zipRecovery(fixture().apply { this[end * sector + 16] = (this[end * sector + 16] + 1).toByte() })
+        reject()
+    }
+
+    @Test fun incompleteOrCancelledPreparationReleasesOnlyItsOwnFiles() = inDirectory { directory ->
+        val bytes = fixture()
+        val archive = File(directory, "source.bin").apply { writeBytes(bytes) }
+        val sentinel = File(directory, "sentinel").apply { writeText("retain") }
+        fun prepare(dir: File = directory, progress: (Long, Long) -> Unit = { _, _ -> }) = runBlocking {
+            RecoveryGptProcessor.prepareArchiveIn(dir, { DataChannel.File(archive.inputStream().channel) },
+                onProgress = progress)
+        }
+        val small = object : File(directory.path) {
+            override fun getUsableSpace() = 6L * sector - 1
+        }
+        assertThrows(IOException::class.java) { prepare(small) }
+        assertThrows(CancellationException::class.java) {
+            prepare { n, _ -> if (n >= 39L * sector) throw CancellationException() }
+        }
+        val failure = assertThrows(IOException::class.java) {
+            prepare { n, total ->
+                assertTrue(n < total)
+                if (n == 39L * sector) {
+                    // A successful source read cannot compensate for a truncated private file.
+                    val partial = directory.listFiles()!!.single { it.length() == 2L * sector }
+                    partial.outputStream().close()
+                }
+            }
+        }
+        assertEquals("Incomplete recovery inputs", failure.message)
+        assertArrayEquals(bytes, archive.readBytes())
+        assertEquals("retain", sentinel.readText())
+        assertEquals(setOf(archive, sentinel), directory.listFiles()!!.toSet())
+    }
+
     @Test fun reconstructsDeflatedImageWithoutChangingGapsOrTables() = inDirectory { directory ->
         val original = fixture(to = 1080, extraSectors = 1024)
         val archive = File(directory, "source.zip")
-        ZipOutputStream(archive.outputStream()).use {
-            it.putNextEntry(ZipEntry("folder/recovery_image.bin"))
-            it.write(original)
-            it.closeEntry()
-        }
+        archive.zipRecovery(original)
         val before = archive.readBytes()
         val first = File(directory, "first.img").apply { writeBytes(ByteArray(2 * sector) { 4 }) }
         val second = File(directory, "second.img").apply { writeBytes(ByteArray(262151) { 8 }) }
@@ -152,11 +336,12 @@ class RecoveryGptProcessorTest {
         val output = runBlocking {
             val parts = RecoveryGptProcessor(original.inputStream(), original.size.toLong()).inspect()
             val replacements = mapOf(parts[1] to second, parts[0] to first)
-            RecoveryGptProcessor.stageArchiveIn(directory, replacements, {
-                DataChannel.File(archive.inputStream().channel)
-            }) { n, total ->
-                assertEquals(original.size.toLong(), total)
-                progress.add(n)
+            fun open() = DataChannel.File(archive.inputStream().channel)
+            RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { prepared ->
+                RecoveryGptProcessor.stageArchiveIn(directory, prepared, replacements, ::open) { n, total ->
+                    assertEquals(original.size.toLong(), total)
+                    progress.add(n)
+                }
             }
         }
         val expected = original.clone()
@@ -211,12 +396,12 @@ class RecoveryGptProcessorTest {
             it.write(bytes)
             it.closeEntry()
         }
-        fun rejectArchive(failClose: Boolean): IOException {
+        fun rejectArchive(prepared: RecoveryGptProcessor.Prepared, failClose: Boolean): IOException {
             val before = archive.readBytes()
             var written = 0L
             val failure = assertThrows(IOException::class.java) {
                 runBlocking {
-                    RecoveryGptProcessor.stageArchiveIn(directory, mapOf(part to replacement), {
+                    RecoveryGptProcessor.stageArchiveIn(directory, prepared, mapOf(part to replacement), {
                         object : DataChannel.File(archive.inputStream().channel) {
                             override fun close() {
                                 super.close()
@@ -235,16 +420,17 @@ class RecoveryGptProcessorTest {
             assertEquals(setOf(archive, replacement), directory.listFiles()!!.toSet())
             return failure
         }
-        assertEquals("closing channel", rejectArchive(true).message)
-
-        // Change only the central directory CRC. The GPT inside must still be valid.
-        val zip = archive.readBytes()
-        val data = ByteBuffer.wrap(zip).order(LITTLE_ENDIAN)
-        val central = data.getInt(zip.size - 6)
-        assertEquals(0x02014b50, data.getInt(central))
-        data.putInt(central + 16, data.getInt(central + 16) xor 1)
-        archive.writeBytes(zip)
-        assertTrue(rejectArchive(false).message.orEmpty().contains("CRC"))
+        inDirectory { privateDir ->
+            runBlocking {
+                RecoveryGptProcessor.prepareArchiveIn(privateDir, { DataChannel.File(archive.inputStream().channel) })
+            }.use { prepared ->
+                assertEquals("closing channel", rejectArchive(prepared, true).message)
+                // Change only the central directory CRC. The GPT inside must still be valid.
+                archive.damageCentralCrc()
+                assertTrue(rejectArchive(prepared, false).message.orEmpty().contains("CRC"))
+            }
+            assertTrue(privateDir.list()!!.isEmpty())
+        }
     }
 
     @Test fun rejectsChangedExtentsAndInvalidReplacementSizes() = inDirectory { directory ->
