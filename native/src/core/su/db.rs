@@ -4,7 +4,7 @@ use crate::daemon::{
 use crate::db::DbArg::Integer;
 use crate::db::{MultiuserMode, RootAccess, SqlTable, SqliteResult, SqliteReturn};
 use crate::ffi::{DbValues, SuPolicy};
-use base::ResultExt;
+use base::{ResultExt, info};
 
 impl Default for SuPolicy {
     fn default() -> Self {
@@ -79,7 +79,7 @@ impl MagiskD {
         .sql_result()
     }
 
-    pub fn prune_su_access(&self) {
+    pub fn prune_su_access(&self, timing: Option<&std::sync::OnceLock<std::time::Duration>>) {
         let mut list = UidList::default();
         if self
             .db_exec_with_rows(
@@ -101,9 +101,19 @@ impl MagiskD {
         if list.incomplete || list.rows.is_empty() {
             return;
         }
+        // A later rescan must never supply a missing boot measurement.
+        let sample = timing.map(|slot| {
+            info!("timing: app_inventory start");
+            (slot, std::time::Instant::now())
+        });
         let Ok((app_list, users)) = self.get_app_no_list() else {
             return;
         };
+        if let Some((slot, start)) = sample {
+            let elapsed = start.elapsed();
+            slot.set(elapsed).ok();
+            info!("timing: app_inventory end us={}", elapsed.as_micros());
+        }
         let mut stale = Vec::new();
 
         for row in list.rows {

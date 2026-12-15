@@ -209,7 +209,7 @@ impl MagiskD {
 }
 fn check(sdk: i32, entries: Option<Vec<Entry>>, expected: &[i64]) {
     let daemon = MagiskD::new(sdk, entries);
-    daemon.prune_su_access();
+    daemon.prune_su_access(None);
     assert_eq!(daemon.deleted.take(), expected);
     assert_eq!(*daemon.cached_su_info.lock(), expected.is_empty());
 }
@@ -217,16 +217,22 @@ fn main() {
     let primary = || user("0", vec![app(10000)]);
     let secondary = || user("10", vec![app(1010007), app(1010007), app(1019999)]);
     let incomplete = MagiskD::new(35, None);
-    assert!(incomplete.get_app_no_list().is_err());
+    incomplete.prune_su_access(Some(&incomplete.app_inventory_time));
     assert!(incomplete.app_inventory_time.get().is_none());
     assert_eq!(MARKERS.with(|m| m.take()), ["timing: app_inventory start"]);
     let complete = MagiskD::new(35, Some(vec![primary(), secondary()]));
-    assert!(complete.get_app_no_list().is_ok());
+    complete.prune_su_access(Some(&complete.app_inventory_time));
     let events = MARKERS.with(|m| m.take());
     assert_eq!(events.len(), 2);
     assert_eq!(events[0], "timing: app_inventory start");
     let elapsed = events[1].strip_prefix("timing: app_inventory end us=").unwrap().parse::<u64>().unwrap();
     assert_eq!(u128::from(elapsed), complete.app_inventory_time.get().unwrap().as_micros());
+    // The first scan failed. A later, successful non-boot scan cannot fill in its time.
+    incomplete.root.replace(Some(vec![primary(), secondary()]));
+    incomplete.prune_su_access(None);
+    assert_eq!(incomplete.deleted.take(), &[10002, 1010002]);
+    assert!(incomplete.app_inventory_time.get().is_none());
+    assert!(MARKERS.with(|m| m.take()).is_empty());
     // Complete inventory, duplicate/shared ID, app ID present only in user 10,
     // both boundaries of the app range, and a stale row in each profile.
     let stale = &[10002, 1010002];
@@ -240,14 +246,14 @@ fn main() {
         let mut daemon = MagiskD::new(35, Some(vec![primary(), secondary()]));
         daemon.malformed = malformed;
         if !malformed { daemon.fail_at = Some(0); }
-        daemon.prune_su_access();
+        daemon.prune_su_access(None);
         assert!(daemon.deleted.borrow().is_empty());
         assert!(*daemon.cached_su_info.lock());
     }
     for failed_statement in [1, 2] {
         let mut daemon = MagiskD::new(35, Some(vec![primary(), secondary()]));
         daemon.fail_at = Some(failed_statement);
-        daemon.prune_su_access();
+        daemon.prune_su_access(None);
         assert_eq!(daemon.attempts.get(), failed_statement);
         assert_eq!(daemon.deleted.take(), &stale[..failed_statement - 1]);
         assert!(!*daemon.cached_su_info.lock());

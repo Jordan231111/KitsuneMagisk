@@ -85,6 +85,48 @@ class DevicePerformanceTest(unittest.TestCase):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 perf.launch_ms(result.replace(old, new))
 
+    def test_capture_requires_a_single_matching_live_daemon_for_both_boot_metrics(self):
+        build = dict(application_id=perf.PACKAGE, build_id="a" * 64, source_commit="b" * 40,
+                     app_version_code=31026, variant="release", protocol_version=1,
+                     compat_version_code=31000, source_dirty=False)
+        apk = io.BytesIO()
+        with zipfile.ZipFile(apk, "w") as archive:
+            archive.writestr("assets/build-info.json", json.dumps(build))
+        lines = ("14.412  501  507 I Magisk  : timing: module_apply at_boot_complete us=882\n"
+                 "14.412  501  507 I Magisk  : timing: app_inventory at_boot_complete us=0")
+
+        def sample(log=lines, pids=("501", "501"), daemon=build):
+            remaining = iter(pids)
+
+            def run(command, **kwargs):
+                args = shlex.split(command[4])
+                if args[0] == "getprop":
+                    value = {"sys.boot_completed": "1", "ro.build.version.sdk": "35",
+                             "ro.product.cpu.abi": "arm64-v8a", "ro.build.fingerprint": "fixture"}[args[1]]
+                elif args[:2] == ["am", "start"]:
+                    value = f"Status: ok\nLaunchState: COLD\nActivity: {perf.ACTIVITY}\nTotalTime: 1070"
+                elif args[0] == "pidof":
+                    value = next(remaining)
+                elif args[0] == "logcat":
+                    value = log if perf.TIMING_FILTER in args else ""
+                else:
+                    value = {"am": "0", "cat": "11208cae-d717-4468-8300-f2cfd55514d7",
+                             "pm": "package:/data/app/manager/base.apk", "getconf": "4096",
+                             "magisk": json.dumps(daemon), "dumpsys": ""}[args[0]]
+                return subprocess.CompletedProcess(command, 0, value, "")
+
+            with mock.patch.object(perf.subprocess, "run", side_effect=run), \
+                    mock.patch.object(perf.subprocess, "check_output", return_value=apk.getvalue()), \
+                    mock.patch.object(perf.time, "sleep"):
+                result = perf.capture("adb", "fixture", 1)
+            return result["module_apply_us"], result["app_inventory_us"]
+
+        self.assertEqual(sample(), (882, 0))
+        for invalid in (sample(lines.replace("501", "702", 1)), sample(pids=("702",)),
+                        sample(pids=("501", "702")), sample(pids=("501 702",)),
+                        sample(daemon=dict(build, source_commit="d" * 40))):
+            self.assertEqual(invalid, (None, None))
+
     def test_capture_rejects_cross_boot_results(self):
         data = io.BytesIO()
         build = {"application_id": perf.PACKAGE, "app_version_code": 31025, "source_dirty": False,

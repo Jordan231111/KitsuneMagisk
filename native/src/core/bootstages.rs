@@ -134,7 +134,7 @@ impl MagiskD {
             }
         }
 
-        self.prune_su_access();
+        self.prune_su_access(Some(&self.app_inventory_time));
 
         if !self.setup_magisk_env() {
             error!("* Magisk environment incomplete, abort");

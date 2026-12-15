@@ -146,8 +146,16 @@ def capture(adb: str, serial: str, runs: int) -> dict:
                      "-e", HOOK_FILTER, "Magisk:I", "*:S", optional=True)
     timing_log = shell("logcat", "-d", "-b", "main", "-v", "threadtime", "-v", "monotonic",
                        "-e", TIMING_FILTER, "Magisk:I", "*:S", optional=True)
-    if "timing: " in timing_log and not same_build(build, shell("magisk", "--daemon-version-json", optional=True)):
-        timing_log = ""
+    timing_owner = ""
+    if "timing: " in timing_log:
+        pid = shell("pidof", "magiskd", optional=True)
+        writers = re.findall(
+            r"^[ \t]*\d+\.\d{3}[ \t]+(\d+)[ \t]+\d+[ \t]+I[ \t]+Magisk[ \t]*:[ \t]*timing: ",
+            timing_log, re.MULTILINE,
+        )
+        if (pid.isdecimal() and set(writers) == {pid}
+                and same_build(build, shell("magisk", "--daemon-version-json", optional=True))):
+            timing_owner = pid
     samples = []
     for _ in range(runs):
         duration = launch_ms(shell("am", "start", "-S", "-W", "--user", user, "-a", "android.intent.action.MAIN",
@@ -157,6 +165,8 @@ def capture(adb: str, serial: str, runs: int) -> dict:
         samples.append({"cold_launch_ms": duration, "main_process_pss_kib": pss})
     if shell("cat", boot_path) != boot_id or shell(*pm_path) != apk_path or shell("am", "get-current-user") != user:
         raise ValueError("boot, installed manager or foreground user changed while sampling")
+    if not timing_owner or shell("pidof", "magiskd", optional=True) != timing_owner:
+        timing_log = ""
     return {"schema": 1, "guest": guest, "apk_sha256": hashlib.sha256(data).hexdigest(),
             "build": {key: build[key] for key in ("application_id", "app_version_code", "variant",
                                                    "source_commit", "source_dirty")},

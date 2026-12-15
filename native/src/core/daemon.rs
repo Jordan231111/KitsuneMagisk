@@ -136,7 +136,7 @@ impl MagiskD {
             }
             RequestCode::ZYGOTE_RESTART => {
                 info!("** zygote restarted");
-                self.prune_su_access();
+                self.prune_su_access(None);
                 scan_deny_apps();
                 if self.zygisk_enabled.load(Ordering::Relaxed) {
                     self.zygisk.lock().reset(false);
