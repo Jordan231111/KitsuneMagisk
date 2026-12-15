@@ -526,6 +526,72 @@ int main() {
         self.assertIn('["shell", "pm", "path", "android"]', waiter)
         self.assertNotIn("adb wait-for-device", waiter)
 
+    def test_avd_android_10_waits_for_the_prior_composer_client(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("<<'PYSTOP'\n", 1)[1].split("\nPYSTOP\n", 1)[0]
+        sf = "12-15 16:34:59.069  1750  2042 I SurfaceFlinger: Boot is finished (5727 ms)\n"
+        hal = ("12-15 16:34:53.047  1736  1736 I ServiceManagement: Registered "
+               "android.hardware.graphics.composer@2.1::IComposer/default (start delay of 208ms)\n")
+        fallback = "12-15 16:34:56.100  1736  1782 W EmuHWC2 : No layers, exit, buffer 0x0\n"
+        request = ("12-15 16:35:08.085     0     0 I init    : Received control message "
+                   "'stop' for 'surfaceflinger' from pid: 3257 (stop)\n")
+        signal = ("12-15 16:35:08.088     0     0 I init    : Sending signal 9 to service "
+                  "'surfaceflinger' (pid 1750) process group...\n")
+        begin = "12-15 16:35:09.759  1736  1906 D ComposerHal: destroying composer client\n"
+        done = "12-15 16:35:09.760  1736  1906 D ComposerHal: removed composer client\n"
+        restart = "12-15 16:35:08.326  3269  3269 I SurfaceFlinger: SurfaceFlinger is starting\n"
+        stop = request + signal
+        full = stop + begin + done
+
+        def run(logs, *, api="29", cold=hal + sf, boot="first"):
+            elapsed = 0
+            calls = []
+            previous = iter(logs)
+
+            def sleep(seconds):
+                nonlocal elapsed
+                elapsed += seconds
+
+            def query(command, **options):
+                self.assertEqual(command[:3], ["adb", "-s", "fixture"])
+                self.assertLessEqual(options["timeout"], min(5, 30 - elapsed))
+                calls.append(command[3])
+                if command[3] == "logcat":
+                    self.assertEqual(command[4:9], ["-d", "-b", "all", "-v", "threadtime"])
+                    output = next(previous, "")
+                elif command[3:] == ["shell", "cat", "/proc/sys/kernel/random/boot_id"]:
+                    output = boot
+                else:
+                    self.assertIn("getprop init.svc.surfaceflinger", command[4])
+                    output = "stopped\n\nstopped\n" + ("running\n" if len(calls) == 1 else "stopped\n")
+                return subprocess.CompletedProcess(command, 0, output)
+
+            with mock.patch.object(sys, "argv", ["-", "fixture", api, "first", "cold.log"]), \
+                    mock.patch.object(Path, "read_text", return_value=cold), \
+                    mock.patch.object(time, "monotonic", side_effect=lambda: elapsed), \
+                    mock.patch.object(time, "sleep", side_effect=sleep), \
+                    mock.patch.object(subprocess, "run", side_effect=query):
+                exec(waiter, {})
+            return calls
+
+        # Stopped services alone are insufficient. Keep polling through a partial pair.
+        for baseline in (hal + sf, fallback + sf):
+            self.assertEqual(run([stop, stop + begin, full], cold=baseline),
+                             ["shell", "shell", "logcat", "shell", "logcat", "shell", "logcat", "shell"])
+        for api in ("23", "28"):
+            self.assertEqual(run([], api=api, cold=""), ["shell", "shell"])
+        for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
+            with self.subTest(cold=baseline), self.assertRaises(SystemExit):
+                run([full], cold=baseline)
+        for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
+                    signal + begin + done, request + begin + done, request + full,
+                    full.replace("1750", "1751"), full.replace("1736", "1740"),
+                    stop + begin + done.replace("1906", "1910"), stop + restart + begin + done):
+            with self.subTest(log=bad), self.assertRaises(SystemExit):
+                run([bad])
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], boot="different")
+
     def test_avd_waiter_connects_the_owned_transport_and_checks_the_framework_package(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
         waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
@@ -549,8 +615,22 @@ elif args == ['shell', 'pm', 'path', 'android']:
     if os.environ['TEST_API'] != '23':
         raise SystemExit(1)
     print('package:/system/framework/framework-res.apk')
+elif args == ['shell', 'dumpsys', 'package', 'android']:
+    if os.environ['TEST_API'] not in ('24', '25', '26', '27'):
+        raise SystemExit(1)
+    partial = marker.with_suffix('.partial')
+    print('Packages:')
+    print('  Package [android] (a123):')
+    print('    codePath=/system/framework/framework-res.apk')
+    print('    User 10: ceDataInode=5 installed=true hidden=false')
+    if partial.exists():
+        print('    User 0: ceDataInode=42 installed=true hidden=false suspended=false')
+        marker.with_suffix('.exact').touch()
+    print('  Package [android.overlay] (a124):')
+    print('    User 0: ceDataInode=6 installed=true hidden=false')
+    partial.touch()
 elif args == ['shell', 'cmd', 'package', 'list', 'packages', '-f', '--user', '0', 'android']:
-    if os.environ['TEST_API'] == '23':
+    if int(os.environ['TEST_API']) < 28:
         raise SystemExit(1)
     partial = marker.with_suffix('.partial')
     print('package:/system/app/Settings.apk=com.android.settings')
@@ -567,7 +647,7 @@ else:
             fake_adb.chmod(0o700)
             env = dict(os.environ, ANDROID_SERIAL="127.0.0.1:5557",
                        PATH=str(root) + os.pathsep + os.environ["PATH"])
-            for api in ("23", "24"):
+            for api in ("23", "24", "28"):
                 with self.subTest(api=api):
                     marker = root / f"connected-{api}"
                     result = subprocess.run([sys.executable, "-c", waiter, api],
@@ -575,7 +655,34 @@ else:
                                             capture_output=True, text=True, timeout=15)
                     self.assertEqual(0, result.returncode, result.stderr)
                     self.assertTrue(marker.exists())
-                    self.assertEqual(marker.with_suffix(".exact").exists(), api == "24")
+                    self.assertEqual(marker.with_suffix(".exact").exists(), api != "23")
+
+    def test_android_7_and_8_framework_dump_requires_one_active_installed_system_user_record(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1]
+        setup = waiter.split("\nactive = None", 1)[0]
+        valid = ("Packages:\n  Package [android] (e5246b1):\n"
+                 "    codePath=/system/framework/framework-res.apk\n"
+                 "    User 0: ceDataInode=98628 installed=true hidden=false suspended=false\n")
+        for api in (24, 25, 26, 27):
+            with mock.patch.dict(os.environ, ANDROID_SERIAL="emulator-5556"), \
+                    mock.patch.object(sys, "argv", ["-", str(api)]):
+                namespace = {}
+                exec(setup, namespace)
+            self.assertEqual(["shell", "dumpsys", "package", "android"], namespace["package_query"])
+            ready = namespace["framework_ready"]
+            self.assertTrue(ready(valid))
+            self.assertTrue(ready(valid.replace("\n", "\r\n")))
+            for original, replacement in [
+                ("Packages:", "Hidden system packages:"), ("[android]", "[android.overlay]"),
+                ("User 0:", "User 10:"), ("installed=true", "installed=false"),
+                ("hidden=false", "hidden=true"), ("/system/framework/framework-res.apk", "/"),
+                ("    User 0:", "Shared users:\n    User 0:"),
+                ("    User 0:", "  Package [other] (fff):\n    User 0:"),
+            ]:
+                with self.subTest(api=api, replacement=replacement):
+                    self.assertFalse(ready(valid.replace(original, replacement)))
+            self.assertFalse(ready(valid.split("User 0:")[0]))
 
     def test_avd_boot_waiter_reaps_a_hung_adb_process_group(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
