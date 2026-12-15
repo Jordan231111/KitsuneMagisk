@@ -32,6 +32,8 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.ui.Tab
+import com.topjohnwu.magisk.ui.pageFor
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.PendingDownload
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
@@ -398,6 +400,19 @@ class ManagerPreferencesTest {
                 if (fail) old.completeExceptionally(HideFailure(7)) else old.complete(initial)
             }
             assertEquals(SettingsViewModel.HideUiState(status = updated), vm.hideState.value)
+        }
+    }
+
+    @Test
+    fun testInitialDestinationUsesVisiblePagesAndFallsBackToHome() {
+        for (tabs in listOf(Tab.entries.toList(), listOf(Tab.HOME, Tab.LOG, Tab.SETTINGS),
+            listOf(Tab.SUPERUSER, Tab.HOME, Tab.LOG, Tab.SETTINGS))) {
+            for (tab in Tab.entries) {
+                val expected = if (tab in tabs) tab else Tab.HOME
+                assertEquals(expected, tabs[tabs.pageFor(tab.ordinal)])
+            }
+            for (request in listOf(null, -1, Int.MAX_VALUE))
+                assertEquals(Tab.HOME, tabs[tabs.pageFor(request)])
         }
     }
 

@@ -5,11 +5,15 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +30,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -60,8 +65,11 @@ import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsDropdown
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.SmallTitle
+import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
+
+private enum class Section { Customization, App, SystemMode, Magisk, Superuser }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,11 +84,82 @@ fun SettingsScreen(
     val configRevision by com.topjohnwu.magisk.core.repository.DBConfig.revision.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
+    val listState = rememberLazyListState()
     val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
     val canCheckSystemMode = Info.isRooted || serviceConnected
     val showSystemMode by produceState(canCheckSystemMode, canCheckSystemMode) {
         value = canCheckSystemMode || ManagerDiagnostics.hasVisibleSystemModeFiles()
     }
+    // Permission results and editors must outlive an offscreen card or a change of layout.
+    val settings by viewModel.appSettings.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.resumeAppSettings()
+        onPauseOrDispose {}
+    }
+    val context = LocalContext.current
+    val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.setUpdateChecks(granted)
+        if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
+    }
+    var showUrlDialog by rememberSaveable { mutableStateOf(false) }
+    var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
+    if (showUrlDialog) {
+        UpdateChannelUrlDialog(
+            initial = settings.customUrl,
+            onSave = viewModel::saveCustomUrl,
+            onDismiss = { showUrlDialog = false }
+        )
+    }
+    if (showDownloadDialog) {
+        DownloadPathDialog(
+            initial = settings.downloadDir,
+            onSave = viewModel::setDownloadDir,
+            onDismiss = { showDownloadDialog = false }
+        )
+    }
+
+    val showMagisk = Info.env.isActive
+    if (showMagisk && Const.Version.atLeast_24_0()) {
+        LaunchedEffect(viewModel, isCurrentPage, configRevision) {
+            if (isCurrentPage) viewModel.refreshHide()
+        }
+    }
+    val sections = buildList {
+        add(Section.Customization)
+        add(Section.App)
+        if (showSystemMode) add(Section.SystemMode)
+        if (showMagisk) add(Section.Magisk)
+        if (Info.showSuperUser) add(Section.Superuser)
+    }
+    val sectionContent: @Composable (Section) -> Unit = { section ->
+        key(section, configRevision) {
+            Column {
+                when (section) {
+                    Section.Customization -> CustomizationSection(viewModel)
+                    Section.App -> AppSettingsSection(
+                        viewModel, settings, isHidden, onAppMigration,
+                        onEditUrl = { showUrlDialog = true },
+                        onEditPath = { showDownloadDialog = true },
+                        onUpdateChecks = { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                viewModel.setUpdateChecks(enabled)
+                            }
+                        }
+                    )
+                    Section.SystemMode -> SettingsArrow(
+                        title = stringResource(CoreR.string.system_mode_title),
+                        summary = stringResource(CoreR.string.system_mode_status_summary),
+                        onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
+                    )
+                    Section.Magisk -> MagiskSection(viewModel)
+                    Section.Superuser -> SuperuserSection(viewModel, onAuthenticate)
+                }
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -90,37 +169,34 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        val hasRootSections = Info.env.isActive || Info.showSuperUser || showSystemMode
-        AdaptiveColumns(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .padding(padding)
-                .verticalScrollbar(scrollState, contentPadding = PaddingValues(vertical = 12.dp))
-                .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            spacing = 16.dp,
-            first = {
-                androidx.compose.runtime.key(configRevision) {
-                    Column { CustomizationSection(viewModel = viewModel) }
-                    if (hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
-                }
-            },
-            second = {
-                androidx.compose.runtime.key(configRevision) {
-                    if (!hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
-                    if (showSystemMode) {
-                        SettingsArrow(
-                            title = stringResource(CoreR.string.system_mode_title),
-                            summary = stringResource(CoreR.string.system_mode_status_summary),
-                            onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
-                        )
-                    }
-                    if (Info.env.isActive) Column { MagiskSection(viewModel, isCurrentPage) }
-                    if (Info.showSuperUser) Column { SuperuserSection(viewModel, onAuthenticate) }
-                }
+        val contentModifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .padding(padding)
+        val insets = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        val scrollbarPadding = PaddingValues(vertical = 12.dp)
+        if (useTwoColumns()) {
+            // With only two sections, give each its own column.
+            val split = if (sections.size == 2) 1 else 2
+            AdaptiveColumns(
+                modifier = contentModifier
+                    .verticalScrollbar(scrollState, contentPadding = scrollbarPadding)
+                    .verticalScroll(scrollState)
+                    .padding(insets),
+                spacing = 16.dp,
+                first = { sections.take(split).forEach { sectionContent(it) } },
+                second = { sections.drop(split).forEach { sectionContent(it) } }
+            )
+        } else {
+            LazyColumn(
+                modifier = contentModifier.verticalScrollbar(listState, contentPadding = scrollbarPadding),
+                state = listState,
+                contentPadding = insets,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                items(sections, key = { it.name }) { sectionContent(it) }
             }
-        )
+        }
     }
 }
 
@@ -223,16 +299,14 @@ private fun CustomizationSection(
 @Composable
 private fun AppSettingsSection(
     viewModel: SettingsViewModel,
+    settings: SettingsViewModel.AppSettings,
     isHidden: Boolean,
     onAppMigration: (() -> Unit)?,
+    onEditUrl: () -> Unit,
+    onEditPath: () -> Unit,
+    onUpdateChecks: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    val settings by viewModel.appSettings.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(viewModel) {
-        viewModel.resumeAppSettings()
-        onPauseOrDispose {}
-    }
     SmallTitle(text = stringResource(CoreR.string.home_app_title))
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -248,25 +322,16 @@ private fun AppSettingsSection(
             stringResource(CoreR.string.settings_update_beta),
             stringResource(CoreR.string.settings_update_custom)
         )
-        var showUrlDialog by rememberSaveable { mutableStateOf(false) }
-
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_update_channel_title),
             items = updateChannelEntries,
             selectedIndex = updateChannelValues.indexOf(settings.channel).coerceAtLeast(0),
             onSelectedIndexChange = { index ->
-                showUrlDialog = !viewModel.selectChannel(updateChannelValues[index])
+                if (!viewModel.selectChannel(updateChannelValues[index])) onEditUrl()
             }
         )
 
         // Update Channel URL (for custom channel)
-        if (showUrlDialog) {
-            UpdateChannelUrlDialog(
-                initial = settings.customUrl,
-                onSave = viewModel::saveCustomUrl,
-                onDismiss = { showUrlDialog = false }
-            )
-        }
         if (settings.channel == Config.Value.CUSTOM_CHANNEL) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -275,7 +340,7 @@ private fun AppSettingsSection(
             SettingsArrow(
                 title = stringResource(CoreR.string.settings_update_custom),
                 summary = settings.customUrl.ifBlank { null },
-                onClick = { showUrlDialog = true }
+                onClick = onEditUrl
             )
         }
 
@@ -298,11 +363,6 @@ private fun AppSettingsSection(
         )
 
         // Update Checker
-        val context = LocalContext.current
-        val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            viewModel.setUpdateChecks(granted)
-            if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
-        }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
             summary = stringResource(
@@ -310,13 +370,7 @@ private fun AppSettingsSection(
                 else CoreR.string.settings_check_update_summary
             ),
             checked = settings.checkUpdates,
-            onCheckedChange = { newValue ->
-                if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    viewModel.setUpdateChecks(newValue)
-                }
-            }
+            onCheckedChange = onUpdateChecks
         )
 
         HorizontalDivider(
@@ -325,22 +379,12 @@ private fun AppSettingsSection(
         )
 
         // Download Path
-        var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
-        if (showDownloadDialog) {
-            DownloadPathDialog(
-                initial = settings.downloadDir,
-                onSave = viewModel::setDownloadDir,
-                onDismiss = { showDownloadDialog = false }
-            )
-        }
         SettingsArrow(
             title = stringResource(CoreR.string.settings_download_path_title),
             summary = remember(settings.downloadDir) {
                 MediaStoreUtils.downloadPathPreview(settings.downloadDir)
             } ?: stringResource(CoreR.string.not_available),
-            onClick = {
-                showDownloadDialog = true
-            }
+            onClick = onEditPath
         )
 
         HorizontalDivider(
@@ -375,7 +419,6 @@ private fun AppSettingsSection(
 @Composable
 private fun MagiskSection(
     viewModel: SettingsViewModel,
-    isCurrentPage: Boolean,
     modifier: Modifier = Modifier
 ) {
     SmallTitle(text = stringResource(CoreR.string.magisk))
@@ -398,9 +441,6 @@ private fun MagiskSection(
             )
 
             Text(stringResource(CoreR.string.lite_migration), Modifier.padding(16.dp))
-            LaunchedEffect(viewModel, isCurrentPage) {
-                if (isCurrentPage) viewModel.refreshHide()
-            }
             val state by viewModel.hideState.collectAsStateWithLifecycle()
             val status = state.status
             // Zygisk
