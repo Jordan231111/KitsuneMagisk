@@ -88,8 +88,7 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                     val stub = File.createTempFile("verified-stub-", ".apk", context.cacheDir)
                     try {
                         stub.writeBytes(UpdateFiles.asset(downloaded, "stub.apk", 8 * 1024 * 1024))
-                        subject.intent = AppMigration.upgradeStub(context, stub)
-                            ?: throw IOException("Cannot upgrade hidden manager")
+                        subject.intent = AppMigration.upgradeStub(context, stub).userAction
                     } finally {
                         stub.delete()
                     }
@@ -99,11 +98,7 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                 }
             } else {
                 subject.intent = runInterruptible {
-                    val session = APKInstall.startSession(context)
-                    downloaded.inputStream().use { input ->
-                        session.openStream(context).use { input.copyTo(it) }
-                    }
-                    session.waitIntent()
+                    APKInstall.install(context, downloaded).userAction
                 }
             }
         } finally {

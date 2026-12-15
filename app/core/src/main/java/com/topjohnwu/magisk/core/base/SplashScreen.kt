@@ -167,7 +167,7 @@ class SplashController<T>(private val activity: T)
                         val apk = File(cacheDir, "stub.apk")
                         try {
                             assets.open("stub.apk").writeTo(apk)
-                            AppMigration.upgradeStub(activity, apk)?.let {
+                            AppMigration.upgradeStub(activity, apk).userAction?.let {
                                 startActivity(it)
                             }
                         } catch (e: IOException) {

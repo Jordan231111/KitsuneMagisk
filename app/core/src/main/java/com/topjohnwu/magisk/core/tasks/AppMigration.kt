@@ -291,43 +291,44 @@ object AppMigration {
         if (hiddenPackage == APP_PACKAGE_NAME) return@withContext false
         val completed = java.util.concurrent.atomic.AtomicBoolean(false)
         val apk = StubApk.current(context)
-        val session = APKInstall.startSession(context, APP_PACKAGE_NAME,
-            { context.toast(R.string.failure, Toast.LENGTH_LONG) },
-            {
-                val verified = runCatching {
-                    val flags = PackageManager.GET_SIGNATURES
-                    val expected = context.packageManager.getPackageArchiveInfo(apk.path, flags)?.signatures
-                    val actual = context.packageManager.getPackageInfo(APP_PACKAGE_NAME, flags).signatures
-                    expected?.size == 1 && actual?.size == 1 && expected[0] == actual[0]
-                }.getOrDefault(false)
-                if (verified && launchApp(context, APP_PACKAGE_NAME)) {
-                    completed.set(true)
-                    // Android owns both confirmations when no privileged installer exists.
+        val onRestored = Runnable {
+            val verified = runCatching {
+                val flags = PackageManager.GET_SIGNATURES
+                val expected = context.packageManager.getPackageArchiveInfo(apk.path, flags)?.signatures
+                val actual = context.packageManager.getPackageInfo(APP_PACKAGE_NAME, flags).signatures
+                expected?.size == 1 && actual?.size == 1 && expected[0] == actual[0]
+            }.getOrDefault(false)
+            if (verified && launchApp(context, APP_PACKAGE_NAME)) {
+                completed.set(true)
+                // Android owns both confirmations when no privileged installer exists.
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_DELETE,
+                        android.net.Uri.fromParts("package", hiddenPackage, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.onFailure {
+                    context.toast(R.string.hidden_cleanup, Toast.LENGTH_LONG)
                     runCatching {
-                        context.startActivity(Intent(Intent.ACTION_DELETE,
+                        context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             android.net.Uri.fromParts("package", hiddenPackage, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }.onFailure {
-                        context.toast(R.string.hidden_cleanup, Toast.LENGTH_LONG)
-                        runCatching {
-                            context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", hiddenPackage, null))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        }
                     }
-                } else {
-                    context.toast(R.string.failure, Toast.LENGTH_LONG)
                 }
-            })
-        try {
-            session.openStream(context).use { out ->
-                apk.inputStream().use { input -> input.copyTo(out) }
+            } else {
+                context.toast(R.string.failure, Toast.LENGTH_LONG)
             }
-            val action = session.waitIntent()
-            if (action != null) {
-                withContext(Dispatchers.Main) { context.startActivity(action) }
+        }
+        try {
+            val result = runInterruptible {
+                APKInstall.install(context, APP_PACKAGE_NAME,
+                    { context.toast(R.string.failure, Toast.LENGTH_LONG) }, onRestored
+                ) { out ->
+                    apk.inputStream().use { input -> APKInstall.transfer(input, out) }
+                }
+            }
+            if (result.isInstalled) completed.get() else {
+                withContext(Dispatchers.Main) { context.startActivity(result.userAction) }
                 true
-            } else completed.get()
+            }
         } catch (e: IOException) {
             Timber.e(e)
             false
@@ -379,17 +380,15 @@ object AppMigration {
         dialog.dismiss()
     }
 
-    suspend fun upgradeStub(context: Context, apk: File): Intent? {
+    suspend fun upgradeStub(context: Context, apk: File): APKInstall.Result {
         val label = context.applicationInfo.nonLocalizedLabel
         val pkg = context.packageName
-        val session = APKInstall.startSession(context)
         return runInterruptible(Dispatchers.IO) {
-            session.openStream(context).use {
+            APKInstall.install(context) {
                 if (!patch(context, apk, it, pkg, label)) {
-                    return@runInterruptible null
+                    throw IOException("Cannot prepare the installer update")
                 }
             }
-            session.waitIntent()
         }
     }
 }

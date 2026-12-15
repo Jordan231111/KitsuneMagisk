@@ -143,14 +143,18 @@ public class DownloadActivity extends Activity {
                             BuildConfig.MANAGER_VERSION_CODE, (String) metadata.fields.get("certificate_sha256"));
                     runOnUiThread(() -> StubApk.restartProcess(this));
                 } else {
-                    var session = APKInstall.startSession(this);
-                    try (var in = new java.io.FileInputStream(downloaded); var out = session.openStream(this)) {
-                        APKInstall.transfer(in, out);
-                    }
-                    Intent intent = session.waitIntent();
+                    var result = APKInstall.install(this, downloaded);
                     runOnUiThread(() -> {
                         if (progress != null) progress.dismiss();
-                        if (intent != null) startActivity(intent);
+                        if (result.isInstalled()) {
+                            finish();
+                        } else {
+                            try {
+                                startActivity(result.userAction);
+                            } catch (ActivityNotFoundException | SecurityException e) {
+                                error(e);
+                            }
+                        }
                     });
                 }
             } catch (Exception e) {
