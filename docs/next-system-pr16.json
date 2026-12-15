@@ -334,6 +334,7 @@
     "app/core/build.gradle.kts",
     "app/core/proguard-rules.pro",
     "app/core/src/main/aidl/com/topjohnwu/magisk/core/utils/IRootUtils.aidl",
+    "app/core/src/main/java/com/topjohnwu/magisk/core/AppContext.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/Config.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/Const.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/Info.kt",
