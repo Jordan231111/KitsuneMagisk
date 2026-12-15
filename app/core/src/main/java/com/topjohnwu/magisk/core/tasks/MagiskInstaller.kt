@@ -330,10 +330,14 @@ abstract class MagiskInstallImpl protected constructor(
                                 })
                                 val cache = File.createTempFile("patch-", ".tmp", context.cacheDir)
                                 try {
-                                    cache.outputStream().use { output ->
-                                        // A hangup may still have buffered bytes. Read through EOF so
-                                        // AutoCloseInputStream also checks reliable pipe errors.
-                                        copyProviderInput(stream, output) { timeout -> Os.poll(poll, timeout) > 0 }
+                                    console.add("- Copying provider input to cache")
+                                    val staging = TransferProgress(0L, console)
+                                    staging.input(stream).use { source ->
+                                        staging.output(cache.outputStream()).use { output ->
+                                            // A hangup may still have buffered bytes. Read through EOF
+                                            // so AutoCloseInputStream also checks reliable pipe errors.
+                                            copyProviderInput(source, output) { timeout -> Os.poll(poll, timeout) > 0 }
+                                        }
                                     }
                                     currentCoroutineContext().ensureActive()
                                     cache.inputStream().use { input ->

@@ -1,5 +1,7 @@
 package com.topjohnwu.magisk.core.utils
 
+import com.topjohnwu.magisk.core.tasks.copyProviderInput
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -19,6 +21,28 @@ class ProgressStreamTest {
         assertEquals(false, read.update(6 * mib, 4000))
         assertEquals(0.0, read.rate(4101), 0.0)
         assertEquals(2.0, written.rate(4101), 0.0)
+        read.update(7 * mib, 6100)
+        assertEquals(0.25, read.rate(6100), 0.00001)
+        read.update(8 * mib, 7100)
+        assertEquals(0.475, read.rate(7100), 0.00001)
+    }
+
+    @Test
+    fun unknownSizeProviderCountsOnlyBytesCopiedAcrossAnIdlePoll() = runBlocking {
+        val content = ByteArray(1_048_579) { (it * 23).toByte() }
+        val target = ByteArrayOutputStream()
+        var read = 0L
+        var written = 0L
+        var polls = 0
+        ProgressInputStream(content.inputStream()) { read = it }.use { input ->
+            ProgressOutputStream(target) { written = it }.use { output ->
+                copyProviderInput(input, output) { ++polls != 2 }
+            }
+        }
+        assertEquals(4, polls)
+        assertEquals(content.size.toLong(), read)
+        assertEquals(read, written)
+        assertArrayEquals(content, target.toByteArray())
     }
 
     @Test
