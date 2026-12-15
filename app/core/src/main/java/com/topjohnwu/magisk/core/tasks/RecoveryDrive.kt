@@ -14,7 +14,7 @@ import android.hardware.usb.UsbManager
 import androidx.core.content.ContextCompat
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Attachment
-import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Image
+import com.topjohnwu.magisk.core.tasks.RecoveryGptProcessor.Staged
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Review
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.State
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Target
@@ -24,7 +24,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.Closeable
-import java.io.File
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -90,18 +89,23 @@ class RecoveryDrive private constructor(
     }
 
     /** Call on explicit selection. Permission and preview alone cannot start a transfer. */
-    fun review(type: PatchFileClassifier.Type, image: Image): Review? {
+    internal suspend fun review(staged: Staged): Review? = withContext(Dispatchers.IO) {
+        if (closed.get() || active.get()) return@withContext null
         val targets = connection.targets()
-        return session.select(targets.singleOrNull(), targets, type, image)
+        session.select(targets.singleOrNull(), targets, PatchFileClassifier.Type.RecoveryGpt, staged.image)
     }
 
     /** Consume this review once, after the user confirms erasing the named drive. */
-    suspend fun confirmAndWrite(
-        review: Review, staged: File, progress: (State, Long, Long) -> Unit
+    internal suspend fun confirmAndWrite(
+        review: Review, staged: Staged, progress: (State, Long, Long) -> Unit
     ): Boolean {
         if (closed.get() || !active.compareAndSet(false, true)) return false
         try {
-            return session.transfer(review, staged, connection, progress)
+            if (review.image !== staged.image) {
+                session.rejectImage(review)
+                return false
+            }
+            return session.transfer(review, staged.file, connection, progress)
         } finally {
             close()
         }

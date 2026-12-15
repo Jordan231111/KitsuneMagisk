@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.core.tasks
 
 import com.topjohnwu.magisk.core.utils.DataChannel
+import com.topjohnwu.magisk.update.UpdateMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -13,6 +14,8 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 import java.util.zip.CRC32
 
 /**
@@ -22,6 +25,19 @@ import java.util.zip.CRC32
  */
 internal class RecoveryGptProcessor(private val input: InputStream, private val size: Long) {
     data class Partition(val name: String, val offset: Long, val length: Long)
+
+    // The review describes exactly the bytes written, including gaps, padding and backup GPT.
+    // Ownership passes to the caller only after the outer archive also closes successfully.
+    class Staged(val file: File, val image: RecoveryUsbSession.Image) : java.io.Closeable {
+        private var closed = false
+
+        @Synchronized
+        override fun close() {
+            if (closed) return
+            if (!file.delete() && file.exists()) throw IOException("Could not remove staged recovery image")
+            closed = true
+        }
+    }
 
     private val sector = 512
     private val lastLba = size / sector - 1
@@ -147,7 +163,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
         directory: File,
         replacements: Map<Partition, File>,
         onProgress: (written: Long, total: Long) -> Unit = { _, _ -> }
-    ): File = stage(directory, replacements, onProgress) { write ->
+    ): Staged = stage(directory, replacements, onProgress) { write ->
         input.use { write(this) }
     }
 
@@ -161,7 +177,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
             replacements: Map<Partition, File>,
             openSource: () -> DataChannel,
             onProgress: (written: Long, total: Long) -> Unit = { _, _ -> }
-        ): File = stage(directory, replacements, onProgress) { write ->
+        ): Staged = stage(directory, replacements, onProgress) { write ->
             withContext(Dispatchers.IO) {
                 openSource().use { channel ->
                     PatchFileClassifier(channel).use { file ->
@@ -178,14 +194,15 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
 
         /**
          * Supply immutable files for the selected extents in a private working directory.
-         * Short images are zero-padded. The caller owns the returned file on success only.
+         * Short images are zero-padded. Close the result after review, cancellation or transfer.
          */
         private suspend fun stage(
             directory: File,
             replacements: Map<Partition, File>,
             onProgress: (Long, Long) -> Unit,
             withSource: suspend (suspend (RecoveryGptProcessor) -> File) -> File
-        ): File {
+        ): Staged {
+            val digest = MessageDigest.getInstance("SHA-256")
             var pending: File? = null
             var total = 0L
             try {
@@ -199,9 +216,11 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
                         val file = File.createTempFile("recovery-", ".part", directory)
                         pending = file
                         file.outputStream().use { out ->
-                            reader.reconstruct(out, replacements.toMap(), onProgress) { _, _, _ -> }
-                            ensureActive()
-                            out.fd.sync()
+                            DigestOutputStream(out, digest).use { stream ->
+                                reader.reconstruct(stream, replacements.toMap(), onProgress) { _, _, _ -> }
+                                ensureActive()
+                                out.fd.sync()
+                            }
                         }
                         file
                     }
@@ -210,7 +229,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
                 if (staged.length() != total) throw IOException("Incomplete staged recovery image")
                 onProgress(total, total)
                 currentCoroutineContext().ensureActive()
-                return staged
+                return Staged(staged, RecoveryUsbSession.Image(total, UpdateMetadata.toHex(digest.digest())))
             } catch (failure: Throwable) {
                 if (pending?.delete() == false) {
                     failure.addSuppressed(IOException("Could not remove incomplete recovery image"))

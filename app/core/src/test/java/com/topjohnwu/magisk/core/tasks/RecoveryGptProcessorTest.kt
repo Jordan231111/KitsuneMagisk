@@ -14,6 +14,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
+import java.security.MessageDigest
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -162,7 +163,16 @@ class RecoveryGptProcessorTest {
         first.readBytes().copyInto(expected, 37 * sector)
         expected.fill(0, 45 * sector, 1081 * sector)
         second.readBytes().copyInto(expected, 45 * sector)
-        assertArrayEquals(expected, output.readBytes())
+        output.use { staged ->
+            assertArrayEquals(expected, staged.file.readBytes())
+            assertEquals(expected.size.toLong(), staged.image.size)
+            val digest = MessageDigest.getInstance("SHA-256").digest(expected)
+            assertEquals(digest.joinToString("") { "%02x".format(it) }, staged.image.sha256)
+        }
+        assertTrue(!output.file.exists())
+        output.file.writeText("different owner")
+        output.close()
+        assertEquals("different owner", output.file.readText())
         assertArrayEquals(before, archive.readBytes())
         assertTrue(progress.zipWithNext().all { (a, b) -> a < b })
         assertTrue(progress.any { it in (45L * sector + 1) until 1081L * sector })
@@ -284,7 +294,8 @@ class RecoveryGptProcessorTest {
         val expected = source.clone()
         expected.fill(0, 45 * sector, 49 * sector)
         "retry".toByteArray().copyInto(expected, 45 * sector)
-        assertArrayEquals(expected, stage(source).readBytes())
+        stage(source).use { assertArrayEquals(expected, it.file.readBytes()) }
+        assertEquals(listOf(file), directory.listFiles()!!.toList())
         assertEquals("retry", file.readText())
     }
 }
