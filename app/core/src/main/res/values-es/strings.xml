@@ -244,4 +244,71 @@
     <string name="disabled">Deshabilitado</string>
     <string name="close">Cerrar</string>
     <string name="download_dialog_msg">Imagen por HTTPS, ZIP de actualización OTA, ZIP de fábrica o TAR de AP</string>
+
+    <string name="theme_system_colors">Colores del sistema</string>
+    <string name="module_enable_named">Activar %1$s</string>
+    <string name="su_access_named">Acceso de superusuario para %1$s</string>
+    <string name="update_unavailable">No hay ninguna actualización verificada disponible. Comprueba la conexión y la hora del dispositivo o instala manualmente la versión firmada correspondiente.</string>
+    <string name="update_feed_hint">Usa una fuente de actualizaciones HTTPS firmada por el proyecto cuya URL termine en stable.json, beta.json o canary.json.</string>
+    <string name="finish_current_operation">Finaliza la operación actual y vuelve atrás antes de abrir otro módulo.</string>
+    <string name="direct_install_system_mode">Modo de sistema</string>
+    <string name="system_mode_warning">¿Quieres instalar Magisk en la partición del sistema? La app comprueba la compatibilidad automáticamente. Reinicia el dispositivo cuando termine la instalación.</string>
+    <string name="system_mode_unavailable">El modo de sistema requiere acceso root inicial proporcionado por el fabricante o una instalación previa en este modo. Si ya tienes acceso root mediante una instalación normal de Magisk, usa el método de instalación normal.</string>
+    <string name="system_mode_uninstall_msg">Se eliminará esta instalación en modo de sistema. Se conservarán los módulos del usuario, las políticas de acceso root y los scripts. Reinicia el dispositivo al finalizar.</string>
+    <string name="system_mode_recovery">Recuperar el modo de sistema</string>
+    <string name="system_mode_recovery_msg">Se recuperará la instalación interrumpida en modo de sistema a partir de la transacción guardada. Reinicia el dispositivo al finalizar.</string>
+    <string name="download_patch_file">Descargar y parchear un archivo</string>
+    <string name="zygisk_external_notice">El Zygisk integrado está desactivado. Este módulo necesita un proveedor externo de Zygisk.</string>
+    <string name="settings_update_schedule_failed">Android no pudo aplicar este ajuste. Vuelve a abrir Ajustes para intentarlo de nuevo.</string>
+    <string name="settings_random_name_title">Usar un nombre de archivo aleatorio</string>
+    <string name="settings_random_name_description">Asignar nombres aleatorios a las imágenes y los archivos TAR parcheados para evitar que se detecten.</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Modo de selección</string>
+    <string name="hide_summary">Los procesos seleccionados perderán los puntos de montaje de Magisk y de los módulos. Vuelve a abrir las apps después de editar la lista.</string>
+    <string name="sulist_summary">Solo las apps seleccionadas conservan la visibilidad del acceso root y de los módulos. Seleccionar una app no le concede acceso root.</string>
+    <string name="hide_restart_required">Reinicia para aplicar el modo o el proveedor guardado. Hasta entonces, la lista actual será de solo lectura.</string>
+    <string name="hide_invalid_name">El nombre del proceso no es válido. Actualiza la lista e inténtalo de nuevo.</string>
+    <string name="hide_namespace_error">El espacio de nombres de montaje no está disponible. Reinicia e inténtalo de nuevo.</string>
+    <string name="hide_provider_error">El proveedor no puede aplicar este modo. Desactiva los proveedores en conflicto o usa el adaptador compatible.</string>
+    <string name="hide_operation_error">El núcleo no pudo completar la operación. Vuelve a cargar los datos o actualiza la app y el núcleo a la vez.</string>
+    <string name="hide_provider">Proveedor de ocultación</string>
+    <string name="hide_provider_core">Integrado / sin inyección</string>
+    <string name="hide_provider_external">Adaptador externo</string>
+    <string name="hide_engine">Motor en uso: %1$s</string>
+    <string name="hide_configure">Configurar ocultación / SuList</string>
+    <string name="hide_list_summary">Edita la selección del modo activo. Los cambios se aplican a todos los usuarios de Android.</string>
+
+    <string name="su_auth_summary">Autentica las nuevas autorizaciones mediante Android. Las autorizaciones existentes seguirán siendo válidas hasta que las revoques.</string>
+    <string name="su_auth_unavailable">Configura un bloqueo de pantalla. Se denegarán las nuevas autorizaciones que requieran autenticación hasta que esta esté disponible.</string>
+
+    <string name="system_mode_title">Modo de sistema</string>
+    <string name="system_mode_status_summary">Estado de la instalación y recuperación</string>
+    <string name="system_mode_running">El modo de sistema está activo.</string>
+    <string name="system_mode_ordinary">Usa la instalación normal mediante una imagen de arranque si es compatible con tu dispositivo.</string>
+    <string name="system_mode_state">Transacción registrada: %1$s</string>
+    <string name="system_mode_status_unauthorized">Se necesita acceso root para leer el registro de instalación del modo de sistema.</string>
+    <string name="system_mode_install_summary">Abre las opciones de instalación en Inicio y selecciona Modo de sistema. La compatibilidad se comprueba automáticamente.</string>
+    <string name="system_mode_emulator_install">Abre las opciones de instalación en Inicio y selecciona %1$s para actualizar los archivos instalados.</string>
+    <string name="system_mode_unverified_files">Hay archivos del modo de sistema, pero el gestor necesita acceso root para comprobar el registro de instalación. Si se interrumpió una actualización, reinicia el dispositivo una vez y actualiza esta pantalla. Si usas un emulador, ciérralo por completo y vuelve a abrirlo. Si se restableció la partición de datos de usuario, restaura la imagen original del sistema correspondiente antes de reinstalar el modo de sistema.</string>
+    <string name="system_mode_recovery_help">Reinicia después de la recuperación. Si usas un emulador, cierra por completo la instancia y vuelve a abrirla.</string>
+    <string name="system_mode_missing_receipt">Quedan archivos en una ruta de instalación del modo de sistema, pero falta el registro de instalación. Si se restableció la partición de datos de usuario, restaura la imagen original del sistema correspondiente antes de reinstalar el modo de sistema.</string>
+
+    <string name="unsupport_package_msg">El servicio de Magisk instalado pertenece a otro gestor. Usa el gestor que se incluye con ese servicio.</string>
+    <string name="unsupport_protocol_msg">El gestor y el servicio de Magisk usan versiones distintas del protocolo. Instala ambos desde la misma versión de KitsuneMagisk.</string>
+    <string name="manager_refresh">Actualizar</string>
+    <string name="manager_diagnostics">Exportar diagnóstico</string>
+    <string name="su_auth_migration">La verificación biométrica del gestor anterior ahora usa la autenticación de Android. Mantén configurado el bloqueo de pantalla.</string>
+    <string name="lite_migration">Si usabas la versión Lite, selecciona SuList, deja Zygisk desactivado y desactiva los módulos antes de actualizar.</string>
+    <string name="ota_restart">Instalación completada. Pulsa Reiniciar en Actualizaciones del sistema de Android para finalizar la actualización.</string>
+    <string name="kitsune_credits">Colaboradores de Kitsune y Magisk</string>
+    <string name="sulist_disable_required">Para desactivar SuList, selecciona MagiskHide y reinicia.</string>
+    <string name="su_user_label">Usuario de Android %1$d</string>
+    <string name="hidden_cleanup">Se ha instalado la app completa. Elimina la antigua app oculta desde esta pantalla.</string>
+    <string name="su_prompt_protection_summary">Bloquea los toques en zonas cubiertas por otras ventanas e impide que los lectores de pantalla controlen las solicitudes de acceso root. Desactiva esta opción si confías en tus servicios de accesibilidad.</string>
+    <string name="hidden_restore_defaults">Al restaurar la app completa, se restablecerán los valores predeterminados de sus preferencias.</string>
+    <string name="module_update_failed">No se pudieron actualizar todos los ajustes del módulo. Actualiza la lista e inténtalo de nuevo.</string>
+    <string name="emulator_update_runtime">Actualizar los archivos de ejecución del emulador</string>
+    <string name="emulator_update_runtime_summary">Actualiza los archivos de Magisk instalados sin cambiar la imagen de arranque actual.</string>
 </resources>
