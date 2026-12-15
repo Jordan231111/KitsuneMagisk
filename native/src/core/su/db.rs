@@ -14,6 +14,7 @@ impl Default for SuPolicy {
 
 pub struct RootSettings {
     pub policy: SuPolicy,
+    pub permanent: bool,
     pub log: bool,
     pub notify: bool,
 }
@@ -22,6 +23,7 @@ impl Default for RootSettings {
     fn default() -> Self {
         RootSettings {
             policy: SuPolicy::Query,
+            permanent: false,
             log: true,
             notify: true,
         }
@@ -34,6 +36,7 @@ impl SqlTable for RootSettings {
             let val = values.get_int(i as i32);
             match column.as_str() {
                 "policy" => self.policy.repr = val,
+                "permanent" => self.permanent = val == 1,
                 "logging" => self.log = val != 0,
                 "notification" => self.notify = val != 0,
                 _ => {}
@@ -53,8 +56,9 @@ impl SqlTable for UidList {
 impl MagiskD {
     pub fn get_root_settings(&self, uid: i32, settings: &mut RootSettings) -> SqliteResult<()> {
         self.db_exec_with_rows(
-            "SELECT policy, logging, notification FROM policies \
-             WHERE uid=? AND (until=0 OR until>strftime('%s', 'now'))",
+            "SELECT policy, logging, notification, until=0 AS permanent FROM policies \
+             WHERE uid=? AND typeof(policy)='integer' AND policy BETWEEN 0 AND 3 \
+             AND typeof(until)='integer' AND (until=0 OR until>strftime('%s', 'now'))",
             &[Integer(uid as i64)],
             settings,
         )
@@ -116,15 +120,8 @@ impl MagiskD {
             _ => {}
         }
 
-        let mut granted = false;
-        let mut output_fn =
-            |_: &[String], values: &DbValues| granted = values.get_int(0) == SuPolicy::Allow.repr;
-        self.db_exec_with_rows(
-            "SELECT policy FROM policies WHERE uid=? AND (until=0 OR until>strftime('%s', 'now'))",
-            &[Integer(uid as i64)],
-            &mut output_fn,
-        );
-
-        granted
+        let mut settings = RootSettings::default();
+        self.get_root_settings(uid, &mut settings).log().is_ok()
+            && settings.policy == SuPolicy::Allow
     }
 }
