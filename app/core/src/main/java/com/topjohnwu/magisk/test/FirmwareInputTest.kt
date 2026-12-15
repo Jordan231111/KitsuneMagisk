@@ -15,6 +15,7 @@ import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
 import com.topjohnwu.magisk.core.tasks.TarProcessor
 import com.topjohnwu.magisk.core.tasks.cleanupInstallationFiles
 import com.topjohnwu.magisk.core.tasks.copyProviderInput
+import com.topjohnwu.magisk.core.tasks.withInputCancellation
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CompletableDeferred
@@ -37,7 +38,11 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.net.InetAddress
+import java.net.Proxy
+import java.net.ServerSocket
 import java.security.MessageDigest
+import okhttp3.OkHttpClient
 
 @Keep
 @RunWith(AndroidJUnit4::class)
@@ -46,6 +51,40 @@ class FirmwareInputTest {
         object : MagiskInstallImpl(mutableListOf(), mutableListOf()) {
             override suspend fun operations() = operation()
         }
+
+    @Test
+    fun cancelClosesAStalledTlsHandshake() = runBlocking(Dispatchers.IO) {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            server.soTimeout = 5000
+            val url = "https://127.0.0.1:${server.localPort}/firmware"
+            val client = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).build()
+            val requests = DataChannel.Http.Requests()
+            val control = FileInputControl()
+            val input = async {
+                control.read {
+                    withInputCancellation(requests::cancel) {
+                        DataChannel.Http(client, url, requests).use { fail("No response was sent") }
+                    }
+                }
+            }
+            try {
+                server.accept().use { peer ->
+                    peer.soTimeout = 5000
+                    val stream = peer.getInputStream()
+                    assertEquals("Expected a TLS handshake", 22, stream.read())
+                    assertTrue(control.canCancel.value)
+                    control.cancel()
+                    val buffer = ByteArray(4096)
+                    while (stream.read(buffer) != -1) { /* drain the rest of ClientHello */ }
+                    withTimeout(5000) { input.join() }
+                    assertTrue(input.isCancelled)
+                    assertFalse(control.canCancel.value)
+                }
+            } finally {
+                input.cancelAndJoin()
+            }
+        }
+    }
 
     @Test
     fun cancelWhileProviderIsSilentReleasesInstallerBeforeWriterCloses() = runBlocking(Dispatchers.IO) {

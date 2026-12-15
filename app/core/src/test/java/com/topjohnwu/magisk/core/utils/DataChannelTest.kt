@@ -11,12 +11,17 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okhttp3.Call
+import okhttp3.EventListener
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import okio.ForwardingSource
+import okio.buffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -115,6 +120,35 @@ class DataChannelTest {
         DataChannel.Http(changed, url).use {
             assertThrows(IOException::class.java) { it.stream(30000, 10) }
         }
+    }
+
+    @Test
+    fun rejectedRangeRemainsCancellableWhileItsResponseCloses() {
+        val requests = DataChannel.Http.Requests()
+        var cancelled = 0
+        var closed = 0
+        val body = object : ResponseBody() {
+            private val content = object : ForwardingSource(Buffer().writeUtf8("wrong range")) {
+                override fun close() {
+                    closed++
+                    requests.cancel()
+                    super.close()
+                }
+            }.buffer()
+
+            override fun contentType() = null
+            override fun contentLength() = -1L
+            override fun source() = content
+        }
+        val http = OkHttpClient.Builder().eventListener(object : EventListener() {
+            override fun canceled(call: Call) { cancelled++ }
+        }).addInterceptor { chain ->
+            range(0, 16383).request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK").body(body).build()
+        }.build()
+        assertThrows(IOException::class.java) { DataChannel.Http(http, url, requests) }
+        assertEquals(1, closed)
+        assertEquals(1, cancelled)
     }
 
     @Test

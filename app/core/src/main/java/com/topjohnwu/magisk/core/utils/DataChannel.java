@@ -5,6 +5,8 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.net.InetAddress;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ClosedChannelException;
@@ -15,7 +17,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import javax.net.SocketFactory;
+
 import okhttp3.Call;
+import okhttp3.ConnectionPool;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -283,6 +288,8 @@ public abstract class DataChannel implements SeekableByteChannel {
         // Track each call from before execute() until the response body is closed.
         public static final class Requests {
             private final Set<Call> active = new HashSet<>();
+            private final Set<Socket> sockets = new HashSet<>();
+            private final ConnectionPool pool = new ConnectionPool();
             private volatile boolean cancelled;
 
             private void checkActive() throws InterruptedIOException {
@@ -296,18 +303,77 @@ public abstract class DataChannel implements SeekableByteChannel {
                 active.add(call);
             }
 
-            private synchronized void finish(Call call) {
-                active.remove(call);
+            private void finish(Call call) {
+                synchronized (this) {
+                    active.remove(call);
+                    if (!cancelled || !active.isEmpty()) return;
+                }
+                // The final response may have been in use during the first eviction.
+                pool.evictAll();
+            }
+
+            // Android can keep a native TLS read blocked after Call.cancel(). Keep
+            // the raw sockets local to one image, including any nested ranges.
+            private synchronized Socket track(Socket socket) throws IOException {
+                if (cancelled) {
+                    socket.close();
+                    throw new InterruptedIOException("Image read cancelled");
+                }
+                for (var it = sockets.iterator(); it.hasNext();) {
+                    if (it.next().isClosed()) it.remove();
+                }
+                sockets.add(socket);
+                return socket;
+            }
+
+            private OkHttpClient forImage(OkHttpClient client) {
+                SocketFactory delegate = client.socketFactory();
+                SocketFactory factory = new SocketFactory() {
+                    @Override public Socket createSocket() throws IOException {
+                        return track(delegate.createSocket());
+                    }
+                    @Override public Socket createSocket(String host, int port) throws IOException {
+                        return track(delegate.createSocket(host, port));
+                    }
+                    @Override public Socket createSocket(InetAddress host, int port) throws IOException {
+                        return track(delegate.createSocket(host, port));
+                    }
+                    @Override public Socket createSocket(String host, int port, InetAddress local, int bind)
+                            throws IOException {
+                        return track(delegate.createSocket(host, port, local, bind));
+                    }
+                    @Override public Socket createSocket(InetAddress host, int port, InetAddress local, int bind)
+                            throws IOException {
+                        return track(delegate.createSocket(host, port, local, bind));
+                    }
+                };
+                // Keep TLS, hostname verification and the caller's other settings.
+                return client.newBuilder().connectionPool(pool).socketFactory(factory).build();
             }
 
             public void cancel() {
                 final Call[] pending;
+                final Socket[] connections;
                 synchronized (this) {
                     if (cancelled) return;
                     cancelled = true;
                     pending = active.toArray(new Call[0]);
+                    connections = sockets.toArray(new Socket[0]);
+                    sockets.clear();
+                }
+                if (pending.length != 0) {
+                    for (Socket socket : connections) {
+                        if (socket.isConnected() && !socket.isClosed()) {
+                            try {
+                                socket.shutdownInput();
+                            } catch (IOException closed) {
+                                // The peer can disconnect concurrently. Still cancel every call.
+                            }
+                        }
+                    }
                 }
                 for (Call call : pending) call.cancel();
+                pool.evictAll();
             }
         }
 
@@ -324,7 +390,7 @@ public abstract class DataChannel implements SeekableByteChannel {
 
         public Http(OkHttpClient client, String url, Requests requests) throws IOException {
             super(0, 0);
-            this.client = client;
+            this.client = requests.forImage(client);
             this.url = url;
             this.requests = requests;
             owner = true;
@@ -338,6 +404,9 @@ public abstract class DataChannel implements SeekableByteChannel {
                     if (n <= 0) throw new EOFException("Truncated HTTP range");
                     pos += n;
                 }
+            } catch (IOException | RuntimeException e) {
+                requests.cancel();
+                throw e;
             }
         }
 
@@ -423,8 +492,11 @@ public abstract class DataChannel implements SeekableByteChannel {
                 throw new IOException("Invalid Content-Range", e);
             } finally {
                 if (!opened) {
-                    requests.finish(call);
-                    if (response != null) response.close();
+                    try {
+                        if (response != null) response.close();
+                    } finally {
+                        requests.finish(call);
+                    }
                 }
             }
         }
