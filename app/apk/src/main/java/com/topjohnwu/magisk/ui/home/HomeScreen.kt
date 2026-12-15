@@ -125,6 +125,9 @@ fun HomeScreen(
     var showEnvFixDialog by rememberSaveable { mutableStateOf(false) }
     var showInstallDialog by rememberSaveable { mutableStateOf(false) }
     var envFixCode by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(installVm, uiState.managerUpdate) {
+        installVm.loadNotes(uiState.managerUpdate)
+    }
     LaunchedEffect(openInstall) {
         if (openInstall) {
             showInstallDialog = true

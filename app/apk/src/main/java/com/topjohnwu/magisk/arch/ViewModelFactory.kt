@@ -19,7 +19,7 @@ val VMFactory: ViewModelProvider.Factory = viewModelFactory {
     initializer { HomeViewModel(ServiceLocator.networkService) }
     initializer { LogViewModel(ServiceLocator.logRepo) }
     initializer { SuperuserViewModel(ServiceLocator.policyDB) }
-    initializer { InstallViewModel(ServiceLocator.networkService) }
+    initializer { InstallViewModel() }
     initializer { SuRequestViewModel(ServiceLocator.policyDB, ServiceLocator.timeoutPrefs) }
     initializer { DenyListViewModel() }
     initializer { FlashViewModel() }

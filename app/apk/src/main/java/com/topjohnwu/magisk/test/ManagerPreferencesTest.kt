@@ -19,10 +19,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
-import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.model.module.OnlineModule
@@ -594,8 +594,31 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testInstallNotesFollowHomeAndRemainAvailableOffline() = runBlocking {
+        val cache = File.createTempFile("home-notes", ".md", appContext.cacheDir)
+        try {
+            val vm = InstallViewModel { cache }
+            val verified = UpdateInfo(versionCode = BuildConfig.APP_VERSION_CODE, note = "Current notes",
+                signedMetadata = "fixture", expiresAt = Long.MAX_VALUE)
+            for (unavailable in listOf(null, verified.copy(versionCode = verified.versionCode + 1),
+                verified.copy(signedMetadata = ""), verified.copy(expiresAt = 1))) {
+                vm.loadNotes(unavailable)
+                assertEquals("", vm.uiState.value.notes)
+                assertEquals("", cache.readText())
+            }
+            vm.loadNotes(verified)
+            assertEquals(verified.note, vm.uiState.value.notes)
+            val offline = InstallViewModel { cache }
+            offline.loadNotes(null)
+            assertEquals(verified.note, offline.uiState.value.notes)
+        } finally {
+            cache.delete()
+        }
+    }
+
+    @Test
     fun testPickerResultSurvivesRecreationBeforeNavigationCollection() = runBlocking {
-        val vm = InstallViewModel(ServiceLocator.networkService)
+        val vm = InstallViewModel()
         val local = Uri.parse("content://fixture/image")
         val remote = Uri.parse("https://example.org/image")
         vm.onPatchFileSelected(local)
