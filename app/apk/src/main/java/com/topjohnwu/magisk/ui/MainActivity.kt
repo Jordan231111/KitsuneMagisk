@@ -371,13 +371,6 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
             if (currentIntent.action != Intent.ACTION_MAIN || currentIntent.hasExtra(Const.Key.OPEN_SECTION)) {
                 showShortcutPrompt.value = false
             }
-            requestedTab.value = getInitialTab(currentIntent)
-            if (navigator.current() != Route.Main && navigator.current() !is Route.Flash && navigator.current() !is Route.Action) {
-                while (navigator.backStack.size > 1) navigator.pop()
-            }
-            if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
-                showInstall.value = true
-            }
             if (currentIntent.action == FlashUtils.INTENT_FLASH) {
                 val action = currentIntent.getStringExtra(FlashUtils.EXTRA_FLASH_ACTION)
                 val uri = currentIntent.getStringExtra(FlashUtils.EXTRA_FLASH_URI)?.toUri()
@@ -388,7 +381,17 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                     intentState.compareAndSet(currentIntent, null)
                     return@LaunchedEffect
                 }
+                fun busy(): Boolean {
+                    if (!navigator.hasOperation) return false
+                    if (intentState.compareAndSet(currentIntent, null)) {
+                        toast(CoreR.string.finish_current_operation, Toast.LENGTH_LONG)
+                    }
+                    return true
+                }
+                if (busy()) return@LaunchedEffect
                 val label = uri.moduleLabel()
+                if (busy()) return@LaunchedEffect
+                requestedTab.value = Tab.MODULES.ordinal
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
                 val result = try {
                     confirmation.awaitConfirm(
@@ -398,8 +401,16 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                 } finally {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(false)
                 }
-                if (result == ConfirmResult.Confirmed) {
+                if (result == ConfirmResult.Confirmed && !busy() && intentState.compareAndSet(currentIntent, null)) {
                     navigator.push(Route.Flash(Const.Value.FLASH_ZIP, uri.toString()))
+                    return@LaunchedEffect
+                }
+            } else {
+                // A plain launcher intent resumes the current page. For an explicit destination,
+                // the main screen consumes the request when it becomes visible again.
+                getRequestedTab(currentIntent)?.let { requestedTab.value = it }
+                if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
+                    showInstall.value = true
                 }
             }
             intentState.compareAndSet(currentIntent, null)
@@ -412,18 +423,14 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         intentState.value = intent
     }
 
-    private fun getInitialTab(intent: Intent?): Int {
-        val section = when {
-            intent?.action == Intent.ACTION_APPLICATION_PREFERENCES -> Const.Nav.SETTINGS
-            intent?.action == FlashUtils.INTENT_FLASH &&
-                intent.getStringExtra(FlashUtils.EXTRA_FLASH_ACTION) == Const.Value.FLASH_ZIP -> Const.Nav.MODULES
-            else -> intent?.getStringExtra(Const.Key.OPEN_SECTION)
-        }
-        return when (section) {
+    private fun getRequestedTab(intent: Intent): Int? {
+        if (intent.action == Intent.ACTION_APPLICATION_PREFERENCES) return Tab.SETTINGS.ordinal
+        return when (intent.getStringExtra(Const.Key.OPEN_SECTION)) {
+            Const.Nav.HOME, Const.Nav.INSTALL -> Tab.HOME.ordinal
             Const.Nav.SUPERUSER -> Tab.SUPERUSER.ordinal
             Const.Nav.MODULES -> Tab.MODULES.ordinal
             Const.Nav.SETTINGS -> Tab.SETTINGS.ordinal
-            else -> Tab.HOME.ordinal
+            else -> null
         }
     }
 
