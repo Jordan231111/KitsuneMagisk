@@ -42,8 +42,6 @@ object MediaStoreUtils {
     fun fullPath(name: String): String =
         File(Environment.getExternalStorageDirectory(), relativePath(name)).canonicalPath
 
-    private val downloadPath get() = relativePath(Config.downloadDir)
-
     @RequiresApi(api = 30)
     @Throws(IOException::class)
     private fun insertFile(displayName: String, directory: String): MediaStoreFile {
@@ -104,10 +102,12 @@ object MediaStoreUtils {
         return null
     }
 
+    fun createOutput(name: String): UriFile = createOutput(name, Config.downloadDir)
+
     // Serialize MediaStore lookup and insertion, never the transfer itself.
     @Synchronized
-    fun createOutput(name: String): UriFile {
-        val directory = downloadPath
+    internal fun createOutput(name: String, downloadDir: String): UriFile {
+        val directory = relativePath(downloadDir)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return createLocalOutput(File(Environment.getExternalStorageDirectory(), directory), name)
         }

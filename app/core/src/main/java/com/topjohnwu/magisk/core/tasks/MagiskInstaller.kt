@@ -119,6 +119,8 @@ abstract class MagiskInstallImpl protected constructor(
     private val rootFS get() = RootUtils.fs
     private val localFS get() = FileSystemManager.getLocal()
 
+    protected open val outputDirectory: String get() = Config.downloadDir
+
     private val destName: String by lazy {
         if (Config.randName) {
             val alpha = "abcdefghijklmnopqrstuvwxyz"
@@ -382,7 +384,7 @@ abstract class MagiskInstallImpl protected constructor(
         progress: TransferProgress,
         write: suspend (OutputStream) -> Boolean
     ): Boolean {
-        val file = MediaStoreUtils.createOutput("$destName.$extension")
+        val file = MediaStoreUtils.createOutput("$destName.$extension", outputDirectory)
         var complete = false
         try {
             progress.output(file.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
@@ -750,8 +752,10 @@ class MagiskInstaller {
     class Patch(
         private val uri: Uri,
         console: MutableList<String>,
-        logs: MutableList<String>
+        logs: MutableList<String>,
+        private val destination: String? = null
     ) : ConsoleInstaller(console, logs) {
+        override val outputDirectory get() = destination ?: super.outputDirectory
         override suspend fun operations() = patchFile(uri)
     }
 

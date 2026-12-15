@@ -72,20 +72,19 @@ class ManagerContractTest : BaseTest {
         input.writeBytes(image.array())
         val previousDir = Config.downloadDir
         val directory = "kitsune-patch-test-${UUID.randomUUID()}"
-        Config.downloadDir = directory
         val console = mutableListOf<String>()
         try {
-            val success = MagiskInstaller.Patch(Uri.fromFile(input), console, console).exec()
+            val success = MagiskInstaller.Patch(Uri.fromFile(input), console, console, destination = directory).exec()
             assertTrue(console.toString(), success)
             assertEquals("preserve this inbox", sentinel.readText())
             assertEquals(listOf("unrelated"), inbox.list()?.toList())
             assertFalse(File(context.filesDir.parent, Const.PATCH_INSTALL_DIR).exists())
             assertFalse(RootUtils.fs.getFile(Const.PATCH_TMPDIR).exists())
         } finally {
-            Config.downloadDir = previousDir
             input.delete()
             inbox.deleteRecursively()
             RootUtils.fs.getFile(MediaStoreUtils.fullPath(directory)).deleteRecursively()
+            assertEquals(previousDir, Config.downloadDir)
         }
     }
 
