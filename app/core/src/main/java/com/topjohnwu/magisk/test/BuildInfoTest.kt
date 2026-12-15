@@ -1,12 +1,14 @@
 package com.topjohnwu.magisk.test
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.UserManager
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.ktx.browserLink
 import com.topjohnwu.magisk.core.su.canAnswerRequest
@@ -18,6 +20,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 @Keep
 @RunWith(AndroidJUnit4::class)
@@ -32,6 +35,24 @@ class BuildInfoTest : BaseTest {
         assertNull(browserLink("intent://not-a-web-link"))
         assertNull(browserLink("file:///not-a-web-link"))
         assertNull(browserLink("https:///missing-host"))
+    }
+
+    @Test
+    fun packagedLabelsUseTheRequestedLocaleAndNameTheApp() {
+        fun localized(tag: String) = appContext.createConfigurationContext(
+            Configuration(appContext.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(tag))
+            }
+        )
+        val english = localized("en").getString(R.string.system_mode_unverified_files)
+        val name = "org.example.test"
+        for (tag in listOf("ar", "de", "hi", "ml", "pt-PT", "sr", "sr-Latn", "sw", "ta", "zh-TW")) {
+            val context = localized(tag)
+            val warning = context.getString(R.string.system_mode_unverified_files)
+            assertTrue("Missing recovery message for $tag", warning.isNotBlank() && warning != english)
+            assertTrue("Unnamed access switch for $tag", name in context.getString(R.string.su_access_named, name))
+            assertTrue("Unnamed denial for $tag", name in context.getString(R.string.su_snack_deny, name))
+        }
     }
 
     @Test

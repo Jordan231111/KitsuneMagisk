@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 import subprocess
@@ -6,6 +7,26 @@ import tempfile
 import unittest
 
 from tools import check_translations
+
+
+class PackagedTranslationsTest(unittest.TestCase):
+    def test_manager_and_stub_keep_android_format_arguments(self):
+        root = Path(__file__).resolve().parents[1]
+        # Indexed placeholders can move to suit the language, but their types
+        # and argument numbers must still match what the caller passes.
+        def arguments(text):
+            return sorted(re.findall(r"%(?:[0-9]+\$)?[dsf]", text.replace("%%", "")))
+
+        for module in check_translations.MODULES:
+            catalog = check_translations.read_catalog(root, module, None)
+            defaults = catalog.pop("")
+            for locale, strings in catalog.items():
+                for key, value in strings.items():
+                    if defaults.get(key) is None:
+                        continue
+                    with self.subTest(module=module, locale=locale, name=key):
+                        self.assertTrue(value.strip())
+                        self.assertEqual(arguments(defaults[key]), arguments(value))
 
 
 class TranslationCheckTest(unittest.TestCase):
