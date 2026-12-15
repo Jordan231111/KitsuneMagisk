@@ -1,8 +1,10 @@
 package com.topjohnwu.magisk.test
 
+import android.net.Uri
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
 import com.topjohnwu.magisk.core.tasks.TarProcessor
@@ -54,6 +56,32 @@ class FirmwareInputTest {
             running.cancelAndJoin()
         }
         assertTrue(running.isCancelled)
+        assertTrue(session { true }.exec())
+    }
+
+    @Test
+    fun modulePreparationRespectsActiveSessionAndCleansUpAfterFailure() = runBlocking(Dispatchers.IO) {
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val dir = File(cache, "flash")
+        val output = mutableListOf<String>()
+        fun attempt() = FlashZip(Uri.parse("content://missing.example/test.zip"), output, mutableListOf()) {
+            error("A missing input must never reach the installer")
+        }
+        assertTrue(session {
+            assertTrue(dir.mkdir())
+            val marker = File(dir, "owner")
+            try {
+                marker.writeText("active")
+                assertFalse(attempt().exec())
+                assertEquals("active", marker.readText())
+            } finally {
+                marker.delete()
+                dir.delete()
+            }
+            true
+        }.exec())
+        assertFalse(attempt().exec())
+        assertFalse("Failed preparation left a workspace", dir.exists())
         assertTrue(session { true }.exec())
     }
 
