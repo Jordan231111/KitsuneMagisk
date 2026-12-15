@@ -1,37 +1,55 @@
-## OTA Upgrade Guides
-Magisk does not modify most read-only partitions, which means applying official OTAs is much simpler. Here are the tutorials for several different kind of devices to apply OTAs and preserve Magisk after the installation (if possible). This is just a general guide as procedures for each device may vary.
+# Updating Android with KitsuneMagisk
 
-**NOTE: In order to apply OTAs, you HAVE to make sure you haven't modified and read-only partitions yourself (such as `/system` or `/vendor`) in any way. Even remounting the partition to rw will tamper block verification!!**
+A system update changes Android on your device. A [manager update](update-service.md)
+replaces the app. Installing a new APK alone does not update Android or the installed
+backend.
 
-### Prerequisites
-- Please disable *Automatic system updates* in developer options, so it won't install OTAs without your acknowledgement.
+**Physical inactive-slot updates remain unverified in this fork.** See
+[the tested targets](../compatibility/TESTED.md) and [the open device checks](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+The steps below describe the manager's ordinary boot-image installation route.
+System Mode, Samsung devices and recovery disks need their own procedures.
 
-<p align="center"><img src="images/disable_auto_ota.png" width="250"/></p>
+## Before you start
 
-- When an OTA is available, first go to (Magisk app → Uninstall → Restore Images). **Do not reboot or you will have Magisk uninstalled.** This will restore partitions modified by Magisk back to stock from backups made at install in order to pass pre-OTA block verifications. **This step is required before doing any of the following steps written below!**
+- Back up your data and keep the manufacturer's original firmware for the exact
+  model, region and installed build. Check that you can restore it if startup fails.
+- Read the device manufacturer's update instructions. Check whether the device
+  uses [A/B slots](https://source.android.com/docs/core/ota/ab). Stop if the layout
+  is unclear or if the updater has already restarted the device.
+- For an ordinary installation with a matching backup, open **Uninstall → Restore
+  images** before starting the update. Wait for success. If the backup is missing,
+  restoration fails or another partition has been modified, use the manufacturer's
+  recovery procedure before proceeding. Avoid rebooting between restoration and
+  the update if you intend to use the inactive-slot route.
 
-<p align="center"><img src="images/restore_img.png" width="300"/></p>
+## A/B devices
 
-### Devices with A/B Partitions
+1. Start the system update from Android Settings. Let installation and optimization
+   finish. Wait until Android offers to restart.
+2. Before restarting, open **Install → Install to inactive slot (After OTA)** in
+   KitsuneMagisk. Use this option only for the completed, pending update. Read the
+   confirmation and check the reported target slot.
+3. Wait for the manager to confirm installation and slot selection. If it cannot
+   identify, verify or activate the other slot, save the log and stop. Avoid
+   guessing a partition or repeating the operation against a different slot.
+4. On success, return to **System Updates** and use Android's **Restart** button.
+   After startup, check the Android build number, the installed backend version
+   and your settings. If the device reverted to its previous build, keep the log
+   and check the update status before doing anything else.
 
-It is possible to have the OTA installed to the inactive slot and have the Magisk app install Magisk onto the updated partitions. The out-of-the-box OTA installation works seamlessly and Magisk can be preserved after the installation.
+## Other devices and inputs
 
-- After restoring stock images, apply OTAs as you normally would (Settings → System → System Update).
-- Wait for the installation to be fully done (both step 1: "installing update", and step 2: "optimizing your device", of the OTA), **do not press the "Restart now" or "Reboot" button!** Instead, go to (Magisk app → Install → Install to Inactive Slot) to install Magisk to the updated slot.
+- **Single-slot devices** have no inactive slot. Follow the manufacturer's stock
+  update procedure. If needed, use the [installation guide](install.md) with
+  original images from the newly installed build.
+- **Samsung devices** use the [Samsung firmware procedure](install.md#samsung-phones).
+- **System Mode** has a separate [maintenance and recovery path](install.md#emulators).
+  The ordinary inactive-slot installer rejects an active System Mode installation.
+- **Googlebooks** can show an official recovery source on the development branch.
+  A recovery disk is a whole device image. The current build checks its primary
+  partition table and stops before writing. Use the manufacturer's recovery
+  instructions. A successful archive test does not establish USB or boot support.
 
-<p align="center"><img src="images/ota_done.png" width="250"/> <img src="images/install_inactive_slot.png" width="250"/></p>
-
-- After installation is done, follow the final instructions at the end of the Magisk installation on how to reboot into the new slot, currently involving going back to the regular system update and hitting "restart now" (previous method of using reboot within Magisk App may not result in rebooting to new slot). Under-the-hood, the Magisk app tracks your device switch to the updated slot, bypassing any possible post-OTA verifications.
-
-<p align="center"><img src="images/manager_reboot.png" width="250"/></p>
-
-### "Non A/B" Devices
-Unfortunately, there are no real good ways to apply OTAs on these devices. The following tutorial will not preserve Magisk; you will have to manually re-root your device after the upgrade, and this will require access to a computer. These are simply "best practices".
-
-- To properly install OTAs, you must have your stock recovery installed on your device. If you have custom recovery installed, you can restore it from your previous backup, or dumps found online, or factory images provided by OEMs.
-If you decide to start by installing Magisk without touching your recovery partition, you have a few choices, either way you will end up with a Magisk rooted device, but recovery remains stock untouched:
-    - If supported, use `fastboot boot <recovery_img>` to boot the custom recovery and install Magisk.
-    - If you have a copy of your stock image dump, install Magisk by using the Magisk app's "patch images" feature
-- Once you restored back to stock recovery and other images, download the OTA. Optionally, once you have downloaded the OTA update zip, find a way to extract the zip (as it usually involved root)
-- Apply the OTA and reboot your device. This will use the official stock OTA installation mechanism of your device to upgrade your system.
-- Once it's done you will be left with an upgraded, 100% stock, un-rooted device. You will have to manually flash Magisk back. Consider using the methods stated in step 1. to flash Magisk without touching the recovery partition if you want to receive stock OTAs frequently.
+Reading a [full OTA ZIP as a file](install.md#image-inputs-on-the-development-branch)
+extracts an image for patching. It does not install the system update. Incremental
+payloads that require data from an earlier installation are unsupported.
