@@ -1,14 +1,15 @@
 use crate::consts::{APP_PACKAGE_NAME, APP_VERSION_CODE, PROTOCOL_VERSION};
-use crate::daemon::{AID_APP_END, AID_APP_START, AID_USER_OFFSET, MagiskD, to_app_id};
+use crate::daemon::{AID_APP_END, AID_APP_START, AID_USER_OFFSET, MagiskD, to_app_id, to_user_id};
 use crate::ffi::{DbEntryKey, get_magisk_tmp, install_apk, uninstall_pkg};
 use base::{
     BufReadExt, Directory, FsPathBuilder, LoggedResult, ReadExt, ResultExt, Utf8CStrBuf,
-    Utf8CString, cstr, error, fd_get_attr, warn,
+    Utf8CString, cstr, error, fd_get_attr, libc, log_err, warn,
 };
 use bit_set::BitSet;
 use nix::errno::Errno;
 use nix::fcntl::OFlag;
-use std::collections::BTreeMap;
+use nix::sys::stat::SFlag;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io;
 use std::io::{Cursor, Read, Seek, SeekFrom};
@@ -570,41 +571,52 @@ impl MagiskD {
         let _ = info.get_manager(self, 0, true);
     }
 
-    // app_id = app_no + AID_APP_START
-    // app_no range: [0, 9999]
-    pub fn get_app_no_list(&self) -> BitSet {
-        let mut list = BitSet::new();
-        let _ = || -> LoggedResult<()> {
-            let mut app_data_dir = Directory::open(self.app_data_dir())?;
-            // For each user
-            loop {
-                let entry = match app_data_dir.read()? {
-                    None => break,
-                    Some(e) => e,
-                };
-                let mut user_dir = match entry.open_as_dir() {
-                    Err(_) => continue,
-                    Ok(dir) => dir,
-                };
-                // For each package
-                loop {
-                    match user_dir.read()? {
-                        None => break,
-                        Some(e) => {
-                            let mut entry_path = cstr::buf::default();
-                            e.resolve_path(&mut entry_path)?;
-                            let attr = entry_path.get_attr()?;
-                            let app_id = to_app_id(attr.st.st_uid as i32);
-                            if (AID_APP_START..=AID_APP_END).contains(&app_id) {
-                                let app_no = app_id - AID_APP_START;
-                                list.insert(app_no as usize);
-                            }
-                        }
+    // A partial scan cannot establish that a package has been uninstalled.
+    pub fn get_app_no_list(&self) -> LoggedResult<(BitSet, BTreeSet<i32>)> {
+        let mut apps = BitSet::new();
+        let mut users = BTreeSet::new();
+        let mut root = Directory::open(self.app_data_dir())?;
+        while let Some(entry) = root.read()? {
+            let name = entry.name().as_str();
+            if !name.bytes().all(|b| b.is_ascii_digit()) {
+                continue;
+            }
+            let user = name.parse::<i32>()?;
+            let mut dir = if self.sdk_int < 24 && name == "0" && entry.is_symlink() {
+                // Android 6 installd links /data/user/0 to /data/data/.
+                let mut target = cstr::buf::default();
+                entry.read_link(&mut target)?;
+                if !matches!(target.as_str(), "/data/data" | "/data/data/") {
+                    return log_err!("pkg: unexpected primary user directory");
+                }
+                Directory::open(cstr!("/data/data"))?
+            } else {
+                entry.open_as_dir()?
+            };
+
+            let mut populated = false;
+            while let Some(package) = dir.read()? {
+                let st = package.get_stat()?;
+                if SFlag::from_bits_truncate(st.st_mode as libc::mode_t) != SFlag::S_IFDIR {
+                    continue;
+                }
+                let uid = st.st_uid as i32;
+                let app_id = to_app_id(uid);
+                if (AID_APP_START..=AID_APP_END).contains(&app_id) {
+                    if to_user_id(uid) != user {
+                        return log_err!("pkg: inconsistent package owner for user {user}");
                     }
+                    apps.insert((app_id - AID_APP_START) as usize);
+                    populated = true;
                 }
             }
-            Ok(())
-        }();
-        list
+            if !populated || !users.insert(user) {
+                return log_err!("pkg: incomplete package inventory for user {user}");
+            }
+        }
+        if !users.contains(&0) {
+            return log_err!("pkg: missing primary user inventory");
+        }
+        Ok((apps, users))
     }
 }

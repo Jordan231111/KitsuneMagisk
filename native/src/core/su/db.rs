@@ -76,12 +76,22 @@ impl MagiskD {
             return;
         }
 
-        let app_list = self.get_app_no_list();
+        if list.0.is_empty() {
+            return;
+        }
+        let Ok((app_list, users)) = self.get_app_no_list() else {
+            return;
+        };
         let mut rm_uids = Vec::new();
 
         for uid in list.0 {
             let app_id = to_app_id(uid);
             if (AID_APP_START..=AID_APP_END).contains(&app_id) {
+                // A profile can be missing from the directory listing entirely.
+                // Check every policy before deleting anything, including owner rows.
+                if !users.contains(&to_user_id(uid)) {
+                    return;
+                }
                 let app_no = app_id - AID_APP_START;
                 if !app_list.contains(app_no as usize) {
                     // The app_id is no longer installed
