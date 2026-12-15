@@ -871,6 +871,41 @@ while True:
                 self.assertNotEqual(initial, updated)
                 initial = updated
 
+    def test_avd_snapshots_failed_guest_without_replacing_result(self):
+        source = Path("scripts/avd.sh").read_text()
+        reader = source[source.index("test_error()"):source.index("start_boot_waiter()")]
+        script = reader + """
+print_error() { :; }
+cleanup() { echo cleanup; }
+test_dir="$1"
+trap test_error EXIT
+exit 124
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adb = root / "adb"
+            adb.write_text("""#!/bin/sh
+echo "$@"
+case "$*" in *"activity activities") exit 9;; esac
+""")
+            adb.chmod(0o700)
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
+                       ANDROID_SERIAL="emulator-5558", AVD_TEST_LOG="1")
+            run = subprocess.run(["bash", "-c", script, "fixture", directory], env=env,
+                                 text=True, capture_output=True, timeout=10)
+            self.assertEqual(124, run.returncode)
+            self.assertIn("cleanup", run.stdout)
+            for name in ("logcat", "anr", "window"):
+                content = (root / f"{name}-failure.log").read_text()
+                self.assertIn("-s emulator-5558", content)
+            self.assertIn("exit status 9", content)
+            self.assertIn("-s emulator-5558 shell dumpsys window windows", content)
+            self.assertIn("-s emulator-5558 shell dumpsys activity processes", content)
+            self.assertIn("-s emulator-5558 logcat -d -b events -s am_anr am_crash", content)
+            self.assertIn("-s emulator-5558 shell cat /proc/loadavg", content)
+            workflow = Path(".github/workflows/build.yml").read_text()
+            self.assertEqual(2, workflow.count("window-failure.log"))
+
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
         test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]

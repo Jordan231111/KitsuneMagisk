@@ -120,6 +120,26 @@ try:
 except (OSError, subprocess.TimeoutExpired):
     pass
 
+# Capture launcher and manager state before shutting down the failed guest.
+# A stalled transition may not produce an ANR trace. A failed dumpsys must
+# neither suppress the other diagnostics nor replace the original exit code.
+try:
+    with Path(sys.argv[2]).with_name("window-failure.log").open("w") as log:
+        # A System UI startup ANR can leave both the crash buffer and lastanr empty.
+        for args in (("logcat", "-d", "-b", "events", "-s", "am_anr", "am_crash"),
+                     ("shell", "dumpsys", "activity", "activities"),
+                     ("shell", "dumpsys", "window", "windows"),
+                     ("shell", "dumpsys", "activity", "processes"),
+                     ("shell", "cat", "/proc/loadavg")):
+            print(*args, file=log, flush=True)
+            try:
+                subprocess.run(["adb", "-s", sys.argv[1], *args],
+                               stdout=log, stderr=subprocess.STDOUT, timeout=5, check=True)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(e, file=log, flush=True)
+except OSError as e:
+    print(e, file=sys.stderr)
+
 # These are disposable SDK guests. Preserve Android's own ANR stacks when
 # a system dialog obscures a test, without changing or dismissing that dialog.
 try:
