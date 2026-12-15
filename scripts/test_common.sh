@@ -216,6 +216,7 @@ assert_device_contract() {
 run_setup() {
   local variant=$1
   assert_device_contract
+  assert_no_native_crashes --capture-boot
   # App migration needs a visible, awake device, including on Cuttlefish.
   adb shell settings put system screen_off_timeout 2147483647
   adb shell svc power stayon true
@@ -242,7 +243,7 @@ run_setup() {
 }
 
 run_tests() {
-  adb logcat -d -b all -v threadtime > "$MAGISK_OUT_DIR/native-boot.log"
+  assert_no_native_crashes --capture-boot
   # The tested boot can return to the keyguard even when setup woke the device.
   adb shell input keyevent KEYCODE_WAKEUP
   case $(adb shell getprop ro.build.version.sdk | tr -d '\r') in
@@ -322,7 +323,8 @@ PYDIR
 }
 
 assert_no_native_crashes() {
-  python3 - "$ANDROID_SERIAL" "${MAGISK_OUT_DIR:-out}/native-boot.log" <<'PYCODE'
+  python3 - "$ANDROID_SERIAL" "${MAGISK_OUT_DIR:-out}/native-boot.log" \
+    "${MAGISK_APP_PACKAGE:-io.github.jordan231111.magisk}" "${1:-}" <<'PYCODE'
 from pathlib import Path
 import re
 import subprocess
@@ -379,7 +381,16 @@ def stock_boot_failure(first, record, boot):
     return None
 
 
+# Capture once before exercising each boot. Later checks must use the original
+# timestamps so a new crash cannot be mistaken for a stock startup failure.
+if sys.argv[4] == "--capture-boot":
+    with Path(sys.argv[2]).open("w") as log:
+        log.write(adb("logcat", "-d", "-b", "all", "-v", "threadtime"))
 crash = adb("logcat", "-d", "-b", "crash", "-v", "threadtime")
+# A receiver can die outside the instrumentation process, even after an OK result.
+manager = re.escape(sys.argv[3])
+if re.search(rf"\bProcess: {manager}(?:\.test)?(?::[^, ]+)?, PID: [0-9]+", crash):
+    raise SystemExit("Manager process crashed during emulator tests. Check the crash buffer.")
 try:
     boot = Path(sys.argv[2]).read_text()
 except OSError:

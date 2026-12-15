@@ -523,6 +523,7 @@ test_emu() {
   fi
 
   # Restart the owned process, preserving userdata and the patched boot image.
+  assert_no_native_crashes
   stop_emulator
   launch_emulator "-ramdisk $image -feature -SystemAsRoot"
   run_tests
