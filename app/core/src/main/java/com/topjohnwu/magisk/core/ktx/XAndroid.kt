@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.core.ktx
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.ContextWrapper
@@ -18,6 +19,8 @@ import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Process
 import android.widget.Toast
+import androidx.core.net.toUri
+import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.utils.APKInstall
@@ -116,6 +119,29 @@ fun Context.selfLaunchIntent(): Intent {
     val intent = pm.getLaunchIntentForPackage(packageName)!!
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     return intent
+}
+
+internal fun browserLink(link: String): Intent? {
+    val uri = link.toUri().normalizeScheme()
+    if (uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) return null
+    return Intent(Intent.ACTION_VIEW, uri)
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+}
+
+fun Context.openWebLink(link: String) {
+    val intent = browserLink(link)
+    if (intent != null) {
+        try {
+            startActivity(intent)
+            return
+        } catch (_: ActivityNotFoundException) {
+            // No browser installed.
+        } catch (_: SecurityException) {
+            // The current profile may prohibit opening another app.
+        }
+    }
+    toast(R.string.open_link_failed_toast, Toast.LENGTH_SHORT)
 }
 
 fun Context.toast(msg: CharSequence, duration: Int) {

@@ -1,9 +1,11 @@
 package com.topjohnwu.magisk.test
 
+import android.content.Intent
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.RuntimeIdentity
+import com.topjohnwu.magisk.core.ktx.browserLink
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +18,18 @@ import org.junit.runner.RunWith
 @Keep
 @RunWith(AndroidJUnit4::class)
 class BuildInfoTest : BaseTest {
+    @Test
+    fun homeLinksCannotResolveToThePrivateRequestActivity() {
+        val link = checkNotNull(browserLink("https://github.com/Jordan231111/KitsuneMagisk"))
+        assertTrue(link.hasCategory(Intent.CATEGORY_BROWSABLE))
+        assertEquals(Intent.ACTION_VIEW, link.action)
+        val local = Intent(link).setPackage(appContext.packageName)
+        assertTrue(appContext.packageManager.queryIntentActivities(local, 0).isEmpty())
+        assertNull(browserLink("intent://not-a-web-link"))
+        assertNull(browserLink("file:///not-a-web-link"))
+        assertNull(browserLink("https:///missing-host"))
+    }
+
     @Test
     fun testPackagedIdentity() {
         val json = appContext.assets.open("build-info.json").bufferedReader().use { it.readText() }
