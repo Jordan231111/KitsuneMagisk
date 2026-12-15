@@ -28,6 +28,33 @@ class DevicePerformanceTest(unittest.TestCase):
             with self.subTest(log=other):
                 self.assertIsNone(perf.mount_test_ms(other))
 
+    def test_boot_timings_require_an_unambiguous_worker_and_completed_operation(self):
+        start = "  4.912  551  562 I Magisk  : timing: module_apply start"
+        end = "  4.915  551  562 I Magisk  : timing: module_apply end us=2288"
+        pair = start + "\n" + end
+        scan = pair.replace("module_apply", "app_inventory").replace("2288", "0")
+        self.assertEqual(perf.boot_timing_us(pair + "\n" + scan, "module_apply"), 2288)
+        self.assertEqual(perf.boot_timing_us(pair + "\n" + scan, "app_inventory"), 0)
+        for log in ("", start, end, end + "\n" + start, pair + "\n" + pair, scan,
+                    start + "\n" + end.replace("562", "563"),
+                    start + "\n" + end.replace("551", "552"),
+                    pair.replace("4.915", "4.911"), pair.replace("2288", "-1"),
+                    pair.replace("end us=2288", "failed"), pair.replace("2288", "1 extra")):
+            with self.subTest(log=log):
+                self.assertIsNone(perf.boot_timing_us(log, "module_apply"))
+
+    def test_boot_timings_require_matching_clean_manager_and_daemon(self):
+        build = dict(application_id=perf.PACKAGE, build_id="a" * 64, source_commit="b" * 40,
+                     app_version_code=31026, variant="release", protocol_version=1,
+                     compat_version_code=31000, source_dirty=False)
+        self.assertTrue(perf.same_build(build, json.dumps(build)))
+        for key in build:
+            self.assertFalse(perf.same_build(build, json.dumps({**build, key: None})))
+        for value in ("", "bad json", "[]", "null", "{}"):
+            self.assertFalse(perf.same_build(build, value))
+        dirty = dict(build, source_dirty=True)
+        self.assertFalse(perf.same_build(dirty, json.dumps(dirty)))
+
     def test_manager_pss_requires_single_manager_process(self):
         header = f"** MEMINFO in pid 3102 [{perf.PACKAGE}] **\n"
         self.assertEqual(perf.manager_pss_kib(header + " TOTAL PSS: 46625   TOTAL RSS: 213568"), 46625)

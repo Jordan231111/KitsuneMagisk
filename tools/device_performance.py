@@ -20,6 +20,7 @@ ACTIVITY = PACKAGE + "/com.topjohnwu.magisk.ui.MainActivity"
 BOOT_TAG = "boot_progress_enable_screen"
 MEMORY_DELAY_S = 2
 HOOK_FILTER = r"^mount_test: (exec \[boot-completed\.sh\]|boot-completed\.sh (status=[0-9]+|timed out))"
+TIMING_FILTER = r"^timing: (module_apply|app_inventory) "
 
 
 def screen_enable_ms(log: str) -> int | None:
@@ -43,6 +44,36 @@ def mount_test_ms(log: str) -> int | None:
         return None
     duration = (int(end[0]) - int(start[0])) * 1000 + int(end[1]) - int(start[1])
     return duration if duration >= 0 else None
+
+
+def boot_timing_us(log: str, operation: str) -> int | None:
+    # Only the native clock measures the operation. Log timestamps establish
+    # ordering, and the process and worker IDs disambiguate the two records.
+    records = re.findall(
+        rf"^[ \t]*(\d+)\.(\d{{3}})[ \t]+(\d+)[ \t]+(\d+)[ \t]+I[ \t]+Magisk[ \t]*:"
+        rf"[ \t]*timing: {re.escape(operation)} ([^\r\n]*)$", log, re.MULTILINE,
+    )
+    if len(records) != 2:
+        return None
+    start, end = records
+    if start[4] != "start" or start[2:4] != end[2:4]:
+        return None
+    if (int(end[0]), int(end[1])) < (int(start[0]), int(start[1])):
+        return None
+    duration = re.fullmatch(r"end us=([0-9]{1,20})", end[4])
+    return int(duration[1]) if duration else None
+
+
+def same_build(build: dict, daemon_json: str) -> bool:
+    try:
+        daemon = json.loads(daemon_json)
+    except ValueError:
+        return False
+    keys = ("application_id", "build_id", "source_commit", "app_version_code", "variant",
+            "protocol_version", "compat_version_code")
+    return (isinstance(daemon, dict) and build.get("source_dirty") is False
+            and daemon.get("source_dirty") is False
+            and all(build.get(key) is not None and build[key] == daemon.get(key) for key in keys))
 
 
 def launch_ms(output: str) -> int:
@@ -101,6 +132,10 @@ def capture(adb: str, serial: str, runs: int) -> dict:
     boot_log = shell("logcat", "-d", "-b", "events", "-v", "brief", BOOT_TAG + ":I", "*:S", optional=True)
     hook_log = shell("logcat", "-d", "-b", "main", "-v", "threadtime", "-v", "monotonic",
                      "-e", HOOK_FILTER, "Magisk:I", "*:S", optional=True)
+    timing_log = shell("logcat", "-d", "-b", "main", "-v", "threadtime", "-v", "monotonic",
+                       "-e", TIMING_FILTER, "Magisk:I", "*:S", optional=True)
+    if "timing: " in timing_log and not same_build(build, shell("magisk", "--daemon-version-json", optional=True)):
+        timing_log = ""
     samples = []
     for _ in range(runs):
         duration = launch_ms(shell("am", "start", "-S", "-W", "--user", user, "-a", "android.intent.action.MAIN",
@@ -114,6 +149,8 @@ def capture(adb: str, serial: str, runs: int) -> dict:
             "build": {key: build[key] for key in ("application_id", "app_version_code", "variant",
                                                    "source_commit", "source_dirty")},
             "screen_enable_ms": screen_enable_ms(boot_log), "mount_test_boot_completed_ms": mount_test_ms(hook_log),
+            "module_apply_us": boot_timing_us(timing_log, "module_apply"),
+            "app_inventory_us": boot_timing_us(timing_log, "app_inventory"),
             "memory_delay_s": MEMORY_DELAY_S, "manager_samples": samples}
 
 

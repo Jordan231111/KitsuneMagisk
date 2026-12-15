@@ -98,6 +98,10 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, VecDeque};
 type LoggedResult<T> = Result<T, Box<dyn std::error::Error>>;
 macro_rules! log_err { ($($msg:tt)*) => { Err(format!($($msg)*).into()) }; }
+thread_local! { static MARKERS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) }; }
+macro_rules! info {
+    ($($msg:tt)*) => { MARKERS.with(|markers| markers.borrow_mut().push(format!($($msg)*))) };
+}
 mod cstr { pub type buf = String; }
 mod libc { pub type mode_t = u32; }
 struct SFlag;
@@ -210,6 +214,15 @@ fn check(sdk: i32, entries: Option<Vec<Entry>>, expected: &[i64]) {
 fn main() {
     let primary = || user("0", vec![app(10000)]);
     let secondary = || user("10", vec![app(1010007), app(1010007), app(1019999)]);
+    let incomplete = MagiskD::new(35, None);
+    assert!(incomplete.get_app_no_list().is_err());
+    assert_eq!(MARKERS.with(|m| m.take()), ["timing: app_inventory start"]);
+    let complete = MagiskD::new(35, Some(vec![primary(), secondary()]));
+    assert!(complete.get_app_no_list().is_ok());
+    let events = MARKERS.with(|m| m.take());
+    assert_eq!(events.len(), 2);
+    assert_eq!(events[0], "timing: app_inventory start");
+    assert!(events[1].strip_prefix("timing: app_inventory end us=").unwrap().parse::<u64>().is_ok());
     // Complete inventory, duplicate/shared ID, app ID present only in user 10,
     // both boundaries of the app range, and a stale row in each profile.
     let stale = &[10002, 1010002];

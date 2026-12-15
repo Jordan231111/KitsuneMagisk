@@ -3,7 +3,7 @@ use crate::daemon::{AID_APP_END, AID_APP_START, AID_USER_OFFSET, MagiskD, to_app
 use crate::ffi::{DbEntryKey, get_magisk_tmp, install_apk, uninstall_pkg};
 use base::{
     BufReadExt, Directory, FsPathBuilder, LoggedResult, ReadExt, ResultExt, Utf8CStrBuf,
-    Utf8CString, cstr, error, fd_get_attr, libc, log_err, warn,
+    Utf8CString, cstr, error, fd_get_attr, info, libc, log_err, warn,
 };
 use bit_set::BitSet;
 use nix::errno::Errno;
@@ -573,6 +573,8 @@ impl MagiskD {
 
     // A partial scan cannot establish that a package has been uninstalled.
     pub fn get_app_no_list(&self) -> LoggedResult<(BitSet, BTreeSet<i32>)> {
+        info!("timing: app_inventory start");
+        let start = std::time::Instant::now();
         let mut apps = BitSet::new();
         let mut users = BTreeSet::new();
         let mut root = Directory::open(self.app_data_dir())?;
@@ -617,6 +619,8 @@ impl MagiskD {
         if !users.contains(&0) {
             return log_err!("pkg: missing primary user inventory");
         }
+        let elapsed = start.elapsed().as_micros();
+        info!("timing: app_inventory end us={elapsed}");
         Ok((apps, users))
     }
 }
