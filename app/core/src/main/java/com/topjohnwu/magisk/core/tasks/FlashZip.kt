@@ -5,7 +5,7 @@ import androidx.core.net.toFile
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.ktx.writeTo
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.displayName
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +54,7 @@ open class FlashZip(
             throw e
         }
 
-        console.add("- Installing ${mUri.displayName}")
+        console.add("- Installing ${mUri.moduleLabel()}")
 
         val path = zipFile.path.replace("'", "'\\''")
         return Shell.cmd("sh $installDir/update-binary dummy 1 '$path'")
@@ -69,7 +69,9 @@ open class FlashZip(
             } else {
                 true
             }
-        } catch (e: IOException) {
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e)
             false
         } finally {

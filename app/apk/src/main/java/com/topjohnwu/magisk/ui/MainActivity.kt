@@ -6,12 +6,15 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,6 +46,7 @@ import com.topjohnwu.magisk.core.base.SplashScreenHost
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.tasks.AppMigration
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.wrap
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
@@ -110,7 +114,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         showUnsupportedMessage()
         askForHomeShortcut()
 
-        if (Config.checkUpdate) {
+        if (savedInstanceState == null && Config.checkUpdate) {
             extension.withPermission(Manifest.permission.POST_NOTIFICATIONS) {
                 Config.checkUpdate = it
             }
@@ -120,7 +124,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
 
         setContent {
             MagiskTheme {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Surface(modifier = Modifier.fillMaxSize()) {
                     val navigator = rememberNavigator(Route.Main)
                     CompositionLocalProvider(LocalNavigator provides navigator) {
                         HandleFlashIntent(navigator)
@@ -132,6 +136,19 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                 rememberSaveableStateHolderNavEntryDecorator(),
                                 rememberViewModelStoreNavEntryDecorator<Any>()
                             ),
+                            // Start/End follow the layout direction, so RTL slides the other way
+                            transitionSpec = {
+                                slideIntoContainer(SlideDirection.Start) togetherWith
+                                    slideOutOfContainer(SlideDirection.Start)
+                            },
+                            popTransitionSpec = {
+                                slideIntoContainer(SlideDirection.End) togetherWith
+                                    slideOutOfContainer(SlideDirection.End)
+                            },
+                            predictivePopTransitionSpec = {
+                                slideIntoContainer(SlideDirection.End) togetherWith
+                                    slideOutOfContainer(SlideDirection.End)
+                            },
                             entryProvider = entryProvider {
                                 entry<Route.Main> {
                                     val superuserVm: SuperuserViewModel = viewModel(
@@ -142,9 +159,9 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                         onTabHandled = { requestedTab.compareAndSet(it, null) },
                                         openInstall = showInstall.collectAsStateWithLifecycle().value,
                                         onInstallHandled = { showInstall.value = false },
-                                        onInstallManager = {
+                                        onInstallManager = { update ->
                                             com.topjohnwu.magisk.core.download.DownloadEngine.startWithActivity(
-                                                this@MainActivity, com.topjohnwu.magisk.core.download.Subject.App())
+                                                this@MainActivity, com.topjohnwu.magisk.core.download.Subject.App(update))
                                         },
                                         superuserViewModel = superuserVm,
                                         onAuthenticate = { action ->
@@ -245,8 +262,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
             }
             requestedTab.value = getInitialTab(currentIntent)
             if (navigator.current() != Route.Main && navigator.current() !is Route.Flash && navigator.current() !is Route.Action) {
-                navigator.backStack.clear()
-                navigator.push(Route.Main)
+                while (navigator.backStack.size > 1) navigator.pop()
             }
             if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
                 showInstall.value = true
@@ -261,10 +277,16 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                     intentState.compareAndSet(currentIntent, null)
                     return@LaunchedEffect
                 }
-                val result = confirmation.awaitConfirm(
-                    title = getString(CoreR.string.confirm_install_title),
-                    content = getString(CoreR.string.confirm_install, uri.lastPathSegment ?: "module.zip"),
-                )
+                val label = uri.moduleLabel()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
+                val result = try {
+                    confirmation.awaitConfirm(
+                        title = getString(CoreR.string.confirm_install_title),
+                        content = getString(CoreR.string.confirm_install, label),
+                    )
+                } finally {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(false)
+                }
                 if (result == ConfirmResult.Confirmed) {
                     navigator.push(Route.Flash(Const.Value.FLASH_ZIP, uri.toString()))
                 }

@@ -14,7 +14,7 @@ import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.ktx.writeTo
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.displayName
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.appendLineOnMain
@@ -176,9 +176,11 @@ class FlashViewModel : BaseViewModel() {
                 val binary = File(installDir, "update-binary")
                 AppContext.assets.open("module_installer.sh").use { it.writeTo(binary) }
 
-                val name = uri.displayName
+                val name = uri.moduleLabel()
                 null to Triple(installDir, zipFile, name)
-            } catch (e: IOException) {
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Timber.e(e)
                 "Unable to extract files" to null
             }
@@ -192,12 +194,12 @@ class FlashViewModel : BaseViewModel() {
         }
 
         val (dir, zipFile, displayName) = prepResult
+        emu.appendLineOnMain("- Installing $displayName")
 
         val success = withContext(Dispatchers.IO) {
             try {
                 runSuCommand(
                     emu,
-                    "printf '%s\\n' ${shellQuote("- Installing $displayName")}; " +
                     "sh ${shellQuote("$dir/update-binary")} dummy 1 ${shellQuote(zipFile.absolutePath)}; " +
                     "EXIT=\$?; " +
                     "if [ \$EXIT -ne 0 ]; then echo '! Installation failed'; fi; " +
