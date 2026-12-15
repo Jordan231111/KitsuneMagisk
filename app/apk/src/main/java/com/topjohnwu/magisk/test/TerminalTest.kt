@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
-import com.topjohnwu.magisk.ui.module.moduleActionDirectory
+import com.topjohnwu.magisk.ui.module.moduleActionCommand
 import com.topjohnwu.magisk.ui.terminal.TerminalScroll
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -41,9 +41,27 @@ class TerminalTest : BaseTest {
 class TerminalCommandTest : BaseTest {
     @Test
     fun testActionAcceptsOnlyOneModuleDirectory() {
-        assertEquals("/data/adb/modules/action.test", moduleActionDirectory("action.test"))
+        val work = File.createTempFile("module-action", ".dir", appContext.cacheDir)
+        check(work.delete() && work.mkdir())
+        try {
+            val module = File(work, "modules/action.test")
+            check(module.mkdirs())
+            File(module, "action.sh").writeText("exit 37")
+            File(work, "action.sh").writeText("echo wrong > wrong-directory")
+            fun execute(id: String): Int {
+                // Redirect only the module root. Neither fixture runs with elevated access.
+                val command = checkNotNull(moduleActionCommand(id)).replace("/data/adb/modules/", "./modules/")
+                val process = ProcessBuilder("/system/bin/sh", "-c", command).directory(work).start()
+                return process.waitFor()
+            }
+            assertEquals(37, execute("action.test"))
+            assertTrue(execute("missing") != 0)
+            assertFalse(File(work, "wrong-directory").exists())
+        } finally {
+            work.deleteRecursively()
+        }
         for (invalid in listOf("", ".", "..", "../.", "a/b", "a b", "a\nb")) {
-            assertNull(moduleActionDirectory(invalid))
+            assertNull(moduleActionCommand(invalid))
         }
     }
 
