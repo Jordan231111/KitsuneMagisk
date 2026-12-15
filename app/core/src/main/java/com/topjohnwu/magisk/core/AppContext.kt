@@ -44,9 +44,14 @@ object AppContext : ContextWrapper(null),
     init {
         // Always log full stack trace with Timber
         Timber.plant(Timber.DebugTree())
-        Thread.setDefaultUncaughtExceptionHandler { _, e ->
-            Timber.e(e)
-            exitProcess(1)
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                Timber.e(error)
+            } finally {
+                // Keep Android's crash record and instrumentation failure reporting intact.
+                if (previous != null) previous.uncaughtException(thread, error) else exitProcess(1)
+            }
         }
 
         Os.setenv("PATH", "${Os.getenv("PATH")}:/debug_ramdisk:/sbin", true)

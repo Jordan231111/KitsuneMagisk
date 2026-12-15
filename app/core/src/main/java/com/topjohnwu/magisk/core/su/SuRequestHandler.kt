@@ -106,7 +106,12 @@ class SuRequestHandler(
         if (packages.size == 1) {
             val name = packages.single()
             return runCatching {
-                pm.getPackageInfo(name, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    PackageManager.MATCH_UNINSTALLED_PACKAGES
+                } else {
+                    PackageManager.GET_UNINSTALLED_PACKAGES
+                }
+                pm.getPackageInfo(name, flags)
             }.getOrElse {
                 PackageInfo().apply {
                     packageName = name
