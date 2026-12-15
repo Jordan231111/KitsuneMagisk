@@ -1,6 +1,8 @@
 """Run the production package lookup with a disappearing directory entry."""
 from pathlib import Path
 import os
+import re
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -86,6 +88,7 @@ fn main() {
         daemon = (ROOT / "native/src/core/daemon.rs").read_text()
         ids = daemon[daemon.index("pub const AID_APP_START"):daemon.index("#[derive(Default)]\npub struct MagiskD")]
         scan = package[package.index("    pub fn get_app_no_list("):].split("\n    }", 1)[0] + "\n    }"
+        snapshot = database[database.index("#[derive(Default)]\nstruct UidList"):database.index("impl MagiskD {")]
         prune = database[database.index("    pub fn prune_su_access("):database.index("    pub fn uid_granted_root(")]
         # Script directory reads and record SQL writes. Both production methods run
         # unchanged, including the second profile check before the first deletion.
@@ -147,33 +150,62 @@ fn legacy(target: &'static str) -> Entry { Entry { link: Some(target), ..entry("
 macro_rules! cstr { ("/data/data") => { Some(vec![app(10000)]) }; }
 
 struct Integer(i64);
-struct UidList(Vec<i32>);
-struct Query;
+struct DbValues([String; 6]);
+impl DbValues {
+    fn get_text(&self, i: i32) -> &str { &self.0[i as usize] }
+}
+trait SqlTable { fn on_row(&mut self, columns: &[String], values: &DbValues); }
+struct Query(bool);
 impl Query {
     fn sql_result(self) -> Self { self }
-    fn log(self) -> LoggedResult<()> { Ok(()) }
+    fn log(self) -> LoggedResult<()> { if self.0 { Ok(()) } else { Err("SQL error".into()) } }
+}
+struct Cache(RefCell<bool>);
+impl Cache {
+    fn lock(&self) -> std::cell::RefMut<'_, bool> { self.0.borrow_mut() }
 }
 struct MagiskD {
     sdk_int: i32, root: RefCell<Option<Vec<Entry>>>, deleted: RefCell<Vec<i64>>,
+    cached_su_info: Cache, fail_at: Option<usize>, attempts: std::cell::Cell<usize>, malformed: bool,
 }
+fn policy(uid: i64) -> [i64; 6] { [uid, 2, 4_294_967_360, 0, 1, 8_589_934_592 + uid] }
 impl MagiskD {
-    fn app_data_dir(&self) -> Option<Vec<Entry>> { self.root.take() }
-    fn db_exec_with_rows(&self, sql: &str, _: &[Integer], rows: &mut UidList) -> Query {
-        assert_eq!(sql, "SELECT uid FROM policies");
-        rows.0 = vec![0, 2000, 9999, 10002, 10000, 10007, 19999, 20000, 1010002, 1010007];
-        Query
+    fn new(sdk_int: i32, entries: Option<Vec<Entry>>) -> Self {
+        Self { sdk_int, root: RefCell::new(entries), deleted: RefCell::default(),
+               cached_su_info: Cache(RefCell::new(true)), fail_at: None, attempts: Default::default(),
+               malformed: false }
     }
-    fn db_exec(&self, sql: &str, args: &[Integer]) {
-        assert_eq!(sql, "DELETE FROM policies WHERE uid=?");
-        self.deleted.borrow_mut().push(args[0].0);
+    fn app_data_dir(&self) -> Option<Vec<Entry>> {
+        assert!(self.cached_su_info.0.try_borrow_mut().is_ok());
+        self.root.take()
+    }
+    fn db_exec_with_rows(&self, sql: &str, _: &[Integer], rows: &mut UidList) -> Query {
+        assert!(sql.ends_with("END, policy, until, logging, notification, rowid FROM policies"));
+        for uid in [0, 2000, 9999, 10002, 10000, 10007, 19999, 20000, 1010002, 1010007] {
+            let mut row = DbValues(policy(uid).map(|v| v.to_string()));
+            if self.malformed && uid == 1010007 { row.0[2].clear(); }
+            rows.on_row(&[], &row);
+        }
+        Query(self.fail_at != Some(0))
+    }
+    fn db_exec(&self, sql: &str, args: &[Integer]) -> Query {
+        assert!(sql.starts_with("DELETE FROM policies WHERE uid=? AND policy=?"));
+        assert!(self.cached_su_info.0.try_borrow_mut().is_err());
+        let uid = args[0].0;
+        assert!(args.iter().map(|v| v.0).eq(policy(uid)));
+        self.attempts.set(self.attempts.get() + 1);
+        if self.fail_at == Some(self.attempts.get()) { return Query(false); }
+        self.deleted.borrow_mut().push(uid);
+        Query(true)
     }
 '''
         cases = r'''
 }
 fn check(sdk: i32, entries: Option<Vec<Entry>>, expected: &[i64]) {
-    let daemon = MagiskD { sdk_int: sdk, root: RefCell::new(entries), deleted: RefCell::default() };
+    let daemon = MagiskD::new(sdk, entries);
     daemon.prune_su_access();
     assert_eq!(daemon.deleted.take(), expected);
+    assert_eq!(*daemon.cached_su_info.lock(), expected.is_empty());
 }
 fn main() {
     let primary = || user("0", vec![app(10000)]);
@@ -185,6 +217,23 @@ fn main() {
     check(23, Some(vec![primary(), secondary()]), stale);
     for target in ["/data/data", "/data/data/"] {
         check(23, Some(vec![legacy(target), secondary()]), stale);
+    }
+    // A failed SELECT or malformed final row must not publish a partial snapshot.
+    for malformed in [false, true] {
+        let mut daemon = MagiskD::new(35, Some(vec![primary(), secondary()]));
+        daemon.malformed = malformed;
+        if !malformed { daemon.fail_at = Some(0); }
+        daemon.prune_su_access();
+        assert!(daemon.deleted.borrow().is_empty());
+        assert!(*daemon.cached_su_info.lock());
+    }
+    for failed_statement in [1, 2] {
+        let mut daemon = MagiskD::new(35, Some(vec![primary(), secondary()]));
+        daemon.fail_at = Some(failed_statement);
+        daemon.prune_su_access();
+        assert_eq!(daemon.attempts.get(), failed_statement);
+        assert_eq!(daemon.deleted.take(), &stale[..failed_statement - 1]);
+        assert!(!*daemon.cached_su_info.lock());
     }
     check(23, Some(vec![legacy("/other"), secondary()]), &[]);
     check(35, Some(vec![legacy("/data/data"), secondary()]), &[]);
@@ -202,9 +251,35 @@ fn main() {
 '''
         with tempfile.TemporaryDirectory(prefix="kitsune-package-inventory-") as directory:
             source = Path(directory) / "inventory.rs"
-            source.write_text(harness + scan + prune + cases + ids)
+            source.write_text(harness + scan + prune + cases + snapshot + ids)
             exe = source.with_suffix("")
             result = subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                                      str(source), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             subprocess.run([str(exe)], check=True, timeout=10)
+
+    def test_pruning_requires_the_same_policy_snapshot(self):
+        source = (ROOT / "native/src/core/su/db.rs").read_text()
+        prune = source[source.index("    pub fn prune_su_access("):source.index("    pub fn uid_granted_root(")]
+        select, delete = re.findall(r'"((?:SELECT|DELETE) [^"]+)"', prune.replace("\\\n", ""))
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE policies(uid INT PRIMARY KEY, policy INT, until INT, logging INT, notification INT)")
+            original = (10002, 2, 4_294_967_360, 0, 1)
+            db.execute("INSERT INTO policies VALUES (?, ?, ?, ?, ?)", original)
+            snapshot = db.execute(select).fetchone()
+            self.assertEqual(original, snapshot[:5])
+            for column, value in (("policy", 1), ("until", 64), ("logging", 1), ("notification", 0)):
+                with self.subTest(column=column):
+                    db.execute("SAVEPOINT edit")
+                    db.execute(f"UPDATE policies SET {column}=?", (value,))
+                    self.assertEqual(0, db.execute(delete, snapshot).rowcount)
+                    db.execute("ROLLBACK TO edit")
+                    db.execute("RELEASE edit")
+            # A replace can carry the same values while allocating a fresh row.
+            db.execute("INSERT OR REPLACE INTO policies VALUES (?, ?, ?, ?, ?)", original)
+            self.assertEqual(0, db.execute(delete, snapshot).rowcount)
+            current = db.execute(select).fetchone()
+            self.assertEqual(1, db.execute(delete, current).rowcount)
+            for invalid in (None, "not a timestamp", -1):
+                db.execute("INSERT OR REPLACE INTO policies VALUES (10002, 2, ?, 0, 1)", (invalid,))
+                self.assertIsNone(db.execute(select).fetchone()[0])
