@@ -453,6 +453,7 @@
     "app/core/src/main/res/values/strings.xml",
     "app/core/src/test/java/com/topjohnwu/magisk/core/download/DownloadJobsTest.kt",
     "app/core/src/test/java/com/topjohnwu/magisk/core/download/ManagerDownloadProgressTest.kt",
+    "app/core/src/test/java/com/topjohnwu/magisk/core/download/ModuleDownloadTest.kt",
     "app/core/src/test/java/com/topjohnwu/magisk/core/model/module/ModuleMetadataTest.kt",
     "app/core/src/test/java/com/topjohnwu/magisk/core/utils/LogExportTest.kt",
     "app/gradle.properties",
