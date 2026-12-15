@@ -337,6 +337,44 @@ class UpdateServiceTest : BaseTest {
         }
     }
 
+    @Test fun failedNotificationAttachmentLeavesManagerDownloadRetryable() {
+        val before = Notifications.mgr.activeNotifications.map { it.id }.toSet()
+        val session = Session(isolated)
+        val failure = IllegalStateException("Notification unavailable")
+        val engine = DownloadEngine(object : DownloadSession by session {
+            var first = true
+            override fun attachNotification(id: Int, builder: Notification.Builder) {
+                if (first) {
+                    first = false
+                    throw failure
+                }
+                session.attachNotification(id, builder)
+            }
+        })
+        // The retry must reach verification but must never download or install an APK.
+        val subject = Subject.App(UpdateInfo(signedMetadata = "{}", channel = "beta"))
+        try {
+            try {
+                engine.download(subject)
+                fail("Failed attachment was accepted")
+            } catch (e: IllegalStateException) {
+                assertSame(failure, e)
+            }
+            assertTrue(engine.isIdle)
+            assertEquals(0, session.attached.get())
+            assertEquals(1L, session.finished.count)
+            assertTrue("A stale claim blocked the retry", engine.download(subject))
+            assertTrue("Rejected metadata left the session running", session.finished.await(5, TimeUnit.SECONDS))
+            assertTrue(engine.isIdle)
+            assertEquals(1, session.attached.get())
+            assertNull(subject.intent)
+        } finally {
+            engine.cancel()
+            Notifications.mgr.activeNotifications.filter { it.id !in before }
+                .forEach { Notifications.mgr.cancel(it.id) }
+        }
+    }
+
     @Test fun stoppedDownloadSessionCannotRestart() {
         val session = Session(isolated)
         val engine = DownloadEngine(session)
