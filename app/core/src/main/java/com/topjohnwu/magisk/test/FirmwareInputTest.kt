@@ -1,7 +1,9 @@
 package com.topjohnwu.magisk.test
 
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
@@ -17,6 +19,7 @@ import com.topjohnwu.magisk.core.tasks.cleanupInstallationFiles
 import com.topjohnwu.magisk.core.tasks.copyProviderInput
 import com.topjohnwu.magisk.core.tasks.withInputCancellation
 import com.topjohnwu.magisk.core.utils.DataChannel
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +50,49 @@ import okhttp3.OkHttpClient
 @Keep
 @RunWith(AndroidJUnit4::class)
 class FirmwareInputTest {
+    @Test
+    fun imageStaysPendingUntilTheCompletedFileIsPublished() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resolver = context.contentResolver
+        val name = "kitsune-${java.util.UUID.randomUUID()}.tar"
+        // On Android 10 and earlier exercise the same filesystem path in the
+        // private test directory, without requiring a storage permission.
+        val scoped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        val pending = if (scoped) MediaStoreUtils.stageImage(name, "")
+            else MediaStoreUtils.stageLocalImage(context.cacheDir, name, "")
+        val input = "short archive fixture".toByteArray()
+        var saved: MediaStoreUtils.UriFile? = null
+        try {
+            val uri = pending.staging.uri
+            checkNotNull(resolver.openOutputStream(uri, "rwt")).use { it.write(input) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val column = MediaStore.MediaColumns.IS_PENDING
+                checkNotNull(resolver.query(uri, arrayOf(column), null, null, null)).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(1, it.getInt(0))
+                }
+            } else {
+                assertTrue(pending.staging.toString().endsWith(".partial"))
+                assertFalse(File(context.cacheDir, name).exists())
+            }
+            val output = pending.publish()
+            saved = output
+            assertTrue(pending.discard())
+            assertTrue(output.toString(), output.toString().endsWith("/$name"))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val column = MediaStore.MediaColumns.IS_PENDING
+                checkNotNull(resolver.query(output.uri, arrayOf(column), null, null, null)).use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(0, it.getInt(0))
+                }
+            }
+            checkNotNull(resolver.openInputStream(output.uri)).use { assertArrayEquals(input, it.readBytes()) }
+        } finally {
+            assertTrue(pending.discard())
+            saved?.let { assertTrue(it.delete()) }
+        }
+    }
+
     private fun session(operation: suspend () -> Boolean) =
         object : MagiskInstallImpl(mutableListOf(), mutableListOf()) {
             override suspend fun operations() = operation()

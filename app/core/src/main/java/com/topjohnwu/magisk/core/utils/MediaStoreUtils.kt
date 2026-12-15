@@ -65,10 +65,11 @@ object MediaStoreUtils {
 
     @RequiresApi(api = 30)
     @Throws(IOException::class)
-    private fun insertFile(displayName: String, directory: String): MediaStoreFile {
+    private fun insertFile(displayName: String, directory: String, pending: Boolean): MediaStoreFile {
         val values = ContentValues()
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+        if (pending) values.put(MediaStore.MediaColumns.IS_PENDING, 1)
 
         // When a file with the same name exists and was not created by us:
         // - Before Android 11, insert will return null
@@ -78,17 +79,7 @@ object MediaStoreUtils {
             ?: throw IOException("Can't insert $displayName.")
 
         try {
-            val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA)
-            cr.query(fileUri, projection, null, null, null)?.use { cursor ->
-                val idIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-                val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
-                if (cursor.moveToFirst()) {
-                    val id = cursor.getLong(idIndex)
-                    val data = cursor.getString(dataColumn)
-                    return MediaStoreFile(id, data)
-                }
-            }
-            throw IOException("Can't query $displayName.")
+            return readDownload(fileUri, pending)
         } catch (failure: Throwable) {
             // The caller cannot remove an unfinished row until it receives a UriFile.
             runCatching {
@@ -96,6 +87,21 @@ object MediaStoreUtils {
             }.onFailure { failure.addSuppressed(it) }
             throw failure
         }
+    }
+
+    @RequiresApi(30)
+    private fun readDownload(fileUri: Uri, pending: Boolean): MediaStoreFile {
+        val columns = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA,
+            MediaStore.MediaColumns.IS_PENDING)
+        cr.query(fileUri, columns, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
+                val data = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA))
+                val flag = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.IS_PENDING))
+                if (!data.isNullOrBlank() && flag == (if (pending) 1 else 0)) return MediaStoreFile(id, data)
+            }
+        }
+        throw IOException("Cannot verify download location and publication state")
     }
 
     @RequiresApi(api = 29)
@@ -123,23 +129,73 @@ object MediaStoreUtils {
         return null
     }
 
-    fun createOutput(name: String): UriFile = createOutput(name, Config.downloadDir)
+    private fun downloadsDirectory(): File {
+        val storage = Environment.getExternalStorageDirectory() ?: throw IOException("Storage unavailable")
+        return File(storage, Environment.DIRECTORY_DOWNLOADS)
+    }
+
+    fun createOutput(name: String): UriFile =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+            createLocalOutput(downloadsDirectory(), name, Config.downloadDir)
+        else createDownload(name, Config.downloadDir, pending = false)
 
     // Serialize MediaStore lookup and insertion, never the transfer itself.
+    @RequiresApi(30)
     @Synchronized
-    internal fun createOutput(name: String, downloadDir: String): UriFile {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            val storage = Environment.getExternalStorageDirectory() ?: throw IOException("Storage unavailable")
-            return createLocalOutput(File(storage, Environment.DIRECTORY_DOWNLOADS), name, downloadDir)
-        }
+    private fun createDownload(name: String, downloadDir: String, pending: Boolean): MediaStoreFile {
         val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
         val directory = File(Environment.DIRECTORY_DOWNLOADS, suffix).path
         return reserveOutput(name) { candidate ->
-            if (queryFile(candidate, directory) == null) insertFile(candidate, directory) else null
+            if (queryFile(candidate, directory) == null) insertFile(candidate, directory, pending) else null
         }
     }
 
-    internal fun createLocalOutput(downloads: File, name: String, downloadDir: String = ""): UriFile {
+    // Unlike a normal failure, process death bypasses finally. Never stream
+    // an incomplete image or archive under the filename a user would flash.
+    internal fun stageImage(name: String, downloadDir: String): PendingImage {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+            return stageLocalImage(downloadsDirectory(), name, downloadDir)
+        val pending = createDownload(name, downloadDir, pending = true)
+        return PendingImage(pending) {
+            val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+            if (cr.update(pending.uri, values, null, null) != 1)
+                throw IOException("Cannot publish the completed image")
+            // Publication can rename the pending file, including on collisions.
+            readDownload(pending.uri, pending = false)
+        }
+    }
+
+    internal fun stageLocalImage(downloads: File, name: String, downloadDir: String): PendingImage {
+        val pending = createLocalOutput(downloads, ".$name.partial", downloadDir)
+        return PendingImage(pending) {
+            val target = createLocalOutput(downloads, name, downloadDir)
+            try {
+                if (!pending.file.renameTo(target.file)) throw IOException("Cannot publish the completed image")
+            } catch (failure: Throwable) {
+                runCatching {
+                    if (!target.delete()) throw IOException("Cannot remove the empty image reservation")
+                }.onFailure { failure.addSuppressed(it) }
+                throw failure
+            }
+            target
+        }
+    }
+
+    internal class PendingImage(val staging: UriFile, private val commit: () -> UriFile) {
+        private var closed = false
+
+        fun publish(): UriFile {
+            check(!closed)
+            return commit().also { closed = true }
+        }
+
+        fun discard(): Boolean {
+            if (closed) return true
+            return staging.delete().also { closed = it }
+        }
+    }
+
+    internal fun createLocalOutput(downloads: File, name: String, downloadDir: String = ""): LegacyUriFile {
         val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
         // Resolve the storage alias first. Neither Download itself nor an existing
         // subdirectory may redirect a write outside this storage volume's Download.
@@ -158,7 +214,7 @@ object MediaStoreUtils {
         }
     }
 
-    private inline fun reserveOutput(name: String, reserve: (String) -> UriFile?): UriFile {
+    private inline fun <T : UriFile> reserveOutput(name: String, reserve: (String) -> T?): T {
         if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name)
             throw IOException("Invalid output filename")
         val stem = name.substringBeforeLast('.')
@@ -284,7 +340,7 @@ object MediaStoreUtils {
         fun delete(): Boolean
     }
 
-    private class LegacyUriFile(private val file: File) : UriFile {
+    internal class LegacyUriFile(val file: File) : UriFile {
         override val uri get() = file.toUri()
         override fun delete() = file.delete()
         override fun toString() = file.toString()

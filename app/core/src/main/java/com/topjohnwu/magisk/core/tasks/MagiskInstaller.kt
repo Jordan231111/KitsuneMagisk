@@ -457,17 +457,17 @@ abstract class MagiskInstallImpl protected constructor(
         progress: TransferProgress,
         write: suspend (OutputStream) -> Boolean
     ): Boolean {
-        val file = MediaStoreUtils.createOutput("$destName.$extension", outputDirectory)
-        var complete = false
+        val pending = MediaStoreUtils.stageImage("$destName.$extension", outputDirectory)
+        val file: MediaStoreUtils.UriFile
         try {
-            progress.output(file.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
+            progress.output(pending.staging.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
                 if (!write(it)) return false
             }
             currentCoroutineContext().ensureActive()
-            complete = true
+            file = pending.publish()
         } finally {
-            if (!complete && !runCatching { file.delete() }.getOrDefault(false)) {
-                console.add("! Could not remove incomplete output: $file")
+            if (!runCatching { pending.discard() }.getOrDefault(false)) {
+                console.add("! Could not remove incomplete output: ${pending.staging}")
             }
         }
         console.add("")
