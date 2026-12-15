@@ -72,6 +72,9 @@ object AppContext : ContextWrapper(null),
 
     override fun getApplicationContext() = application
 
+    // An external root provider may need the user to answer a one-time prompt.
+    internal fun startupShellBuilder(): Shell.Builder = Shell.Builder.create().setTimeout(10)
+
     fun attachApplication(app: Application) {
         application = app
         val base = app.baseContext
@@ -86,11 +89,10 @@ object AppContext : ContextWrapper(null),
         }
         resources.patch()
 
-        val shellBuilder = Shell.Builder.create()
+        val shellBuilder = startupShellBuilder()
             .setFlags(Shell.FLAG_MOUNT_MASTER)
             .setInitializers(ShellInit::class.java)
             .setContext(this)
-            .setTimeout(2)
         Shell.setDefaultBuilder(shellBuilder)
         Shell.EXECUTOR = Dispatchers.IO.asExecutor()
         RootUtils.bindTask = RootService.bindOrTask(
