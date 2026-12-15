@@ -230,7 +230,7 @@ private fun AppSettingsSection(
 
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
-        viewModel.refreshAppSettings()
+        viewModel.resumeAppSettings()
         onPauseOrDispose {}
     }
     SmallTitle(text = stringResource(CoreR.string.home_app_title))
@@ -305,7 +305,10 @@ private fun AppSettingsSection(
         }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
-            summary = stringResource(CoreR.string.settings_check_update_summary),
+            summary = stringResource(
+                if (settings.scheduleFailed) CoreR.string.settings_update_schedule_failed
+                else CoreR.string.settings_check_update_summary
+            ),
             checked = settings.checkUpdates,
             onCheckedChange = { newValue ->
                 if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

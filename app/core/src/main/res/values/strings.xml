@@ -144,6 +144,7 @@
     <string name="settings_restore_app_summary">Unhide the app and restore the original APK</string>
     <string name="language">Language</string>
     <string name="system_default">(System default)</string>
+    <string name="settings_update_schedule_failed">Android couldn’t apply this setting. Reopen Settings to try again.</string>
     <string name="settings_check_update_title">Check for updates</string>
     <string name="settings_check_update_summary">Periodically check for updates in the background</string>
     <string name="settings_update_channel_title">Update channel</string>
