@@ -191,10 +191,16 @@ class ManagerPreferencesTest {
         val dismiss = appContext.getString(android.R.string.cancel)
         returnToLauncher(device, automation)
         try {
-            AutoCloseInputStream(automation.executeShellCommand(
+            val launch = AutoCloseInputStream(automation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
-            )).use { it.readBytes() }
-            assertHomeLabel(device, automation, pkg, label, click = true)
+            )).reader().use { it.readText() }
+            assertTrue("Settings launch failed: $launch",
+                launch.contains("Status: ok") || launch.contains("Status: timeout"))
+            try {
+                assertHomeLabel(device, automation, pkg, label, click = true)
+            } catch (e: AssertionError) {
+                throw AssertionError("Settings launch: $launch, foreground: ${device.currentPackageName}", e)
+            }
             // The title and current choice also appear behind the dialog.
             val current = ThemeState.mode
             val option = appContext.getString(if (current.appearanceIndex == 2)

@@ -17,19 +17,31 @@ import java.io.ByteArrayOutputStream
 // key injection may still be waiting when the launcher already has focus.
 internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
     val modern = Build.VERSION.SDK_INT >= 35
+    if (!modern && Build.VERSION.SDK_INT !in 24..25) {
+        device.pressHome()
+        return
+    }
+    val launcher = checkNotNull(device.launcherPackageName)
+    // Consecutive tests can both request Home. Do not enqueue a second transition
+    // while the launcher is already active, just before starting Settings.
     if (modern) {
-        check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)) {
-            "Android rejected the Home action"
+        automation.refreshWindow()
+        if (automation.rootInActiveWindow?.packageName?.toString() != launcher) {
+            check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)) {
+                "Android rejected the Home action"
+            }
         }
     } else {
         device.pressHome()
     }
-    if (modern || Build.VERSION.SDK_INT in 24..25) {
-        val launcher = checkNotNull(device.launcherPackageName)
-        check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
-            "Expected launcher $launcher, found ${device.currentPackageName}"
-        }
-        automation.waitForIdle(500, 5000)
+    check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
+        "Expected launcher $launcher, found ${device.currentPackageName}"
+    }
+    automation.waitForIdle(500, 5000)
+    if (modern) {
+        automation.refreshWindow()
+        val active = automation.rootInActiveWindow?.packageName?.toString()
+        check(active == launcher) { "Expected $launcher in the foreground, found $active" }
     }
 }
 
