@@ -1,5 +1,7 @@
 import io
 import os
+import re
+import shlex
 import tarfile
 import subprocess
 import tempfile
@@ -30,6 +32,20 @@ class BuildEnvironmentTest(unittest.TestCase):
                 mock.patch.object(build.sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as rejected:
             build.parse_args()
         self.assertEqual(2, rejected.exception.code)
+
+    def test_gradle_recovery_commands_match_the_wrapper(self):
+        setup = Path(build.__file__).parent / "app/build-logic/src/main/java/Setup.kt"
+        commands = re.findall(r'\./build\.py [^"\n]+', setup.read_text(encoding="utf-8"))
+        builds = set()
+        for command in commands:
+            with self.subTest(command=command), mock.patch.object(build.sys, "argv", shlex.split(command)):
+                args = build.parse_args()
+                builds.add((args.func, args.release))
+                if args.func is build.build_all:
+                    self.assertEqual("/path/to/profile.json", args.config)
+        self.assertTrue({
+            (build.build_native, False), (build.build_native, True), (build.build_all, True)
+        }.issubset(builds))
 
     def test_properties_split_only_on_the_first_equals(self):
         props = self.root / "test.prop"

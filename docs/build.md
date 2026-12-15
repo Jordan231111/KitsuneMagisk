@@ -31,7 +31,7 @@ verify its restoration after testing. [System Mode installation](system-mode/pr7
   - (Optional on Windows): Run `pip install colorama` to install the `colorama` python package
 - Install Git:
   - On Unix, install git with your favorite package manager
-  - On Windows, download the install the latest Git version on the [official website](https://git-scm.com/download/win).<br>
+  - On Windows, download and install the latest Git version from the [official website](https://git-scm.com/download/win).<br>
     Make sure to **"Enable symbolic links"** during installation.
 - Install Android Studio and follow the instructions and go through the initial setup.
 - Set environment variable `ANDROID_HOME` to the Android SDK folder. This path can be found in Android Studio settings.
@@ -43,10 +43,16 @@ verify its restoration after testing. [System Mode installation](system-mode/pr7
 
 ## Building
 
-- To build everything and create the final Magisk APK, run `./build.py all`.
-- You can also build specific sub-components; call `build.py` to see your options. \
-  For each action, use `-h` to access help (e.g. `./build.py native -h`)
-- Configure the build by using `config.prop`. A sample `config.prop.sample` is provided.
+From the repository root, run `./build.py all` for a debug build. The default outputs
+are `out/app-debug.apk`, `out/stub-debug.apk` and `out/test-debug.apk`. Run
+`./build.py -h` to list actions or `./build.py native -h` for help with one action.
+Use `config.prop` for local options such as `outdir` and `abiList`. Keep release
+signing files [outside the checkout](#signing-and-distribution).
+
+Run `./build.py clippy` to check both Rust profiles for all four default ABIs.
+`./build.py cargo` passes its arguments to Cargo in `native/src`. If available on
+`PATH`, `sccache` handles Rust and NDK compilation. When `ccache` is available,
+it takes precedence for NDK compilation.
 
 Standalone Gradle, Cargo and toolchain commands must use `scripts/env.py` (for example,
 `../scripts/env.py ./gradlew :apk:lintDebug` from `app/`). `build.py` configures that environment
@@ -96,7 +102,9 @@ Windows checks must pass before device testing.
   Run `scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json`
   with OpenSSL on PATH to check synthetic archives, signatures and recovery from malformed
   inputs. Android packaging, the app’s patch workflow and actual device boots need their own checks.
-- Before editing native code, run `./build.py gen` to generate its bindings and flags. Use `./build.py native` to verify compilation.
+- Before editing native code, run `./build.py gen` to generate build flags, Rust/C++
+  bindings and `native/compile_commands.json` for the IDE. Use `./build.py native`
+  to verify compilation.
 
 ### Developing Rust
 
@@ -117,7 +125,7 @@ If you plan to use VSCode, you can then install the [rust-analyzer](https://mark
 
 ```bash
 rustup toolchain install nightly
-# Add some components that is also included in ONDK
+# Add components also included in ONDK
 rustup +nightly component add rust-src clippy
 ```
 
@@ -134,10 +142,30 @@ rustup +nightly component add rust-src clippy
 
 ## Signing and Distribution
 
-- In release builds, the certificate of the key signing the Magisk APK will be used by Magisk's root daemon as a reference to reject and forcefully uninstall any non-matching Magisk apps to protect users from malicious and unverified Magisk APKs.
-- To do any development on Magisk itself, install a **matching Kitsune debug manager and daemon** to turn off the signature check.
-- To distribute your own Magisk builds signed with your own keys, set your signing configs in `config.prop`.
-- Check [Google's Documentation](https://developer.android.com/studio/publish/app-signing.html#generate-key) for more details on generating your own key.
+Use a matching manager and backend from the same build. For a local release-mode
+test, set `TEST_CONFIG` to the absolute path of a private `.prop` file outside the
+checkout. Fill in the four signing fields from [config.prop.sample](../config.prop.sample)
+using a [separate test key](https://developer.android.com/studio/publish/app-signing.html#generate-key).
+Keep the keystore outside the checkout as well. Release builds reject the Android debug key.
+
+```sh
+./build.py -r -c "$TEST_CONFIG" all
+```
+
+The wrapper passes the selected file to Gradle for that invocation. A later standalone
+Gradle command defaults to the repository’s `config.prop`. For a focused release check
+after building the matching native binaries, pass the path again from `app/`.
+
+```sh
+../scripts/env.py ./gradlew :apk:compileReleaseKotlin -PconfigPath="$TEST_CONFIG"
+```
+
+For a [production candidate](release.md#prepare-a-candidate), use
+`./build.py -r -c "$ANDROID_SIGNING_PROFILE" all` with the external shared JSON
+profile. The build verifies the certificate against the project’s production identity.
+Use that same profile path for `-PconfigPath` when checking this variant directly.
+Keep the profile, keystore and password file private and outside the checkout.
+An APK signed with a test key cannot update the [public Beta](build-info.md#production-signer-transition).
 
 ## Independent release verification
 
