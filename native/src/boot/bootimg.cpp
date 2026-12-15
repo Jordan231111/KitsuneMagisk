@@ -213,10 +213,10 @@ static FileFormat check_fmt_lg(const uint8_t *buf, unsigned sz) {
         // We need to check if it is LZ4_LG
         uint32_t off = 4;
         uint32_t block_sz;
-        while (off + sizeof(block_sz) <= sz) {
+        while (off <= sz && sizeof(block_sz) <= sz - off) {
             memcpy(&block_sz, buf + off, sizeof(block_sz));
             off += sizeof(block_sz);
-            if (off + block_sz > sz)
+            if (block_sz > sz - off)
                 return FileFormat::LZ4_LG;
             off += block_sz;
         }
@@ -425,10 +425,14 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
         }
         fprintf(stderr, "%-*s [%s]\n", PADDING, "KERNEL_FMT", fmt2name(k_fmt));
     }
-    if (auto size = hdr->ramdisk_size()) {
+    // Unpack and repack iterate the table even when the declared ramdisk is empty.
+    if (hdr->ramdisk_size() || hdr->vendor_ramdisk_table_size()) {
+        const auto size = hdr->ramdisk_size();
         if (hdr->vendor_ramdisk_table_size()) {
             for (auto &it : vendor_ramdisk_tbl()) {
-                if (it.ramdisk_offset > size || it.ramdisk_size > size - it.ramdisk_offset)
+                if (it.ramdisk_offset > size || it.ramdisk_size > size - it.ramdisk_offset ||
+                    !memchr(it.ramdisk_name, 0, sizeof(it.ramdisk_name)) ||
+                    strchr(it.ramdisk_name, '/') || strchr(it.ramdisk_name, '\\'))
                     return false;
                 FileFormat fmt = check_fmt_lg(ramdisk + it.ramdisk_offset, it.ramdisk_size);
                 fprintf(stderr,

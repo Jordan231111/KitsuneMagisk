@@ -555,6 +555,22 @@ class Runner:
 
     def vendor_footers(self) -> None:
         self.boot("cleanup")
+        for label, name in (("empty", None), ("unterminated", b"x" * 32), ("separator", b"sub/name")):
+            malformed = bytearray(boot_image(4, b"", b"data" if name else b"", vendor=True))
+            if name:
+                malformed[8192 + 12:8192 + 44] = name.ljust(32, b"\0")
+            else:
+                struct.pack_into("<I", malformed, 4096, 1)
+            self.put("bad-vendor.img", bytes(malformed))
+            self.boot("unpack", "-n", "bad-vendor.img", ok=(1,))
+            self.shell(f"test ! -e {self.guest}/vendor_ramdisk")
+            self.check(f"vendor:reject-{label}-table", self.get("bad-vendor.img") == malformed)
+
+        legacy = bytes.fromhex("02214c18") + struct.pack("<I", 0xfffffffc)
+        self.put("legacy-block.img", boot_image(0, legacy, b""))
+        self.boot("unpack", "-n", "legacy-block.img")
+        self.check("legacy:oversized-block-keeps-raw-bytes", self.get("kernel") == legacy)
+        self.boot("cleanup")
         image = boot_image(0, b"fixture-kernel", cpio({"init": b"fixture"}))
         signer = b"SignerVer02" + bytes(i % 251 for i in range(512 - len(b"SignerVer02")))
         self.put("samsung.img", image + b"SEANDROIDENFORCE" + signer)
