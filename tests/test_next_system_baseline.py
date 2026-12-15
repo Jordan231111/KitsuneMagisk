@@ -526,6 +526,72 @@ int main() {
         self.assertIn('["shell", "pm", "path", "android"]', waiter)
         self.assertNotIn("adb wait-for-device", waiter)
 
+    def test_avd_android_10_waits_for_the_prior_composer_client(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("<<'PYSTOP'\n", 1)[1].split("\nPYSTOP\n", 1)[0]
+        sf = "12-15 16:34:59.069  1750  2042 I SurfaceFlinger: Boot is finished (5727 ms)\n"
+        hal = ("12-15 16:34:53.047  1736  1736 I ServiceManagement: Registered "
+               "android.hardware.graphics.composer@2.1::IComposer/default (start delay of 208ms)\n")
+        fallback = "12-15 16:34:56.100  1736  1782 W EmuHWC2 : No layers, exit, buffer 0x0\n"
+        request = ("12-15 16:35:08.085     0     0 I init    : Received control message "
+                   "'stop' for 'surfaceflinger' from pid: 3257 (stop)\n")
+        signal = ("12-15 16:35:08.088     0     0 I init    : Sending signal 9 to service "
+                  "'surfaceflinger' (pid 1750) process group...\n")
+        begin = "12-15 16:35:09.759  1736  1906 D ComposerHal: destroying composer client\n"
+        done = "12-15 16:35:09.760  1736  1906 D ComposerHal: removed composer client\n"
+        restart = "12-15 16:35:08.326  3269  3269 I SurfaceFlinger: SurfaceFlinger is starting\n"
+        stop = request + signal
+        full = stop + begin + done
+
+        def run(logs, *, api="29", cold=hal + sf, boot="first"):
+            elapsed = 0
+            calls = []
+            previous = iter(logs)
+
+            def sleep(seconds):
+                nonlocal elapsed
+                elapsed += seconds
+
+            def query(command, **options):
+                self.assertEqual(command[:3], ["adb", "-s", "fixture"])
+                self.assertLessEqual(options["timeout"], min(5, 30 - elapsed))
+                calls.append(command[3])
+                if command[3] == "logcat":
+                    self.assertEqual(command[4:9], ["-d", "-b", "all", "-v", "threadtime"])
+                    output = next(previous, "")
+                elif command[3:] == ["shell", "cat", "/proc/sys/kernel/random/boot_id"]:
+                    output = boot
+                else:
+                    self.assertIn("getprop init.svc.surfaceflinger", command[4])
+                    output = "stopped\n\nstopped\n" + ("running\n" if len(calls) == 1 else "stopped\n")
+                return subprocess.CompletedProcess(command, 0, output)
+
+            with mock.patch.object(sys, "argv", ["-", "fixture", api, "first", "cold.log"]), \
+                    mock.patch.object(Path, "read_text", return_value=cold), \
+                    mock.patch.object(time, "monotonic", side_effect=lambda: elapsed), \
+                    mock.patch.object(time, "sleep", side_effect=sleep), \
+                    mock.patch.object(subprocess, "run", side_effect=query):
+                exec(waiter, {})
+            return calls
+
+        # Stopped services alone are insufficient. Keep polling through a partial pair.
+        for baseline in (hal + sf, fallback + sf):
+            self.assertEqual(run([stop, stop + begin, full], cold=baseline),
+                             ["shell", "shell", "logcat", "shell", "logcat", "shell", "logcat", "shell"])
+        for api in ("23", "28"):
+            self.assertEqual(run([], api=api, cold=""), ["shell", "shell"])
+        for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
+            with self.subTest(cold=baseline), self.assertRaises(SystemExit):
+                run([full], cold=baseline)
+        for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
+                    signal + begin + done, request + begin + done, request + full,
+                    full.replace("1750", "1751"), full.replace("1736", "1740"),
+                    stop + begin + done.replace("1906", "1910"), stop + restart + begin + done):
+            with self.subTest(log=bad), self.assertRaises(SystemExit):
+                run([bad])
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], boot="different")
+
     def test_avd_waiter_connects_the_owned_transport_and_checks_the_framework_package(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
         waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
