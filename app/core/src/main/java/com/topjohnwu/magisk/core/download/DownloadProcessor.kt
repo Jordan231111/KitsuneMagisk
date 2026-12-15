@@ -26,6 +26,15 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
+internal suspend fun copyManager(source: File, expectedSize: Long, open: () -> OutputStream) {
+    runInterruptible {
+        source.inputStream().use { input ->
+            val copied = open().use { input.copyTo(it) }
+            if (copied != expectedSize) throw IOException("Incomplete manager copy")
+        }
+    }
+}
+
 class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifier {
 
     suspend fun handle(stream: InputStream, subject: Subject) {
@@ -58,10 +67,11 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                 if (metadata.channel != selectedUpdateChannel(client)) {
                     throw IOException("The selected update channel changed during download")
                 }
-                downloaded.inputStream().use { input ->
-                    subject.file.outputStream().use { input.copyTo(it) }
-                }
             }
+            val saved = MediaStoreUtils.writeOutput("${subject.title}.apk") { file ->
+                copyManager(downloaded, metadata.manager.size) { file.uri.outputStream() }
+            }
+            subject.file = saved.uri
             currentCoroutineContext().ensureActive()
             if (isRunningAsStub) {
                 val updateApk = StubApk.update(context)
