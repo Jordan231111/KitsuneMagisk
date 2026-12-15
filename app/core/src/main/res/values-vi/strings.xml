@@ -28,6 +28,7 @@
     <string name="uninstall_magisk_msg">Tất cả các mô-đun sẽ bị tắt hoặc bị xóa!\nRoot sẽ bị gỡ bỏ\nPhân vùng data đã tắt mã hóa thông qua Magisk sẽ bị mã hóa lại!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Hãy hoàn tất thao tác hiện tại và quay lại trước khi mở mô-đun khác.</string>
     <string name="keep_force_encryption">Giữ bắt buộc mã hóa</string>
     <string name="keep_dm_verity">Giữ AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Chế độ Recovery</string>
@@ -117,6 +118,7 @@
     <string name="settings_restore_app_summary">Bỏ ẩn ứng dụng và khôi phục nó về APK ban đầu</string>
     <string name="language">Ngôn ngữ</string>
     <string name="system_default">(Mặc định hệ thống)</string>
+    <string name="settings_update_schedule_failed">Android không thể áp dụng tùy chọn này. Hãy mở lại phần Cài đặt để thử lại.</string>
     <string name="settings_check_update_title">Kiểm tra cập nhật</string>
     <string name="settings_check_update_summary">Kiểm tra định kỳ các bản cập nhật trong nền</string>
     <string name="settings_update_channel_title">Kênh cập nhật</string>
@@ -149,7 +151,9 @@
     <string name="settings_customization">Tùy biến</string>
     <string name="setting_add_shortcut_summary">Thêm một phím tắt đẹp vào màn hình trong trường hợp khó tìm ra tên và biểu tượng sau khi ẩn ứng dụng</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Workaround DNS poisoning in some nations</string>
+    <string name="settings_doh_description">Giúp tránh tình trạng giả mạo kết quả tra cứu DNS ở một số quốc gia</string>
+    <string name="settings_random_name_title">Đặt tên ngẫu nhiên cho tệp đầu ra</string>
+    <string name="settings_random_name_description">Đặt tên ngẫu nhiên cho tệp ảnh và tệp TAR sau khi vá để tránh bị phát hiện</string>
 
     <string name="multiuser_mode">Chế độ đa người dùng</string>
     <string name="settings_owner_only">Chỉ chủ sở hữu thiết bị</string>

@@ -8,6 +8,9 @@
     <string name="install">설치</string>
     <string name="section_home">홈</string>
     <string name="section_theme">테마</string>
+    <string name="theme_system_colors">시스템 색상</string>
+    <string name="module_enable_named">%1$s 사용 설정</string>
+    <string name="su_access_named">%1$s의 슈퍼유저 권한</string>
 
     <!--Home-->
     <string name="no_connection">인터넷 연결 없음</string>
@@ -15,9 +18,11 @@
     <string name="loading">로딩중…</string>
     <string name="update">업데이트</string>
     <string name="not_available">알 수 없음</string>
+    <string name="not_installed">설치되지 않음</string>
     <string name="hide">숨기기</string>
     <string name="home_package">패키지</string>
     <string name="home_app_title">앱</string>
+    <string name="reinstall">다시 설치</string>
 
     <string name="kitsune_notice">KitsuneMagisk는 Magisk를 기반으로 합니다. 이 프로젝트의 검증된 릴리스에서 업데이트를 다운로드하세요.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk는 Magisk를 기반으로 합니다. 이 링크를 통한 후원금은 원본 Magisk 프로젝트의 관리자를 지원합니다.</string>
@@ -26,19 +31,31 @@
     <string name="home_installed_version">설치됨</string>
     <string name="home_latest_version">최신</string>
     <string name="invalid_update_channel">잘못된 업데이트 채널</string>
+    <string name="update_unavailable">확인된 업데이트가 없습니다. 네트워크 연결과 기기 시간을 확인하거나 서명이 된 해당 버전을 직접 설치하세요.</string>
+    <string name="update_feed_hint">프로젝트에서 서명한 HTTPS 업데이트 피드를 사용하세요. 주소는 stable.json, beta.json 또는 canary.json으로 끝나야 합니다.</string>
     <string name="uninstall_magisk_title">Magisk 제거</string>
     <string name="uninstall_magisk_msg">모든 모듈이 비활성화/제거됩니다. 루트도 제거될 것이며, 데이터도 암호화 되어있지 않으면 암호화될 수도 있습니다.</string>
 
     <!--Install-->
+    <string name="finish_current_operation">다른 모듈을 열려면 먼저 진행 중인 작업을 마치고 이전 화면으로 돌아가세요.</string>
     <string name="keep_force_encryption">강제 암호화 유지</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity 유지</string>
     <string name="recovery_mode">리커버리 모드</string>
     <string name="manager_download_install">눌러서 다운로드하고 설치</string>
     <string name="direct_install">바로 설치 (권장됨)</string>
+    <string name="direct_install_system_mode">시스템 모드</string>
+    <string name="system_mode_warning">시스템 파티션에 Magisk를 설치하시겠습니까? 앱이 호환성을 자동으로 확인합니다. 설치가 끝나면 기기를 다시 시작하세요.</string>
+    <string name="system_mode_unavailable">시스템 모드를 사용하려면 제조사에서 초기 설정용으로 제공하는 루트 권한이 있거나 시스템 모드가 이미 설치되어 있어야 합니다. Magisk로 일반 루팅한 기기에서는 일반 설치 방법을 사용하세요.</string>
+    <string name="system_mode_uninstall_msg">이 시스템 모드 설치를 제거합니다. 사용자의 모듈, 루트 권한 정책, 스크립트는 그대로 유지됩니다. 완료되면 기기를 다시 시작하세요.</string>
+    <string name="system_mode_recovery">시스템 모드 복구</string>
+    <string name="system_mode_recovery_msg">저장된 작업 기록으로 중단된 시스템 모드 설치를 복구합니다. 완료되면 기기를 다시 시작하세요.</string>
     <string name="install_inactive_slot">비활성 슬롯에 설치 (OTA 이후)</string>
     <string name="install_inactive_slot_msg">기기를 다시 시작한 후에는 현재 비활성 상태인 슬롯으로 강제로 부팅됩니다!\nOTA 업데이트 후에만 이 옵션을 사용하십시오.\n계속하시겠습니까?</string>
     <string name="select_patch_file">파일 선택 및 패치</string>
     <string name="patch_file_msg">raw 이미지 (*.img) 또는 ODIN tar 파일 (*.tar) 선택</string>
+    <string name="download_patch_file">파일 다운로드 및 패치</string>
+    <string name="download_dialog_title">이미지 URL 입력</string>
+    <string name="download_dialog_msg">HTTPS로 제공되는 이미지, OTA ZIP, 팩토리 이미지 ZIP 또는 AP TAR</string>
     <string name="reboot_delay_toast">5초 후 다시 시작합니다…</string>
     <string name="flash_screen_title">설치과정</string>
 
@@ -65,7 +82,9 @@
     <string name="su_revoke_title">제거하시겠습니까?</string>
     <string name="su_revoke_msg">정말 %1$s의 권한을 제거하시겠습니까?</string>
     <string name="toast">토스트</string>
+    <string name="notification">알림</string>
     <string name="none">없음</string>
+    <string name="back">뒤로</string>
 
     <string name="superuser_toggle_notification">알림</string>
     <string name="superuser_toggle_revoke">권한 제거</string>
@@ -82,6 +101,11 @@
     <string name="logs_cleared">로그 삭제 완료.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Target UID: %1$d</string>
+    <string name="target_pid">대상 PID: %s</string>
+    <string name="selinux_context">SELinux 컨텍스트: %s</string>
+    <string name="supp_group">보조 그룹: %s</string>
+    <string name="granted">허용됨</string>
+    <string name="denied">거부됨</string>
 
     <!--SafetyNet-->
 
@@ -89,6 +113,12 @@
     <string name="show_system_app">시스템 앱 표시</string>
     <string name="show_os_app">OS 앱 표시</string>
     <string name="hide_filter_hint">이름 검색</string>
+    <string name="sort_by_name">이름순 정렬</string>
+    <string name="sort_by_package_name">패키지 이름순 정렬</string>
+    <string name="sort_by_install_time">설치 시간순 정렬</string>
+    <string name="sort_by_update_time">업데이트 시간순 정렬</string>
+    <string name="sort_reverse">역순</string>
+    <string name="menu_sort">정렬</string>
 
     <!--Module-->
     <string name="no_info_provided">(정보 없음)</string>
@@ -97,13 +127,19 @@
     <string name="reboot_bootloader">부트로더로 다시 시작</string>
     <string name="reboot_download">다운로드 모드로 다시 시작</string>
     <string name="reboot_edl">EDL로 다시 시작</string>
+    <string name="reboot_safe_mode">안전 모드</string>
     <string name="module_version_author">%1$s by %2$s</string>
     <string name="module_state_remove">제거</string>
+    <string name="module_action">작업</string>
     <string name="module_state_restore">복구</string>
     <string name="module_action_install_external">저장소에서 설치</string>
     <string name="update_available">업데이트 가능</string>
     <string name="suspend_text_riru">%1$s 가 활성화 되어있어 모듈이 로드되지 않았습니다.</string>
+    <string name="zygisk_external_notice">내장 Zygisk가 비활성화되어 있습니다. 이 모듈에는 외부 Zygisk 제공자가 필요합니다.</string>
     <string name="zygisk_module_unloaded">호환성 문제로 인해 Zygisk 모듈이 로드되지 않았습니다.</string>
+    <string name="module_empty">설치된 모듈이 없습니다.</string>
+    <string name="confirm_install">%1$s 모듈을 설치하시겠습니까?</string>
+    <string name="confirm_install_title">설치 확인</string>
 
     <!--Settings-->
     <string name="color_mode_system">자동</string>
@@ -117,6 +153,7 @@
     <string name="settings_restore_app_summary">앱 숨기기를 해제하고 원래 APK로 복원합니다.</string>
     <string name="language">언어</string>
     <string name="system_default">(시스템 기본값)</string>
+    <string name="settings_update_schedule_failed">Android에서 이 설정을 적용할 수 없습니다. 설정을 다시 열어 재시도하세요.</string>
     <string name="settings_check_update_title">업데이트 확인</string>
     <string name="settings_check_update_summary">백그라운드에서 주기적으로 업데이트를 확인합니다.</string>
     <string name="settings_update_channel_title">업데이트 채널</string>
@@ -146,10 +183,16 @@
     <string name="settings_su_reauth_title">업데이트 후 다시 승인</string>
     <string name="settings_su_reauth_summary">앱이 업데이트되면 권한 승인 요청을 다시 합니다.</string>
     <string name="settings_su_tapjack_title">탭재킹 보호 활성화</string>
+    <string name="settings_su_auth_title">사용자 인증</string>
+    <string name="settings_su_restrict_title">루트 권한의 기능 제한</string>
+    <string name="settings_su_restrict_summary">새로 슈퍼유저 권한을 받는 앱의 기능을 기본적으로 제한합니다. 경고: 대부분의 앱이 정상적으로 작동하지 않게 됩니다. 영향을 충분히 이해하는 경우에만 사용하세요.</string>
     <string name="settings_customization">커스터마이즈</string>
+    <string name="settings_color_mode">색상 모드</string>
     <string name="setting_add_shortcut_summary">앱을 숨긴 후 아이콘과 이름을 알아보기 힘들 경우를 위해 알아보기 쉬운 바로가기를 홈 화면에 추가합니다.</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">일부 국가에 존재하는 DNS 포이즈닝을 해결합니다.</string>
+    <string name="settings_random_name_title">출력 파일 이름 무작위 지정</string>
+    <string name="settings_random_name_description">탐지를 방지하기 위해 패치한 이미지와 tar 파일의 출력 이름을 무작위로 지정합니다.</string>
 
     <string name="multiuser_mode">다중 사용자 모드</string>
     <string name="settings_owner_only">주인 사용자만</string>
@@ -171,18 +214,24 @@
     <string name="update_channel">Magisk 업데이트</string>
     <string name="progress_channel">진행 상황</string>
     <string name="updated_channel">업데이트 완료</string>
+    <string name="su_notification_channel">슈퍼유저 알림</string>
     <string name="download_complete">다운로드 완료</string>
     <string name="download_file_error">파일 다운로드 실패</string>
     <string name="magisk_update_title">새 버전의 Magisk를 사용할 수 있습니다!</string>
     <string name="updated_title">Magisk가 업데이트 되었습니다!</string>
     <string name="updated_text">터치하여 앱 열기</string>
+    <string name="su_notification_granted_title">슈퍼유저 권한 허용됨</string>
+    <string name="su_notification_denied_title">슈퍼유저 권한 거부됨</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">예</string>
     <string name="no">아니오</string>
+    <string name="enabled">사용</string>
+    <string name="disabled">사용 안 함</string>
     <string name="repo_install_title">%1$s %2$s(%3$d) 설치</string>
     <string name="download">다운로드</string>
     <string name="reboot">다시 시작</string>
+    <string name="close">닫기</string>
     <string name="release_notes">수정사항</string>
     <string name="flashing">설치 중…</string>
     <string name="done">완료!</string>
@@ -197,6 +246,7 @@
     <string name="setup_fail">설치 실패</string>
     <string name="env_fix_title">추가 설정 필요</string>
     <string name="env_fix_msg">Magisk가 제대로 작동하려면 추가 설정이 필요합니다. 다시 시작 하시겠습니까?</string>
+    <string name="env_full_fix_msg">기기가 정상적으로 작동하려면 Magisk를 다시 플래시해야 합니다. 복구 모드에서는 기기 정보를 정확히 가져올 수 없으므로 앱에서 Magisk를 다시 설치하세요.</string>
     <string name="unsupport_magisk_title">지원되지 않는 Magisk 버전</string>
     <string name="unsupport_magisk_msg">이 버전의 앱은 %1$s 미만의 Magisk 버전을 지원하지 않습니다.\n\n해당앱은 Magisk가 설치되지 않은것처럼 동작할것입니다. 가능한 빨리 Magisk 를 업데이트 하세요.</string>
     <string name="unsupport_general_title">비정상적인 상태</string>
@@ -206,6 +256,7 @@
     <string name="unsupport_nonroot_stub_msg">이 숨겨진 Magisk 앱은 루트 권한이 손실되어 사용할 수 없습니다. 원래 APK 를 복원하거나 재설치 해주세요.</string>
     <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">해당 기능을 사용하려면 저장소 권한을 허용해 주십시오.</string>
+    <string name="post_notifications_denied">이 기능을 사용하려면 알림 권한을 허용하세요.</string>
     <string name="install_unknown_denied">이 기능을 활성화 하려면 "출처를 알 수 없는 앱 설치"를 허용해주세요.</string>
     <string name="add_shortcut_title">홈 화면에 바로가기 추가</string>
     <string name="add_shortcut_msg">앱을 숨긴 후 아이콘과 이름을 알아보기 힘들 경우를 위해 알아보기 쉬운 바로가기를 홈 화면에 추가합니다.</string>
@@ -213,4 +264,49 @@
     <string name="reboot_apply_change">변경 사항을 적용하려면 재부팅하세요.</string>
     <string name="restore_app_confirmation">정말로 실행하시겠습니까? 숨겨진 앱이 원본 앱으로 복원됩니다.</string>
 
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">선택 모드</string>
+    <string name="hide_summary">선택한 프로세스에서 Magisk와 모듈의 마운트가 해제됩니다. 선택을 변경한 후 앱을 다시 실행하세요.</string>
+    <string name="sulist_summary">선택한 앱에만 루트와 모듈이 계속 표시됩니다. 앱을 선택해도 루트 권한이 부여되지는 않습니다.</string>
+    <string name="hide_restart_required">저장된 모드 또는 제공자를 적용하려면 기기를 다시 시작하세요. 그전까지는 이 목록을 수정할 수 없습니다.</string>
+    <string name="hide_invalid_name">프로세스 이름이 올바르지 않습니다. 목록을 새로고침하고 다시 시도하세요.</string>
+    <string name="hide_namespace_error">마운트 네임스페이스를 사용할 수 없습니다. 기기를 다시 시작한 후 다시 시도하세요.</string>
+    <string name="hide_provider_error">제공자가 이 모드를 적용할 수 없습니다. 충돌하는 제공자를 비활성화하거나 호환되는 어댑터를 사용하세요.</string>
+    <string name="hide_operation_error">코어가 이 작업을 완료하지 못했습니다. 새로고침하거나 앱과 코어를 함께 업데이트하세요.</string>
+    <string name="hide_provider">숨김 기능 제공자</string>
+    <string name="hide_provider_core">내장 제공자(주입 없음)</string>
+    <string name="hide_provider_external">외부 어댑터</string>
+    <string name="hide_engine">실행 중인 엔진: %1$s</string>
+    <string name="hide_configure">MagiskHide / SuList 설정</string>
+    <string name="hide_list_summary">현재 모드의 선택 항목을 수정합니다. 모든 Android 사용자에게 적용됩니다.</string>
+    <string name="su_auth_summary">새로 권한을 부여할 때 Android 인증을 사용합니다. 기존 권한은 취소할 때까지 유효합니다.</string>
+    <string name="su_auth_unavailable">기기의 화면 잠금을 설정하세요. 인증을 사용할 수 있을 때까지 인증이 필요한 새 권한 요청은 거부됩니다.</string>
+    <string name="system_mode_title">시스템 모드</string>
+    <string name="system_mode_status_summary">설치 상태 및 복구</string>
+    <string name="system_mode_running">시스템 모드가 활성화되어 있습니다.</string>
+    <string name="system_mode_ordinary">지원되는 기기에서는 부트 이미지를 사용한 일반 설치 방법을 이용하세요.</string>
+    <string name="system_mode_state">저장된 작업 기록: %1$s</string>
+    <string name="system_mode_status_unauthorized">시스템 모드 설치 기록을 읽으려면 루트 권한이 필요합니다.</string>
+    <string name="system_mode_install_summary">홈 화면에서 설치 옵션을 열고 시스템 모드를 선택하세요. 호환성은 자동으로 확인됩니다.</string>
+    <string name="system_mode_emulator_install">설치된 파일을 업데이트하려면 홈 화면에서 설치 옵션을 열고 %1$s 항목을 선택하세요.</string>
+    <string name="system_mode_unverified_files">시스템 모드 파일이 있지만 관리자가 설치 기록을 확인하려면 루트 권한이 필요합니다. 업데이트가 중단되었다면 기기를 한 번 다시 시작한 후 이 화면을 새로고침하세요. 에뮬레이터에서는 완전히 종료했다가 다시 실행하세요. 사용자 데이터를 초기화했다면 시스템 모드를 다시 설치하기 전에 기기에 맞는 원본 시스템 이미지를 복원하세요.</string>
+    <string name="system_mode_recovery_help">복구 후 기기를 다시 시작하세요. 에뮬레이터에서는 해당 인스턴스를 완전히 종료했다가 다시 실행하세요.</string>
+    <string name="system_mode_missing_receipt">시스템 모드 설치 경로에 파일이 남아 있지만 설치 기록이 없습니다. 사용자 데이터를 초기화했다면 시스템 모드를 다시 설치하기 전에 기기에 맞는 원본 시스템 이미지를 복원하세요.</string>
+    <string name="unsupport_package_msg">설치된 Magisk 서비스는 다른 관리자용입니다. 해당 서비스와 함께 제공된 관리자를 사용하세요.</string>
+    <string name="unsupport_protocol_msg">관리자와 Magisk 서비스의 프로토콜 버전이 다릅니다. 동일한 KitsuneMagisk 릴리스에서 두 구성 요소를 모두 설치하세요.</string>
+    <string name="manager_refresh">새로고침</string>
+    <string name="manager_diagnostics">진단 정보 내보내기</string>
+    <string name="su_auth_migration">이전 관리자의 생체 인증은 이제 Android 인증을 사용합니다. 기기의 화면 잠금을 설정한 상태로 유지하세요.</string>
+    <string name="lite_migration">이전 Lite 구성을 사용 중이라면 업그레이드하기 전에 SuList를 선택하고 Zygisk를 끈 상태로 두고 모듈을 비활성화하세요.</string>
+    <string name="ota_restart">설치가 완료되었습니다. Android 시스템 업데이트에서 다시 시작을 선택하여 업데이트를 마치세요.</string>
+    <string name="kitsune_credits">Kitsune 및 Magisk 기여자</string>
+    <string name="sulist_disable_required">SuList를 끄려면 MagiskHide를 선택한 후 기기를 다시 시작하세요.</string>
+    <string name="su_user_label">Android 사용자 %1$d</string>
+    <string name="hidden_cleanup">전체 버전 앱이 설치되었습니다. 이 화면에서 숨겨진 이전 앱을 제거하세요.</string>
+    <string name="su_prompt_protection_summary">루트 권한 요청 창이 가려졌을 때의 터치와 스크린 리더를 통한 요청 창 제어를 차단합니다. 신뢰하는 접근성 서비스를 사용하려면 이 옵션을 끄세요.</string>
+    <string name="hidden_restore_defaults">전체 버전 앱을 복원하면 앱 설정이 기본값으로 돌아갑니다.</string>
+    <string name="module_update_failed">일부 모듈 설정을 업데이트하지 못했습니다. 목록을 새로고침하고 다시 시도하세요.</string>
+    <string name="emulator_update_runtime">에뮬레이터 런타임 파일 업데이트</string>
+    <string name="emulator_update_runtime_summary">현재 부트 이미지를 유지하면서 설치된 Magisk 파일을 업데이트합니다.</string>
 </resources>

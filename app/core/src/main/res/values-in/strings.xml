@@ -8,6 +8,9 @@
     <string name="install">Pasang</string>
     <string name="section_home">Beranda</string>
     <string name="section_theme">Tema</string>
+    <string name="theme_system_colors">Warna sistem</string>
+    <string name="module_enable_named">Aktifkan %1$s</string>
+    <string name="su_access_named">Akses Superuser untuk %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Koneksi tidak tersedia</string>
@@ -27,15 +30,24 @@
     <string name="home_installed_version">Terpasang</string>
     <string name="home_latest_version">Terbaru</string>
     <string name="invalid_update_channel">Saluran pembaruan tidak valid</string>
+    <string name="update_unavailable">Tidak ada pembaruan terverifikasi yang tersedia. Periksa koneksi dan waktu perangkat, atau pasang secara manual rilis bertanda tangan yang sesuai.</string>
+    <string name="update_feed_hint">Gunakan sumber pembaruan HTTPS yang ditandatangani oleh pengelola proyek. Alamatnya harus diakhiri dengan stable.json, beta.json, atau canary.json.</string>
     <string name="uninstall_magisk_title">Copot Magisk</string>
     <string name="uninstall_magisk_msg">Semua modul akan dinonaktifkan/dihapus!\nRoot akan dihapus!\nSemua data internal yang tidak dienkripsi melalui penggunaan Magisk akan dienkripsi ulang!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Selesaikan operasi saat ini dan kembali sebelum membuka modul lain.</string>
     <string name="keep_force_encryption">Pertahankan paksa enkripsi</string>
     <string name="keep_dm_verity">Pertahankan AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Mode Recovery</string>
     <string name="manager_download_install">Ketuk untuk mengunduh dan memasang</string>
     <string name="direct_install">Pasang langsung (Disarankan)</string>
+    <string name="direct_install_system_mode">Mode Sistem</string>
+    <string name="system_mode_warning">Pasang Magisk di partisi sistem? Aplikasi akan memeriksa kompatibilitas secara otomatis. Mulai ulang perangkat setelah pemasangan selesai.</string>
+    <string name="system_mode_unavailable">Mode Sistem memerlukan akses root awal dari vendor atau Mode Sistem yang sudah terpasang. Jika perangkat di-root dengan Magisk biasa, gunakan metode pemasangan Magisk biasa.</string>
+    <string name="system_mode_uninstall_msg">Hapus instalasi Mode Sistem ini. Modul pengguna, kebijakan akses root, dan skrip tetap disimpan. Mulai ulang perangkat setelah selesai.</string>
+    <string name="system_mode_recovery">Pulihkan Mode Sistem</string>
+    <string name="system_mode_recovery_msg">Pulihkan pemasangan Mode Sistem yang terhenti menggunakan catatan transaksi yang tersimpan. Mulai ulang perangkat setelah selesai.</string>
     <string name="install_inactive_slot">Pasang ke slot tidak aktif (Setelah OTA)</string>
     <string name="install_inactive_slot_msg">Perangkat Anda akan DIPAKSA untuk boot ke slot tidak aktif saat ini setelah dimulai ulang!\nGunakan opsi ini hanya setelah OTA selesai.\nLanjutkan?</string>
     <string name="select_patch_file">Pilih dan tambal berkas</string>
@@ -121,6 +133,7 @@
     <string name="module_action_install_external">Pasang dari penyimpanan</string>
     <string name="update_available">Pembaruan tersedia</string>
     <string name="suspend_text_riru">Modul ditangguhkan karena %1$s diaktifkan</string>
+    <string name="zygisk_external_notice">Zygisk bawaan dinonaktifkan. Modul ini memerlukan penyedia Zygisk eksternal.</string>
     <string name="zygisk_module_unloaded">Modul Zygisk tidak dimuat karena tidak kompatibel</string>
     <string name="module_empty">Tidak ada modul terpasang</string>
     <string name="confirm_install">Pasang modul %1$s?</string>
@@ -135,6 +148,7 @@
     <string name="settings_restore_app_summary">Tampilkan kembali aplikasi dan pulihkan APK asli</string>
     <string name="language">Bahasa</string>
     <string name="system_default">(Sistem)</string>
+    <string name="settings_update_schedule_failed">Android tidak dapat menerapkan setelan ini. Buka kembali Setelan untuk mencoba lagi.</string>
     <string name="settings_check_update_title">Periksa pembaruan</string>
     <string name="settings_check_update_summary">Memeriksa pembaruan secara berkala di latar belakang</string>
     <string name="settings_update_channel_title">Saluran pembaruan</string>
@@ -245,5 +259,51 @@
     <string name="su_notification_channel">Notifikasi superuser</string>
     <string name="su_notification_granted_title">Superuser diberikan</string>
     <string name="su_notification_denied_title">Superuser ditolak</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Mode pemilihan</string>
+    <string name="hide_summary">Kaitan Magisk dan modul akan dilepas untuk proses yang dipilih. Buka kembali aplikasi setelah mengubah pilihan.</string>
+    <string name="sulist_summary">Hanya aplikasi yang dipilih yang tetap dapat melihat root dan modul. Memilih aplikasi tidak memberinya akses root.</string>
+    <string name="hide_restart_required">Mulai ulang perangkat untuk menerapkan mode atau penyedia yang disimpan. Sebelum itu, daftar ini hanya dapat dibaca.</string>
+    <string name="hide_invalid_name">Nama proses tidak valid. Muat ulang daftar dan coba lagi.</string>
+    <string name="hide_namespace_error">Namespace mount tidak tersedia. Mulai ulang perangkat dan coba lagi.</string>
+    <string name="hide_provider_error">Penyedia tidak dapat menerapkan mode ini. Nonaktifkan penyedia yang bertentangan atau gunakan adaptor yang kompatibel.</string>
+    <string name="hide_operation_error">Komponen inti tidak dapat menyelesaikan operasi ini. Muat ulang atau perbarui aplikasi dan komponen inti secara bersamaan.</string>
+    <string name="hide_provider">Penyedia penyembunyian</string>
+    <string name="hide_provider_core">Bawaan tanpa injeksi</string>
+    <string name="hide_provider_external">Adaptor eksternal</string>
+    <string name="hide_engine">Mesin yang aktif: %1$s</string>
+    <string name="hide_configure">Atur MagiskHide / SuList</string>
+    <string name="hide_list_summary">Ubah pilihan untuk mode yang sedang aktif. Berlaku bagi semua pengguna Android.</string>
+    <string name="su_auth_summary">Gunakan autentikasi Android saat memberikan izin baru. Izin yang ada tetap berlaku hingga dicabut.</string>
+    <string name="su_auth_unavailable">Siapkan kunci layar perangkat. Permintaan izin baru yang memerlukan autentikasi akan ditolak hingga autentikasi tersedia.</string>
+    <string name="system_mode_title">Mode Sistem</string>
+    <string name="system_mode_status_summary">Status pemasangan dan pemulihan</string>
+    <string name="system_mode_running">Mode Sistem aktif.</string>
+    <string name="system_mode_ordinary">Jika didukung, gunakan metode pemasangan biasa melalui image boot.</string>
+    <string name="system_mode_state">Transaksi yang tercatat: %1$s</string>
+    <string name="system_mode_status_unauthorized">Diperlukan akses root untuk membaca catatan pemasangan Mode Sistem.</string>
+    <string name="system_mode_install_summary">Buka opsi pemasangan di Beranda, lalu pilih Mode Sistem. Kompatibilitas akan diperiksa secara otomatis.</string>
+    <string name="system_mode_emulator_install">Buka opsi pemasangan di Beranda, lalu pilih %1$s untuk memperbarui berkas yang terpasang.</string>
+    <string name="system_mode_unverified_files">Berkas Mode Sistem ditemukan, tetapi pengelola memerlukan akses root untuk memeriksa catatan pemasangan. Jika pembaruan terhenti, mulai ulang perangkat satu kali lalu muat ulang halaman ini. Jika menggunakan emulator, tutup sepenuhnya lalu buka kembali. Jika data pengguna telah direset, pulihkan image sistem asli yang sesuai sebelum memasang ulang Mode Sistem.</string>
+    <string name="system_mode_recovery_help">Mulai ulang setelah pemulihan. Jika menggunakan emulator, tutup sepenuhnya instans tersebut lalu buka kembali.</string>
+    <string name="system_mode_missing_receipt">Masih ada berkas di lokasi pemasangan Mode Sistem, tetapi catatan pemasangannya hilang. Jika data pengguna telah direset, pulihkan image sistem asli yang sesuai sebelum memasang ulang Mode Sistem.</string>
+    <string name="unsupport_package_msg">Layanan Magisk yang terpasang berasal dari pengelola lain. Gunakan pengelola yang disertakan dengan layanan tersebut.</string>
+    <string name="unsupport_protocol_msg">Pengelola dan layanan Magisk menggunakan versi protokol yang berbeda. Pasang keduanya dari rilis KitsuneMagisk yang sama.</string>
+    <string name="manager_refresh">Muat ulang</string>
+    <string name="manager_diagnostics">Ekspor data diagnostik</string>
+    <string name="su_auth_migration">Autentikasi biometrik dari pengelola lama kini menggunakan autentikasi Android. Pastikan kunci layar perangkat tetap aktif.</string>
+    <string name="lite_migration">Jika sebelumnya menggunakan konfigurasi Lite, pilih SuList, biarkan Zygisk nonaktif, dan nonaktifkan modul sebelum meningkatkan versi.</string>
+    <string name="ota_restart">Pemasangan selesai. Untuk menuntaskan pembaruan, pilih Mulai ulang di Pembaruan sistem Android.</string>
+    <string name="kitsune_credits">Kontributor Kitsune dan Magisk</string>
+    <string name="sulist_disable_required">Untuk menonaktifkan SuList, pilih MagiskHide lalu mulai ulang perangkat.</string>
+    <string name="su_user_label">Pengguna Android %1$d</string>
+    <string name="hidden_cleanup">Aplikasi lengkap telah terpasang. Hapus aplikasi lama yang disembunyikan dari halaman ini.</string>
+    <string name="su_prompt_protection_summary">Blokir sentuhan saat dialog permintaan root tertutup tampilan lain dan cegah pembaca layar mengontrol dialog tersebut. Nonaktifkan opsi ini untuk layanan aksesibilitas yang Anda percayai.</string>
+    <string name="hidden_restore_defaults">Preferensi aplikasi akan kembali ke nilai bawaan saat aplikasi lengkap dipulihkan.</string>
+    <string name="module_update_failed">Sebagian setelan modul tidak dapat diperbarui. Muat ulang daftar dan coba lagi.</string>
+    <string name="emulator_update_runtime">Perbarui berkas runtime emulator</string>
+    <string name="emulator_update_runtime_summary">Perbarui berkas Magisk yang terpasang tanpa mengubah image boot saat ini.</string>
 </resources>
 

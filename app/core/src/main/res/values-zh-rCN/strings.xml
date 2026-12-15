@@ -29,6 +29,7 @@
     <string name="uninstall_magisk_msg">所有模块将被停用或删除！超级用户权限丢失！\n如果设备尚未加密，用户数据可能被自动加密。</string>
 
     <!--Install-->
+    <string name="finish_current_operation">请先完成当前操作并返回，然后再打开其他模块。</string>
     <string name="keep_force_encryption">保持强制加密</string>
     <string name="keep_dm_verity">保留 AVB 2.0/dm-verity</string>
     <string name="recovery_mode">安装到 Recovery</string>
@@ -131,6 +132,7 @@
     <string name="settings_restore_app_summary">取消隐藏，恢复到原始应用</string>
     <string name="language">语言</string>
     <string name="system_default">系统默认</string>
+    <string name="settings_update_schedule_failed">Android 未能应用此设置。请重新打开“设置”页面以重试。</string>
     <string name="settings_check_update_title">检查更新</string>
     <string name="settings_check_update_summary">定期在后台检查更新</string>
     <string name="settings_update_channel_title">更新通道</string>

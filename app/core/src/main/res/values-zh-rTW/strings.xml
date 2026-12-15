@@ -28,6 +28,7 @@
     <string name="uninstall_magisk_msg">所有模組將會被停用並移除！\nRoot 將會被移除且未被加密的資料將可能被加密！</string>
 
     <!--Install-->
+    <string name="finish_current_operation">請先完成目前的操作並返回，再開啟其他模組。</string>
     <string name="keep_force_encryption">保持強制加密</string>
     <string name="keep_dm_verity">保持 AVB 2.0/dm-verity</string>
     <string name="recovery_mode">安裝至 Recovery</string>
@@ -118,6 +119,7 @@
     <string name="settings_restore_app_summary">取消隱藏並還原為原始套件</string>
     <string name="language">語言</string>
     <string name="system_default">（系統預設值）</string>
+    <string name="settings_update_schedule_failed">Android 無法套用這項設定。請重新開啟「設定」頁面再試一次。</string>
     <string name="settings_check_update_title">檢查更新</string>
     <string name="settings_check_update_summary">定期於背景檢查更新</string>
     <string name="settings_update_channel_title">更新頻道</string>
