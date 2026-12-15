@@ -11,6 +11,7 @@ import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HidePolicy
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.view.Shortcuts
@@ -119,9 +120,11 @@ class SettingsViewModel internal constructor(
         refreshAppSettings()
     }
 
-    fun setDownloadDir(value: String) {
+    fun setDownloadDir(value: String): Boolean {
+        if (MediaStoreUtils.downloadPathPreview(value) == null) return false
         Config.downloadDir = value
         refreshAppSettings()
+        return true
     }
 
     fun setRandomName(enabled: Boolean) {

@@ -1,0 +1,96 @@
+package com.topjohnwu.magisk.core.utils
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import kotlin.io.path.createTempDirectory
+
+class DownloadDirectoryTest {
+    private val storage = createTempDirectory("download-path").toFile()
+    private val downloads = storage.resolve("Download")
+
+    @After
+    fun cleanup() {
+        storage.deleteRecursively()
+    }
+
+    @Test
+    fun historicalSuffixesKeepNamesAndUseTheSameCollisionPolicy() {
+        for (suffix in listOf("", ".", "/", "//./")) {
+            assertEquals("", MediaStoreUtils.directorySuffix(suffix))
+        }
+        val empty = MediaStoreUtils.createLocalOutput(downloads, "default.log", "")
+        assertEquals(downloads.resolve("default.log").path, empty.toString())
+        val name = "Kitsune downloads/東京/Build #2"
+        val nested = downloads.resolve(name)
+        val pref = "/Kitsune downloads//東京/./Build #2/"
+        assertEquals(name, MediaStoreUtils.directorySuffix(pref))
+        val first = MediaStoreUtils.createLocalOutput(downloads, "report.log", pref)
+        assertEquals(nested.resolve("report.log").path, first.toString())
+        File(first.toString()).writeText("original")
+        val second = MediaStoreUtils.createLocalOutput(downloads, "report.log", name)
+        assertEquals(nested.resolve("report (1).log").path, second.toString())
+        assertEquals("original", File(first.toString()).readText())
+        assertEquals("..archive/ folder ", MediaStoreUtils.directorySuffix("..archive/ folder "))
+    }
+
+    @Test
+    fun invalidPreferencesCannotCreateDirectoriesEvenIfTheyBypassSettings() {
+        val overlong = List(17) { "a".repeat(250) }.joinToString("/")
+        for (suffix in listOf("..", "../elsewhere", "safe/../../outside", "/./../Download2",
+            "nested\\..\\outside", "Bad\u0000Folder", "a\nb", "a".repeat(256), "界".repeat(86), overlong)) {
+            assertNull(MediaStoreUtils.directorySuffix(suffix))
+            assertThrows(IOException::class.java) {
+                MediaStoreUtils.createLocalOutput(downloads, "report.log", suffix)
+            }
+        }
+        assertTrue(storage.listFiles()!!.isEmpty())
+        assertEquals("界".repeat(85), MediaStoreUtils.directorySuffix("界".repeat(85)))
+        assertEquals("a".repeat(255), MediaStoreUtils.directorySuffix("a".repeat(255)))
+    }
+
+    @Test
+    fun directoryRedirectsCannotEscapeDownloads() {
+        val sibling = storage.resolve("Download2").apply { mkdir() }
+        val nested = downloads.resolve("redirect")
+        assertTrue(downloads.mkdir())
+        Files.createSymbolicLink(nested.toPath(), sibling.toPath())
+        try {
+            assertThrows(IOException::class.java) {
+                MediaStoreUtils.createLocalOutput(downloads, "report.log", "redirect/child")
+            }
+            assertFalse(sibling.resolve("child").exists())
+        } finally {
+            Files.delete(nested.toPath())
+        }
+        assertTrue(downloads.delete())
+        Files.createSymbolicLink(downloads.toPath(), sibling.toPath())
+        try {
+            assertThrows(IOException::class.java) {
+                MediaStoreUtils.createLocalOutput(downloads, "report.log", "")
+            }
+            assertTrue(sibling.listFiles()!!.isEmpty())
+        } finally {
+            Files.delete(downloads.toPath())
+        }
+    }
+
+    @Test
+    fun existingFileCannotBeUsedAsDirectoryAndRetryWorks() {
+        assertTrue(downloads.mkdir())
+        val old = downloads.resolve("occupied").apply { writeText("original") }
+        assertThrows(IOException::class.java) {
+            MediaStoreUtils.createLocalOutput(downloads, "report.log", "occupied")
+        }
+        assertEquals("original", old.readText())
+        val output = MediaStoreUtils.createLocalOutput(downloads, "report.log", "other")
+        assertTrue(File(output.toString()).isFile)
+    }
+}

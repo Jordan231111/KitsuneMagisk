@@ -35,12 +35,33 @@ object MediaStoreUtils {
 
     private val cr get() = AppContext.contentResolver
 
-    private fun relativePath(name: String) =
-        if (name.isEmpty()) Environment.DIRECTORY_DOWNLOADS
-        else Environment.DIRECTORY_DOWNLOADS + File.separator + name
+    // Keep the stored preference as entered. Both managers have always treated it
+    // as a suffix of Download, even when it starts or ends with a slash.
+    const val MAX_DOWNLOAD_PATH = 4096
+    private const val MAX_COMPONENT_BYTES = 255
+
+    internal fun directorySuffix(name: String): String? {
+        if (name.length >= MAX_DOWNLOAD_PATH || name.any { it.isISOControl() || it == '\\' }) return null
+        val parts = name.split('/').filter { it.isNotEmpty() && it != "." }
+        if (parts.any { it == ".." || it.toByteArray().size > MAX_COMPONENT_BYTES }) return null
+        val suffix = parts.joinToString("/")
+        return suffix.takeIf { it.toByteArray().size < MAX_DOWNLOAD_PATH }
+    }
+
+    // A preview must not resolve symlinks or touch the filesystem on every keystroke.
+    fun downloadPathPreview(name: String): String? {
+        val suffix = directorySuffix(name) ?: return null
+        val storage = try {
+            Environment.getExternalStorageDirectory()
+        } catch (_: SecurityException) {
+            return null
+        } ?: return null
+        return File(File(storage, Environment.DIRECTORY_DOWNLOADS), suffix).path
+            .takeIf { it.toByteArray().size < MAX_DOWNLOAD_PATH }
+    }
 
     fun fullPath(name: String): String =
-        File(Environment.getExternalStorageDirectory(), relativePath(name)).canonicalPath
+        requireNotNull(downloadPathPreview(name)) { "Invalid download directory" }
 
     @RequiresApi(api = 30)
     @Throws(IOException::class)
@@ -107,18 +128,31 @@ object MediaStoreUtils {
     // Serialize MediaStore lookup and insertion, never the transfer itself.
     @Synchronized
     internal fun createOutput(name: String, downloadDir: String): UriFile {
-        val directory = relativePath(downloadDir)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            return createLocalOutput(File(Environment.getExternalStorageDirectory(), directory), name)
+            val storage = Environment.getExternalStorageDirectory() ?: throw IOException("Storage unavailable")
+            return createLocalOutput(File(storage, Environment.DIRECTORY_DOWNLOADS), name, downloadDir)
         }
+        val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
+        val directory = File(Environment.DIRECTORY_DOWNLOADS, suffix).path
         return reserveOutput(name) { candidate ->
             if (queryFile(candidate, directory) == null) insertFile(candidate, directory) else null
         }
     }
 
-    internal fun createLocalOutput(parent: File, name: String): UriFile {
-        parent.mkdirs()
+    internal fun createLocalOutput(downloads: File, name: String, downloadDir: String = ""): UriFile {
+        val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
+        // Resolve the storage alias first. Neither Download itself nor an existing
+        // subdirectory may redirect a write outside this storage volume's Download.
+        val storage = downloads.absoluteFile.parentFile ?: throw IOException("Missing storage directory")
+        val root = File(storage.canonicalFile, downloads.name)
+        val parent = File(downloads, suffix)
+        val resolved = parent.canonicalFile
+        if (resolved != root && !resolved.path.startsWith(root.path + File.separator))
+            throw IOException("Output directory is outside Downloads")
+        if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory)
+            throw IOException("Cannot create download directory")
         return reserveOutput(name) { candidate ->
+            if (parent.canonicalFile != resolved) throw IOException("Download directory changed")
             val file = File(parent, candidate)
             if (file.createNewFile()) LegacyUriFile(file) else null
         }
