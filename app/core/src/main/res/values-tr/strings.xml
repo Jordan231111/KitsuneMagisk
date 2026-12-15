@@ -237,4 +237,7 @@
     <string name="denied">Reddedildi</string>
     <string name="zygisk_external_notice">Yerleşik Zygisk devre dışı. Bu modül için harici bir Zygisk sağlayıcısı gerekiyor.</string>
     <string name="module_update_failed">Bazı modül ayarları güncellenemedi. Listeyi yenileyip tekrar deneyin.</string>
+
+    <string name="finish_current_operation">Başka bir modülü açmadan önce geçerli işlemi tamamlayıp geri dönün.</string>
+    <string name="settings_update_schedule_failed">Android bu ayarı uygulayamadı. Tekrar denemek için Ayarlar’ı yeniden açın.</string>
 </resources>
