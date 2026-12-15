@@ -20,6 +20,7 @@ import com.topjohnwu.magisk.core.repository.NetworkService
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.utils.asFlow
 import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -30,6 +31,43 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.topjohnwu.magisk.core.R as CoreR
+
+internal class SafeModeSelection(
+    private val scope: CoroutineScope,
+    private val read: suspend () -> Boolean,
+    private val write: suspend (Boolean) -> Unit,
+    private val onFailure: () -> Unit
+) {
+    enum class State { UNKNOWN, READING, OFF, ON, SAVING }
+
+    private val current = MutableStateFlow(State.UNKNOWN)
+    val state = current.asStateFlow()
+
+    fun refresh() = submit(null)
+
+    fun toggle() {
+        when (current.value) {
+            State.ON -> submit(false)
+            State.OFF -> submit(true)
+            else -> return
+        }
+    }
+
+    private fun submit(enabled: Boolean?) {
+        if (current.value == State.READING || current.value == State.SAVING) return
+        current.value = if (enabled == null) State.READING else State.SAVING
+        scope.launch {
+            try {
+                // SettingsDao.put verifies the stored value before returning.
+                if (enabled != null) write(enabled)
+                current.value = if (enabled ?: read()) State.ON else State.OFF
+            } catch (_: java.io.IOException) {
+                current.value = State.UNKNOWN
+                onFailure()
+            }
+        }
+    }
+}
 
 class HomeViewModel(
     private val svc: NetworkService
@@ -56,6 +94,12 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
     val managerProgress = DownloadEngine.managerProgress
+    internal val safeMode = SafeModeSelection(
+        viewModelScope,
+        read = { Config.settingsDB.safeModeEnabled() },
+        write = { Config.settingsDB.put(Config.Key.BOOTLOOP, if (it) 2 else 0) },
+        onFailure = { showSnackbar(CoreR.string.hide_operation_error) }
+    )
     private var envCheckJob: Job? = null
 
     val magiskState get() = _uiState.value.magiskState

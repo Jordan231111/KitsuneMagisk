@@ -175,7 +175,7 @@ fun SuperuserDetailScreen(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
-                if (uiState.suRestrict || item.isRestricted) {
+                if (item.isEnabled && (uiState.suRestrict || item.isRestricted)) {
                     SettingsSwitch(
                         title = stringResource(CoreR.string.settings_su_restrict_title),
                         checked = item.isRestricted,

@@ -19,6 +19,7 @@ import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
@@ -32,6 +33,8 @@ import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
+import com.topjohnwu.magisk.ui.superuser.changedAccess
+import com.topjohnwu.magisk.ui.superuser.changedRestriction
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -55,6 +58,28 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testRestrictionEditsCannotGrantAccessToDeniedOrUnknownPolicies() {
+        val denied = SuPolicy(10001, policy = SuPolicy.DENY)
+        assertNull(denied.changedRestriction())
+        for (value in listOf(SuPolicy.QUERY, -1, Int.MAX_VALUE)) {
+            val unknown = denied.copy(policy = value)
+            assertNull(unknown.changedRestriction())
+            assertNull(unknown.changedAccess(false))
+            assertNull(unknown.changedAccess(true))
+        }
+        assertEquals(SuPolicy.RESTRICT, denied.changedAccess(true))
+        assertEquals(SuPolicy.ALLOW, denied.changedAccess(false))
+        val restricted = denied.copy(policy = SuPolicy.RESTRICT)
+        val granted = denied.copy(policy = SuPolicy.ALLOW)
+        assertEquals(SuPolicy.ALLOW, restricted.changedRestriction())
+        assertEquals(SuPolicy.RESTRICT, granted.changedRestriction())
+        for (grant in listOf(restricted, granted)) {
+            assertEquals(SuPolicy.DENY, grant.changedAccess(true))
+            assertEquals(SuPolicy.DENY, grant.changedAccess(false))
+        }
+    }
 
     @Test
     fun testUnavailableFilePickerDoesNotPreventRetry() {

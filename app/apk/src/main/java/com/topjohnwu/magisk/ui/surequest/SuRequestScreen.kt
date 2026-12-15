@@ -23,7 +23,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +33,8 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,9 +71,7 @@ fun SuRequestScreen(
         }
     }
     val sliderValue = indexToSlider[selectedPosition].toFloat()
-    val sliderLabel by remember(sliderValue) {
-        derivedStateOf { timeoutEntries[sliderToIndex[sliderValue.toInt()]] }
-    }
+    val sliderLabel = timeoutEntries[selectedPosition]
 
     val denyText = if (denyCountdown > 0) {
         "${stringResource(CoreR.string.deny)} ($denyCountdown)"
@@ -101,6 +100,7 @@ fun SuRequestScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = title,
+                            modifier = Modifier.weight(1f, fill = false),
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -203,7 +203,7 @@ fun SuRequestScreen(
                 },
                 valueRange = 0f..5f,
                 steps = 4,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().semantics { stateDescription = sliderLabel }
             )
         }
     }
