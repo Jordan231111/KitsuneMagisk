@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
+import android.os.Parcelable
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,7 @@ import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.parcelize.Parcelize
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -339,6 +341,27 @@ private fun InstallOptionsSection(
     }
 }
 
+// Keep saved text within the transfer handoff budget. Reject the whole edit,
+// including a long signed URL whose prefix would itself be a valid URL.
+internal const val MAX_FIRMWARE_URL_LENGTH = 65_536
+
+@Parcelize
+internal data class FirmwareUrlDraft(val text: String = "", val overflow: Boolean = false) : Parcelable {
+    fun edit(value: String) = if (value.length > MAX_FIRMWARE_URL_LENGTH) {
+        copy(overflow = true)
+    } else {
+        FirmwareUrlDraft(value)
+    }
+
+    fun parse(): Uri? {
+        if (overflow || text.length > MAX_FIRMWARE_URL_LENGTH) return null
+        val uri = text.trim().toUri()
+        if (!uri.scheme.equals("https", ignoreCase = true)) return null
+        if (uri.host.isNullOrEmpty() || uri.path.isNullOrEmpty()) return null
+        return uri
+    }
+}
+
 @Composable
 fun DownloadComposableDialog(
     onDismiss: () -> Unit,
@@ -353,24 +376,16 @@ fun DownloadComposableDialog(
             candidate = withContext(Dispatchers.IO) { FirmwareCrawler(ServiceLocator.networkService).crawl() }
         }
     }
-    var url by rememberSaveable { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf(FirmwareUrlDraft()) }
     var isError by rememberSaveable { mutableStateOf(false) }
 
-    fun isValidUrl(url: String): Uri? {
-        if (url.isEmpty()) return null
-        val uri = url.toUri()
-        if (!uri.scheme.equals("https", ignoreCase = true)) return null
-        if (uri.host.isNullOrEmpty()) return null
-        if (uri.path.isNullOrEmpty()) return null
-        return uri
+    fun editUrl(value: String) {
+        draft = draft.edit(value)
+        isError = false
     }
 
     val submit = {
-        isValidUrl(url.trim())?.let {
-            onConfirm(it)
-        } ?: run {
-            isError = true
-        }
+        draft.parse()?.let(onConfirm) ?: run { isError = true }
     }
 
     MagiskDialog(
@@ -378,6 +393,7 @@ fun DownloadComposableDialog(
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.download_dialog_title),
         confirmText = stringResource(android.R.string.ok),
+        confirmEnabled = !draft.overflow,
         onConfirm = submit,
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
@@ -394,8 +410,7 @@ fun DownloadComposableDialog(
                             context.toast(CoreR.string.open_link_failed_toast, Toast.LENGTH_SHORT)
                         }
                     } else {
-                        url = firmware.url
-                        isError = false
+                        editUrl(firmware.url)
                     }
                 }) {
                     Text(stringResource(if (firmware.openInBrowser) CoreR.string.firmware_open_google
@@ -403,14 +418,11 @@ fun DownloadComposableDialog(
                 }
             }
             OutlinedTextField(
-                value = url,
-                onValueChange = {
-                    url = it
-                    isError = false
-                },
+                value = draft.text,
+                onValueChange = ::editUrl,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(CoreR.string.download_dialog_msg)) },
-                isError = isError,
+                isError = isError || draft.overflow,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
@@ -420,9 +432,10 @@ fun DownloadComposableDialog(
                     onDone = { submit() }
                 )
             )
-            if (isError) {
+            if (isError || draft.overflow) {
+                val limit = if (draft.overflow) " (≤ $MAX_FIRMWARE_URL_LENGTH)" else ""
                 Text(
-                    text = stringResource(CoreR.string.download_dialog_title),
+                    text = stringResource(CoreR.string.download_dialog_title) + limit,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(start = 16.dp, top = 4.dp)

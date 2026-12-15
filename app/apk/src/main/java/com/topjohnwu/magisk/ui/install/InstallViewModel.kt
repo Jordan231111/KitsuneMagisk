@@ -27,6 +27,38 @@ import com.topjohnwu.magisk.core.R as CoreR
 internal val allowSystemMode get() = Info.isRooted && Build.VERSION.SDK_INT >= 25 &&
     (!Info.hasMagiskState || Info.isSystemMode)
 
+private inline fun <T> withNotesCache(action: () -> T): T? = try {
+    action()
+} catch (e: IOException) {
+    Timber.w(e, "Release notes cache unavailable")
+    null
+} catch (e: SecurityException) {
+    Timber.w(e, "Release notes cache inaccessible")
+    null
+}
+
+// A failed cache write must not discard verified notes or leave a partial copy.
+internal fun cacheReleaseNotes(file: File, notes: String): String {
+    if (notes.isEmpty()) return notes
+    withNotesCache {
+        val pending = File.createTempFile("notes-", ".tmp", file.absoluteFile.parentFile)
+        try {
+            pending.writeText(notes)
+            if (!pending.renameTo(file)) throw IOException("Cannot publish release notes")
+        } finally {
+            if (pending.exists() && !pending.delete()) Timber.w("Could not remove temporary release notes")
+        }
+    }
+    return notes
+}
+
+internal suspend fun loadInstallNotes(file: File, fetch: suspend () -> String?): String? {
+    val cached = withNotesCache { if (file.isFile) file.readText() else null }
+    if (!cached.isNullOrEmpty()) return cached
+    val notes = fetch()
+    return if (notes.isNullOrEmpty()) null else cacheReleaseNotes(file, notes)
+}
+
 class InstallViewModel(svc: NetworkService) : BaseViewModel() {
 
     enum class Method { NONE, PATCH, DIRECT, INACTIVE_SLOT, DOWNLOAD, SYSTEM_MODE, SYSTEM_MODE_RECOVERY }
@@ -50,21 +82,9 @@ class InstallViewModel(svc: NetworkService) : BaseViewModel() {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val noteFile = File(AppContext.cacheDir, "${APP_VERSION_CODE}.md")
-                val noteText = when {
-                    noteFile.exists() -> noteFile.readText()
-                    else -> {
-                        val note = svc.fetchUpdate(APP_VERSION_CODE)?.note.orEmpty()
-                        if (note.isEmpty()) return@launch
-                        noteFile.writeText(note)
-                        note
-                    }
-                }
-                _uiState.update { it.copy(notes = noteText) }
-            } catch (e: IOException) {
-                Timber.e(e)
-            }
+            val noteFile = File(AppContext.cacheDir, "${APP_VERSION_CODE}.md")
+            val notes = loadInstallNotes(noteFile) { svc.fetchUpdate(APP_VERSION_CODE)?.note }
+            if (notes != null) _uiState.update { it.copy(notes = notes) }
         }
     }
 

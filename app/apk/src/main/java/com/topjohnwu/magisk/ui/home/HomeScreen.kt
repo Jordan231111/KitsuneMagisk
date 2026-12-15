@@ -96,6 +96,7 @@ import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLaunch
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
 import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import java.io.File
@@ -936,9 +937,7 @@ private fun ManagerInstallComposableDialog(
         scrollable = true,
     ) {
         MarkdownTextAsync {
-            val text = update.note
-            File(cacheDir, "${update.versionCode}.md").writeText(text)
-            text
+            cacheReleaseNotes(File(cacheDir, "${update.versionCode}.md"), update.note)
         }
     }
 }

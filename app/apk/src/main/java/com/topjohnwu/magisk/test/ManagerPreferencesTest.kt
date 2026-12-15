@@ -42,14 +42,20 @@ import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
+import com.topjohnwu.magisk.ui.install.FirmwareUrlDraft
 import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
+import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
+import com.topjohnwu.magisk.ui.install.loadInstallNotes
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
+import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
@@ -438,6 +444,67 @@ class ManagerPreferencesTest {
         assertTrue(!navigator.pop())
         assertEquals(Route.Main, navigator.current())
         assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
+    }
+
+    @Test
+    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
+        val original = "https://example.org/image?signature=abc"
+        val valid = FirmwareUrlDraft().edit(original)
+        assertEquals(original, valid.parse().toString())
+        val limit = original.padEnd(MAX_FIRMWARE_URL_LENGTH, 'x')
+        assertEquals(limit, valid.edit(limit).parse().toString())
+        val rejected = valid.edit(limit + "y")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.parse())
+        val parcel = Parcel.obtain()
+        val restored = try {
+            parcel.writeBundle(Bundle().apply { putParcelable("draft", rejected) })
+            parcel.setDataPosition(0)
+            val state = checkNotNull(parcel.readBundle(FirmwareUrlDraft::class.java.classLoader))
+            @Suppress("DEPRECATION")
+            checkNotNull(state.getParcelable<FirmwareUrlDraft>("draft"))
+        } finally {
+            parcel.recycle()
+        }
+        assertTrue(restored.overflow)
+        assertNull(restored.parse())
+        assertNull(restored.edit("http://example.org/image").parse())
+        assertNull(restored.edit("https://example.org").parse())
+        val retry = "https://example.org/other"
+        assertEquals(retry, restored.edit(" $retry ").parse().toString())
+    }
+
+    @Test
+    fun testReleaseNotesSurviveCacheWriteFailureAndCancellationPropagates() = runBlocking {
+        val root = File.createTempFile("release-notes-", ".test", appContext.cacheDir)
+        try {
+            // A file in place of the cache directory makes temporary creation fail.
+            val cache = File(root, "123.md")
+            val text = "Verified notes"
+            assertEquals(text, cacheReleaseNotes(cache, text))
+            assertEquals(text, loadInstallNotes(cache) { text })
+            check(root.delete() && root.mkdir())
+            // A directory at the destination fails publication after a successful write.
+            check(cache.mkdir())
+            val original = File(cache, "owner").apply { writeText("previous") }
+            assertEquals(text, cacheReleaseNotes(cache, text))
+            assertEquals("previous", original.readText())
+            assertEquals(listOf(cache), root.listFiles()?.toList())
+            check(original.delete() && cache.delete())
+            try {
+                loadInstallNotes(cache) { throw CancellationException("cancelled") }
+                error("Cancellation was swallowed")
+            } catch (e: CancellationException) {
+                assertEquals("cancelled", e.message)
+            }
+            cache.writeText("")
+            assertEquals(text, loadInstallNotes(cache) { text })
+            assertEquals(text, cache.readText())
+            assertEquals(text, loadInstallNotes(cache) { error("Already cached") })
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test
