@@ -1254,8 +1254,9 @@ impl MagiskD {
         info!("timing: module_apply start");
         let start = std::time::Instant::now();
         self.apply_modules(&modules);
-        let elapsed = start.elapsed().as_micros();
-        info!("timing: module_apply end us={elapsed}");
+        let elapsed = start.elapsed();
+        self.module_apply_time.set(elapsed).ok();
+        info!("timing: module_apply end us={}", elapsed.as_micros());
 
         self.module_list.set(modules).ok();
     }

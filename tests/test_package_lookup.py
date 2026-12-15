@@ -170,12 +170,14 @@ impl Cache {
 }
 struct MagiskD {
     sdk_int: i32, root: RefCell<Option<Vec<Entry>>>, deleted: RefCell<Vec<i64>>,
+    app_inventory_time: std::sync::OnceLock<std::time::Duration>,
     cached_su_info: Cache, fail_at: Option<usize>, attempts: std::cell::Cell<usize>, malformed: bool,
 }
 fn policy(uid: i64) -> [i64; 6] { [uid, 2, 4_294_967_360, 0, 1, 8_589_934_592 + uid] }
 impl MagiskD {
     fn new(sdk_int: i32, entries: Option<Vec<Entry>>) -> Self {
         Self { sdk_int, root: RefCell::new(entries), deleted: RefCell::default(),
+               app_inventory_time: Default::default(),
                cached_su_info: Cache(RefCell::new(true)), fail_at: None, attempts: Default::default(),
                malformed: false }
     }
@@ -216,13 +218,15 @@ fn main() {
     let secondary = || user("10", vec![app(1010007), app(1010007), app(1019999)]);
     let incomplete = MagiskD::new(35, None);
     assert!(incomplete.get_app_no_list().is_err());
+    assert!(incomplete.app_inventory_time.get().is_none());
     assert_eq!(MARKERS.with(|m| m.take()), ["timing: app_inventory start"]);
     let complete = MagiskD::new(35, Some(vec![primary(), secondary()]));
     assert!(complete.get_app_no_list().is_ok());
     let events = MARKERS.with(|m| m.take());
     assert_eq!(events.len(), 2);
     assert_eq!(events[0], "timing: app_inventory start");
-    assert!(events[1].strip_prefix("timing: app_inventory end us=").unwrap().parse::<u64>().is_ok());
+    let elapsed = events[1].strip_prefix("timing: app_inventory end us=").unwrap().parse::<u64>().unwrap();
+    assert_eq!(u128::from(elapsed), complete.app_inventory_time.get().unwrap().as_micros());
     // Complete inventory, duplicate/shared ID, app ID present only in user 10,
     // both boundaries of the app range, and a stale row in each profile.
     let stale = &[10002, 1010002];

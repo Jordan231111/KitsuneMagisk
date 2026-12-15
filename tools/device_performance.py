@@ -53,6 +53,16 @@ def boot_timing_us(log: str, operation: str) -> int | None:
         rf"^[ \t]*(\d+)\.(\d{{3}})[ \t]+(\d+)[ \t]+(\d+)[ \t]+I[ \t]+Magisk[ \t]*:"
         rf"[ \t]*timing: {re.escape(operation)} ([^\r\n]*)$", log, re.MULTILINE,
     )
+    if not records:
+        return None
+    summary = re.fullmatch(r"at_boot_complete us=([0-9]{1,20})", records[-1][4])
+    if summary:
+        final = records.pop()
+        if not records:
+            return int(summary[1])
+        if (final[2] != records[-1][2] or
+                (int(final[0]), int(final[1])) < (int(records[-1][0]), int(records[-1][1]))):
+            return None
     if len(records) != 2:
         return None
     start, end = records
@@ -61,7 +71,9 @@ def boot_timing_us(log: str, operation: str) -> int | None:
     if (int(end[0]), int(end[1])) < (int(start[0]), int(start[1])):
         return None
     duration = re.fullmatch(r"end us=([0-9]{1,20})", end[4])
-    return int(duration[1]) if duration else None
+    if not duration or (summary and summary[1] != duration[1]):
+        return None
+    return int(duration[1])
 
 
 def same_build(build: dict, daemon_json: str) -> bool:

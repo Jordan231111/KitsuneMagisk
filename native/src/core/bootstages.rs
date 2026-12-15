@@ -207,6 +207,19 @@ impl MagiskD {
     fn boot_complete(&self, safe_mode: bool) {
         setup_logfile();
         info!("** boot-complete triggered");
+        // Early logcat entries may already have rotated out. Repeat only
+        // durations captured at the original operation boundaries.
+        for (name, sample) in [
+            ("module_apply", self.module_apply_time.get()),
+            ("app_inventory", self.app_inventory_time.get()),
+        ] {
+            if let Some(duration) = sample {
+                info!(
+                    "timing: {name} at_boot_complete us={}",
+                    duration.as_micros()
+                );
+            }
+        }
 
         // Reset the bootloop counter once we have boot-complete
         self.set_db_setting(DbEntryKey::BootloopCount, 0).log_ok();

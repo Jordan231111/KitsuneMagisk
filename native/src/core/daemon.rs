@@ -59,6 +59,8 @@ pub struct MagiskD {
     pub manager_info: Mutex<ManagerInfo>,
     pub boot_stage_lock: Mutex<BootState>,
     pub module_list: OnceLock<Vec<ModuleInfo>>,
+    pub module_apply_time: OnceLock<Duration>,
+    pub app_inventory_time: OnceLock<Duration>,
     pub zygisk_enabled: AtomicBool,
     pub zygisk: Mutex<ZygiskState>,
     pub cached_su_info: Mutex<Arc<SuInfo>>,

@@ -43,6 +43,19 @@ class DevicePerformanceTest(unittest.TestCase):
             with self.subTest(log=log):
                 self.assertIsNone(perf.boot_timing_us(log, "module_apply"))
 
+    def test_boot_completion_repeats_only_one_consistent_measurement(self):
+        start = "  4.912  551  562 I Magisk  : timing: module_apply start"
+        end = "  4.915  551  562 I Magisk  : timing: module_apply end us=2288"
+        summary = " 14.922  551  580 I Magisk  : timing: module_apply at_boot_complete us=2288"
+        pair = start + "\n" + end + "\n"
+        self.assertEqual(perf.boot_timing_us(summary, "module_apply"), 2288)
+        self.assertEqual(perf.boot_timing_us(pair + summary, "module_apply"), 2288)
+        for log in (start + "\n" + summary, end + "\n" + summary, summary + "\n" + summary,
+                    pair + summary.replace("2288", "0"), pair + summary.replace("551", "552"),
+                    pair + summary.replace("14.922", "1.000"), pair + summary + " other"):
+            with self.subTest(log=log):
+                self.assertIsNone(perf.boot_timing_us(log, "module_apply"))
+
     def test_boot_timings_require_matching_clean_manager_and_daemon(self):
         build = dict(application_id=perf.PACKAGE, build_id="a" * 64, source_commit="b" * 40,
                      app_version_code=31026, variant="release", protocol_version=1,

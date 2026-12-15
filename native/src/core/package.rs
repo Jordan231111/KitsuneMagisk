@@ -619,8 +619,9 @@ impl MagiskD {
         if !users.contains(&0) {
             return log_err!("pkg: missing primary user inventory");
         }
-        let elapsed = start.elapsed().as_micros();
-        info!("timing: app_inventory end us={elapsed}");
+        let elapsed = start.elapsed();
+        self.app_inventory_time.set(elapsed).ok();
+        info!("timing: app_inventory end us={}", elapsed.as_micros());
         Ok((apps, users))
     }
 }
