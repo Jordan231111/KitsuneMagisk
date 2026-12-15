@@ -60,6 +60,28 @@ mod tests {
                            check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True, timeout=15)
 
+    def test_only_valid_unexpired_policies_are_reusable(self):
+        source = (ROOT / "native/src/core/su/db.rs").read_text()
+        query = re.search(r'"(SELECT policy, logging, notification.*?)",', source, re.S)[1]
+        query = query.replace("\\\n", "")
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE policies(uid INT PRIMARY KEY, policy INT, until INT, "
+                       "logging INT, notification INT)")
+            now = db.execute("SELECT CAST(strftime('%s','now') AS INTEGER)").fetchone()[0]
+
+            def read(policy, until):
+                db.execute("REPLACE INTO policies VALUES(99898,?,?,1,0)", (policy, until))
+                return db.execute(query, (99898,)).fetchone()
+
+            for policy in range(4):
+                self.assertEqual((policy, 1, 0, 1), read(policy, 0))
+                self.assertEqual((policy, 1, 0, 0), read(policy, now + 60))
+                self.assertEqual((policy, 1, 0, 0), read(policy, 1 << 32))
+            for invalid in (now, now - 1, -1, None, "", "invalid", b"time", now + 12.5):
+                self.assertIsNone(read(2, invalid), invalid)
+            for invalid in (-1, 4, None, "2oops", b"2", 2.5, (1 << 32) + 2):
+                self.assertIsNone(read(invalid, 0), invalid)
+
     def test_persistence_preserves_flags_and_failed_writes(self):
         source = (ROOT / "native/src/core/su/connect.rs").read_text()
         match = re.search(r'"(INSERT OR REPLACE INTO policies.*?)",', source, re.S)
