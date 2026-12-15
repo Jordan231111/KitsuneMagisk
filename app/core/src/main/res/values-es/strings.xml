@@ -8,7 +8,6 @@
     <string name="install">Instalar</string>
     <string name="section_home">Inicio</string>
     <string name="section_theme">Temas</string>
-    <string name="denylist">Lista de denegación</string>
 
     <!--Inicio/Pantalla principal-->
     <string name="no_connection">Sin conexión disponible</string>
@@ -19,11 +18,8 @@
     <string name="hide">Ocultar</string>
     <string name="home_package">Nombre de paquete:</string>
     <string name="home_app_title">App</string>
-    <string name="home_notice_content">Descarga Magisk únicamente desde la página oficial de GitHub. ¡Las descargas desde fuentes desconocidas pueden ser maliciosas!</string>
     <string name="home_support_title">Apóyanos</string>
-    <string name="home_follow_title">Síguenos</string>
     <string name="home_item_source">Código fuente</string>
-    <string name="home_support_content">Magisk es y siempre será gratis y de código abierto. Sin embargo, puedes mostrarnos tu apoyo mediante una donación.</string>
     <string name="home_installed_version">Versión instalada:</string>
     <string name="home_latest_version">Última versión disponible:</string>
     <string name="invalid_update_channel">Canal de actualización inválido</string>
@@ -34,22 +30,16 @@
     <string name="keep_force_encryption">Mantener FDE (Full-Disk Encryption)</string>
     <string name="keep_dm_verity">Mantener AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Modo recovery</string>
-    <string name="install_options_title">Opciones de instalación:</string>
-    <string name="install_method_title">Método de instalación:</string>
-    <string name="install_next">Siguiente</string>
-    <string name="install_start">Instalar</string>
     <string name="manager_download_install">Pulsa para descargar e instalar</string>
     <string name="direct_install">Instalación directa (recomendado)</string>
     <string name="install_inactive_slot">Instalar en el slot inactivo (tras una OTA)</string>
     <string name="install_inactive_slot_msg">Tu dispositivo será forzado a bootear en el slot inactivo actual después de un reinicio\nUsa esta opción solo después de que la actualización OTA se complete.\n¿Quieres continuar?</string>
-    <string name="setup_title">Configuración adicional</string>
     <string name="select_patch_file">Seleccionar y parchar un archivo</string>
     <string name="patch_file_msg">Selecciona una imagen raw (.img) o un archivo comprimido que la contenga (.tar), en caso de que quieras usar Odin (Samsung)</string>
     <string name="reboot_delay_toast">Reiniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
 
     <!--Superusuario-->
-    <string name="su_request_title">Solicitud de superusuario</string>
     <string name="touch_filtered_warning">Hay una app superponiéndose a la solicitud de superusuario, por lo que Magisk no puede verificar tu respuesta.</string>
     <string name="deny">Denegar</string>
     <string name="prompt">Preguntar</string>
@@ -96,7 +86,6 @@
     <string name="show_system_app">Mostrar apps del sistema</string>
     <string name="show_os_app">Mostrar apps del sistema operativo</string>
     <string name="hide_filter_hint">Nombre de la app o del paquete</string>
-    <string name="hide_search">Buscar</string>
 
     <!--Módulos-->
     <string name="no_info_provided">El creador del módulo no proporcionó ninguna descripción.</string>
@@ -111,21 +100,15 @@
     <string name="module_action_install_external">Instalar desde almacenamiento</string>
     <string name="update_available">Actualización disponible</string>
     <string name="suspend_text_riru">Módulo suspendido porque %1$s está activado</string>
-    <string name="suspend_text_zygisk">Módulo suspendido porque %1$s está desactivado</string>
     <string name="zygisk_module_unloaded">El módulo Zygisk no se cargó por problemas de compatibilidad</string>
     <string name="module_empty">No hay módulos instalados</string>
     <string name="confirm_install">¿Quieres instalar el módulo %1$s?</string>
     <string name="confirm_install_title">Confirmar instalación</string>
 
     <!--Ajustes-->
-    <string name="settings_dark_mode_title">Modo del tema</string>
-    <string name="settings_dark_mode_message">¡Elige el modo que más se adapte a tu estilo!</string>
-    <string name="settings_dark_mode_light">Claro</string>
-    <string name="settings_dark_mode_dark">Oscuro</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
-    <string name="settings_dark_mode_system">Predeterminado del sistema</string>
+    <string name="color_mode_system">Predeterminado del sistema</string>
+    <string name="color_mode_light">Claro</string>
+    <string name="color_mode_dark">Oscuro</string>
     <string name="settings_download_path_title">Ruta de descarga</string>
     <string name="settings_download_path_message">Los archivos serán guardados en la siguiente ruta:\n%1$s</string>
     <string name="settings_hide_app_title">Ocultar la app de Magisk</string>
@@ -142,16 +125,10 @@
     <string name="settings_update_custom">Personalizado</string>
     <string name="settings_update_custom_msg">Ingresa la URL del canal personalizado</string>
     <string name="settings_zygisk_summary">Ejecuta Magisk en el proceso Zygote de Android</string>
-    <string name="settings_denylist_title">Aplicar lista de denegación</string>
-    <string name="settings_denylist_summary">Las apps en la lista de denegación no serán modificadas por Magisk</string>
-    <string name="settings_denylist_config_title">Configurar lista de denegación</string>
-    <string name="settings_denylist_config_summary">Selecciona los procesos de cada app que se incluirán en la lista</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">Prepara al archivo hosts para que los bloqueadores de anuncios puedan modificarlo sin alterar el sistema</string>
     <string name="settings_hosts_toast">El módulo se instaló correctamente, reinicia para aplicar los cambios.</string>
     <string name="settings_app_name_hint">Nuevo nombre de la app</string>
-    <string name="settings_app_name_helper">La app de Magisk será reempaquetada con este nombre</string>
-    <string name="settings_app_name_error">El nombre es inválido</string>
     <string name="settings_su_app_adb">Permitir tanto a las apps como a ADB</string>
     <string name="settings_su_app">Permitir solo a las apps</string>
     <string name="settings_su_adb">Permitir solo a ADB</string>
@@ -169,10 +146,7 @@
     <string name="settings_su_reauth_title">Reautenticar después de una actualización</string>
     <string name="settings_su_reauth_summary">Las apps volverán a solicitar privilegios de superusuario tras actualizarse</string>
     <string name="settings_su_tapjack_title">Protección contra tapjacking</string>
-    <string name="settings_su_tapjack_summary">No podrás interactuar con las solicitudes de superusuario mientras estén tapadas por cualquier otra ventana o superposición</string>
     <string name="settings_su_auth_title">Autenticación de usuario</string>
-    <string name="settings_su_auth_summary">Preguntar por la autenticación de usuario durante las peticiones de Superusuario</string>
-    <string name="settings_su_auth_insecure">No hay método de autenticación configurado en el dispositivo</string>
     <string name="settings_customization">Personalización</string>
     <string name="setting_add_shortcut_summary">Añade un atajo a la app con el ícono de Magisk a la pantalla de inicio en caso de que te resulte difícil reconocerla tras haberle cambiado el nombre y el ícono</string>
     <string name="settings_doh_title">DNS sobre HTTPS</string>
@@ -223,7 +197,6 @@
     <string name="env_fix_title">Configuración adicional</string>
     <string name="env_fix_msg">Tu dispositivo necesita una configuración adicional para que Magisk funcione correctamente. ¿Quieres continuar y reiniciar?</string>
     <string name="env_full_fix_msg">Tu dispositivo necesita reinstalar Magisk para que este funcione correctamente. Por favor, reinstala Magisk desde la app, el modo recovery no puede obtener la información correcta del dispositivo.</string>
-    <string name="setup_msg">Ejecutando configuración de entorno…</string>
     <string name="unsupport_magisk_title">Versión de Magisk no soportada</string>
     <string name="unsupport_magisk_msg">La versión actual de la app no soporta versiones de Magisk inferiores a la %1$s.\n\nLa app se comportará como si Magisk no estuviese instalado, por favor, actualízalo tan pronto como puedas</string>
     <string name="unsupport_general_title">Estado anormal</string>

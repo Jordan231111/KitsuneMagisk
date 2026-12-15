@@ -8,7 +8,6 @@
     <string name="install">دامەزراندن</string>
     <string name="section_home">ماڵەوە</string>
     <string name="section_theme">ڕووکارەکان</string>
-    <string name="denylist">پێڕستی ڕێگەپێنەدراوەکان</string>
 
     <!--Home-->
     <string name="no_connection">هێڵ بەردەست نییە</string>
@@ -20,11 +19,8 @@
     <string name="home_package">پاکێج</string>
     <string name="home_app_title">ئەپ</string>
 
-    <string name="home_notice_content">تەنها لە گیتهەبی فەرمی ماجیسک دابگرە، لە شوێنی تر لەوانەیە زیانبەخش بێت</string>
     <string name="home_support_title">پشتگیریمان بکە</string>
-    <string name="home_follow_title">شوێنمان بکەوە</string>
     <string name="home_item_source">سەرچاوە</string>
-    <string name="home_support_content">ماجیسک بە خۆڕاییە و هەر واش ئەمێنێتەوە، بەهەرحاڵ ئەتوانیت پشتگیرییەکمان بکەی بۆ گرنگی پێدان</string>
     <string name="home_installed_version">داگیراوە</string>
     <string name="home_latest_version">دوایین وەشان</string>
     <string name="invalid_update_channel">کەناڵێکی نوێکردنەوەی هەڵە</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">ڕەمزاندنی بەزۆر بهێڵەوە</string>
     <string name="keep_dm_verity">بهێڵەوە AVB 2.0/dm-verity</string>
     <string name="recovery_mode">دۆخی ڕیکەڤەڕی</string>
-    <string name="install_options_title">هەڵبژاردنەکان</string>
-    <string name="install_method_title">ڕێگای</string>
-    <string name="install_next">دواتر</string>
-    <string name="install_start">با بیکەین</string>
     <string name="manager_download_install">بۆ داگرتن و ڕێکخستن کرتە بکە</string>
     <string name="direct_install">داگرتنی ڕاستەوخۆ(پێشنیارکراوە)</string>
     <string name="install_inactive_slot">دایبگرە بۆ خانەی ناچالاک(پاش OTA)</string>
     <string name="install_inactive_slot_msg">ئێستا ئامێرەکەت دەچێتە خانە ناچالاکەکە، ئەمە بەکاربهێنە تەنها دوای ئەپدەیت کردن لە ڕێگەی OTA، بەردەوام دەبیت؟</string>
-    <string name="setup_title">ڕێکخستنی زیاتر</string>
     <string name="select_patch_file">فایلێک هەڵبژێرە و پینەی بکە</string>
     <string name="patch_file_msg">تکایە فایلێکی Tar یان img یان payload.bin هەڵبژێرە</string>
     <string name="reboot_delay_toast">ڕێستارت کردنەوە لە ماوەی ٥ چرکە…</string>
     <string name="flash_screen_title">ڕێکخستن</string>
 
     <!--Superuser-->
-    <string name="su_request_title">داواکاری سوپەریوسەر</string>
     <string name="touch_filtered_warning">ئەپێک لە سەر شاشەکەیە، ناتوانین دڵنیا بینەوە</string>
     <string name="deny">ڕەتکردنەوە</string>
     <string name="prompt">داواکاری</string>
@@ -98,7 +88,6 @@
     <string name="show_system_app">پیشاندانی ئەپەکانی سیستەم</string>
     <string name="show_os_app">پیشاندانی ئەپەکان</string>
     <string name="hide_filter_hint">پاڵاوتنی بەپێی ناو</string>
-    <string name="hide_search">گەڕان</string>
 
     <!--Module-->
     <string name="no_info_provided">(هیچ زانیارییەک نییە)</string>
@@ -115,21 +104,15 @@
     <string name="module_action_install_external">لە بیرگەکەتەوە ڕێکی بخە</string>
     <string name="update_available">وەشانی نوێ بەردەستە</string>
     <string name="suspend_text_riru">زیادکراوەکە کار ناکات چونکە %1$s کراوەتەوە</string>
-    <string name="suspend_text_zygisk">زیادکراوەکە کارناکات چونکە %1$s نەکراوەتەوە</string>
     <string name="zygisk_module_unloaded">زیادکراوی Zygisk بەهۆی نەگونجان کارناکات</string>
     <string name="module_empty">هیچ زیادکراوێک دانەبەزیوە</string>
     <string name="confirm_install">دابەزاندنی زیادکراو %1$s?</string>
     <string name="confirm_install_title">دڵنیابوونەوە لە دابەزاندن</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">جۆری ڕووکار</string>
-    <string name="settings_dark_mode_message">حەزت لە کامەی بوو ئەوە هەڵبژێرە</string>
-    <string name="settings_dark_mode_light">هەمیشە دۆخی ڕوناک</string>
-    <string name="settings_dark_mode_system">با بەگوێرەی سیستەمەکە بێت!</string>
-    <string name="settings_dark_mode_dark">هەمیشە دۆخی تاریک</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">با بەگوێرەی سیستەمەکە بێت!</string>
+    <string name="color_mode_light">هەمیشە دۆخی ڕوناک</string>
+    <string name="color_mode_dark">هەمیشە دۆخی تاریک</string>
     <string name="settings_download_path_title">شوێنی داگرتنەکە</string>
     <string name="settings_download_path_message">فایلەکان هەڵدەگیرێن لە %1$s</string>
     <string name="settings_hide_app_title">شاردنەوەی ئەپی ماجیسک</string>
@@ -146,16 +129,10 @@
     <string name="settings_update_custom">تایبەت</string>
     <string name="settings_update_custom_msg">بەستەرێکی تایبەت دابنێ</string>
     <string name="settings_zygisk_summary">کارپێکردنی بەشێکی ماجیسک لە zygote daemon</string>
-    <string name="settings_denylist_title">پێڕستی نەرێنی کراوەکان</string>
-    <string name="settings_denylist_summary">هەر ئەپێک لە پێڕستی نەرێنییەکان کاریگەریەکانی ماجیسکی لەسەر نییە</string>
-    <string name="settings_denylist_config_title">دەستکاریکردنی پێڕستی نەرێنیکراوەکان</string>
-    <string name="settings_denylist_config_summary">ئەو ئەپە هەڵبژێرە کە دەتەوێت نەرێنیی بکەیت</string>
     <string name="settings_hosts_title">هۆستی ناسیستەمی</string>
     <string name="settings_hosts_summary"> هۆستی ناسیستەمی بۆ لابردنی ڕیکلامەکان</string>
     <string name="settings_hosts_toast"> هۆستی ناسیستەمی زیادکرا</string>
     <string name="settings_app_name_hint">ناوی نوێ</string>
-    <string name="settings_app_name_helper">ئەپەکە بەم ناوەوە دروست دەکرێتەوە</string>
-    <string name="settings_app_name_error">هەڵەیە</string>
     <string name="settings_su_app_adb">ئەپەکان و ADB</string>
     <string name="settings_su_app">تەنها ئەپەکان</string>
     <string name="settings_su_adb">ADB تەنها</string>
@@ -173,10 +150,7 @@
     <string name="settings_su_reauth_title">پرسیاربکەوە دوای هەر نوێکردنەوەیەک</string>
     <string name="settings_su_reauth_summary">دوای نوێکردنەوەی ئەپەکان دووبارە پرسیار بکەوە بۆ دەسەڵاتی سوپەریوسەر</string>
     <string name="settings_su_tapjack_title">پارێزگاری کردن لە ئەگەری دەستلێدانی تر</string>
-    <string name="settings_su_tapjack_summary"> کاتێک ئەپێکی تر بەسەر شاشەکەوەیە، سوپەر یوسەر وەڵام ناداتەوە لە کردنی هەر بژاردەیەک لەبەر پارێزراوی</string>
     <string name="settings_su_auth_title">دڵنیاکردنەوەی کەسی</string>
-    <string name="settings_su_auth_summary">داواکاری بکە بۆ دڵنیاکردنەوەی کەسی لەکاتی داواکاری سوپەریوسەر</string>
-    <string name="settings_su_auth_insecure">هیچ دڵنیاکردنەوەیەک نییە</string>
     <string name="settings_customization">دەستکاریکردن</string>
     <string name="setting_add_shortcut_summary">یەک ئایکۆنی جوان زیادبکە بۆ سەر شاشەکە ئەگەر قورس بوو ئەوەی خۆی بدۆزیتەوە</string>
     <string name="settings_doh_title">DNS بەسەر HTTPS</string>
@@ -219,7 +193,6 @@
     <string name="close">داخستن</string>
     <string name="release_notes">نێبینییەکان</string>
     <string name="flashing">فلاش کردن</string>    <string name="done">تەواو!</string>
-    <string name="done_action">کارکردنی %1$s تەواو بوو</string>
     <string name="failure">Failed!</string>
     <string name="hide_app_title">شاردنەوەی ئەپی ماجیسک…</string>
     <string name="open_link_failed_toast">هیچ ئەپێک تییە تا لینکەکەی پێ بکرێتەوە</string>
@@ -232,9 +205,8 @@
     <string name="env_fix_title">پێویستی بە ڕێکخستنی زیاترە</string>
     <string name="env_fix_msg">مۆبایلەکەت پێویستی بە ڕێکخستنی زیاترە، ئایا ئەتەوێت بەردەوام بیت و ڕێستارتی بکەیتەوە؟</string>
     <string name="env_full_fix_msg"> پێویستە دوبارە ماجیسک دابگریتەوە بۆ ئەوەی بەباشی کاربکات تکایە ماجیسک دابگرەوە لەناو ئەپەکە خۆی چونکە لە ڕیکەڤەرییەوە ناتوانرێ زانیاری تەواو لەسەر ئامێرەکە دەستبخرێت </string>
-    <string name="setup_msg">دەستپێکردن....</string>
     <string name="unsupport_magisk_title">وەشانی ماجیسک پاڵپشتینەکراوە</string>
-    <string name="unsupport_magisk_msg">وەشانی ماجیسکەکەت زۆر کۆنە وەک ئەوە وایە هەر نەبێت، تکایە نوێی بکەوە بە زوترین کات</string>
+    <string name="unsupport_magisk_msg">ئەم ئەپە پشتگیری لە وەشانەکانی ماجیسک کە لە %1$s کۆنترن ناکات. تکایە ماجیسک نوێ بکەوە.</string>
     <string name="unsupport_general_title">باری نائاسایی</string>
     <string name="unsupport_system_app_msg">ئەم ئەپە وەکو ئەپی سیستەم کارناکات، تکایە بیگۆڕەوە بۆ ئەپی ئاسایی</string>
     <string name="unsupport_other_su_msg"> \"su\" binary یەکی بێگانە دۆزرایەوە، تکایە جگە لە ماجیسک ئەپی تر بەکارمەهێنە بۆ ڕۆت کردن  </string>

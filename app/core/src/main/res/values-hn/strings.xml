@@ -8,7 +8,6 @@
     <string name="install">Install</string>
     <string name="section_home">Home</string>
     <string name="section_theme">Themes</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Net nahi chal rha hai</string>
@@ -19,11 +18,8 @@
     <string name="hide">Chhupao</string>
     <string name="home_package">Package</string>
     <string name="home_app_title">App</string>
-    <string name="home_notice_content">Hamesha Magisk ko uske official github release source se download karein. Unofficial source ki file khatarnak ho sakti hai.</string>
     <string name="home_support_title">Humein Support karo</string>
-    <string name="home_follow_title">Humein Karo</string>
     <string name="home_item_source">Source</string>
-    <string name="home_support_content">Magisk hamesha free aur open source rahega. Agar aap support karna chahte ho, toh donation de sakte ho.</string>
     <string name="home_installed_version">Jo version install hai</string>
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Galat update channel</string>
@@ -34,26 +30,19 @@
     <string name="keep_force_encryption">Force encryption ko preserve karo</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity ko preserve karo</string>
     <string name="recovery_mode">Recovery mode</string>
-    <string name="install_options_title">Options</string>
-    <string name="install_method_title">Method</string>
-    <string name="install_next">Aage badho</string>
-    <string name="install_start">Chalo shuru karein</string>
     <string name="manager_download_install">Download aur install karne ke liye dabao</string>
     <string name="direct_install">Direct install (Recommended)</string>
     <string name="install_inactive_slot">Inactive slot par install karo (OTA ke baad)</string>
     <string name="install_inactive_slot_msg">Reboot ke baad device ko inactive slot se boot karna padega!\nSirf tab use karo jab OTA complete ho chuka ho.\nAage badhna hai?</string>
-    <string name="setup_title">Extra setup</string>
     <string name="select_patch_file">File select karke patch karo</string>
     <string name="patch_file_msg">Raw image (*.img), ODIN tar file (*.tar), ya payload.bin (*.bin) select karo</string>
     <string name="reboot_delay_toast">Phone 5 second mein reboot hoga…</string>
     <string name="flash_screen_title">Installation ho rahi hai</string>
 
     <!--Superuser-->
-    <string name="su_request_title">ROOT access maang rha hai</string>
     <string name="touch_filtered_warning">Ek app Superuser request ko cover kar raha hai, isliye Magisk aapka response verify nahi kar sakta.</string>
     <string name="deny">Nahi</string>
     <string name="prompt">Poocho</string>
-    <string name="restrict">Restrict</string>
     <string name="grant">Haan Theek hai</string>
     <string name="su_warning">Yeh full access dega device ko.\nAgar sure nahi ho toh deny kar do!</string>
     <string name="forever">Hamesha ke liye</string>
@@ -95,7 +84,6 @@
     <string name="show_system_app">System apps dikhao</string>
     <string name="show_os_app">OS apps dikhao</string>
     <string name="hide_filter_hint">Naam ke hisaab se filter karo</string>
-    <string name="hide_search">Search karo</string>
 
     <!--Module-->
     <string name="no_info_provided">(Koi info nahi di gayi)</string>
@@ -112,21 +100,15 @@
     <string name="module_action_install_external">Storage se install karo</string>
     <string name="update_available">Naya update available hai</string>
     <string name="suspend_text_riru">Module suspend kiya gaya kyunki %1$s enabled hai</string>
-    <string name="suspend_text_zygisk">Bhai %1$s ON kr tabb ye module chalega</string>
     <string name="zygisk_module_unloaded">Zygisk module compatible nahi tha, isliye load nahi hua</string>
     <string name="module_empty">Koi module install nahi hai</string>
     <string name="confirm_install">>%1$s module install karna hai?</string>
     <string name="confirm_install_title">Ek baar firse soch lo</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Theme mode</string>
-    <string name="settings_dark_mode_message">Apni hisaab se mode choose karo!</string>
-    <string name="settings_dark_mode_light">Hamesha light theme</string>
-    <string name="settings_dark_mode_system">System ke saath follow karo</string>
-    <string name="settings_dark_mode_dark">Hamesha dark theme</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">System ke saath follow karo</string>
+    <string name="color_mode_light">Hamesha light theme</string>
+    <string name="color_mode_dark">Hamesha dark theme</string>
     <string name="settings_download_path_title">Download path</string>
     <string name="settings_download_path_message">Files yahan save hongi: %1$s</string>
     <string name="settings_hide_app_title">Magisk app ko hide karo</string>
@@ -144,16 +126,10 @@
     <string name="settings_update_custom">Custom</string>
     <string name="settings_update_custom_msg">Apna custom channel URL daaloL</string>
     <string name="settings_zygisk_summary">Magisk ke kuch parts ko Zygote daemon mein run karo</string>
-    <string name="settings_denylist_title">DenyList enforce karo</string>
-    <string name="settings_denylist_summary">DenyList mein jo processes hain, unpe Magisk ka effect hata diya jayega</string>
-    <string name="settings_denylist_config_title">DenyList set karo</string>
-    <string name="settings_denylist_config_summary">Kaunse process DenyList mein daalne hain, select karo</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">Ad-blocking apps ke liye systemless hosts support</string>
     <string name="settings_hosts_toast">Systemless hosts module add kar diya gaya</string>
     <string name="settings_app_name_hint">Naya naam</string>
-    <string name="settings_app_name_helper">App is naam ke saath repack hoga</string>
-    <string name="settings_app_name_error">Naam ka format galat hai</string>
     <string name="settings_su_app_adb">Apps aur ADB</string>
     <string name="settings_su_app">Sirf apps</string>
     <string name="settings_su_adb">Sirf ADB</string>
@@ -171,10 +147,7 @@
     <string name="settings_su_reauth_title">Upgrade ke baad dobara permission puchho</string>
     <string name="settings_su_reauth_summary">App upgrade hone ke baad Superuser permission firse maangna</string>
     <string name="settings_su_tapjack_title">Tapjacking se protection</string>
-    <string name="settings_su_tapjack_summary">Agar Superuser prompt kisi aur window ya overlay ke neeche chhup gaya ho, toh uspar tap kaam nahi karega</string>
     <string name="settings_su_auth_title">User authentication</string>
-    <string name="settings_su_auth_summary">Superuser request ke time user se authentication maango</string>
-    <string name="settings_su_auth_insecure">Device mein koi bhi authentication method set nahi hai</string>
     <string name="settings_su_restrict_title">Root access ko limit karo</string>
     <string name="settings_su_restrict_summary">Nayeapps ko ROOT access maangne se block karega. Warning: Isse zyada tarr apps kaam karna band kar denge. Sirf tab enable karo jab aapko pata ho aap kya kar rahe ho.</string>
     <string name="settings_customization">Customization</string>
@@ -217,7 +190,6 @@
     <string name="close">Close karo</string>
     <string name="release_notes">Release notes</string>
     <string name="flashing">Flash ho raha hai…</string>    <string name="done">Ho gaya!</string>
-    <string name="done_action">%1$s ka action complete ho gaya</string>
     <string name="failure">Fail ho gaya!</string>
     <string name="hide_app_title">Magisk app ko chhupa rahe hain…</string>
     <string name="open_link_failed_toast">Link kholne ke liye koi app nahi mila</string>
@@ -230,7 +202,6 @@
     <string name="env_fix_title">Iske liye thoda extra setup chahiye</string>
     <string name="env_fix_msg">Magisk ko sahi se chalane ke liye thoda aur setup karna padega. Kya aap proceed karke device reboot karna chahte ho?</string>
     <string name="env_full_fix_msg">Magisk ko properly chalane ke liye aapko usse dubara flash karna padega. App ke andar se Magisk reinstall karo, kyunki Recovery mode sahi device info nahi de pata.</string>
-    <string name="setup_msg">Environment setup chal raha hai…</string>
     <string name="unsupport_magisk_title">Magisk version supported nahi hain</string>
     <string name="unsupport_magisk_msg">Is app version ko %1$s se purani Magisk versions support nahi karti.\n\nApp aise behave karega jaise Magisk install hi nahi hai. Jaldi se Magisk ko update karo.</string>
     <string name="unsupport_general_title">System thoda alag behave kar raha hai</string>

@@ -21,6 +21,8 @@
     <string name="system_mode_running">Системный режим активен.</string>
     <string name="system_mode_ordinary">По возможности используйте обычную установку через загрузочный образ.</string>
     <string name="system_mode_state">Записанная транзакция: %1$s</string>
+    <string name="unsupport_package_msg">Установленная служба Magisk предназначена для другого менеджера. Используйте менеджер из комплекта этой службы.</string>
+    <string name="unsupport_protocol_msg">Менеджер и служба Magisk используют разные версии протокола. Установите оба компонента из одного выпуска KitsuneMagisk.</string>
     <string name="manager_refresh">Обновить</string>
     <string name="manager_diagnostics">Экспорт диагностики</string>
     <string name="su_auth_migration">Вместо биометрии старого менеджера теперь используется аутентификация Android. Сохраняйте блокировку экрана включённой.</string>

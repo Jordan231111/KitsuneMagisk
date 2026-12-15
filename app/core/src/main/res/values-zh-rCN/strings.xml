@@ -8,7 +8,6 @@
     <string name="install">安装</string>
     <string name="section_home">主页</string>
     <string name="section_theme">主题</string>
-    <string name="denylist">排除列表</string>
 
     <!--Home-->
     <string name="no_connection">无法连接</string>
@@ -21,11 +20,8 @@
     <string name="home_package">包名</string>
     <string name="home_app_title">App</string>
     <string name="reinstall">重新安装</string>
-    <string name="home_notice_content">仅从官方 GitHub 页面下载 Magisk。未知来源的文件可能具有恶意行为！</string>
     <string name="home_support_title">支持开发</string>
-    <string name="home_follow_title">关注我们</string>
     <string name="home_item_source">源代码</string>
-    <string name="home_support_content">Magisk 将一直保持免费且开源，向开发者捐赠以表示支持。</string>
     <string name="home_installed_version">当前</string>
     <string name="home_latest_version">最新</string>
     <string name="invalid_update_channel">无效的更新通道</string>
@@ -36,15 +32,10 @@
     <string name="keep_force_encryption">保持强制加密</string>
     <string name="keep_dm_verity">保留 AVB 2.0/dm-verity</string>
     <string name="recovery_mode">安装到 Recovery</string>
-    <string name="install_options_title">选项</string>
-    <string name="install_method_title">方式</string>
-    <string name="install_next">下一步</string>
-    <string name="install_start">开始</string>
     <string name="manager_download_install">立即安装</string>
     <string name="direct_install">直接安装（推荐）</string>
     <string name="install_inactive_slot">安装到未使用的槽位（OTA 后）</string>
     <string name="install_inactive_slot_msg">将在重启后强制切换到另一个槽位！注意只能在 OTA 更新完成后的重启之前使用。</string>
-    <string name="setup_title">修复安装</string>
     <string name="select_patch_file">选择并修补文件</string>
     <string name="patch_file_msg">选择一个原始映像文件（*.img）、Odin 包（*.tar）或 payload.bin（*.bin）</string>
     <string name="download_patch_file">下载并修补映像</string>
@@ -54,11 +45,9 @@
     <string name="flash_screen_title">安装</string>
 
     <!--Superuser-->
-    <string name="su_request_title">超级用户请求</string>
     <string name="touch_filtered_warning">由于某个应用遮挡了超级用户请求界面，因此 Magisk 无法验证您的回应</string>
     <string name="deny">拒绝</string>
     <string name="prompt">提示</string>
-    <string name="restrict">受限</string>
     <string name="grant">允许</string>
     <string name="su_warning">将授予对该设备的最高权限。\n如果不确定，请拒绝！</string>
     <string name="forever">永久</string>
@@ -110,7 +99,6 @@
     <string name="sort_by_update_time">按更新时间排序</string>
     <string name="sort_reverse">反向排序</string>
     <string name="menu_sort">排序</string>
-    <string name="hide_search">搜索</string>
 
     <!--Module-->
     <string name="no_info_provided">（未提供信息）</string>
@@ -127,18 +115,12 @@
     <string name="module_action_install_external">从本地安装</string>
     <string name="update_available">可更新</string>
     <string name="suspend_text_riru">%1$s 已启用，此模块暂停加载</string>
-    <string name="suspend_text_zygisk">%1$s 未启用，此模块暂停加载</string>
     <string name="zygisk_module_unloaded">存在兼容性问题，此模块未加载</string>
     <string name="module_empty">未安装任何模块</string>
     <string name="confirm_install">安装模块 %1$s？</string>
     <string name="confirm_install_title">安装确认</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">主题模式</string>
-    <string name="settings_dark_mode_message">选择一个模式</string>
-    <string name="settings_dark_mode_light">明亮模式</string>
-    <string name="settings_dark_mode_system">跟随系统</string>
-    <string name="settings_dark_mode_dark">深色模式</string>
     <string name="settings_download_path_title">下载路径</string>
     <string name="settings_download_path_message">文件将保存到 %1$s</string>
     <string name="settings_hide_app_title">隐藏 Magisk 应用</string>
@@ -156,16 +138,10 @@
     <string name="settings_update_custom">自定义通道</string>
     <string name="settings_update_custom_msg">自定义通道网址</string>
     <string name="settings_zygisk_summary">在 Zygote 中运行 Magisk</string>
-    <string name="settings_denylist_title">遵守排除列表</string>
-    <string name="settings_denylist_summary">Magisk 不会修改列表中的进程</string>
-    <string name="settings_denylist_config_title">配置排除列表</string>
-    <string name="settings_denylist_config_summary">选择加入排除列表的进程</string>
     <string name="settings_hosts_title">Systemless hosts</string>
     <string name="settings_hosts_summary">为广告屏蔽应用提供 Systemless hosts 支持</string>
     <string name="settings_hosts_toast">已添加 systemless hosts 模块</string>
     <string name="settings_app_name_hint">新的应用名称</string>
-    <string name="settings_app_name_helper">将使用新名称重新安装本应用</string>
-    <string name="settings_app_name_error">无效输入</string>
     <string name="settings_su_app_adb">应用和 ADB</string>
     <string name="settings_su_app">仅应用</string>
     <string name="settings_su_adb">仅 ADB</string>
@@ -183,10 +159,7 @@
     <string name="settings_su_reauth_title">更新后重新认证</string>
     <string name="settings_su_reauth_summary">应用更新后重新认证超级用户权限</string>
     <string name="settings_su_tapjack_title">点按劫持保护</string>
-    <string name="settings_su_tapjack_summary">存在屏幕叠加层时，超级用户请求弹窗不响应允许操作</string>
     <string name="settings_su_auth_title">身份验证</string>
-    <string name="settings_su_auth_summary">对超级用户请求验证身份</string>
-    <string name="settings_su_auth_insecure">设备未配置验证方式</string>
     <string name="settings_su_restrict_title">限制超级用户权能</string>
     <string name="settings_su_restrict_summary">默认限制新的超级用户应用。警告，这会破坏大多数应用，不建议启用。</string>
     <string name="settings_customization">个性化</string>
@@ -241,7 +214,6 @@
     <string name="close">关闭</string>
     <string name="release_notes">发布说明</string>
     <string name="flashing">正在刷入</string>    <string name="done">完成！</string>
-    <string name="done_action">%1$s 操作运行完成</string>
     <string name="failure">失败</string>
     <string name="hide_app_title">正在隐藏 Magisk 应用</string>
     <string name="open_link_failed_toast">找不到能打开此链接的应用</string>
@@ -254,7 +226,6 @@
     <string name="env_fix_title">需要修复运行环境</string>
     <string name="env_fix_msg">需要一些额外的安装才能使 Magisk 正常工作。完成后自动重启，是否继续？</string>
     <string name="env_full_fix_msg">需要重新安装才能使 Magisk 正常工作。请在应用内重新安装，recovery 模式无法正确获取设备信息。</string>
-    <string name="setup_msg">正在修复运行环境</string>
     <string name="unsupport_magisk_title">不支持的 Magisk 版本</string>
     <string name="unsupport_magisk_msg">应用不支持低于 %1$s 版本的 Magisk，表现为未安装状态。但升级功能可用，请尽快在应用内升级 Magisk。</string>
     <string name="unsupport_general_title">异常状态</string>

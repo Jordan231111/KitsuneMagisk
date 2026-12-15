@@ -66,11 +66,13 @@ fun TerminalScreen(
 
         LaunchedEffect(cols, rows) {
             val emu = emulator ?: TerminalEmulator(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing, null)
-            emu.onScreenUpdate = {
-                if (scrolledToBottom) topRow = 0
+            fun refresh() {
+                topRow = if (scrolledToBottom) 0 else topRow.coerceAtLeast(-emu.screen.activeTranscriptRows)
                 updateTick++
             }
+            emu.onScreenUpdate = { refresh() }
             emu.resize(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing)
+            refresh()
             emulator = emu
             onEmulatorCreated(emu)
         }

@@ -6,13 +6,14 @@ import androidx.lifecycle.ViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.ui.navigation.Route
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 abstract class BaseViewModel : ViewModel() {
 
-    private val _navEvents = MutableSharedFlow<Route>(extraBufferCapacity = 1)
-    val navEvents: SharedFlow<Route> = _navEvents
+    // An activity result can arrive before its screen resumes collecting.
+    private val _navEvents = Channel<Route>(Channel.BUFFERED)
+    val navEvents = _navEvents.receiveAsFlow()
 
     fun showSnackbar(@StringRes resId: Int) {
         AppContext.toast(resId, Toast.LENGTH_SHORT)
@@ -23,6 +24,6 @@ abstract class BaseViewModel : ViewModel() {
     }
 
     fun navigateTo(route: Route) {
-        _navEvents.tryEmit(route)
+        _navEvents.trySend(route)
     }
 }

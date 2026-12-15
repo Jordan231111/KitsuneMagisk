@@ -8,7 +8,6 @@
     <string name="install">Įdiegti</string>
     <string name="section_home">Pagrindinis</string>
     <string name="section_theme">Temos</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Nėra ryšio</string>
@@ -20,11 +19,8 @@
     <string name="home_package">Paketas</string>
     <string name="home_app_title">Programėlė</string>
 
-    <string name="home_notice_content">Magisk siųskites TIK iš oficialiojo GitHub puslapio. Failai iš nežinomų šaltinių gali būti kenkėjiški!</string>
     <string name="home_support_title">Palaikykite mus</string>
-    <string name="home_follow_title">Sekite mus</string>
     <string name="home_item_source">Pirminis kodas</string>
-    <string name="home_support_content">Magisk yra ir visada bus nemokamas, atvirojo kodo. Tačiau galite paaukoti pinigų, jei norite parodyti, kad jums rūpi.</string>
     <string name="home_installed_version">Įdiegta versija</string>
     <string name="home_latest_version">Naujausia versija</string>
     <string name="invalid_update_channel">Neteisingas naujinimų kanalas</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">Neišjungti priverstinio šifravimo</string>
     <string name="keep_dm_verity">Neišjungti AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Atkūrimo režimas</string>
-    <string name="install_options_title">Parinktys</string>
-    <string name="install_method_title">Būdas</string>
-    <string name="install_next">Toliau</string>
-    <string name="install_start">Įdiegti</string>
     <string name="manager_download_install">Spustelėkite, kad atsisiųstumėte ir įdiegtumėte</string>
     <string name="direct_install">Tiesioginis įdiegimas (rekomenduojama)</string>
     <string name="install_inactive_slot">Įdiegti į antrąją vietą (po OTA naujinimo)</string>
     <string name="install_inactive_slot_msg">Jūsų įremginys bus PRIVERSTAS pasileisti į dabartinę neaktyvią vietą po paleidimo iš naujo!\nNaudokite šią parinktį, kai OTA naujinimas yra baigtas.\nTęsti?</string>
-    <string name="setup_title">Išplėstinė sąranka</string>
     <string name="select_patch_file">Pasirinkite ir taisykite failą</string>
     <string name="patch_file_msg">Pasirinkite vaizdo failą (*.img) arba ODIN archyvą (*.tar)</string>
     <string name="reboot_delay_toast">Paleidžiama iš naujo po 5 sekundžių…</string>
     <string name="flash_screen_title">Įdiegimas</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Supernaudotojo užklausa</string>
     <string name="touch_filtered_warning">Programėlė užstoja supernaudotojo užklausą, todėl Magisk negali patvirtinti jūsų atsakymo</string>
     <string name="deny">Atmesti</string>
     <string name="prompt">Klausti</string>
@@ -95,7 +85,6 @@
     <string name="show_system_app">Rodyti sistemos programėles</string>
     <string name="show_os_app">Rodyti OS programėles</string>
     <string name="hide_filter_hint">Filtruoti pagal pavadinimą</string>
-    <string name="hide_search">Ieškoti</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nėra informacijos)</string>
@@ -110,21 +99,15 @@
     <string name="module_action_install_external">Įdiegti iš saugyklos</string>
     <string name="update_available">Prieinamas naujinimas</string>
     <string name="suspend_text_riru">Modulis išjungtas, nes %1$s yra įjungtas</string>
-    <string name="suspend_text_zygisk">Modulis išjungtas, nes %1$s nėra įjungtas</string>
     <string name="zygisk_module_unloaded">Zygisk moduis neįkeltas dėl nesuderinamumo</string>
     <string name="module_empty">Modulių nėra</string>
     <string name="confirm_install">Įdiegti modulį %1$s?</string>
     <string name="confirm_install_title">Įdiegimo patvirtinimas</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Temos režimas</string>
-    <string name="settings_dark_mode_message">Pasirinkite režimą, kuris geriausiai atitinka jūsų stilių!</string>
-    <string name="settings_dark_mode_light">Visada šviesi</string>
-    <string name="settings_dark_mode_system">Sistemos</string>
-    <string name="settings_dark_mode_dark">Visada tamsi</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Sistemos</string>
+    <string name="color_mode_light">Visada šviesi</string>
+    <string name="color_mode_dark">Visada tamsi</string>
     <string name="settings_download_path_title">Atsisiuntimo kelias</string>
     <string name="settings_download_path_message">Failai bus išsaugoti %1$s</string>
     <string name="settings_hide_app_title">Slėpti Magisk programėlę</string>
@@ -141,16 +124,10 @@
     <string name="settings_update_custom">Tinkintas</string>
     <string name="settings_update_custom_msg">Įdėkite tinkinto kanalo URL</string>
     <string name="settings_zygisk_summary">Vykdyti Magisk dalis zygote tarnyboje</string>
-    <string name="settings_denylist_title">Aktyvinti DenyList</string>
-    <string name="settings_denylist_summary">Visos procesų, esančių denylist, Magisk modifikacijos bus atkurtos</string>
-    <string name="settings_denylist_config_title">Konfigūruoti DenyList</string>
-    <string name="settings_denylist_config_summary">Pasirinkite procesus, kuriuos norite įtraukti į denylist</string>
     <string name="settings_hosts_title">Basisteminis hosts</string>
     <string name="settings_hosts_summary">Basisteminis hosts palaiko reklamų blokatorių programėlėms</string>
     <string name="settings_hosts_toast">Pridėtas besisteminio hosts modulis</string>
     <string name="settings_app_name_hint">Naujas pavadinimas</string>
-    <string name="settings_app_name_helper">Programėlė bus perpakuota su šiuo pavadinimu</string>
-    <string name="settings_app_name_error">Netinkamas formatas</string>
     <string name="settings_su_app_adb">Programėlės ir ADB</string>
     <string name="settings_su_app">Tik programėlės</string>
     <string name="settings_su_adb">Tik ADB</string>
@@ -168,7 +145,6 @@
     <string name="settings_su_reauth_title">Pakartotinis autentifikavimas</string>
     <string name="settings_su_reauth_summary">Iš naujo prašyti supernaudotojo teisių po programėlių naujinimo</string>
     <string name="settings_su_tapjack_title">Bakstelėjimų perėmimo apsauga</string>
-    <string name="settings_su_tapjack_summary">Supernaudotojo užklausos langas bus neaktyvus, kol jis yra užstotas kito lango</string>
     <string name="settings_customization">Tinkinimas</string>
     <string name="setting_add_shortcut_summary">Pridėti nuorodą į pagrindinį ekraną, jei po programėlės paslėpimo yra sunku atpažinti jos pavadinimą ir piktogramą</string>
     <string name="settings_doh_title">DNS virš HTTPS</string>
@@ -221,7 +197,6 @@
     <string name="env_fix_title">Reikalinga išplėstinė sąranka</string>
     <string name="env_fix_msg">Jūsų įrenginiui reikalinga išplėstinė sąranka, kad Magisk veiktų tinkamai. Norite tęsti ir įrenginį paleisti iš naujo?</string>
     <string name="env_full_fix_msg">Jūsų įrenginiui reikia iš naujo įdiegti Magisk, kad jis veiktų tinkamai. Iš naujo įdiekite Magisk su programėle, atkūrimo režimas negali gauti teisingos įrenginio informacijos.</string>
-    <string name="setup_msg">Vykdoma Running aplinkos sąranka…</string>
     <string name="unsupport_magisk_title">Nepalaikoma Magisk versija</string>
     <string name="unsupport_magisk_msg">Ši programėlės versija nepalaiko Magisk versijų, žemesnių už %1$s.\n\nProgramėlė veiks taip, lyg Magisk yra neįdiegtas. Kuo greičiau atnaujinkite Magisk.</string>
     <string name="unsupport_general_title">Nenormali būsena</string>
