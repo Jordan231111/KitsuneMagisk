@@ -906,6 +906,45 @@ case "$*" in *"activity activities") exit 9;; esac
             workflow = Path(".github/workflows/build.yml").read_text()
             self.assertEqual(2, workflow.count("window-failure.log"))
 
+    def test_avd_keeps_separate_graphics_ordering_without_raw_messages(self):
+        source = Path("scripts/avd.sh").read_text()
+        helper = source[source.index("capture_boot_graphics() {"):source.index("capture_stock_controls() {")]
+        boot = "f1b49763-deb0-4133-982b-a1b9a618b28a"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "reports"
+            log = root / "logcat.log"
+            log.write_text(
+                "12-15 16:36:33.802  1774  1774 I Zygote  : ...preloaded 7590 classes in 128ms.\n"
+                "12-15 16:36:33.935  1774  1774 D libEGL  : loaded /vendor/lib/egl/libEGL_swiftshader.so\n"
+                "12-15 16:36:34.024  1774  1774 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so\n"
+                "12-15 16:36:34.031  1828  1828 I qemu-props: connected to 'boot-properties' qemud service.\n"
+                "12-15 16:36:34.047  1814  1814 D HostConnection: New Host Connection established 0xabcdef\n"
+                "12-15 16:36:34.054  1813  1813 D HostConnection: New Host Connection established 0xaaaaaa\n"
+                "12-15 16:36:34.266  1839  1839 I SurfaceFlinger: SurfaceFlinger is starting\n"
+                "12-15 16:36:34.400  1839  1839 D libEGL  : loaded /vendor/lib/egl/private-app.so\n")
+            env = dict(os.environ, AVD_TEST_LOG="1", AVD_QUALIFICATION_DIR=str(output),
+                       gpu_mode="swiftshader", prior_boot_id=boot, logcat_log=str(log))
+
+            def run(api, phase):
+                subprocess.run(["bash", "-euc", helper + '\ncapture_boot_graphics debug "$1"', "test", phase],
+                               env=dict(env, api_major=api), check=True)
+
+            run("28", "setup")
+            self.assertFalse(output.exists())
+            run("29", "setup")
+            log.write_text("")
+            run("29", "restarted")
+            setup = json.loads((output / "graphics-debug-setup.log").read_text())
+            self.assertEqual(setup["boot"], boot)
+            self.assertEqual(setup["renderer"], "swiftshader")
+            self.assertFalse(setup["limit_reached"])
+            self.assertEqual([event[2] for event in setup["events"]], [
+                "classes_loaded", "EGL_swiftshader", "GLESv2_emulation",
+                "properties_connected", "first_host_connection", "display_start"])
+            self.assertEqual(setup["events"][4], ["16:36:34.047", 1814, "first_host_connection"])
+            self.assertEqual(json.loads((output / "graphics-debug-restarted.log").read_text())["events"], [])
+
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
         test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]

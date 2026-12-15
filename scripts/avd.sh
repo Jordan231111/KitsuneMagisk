@@ -560,6 +560,7 @@ test_emu() {
 
   # Each signer/variant gets clean userdata; reboot coverage happens inside the lane.
   launch_emulator "-wipe-data -ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" setup
   run_setup "$variant"
   if [ -n "${AVD_QUALIFICATION_DIR:-}" ]; then
     python3 tools/device_qualification.py capture --serial "$ANDROID_SERIAL" \
@@ -576,6 +577,7 @@ test_emu() {
   assert_no_native_crashes
   stop_emulator
   launch_emulator "-ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" restarted
   run_tests
   if [ "${AVD_BOOT_FIXTURES:-0}" = 1 ]; then
     python3 tools/property_qualification.py --serial "$ANDROID_SERIAL" \
@@ -589,6 +591,55 @@ test_emu() {
       --output "$AVD_QUALIFICATION_DIR/$avd_name-$variant.json"
   fi
   stop_emulator
+}
+
+# launch_emulator replaces the continuous log on every boot. Save comparable
+# startup events for successful and failed API 29 boots before instrumentation.
+capture_boot_graphics() {
+  [ "${api_major:-}" = 29 ] && [ -n "${AVD_TEST_LOG:-}" ] &&
+    [ -n "${AVD_QUALIFICATION_DIR:-}" ] || return 0
+  python3 - "$logcat_log" "$AVD_QUALIFICATION_DIR" "$prior_boot_id" "$gpu_mode" "$1" "$2" <<'PYGRAPHICS'
+import json
+from pathlib import Path
+import re
+import sys
+import uuid
+
+source, directory, boot, renderer, variant, phase = sys.argv[1:]
+if variant not in ("debug", "release") or phase not in ("setup", "restarted"):
+    raise SystemExit("Invalid graphics capture phase")
+header = re.compile(r"^\d\d-\d\d (\d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+\d+\s+[DIW] (\S+?)\s*: (.*)$")
+library = re.compile(r"loaded /vendor/lib(?:64)?/egl/lib(EGL|GLESv1_CM|GLESv2)_(emulation|swiftshader)\.so$")
+events = []
+first_connection = False
+with Path(source).open(errors="replace") as stream:
+    for line in stream:
+        match = header.match(line)
+        if not match:
+            continue
+        at, pid, tag, message = match.groups()
+        if tag == "Zygote" and message.startswith("...preloaded ") and " classes in " in message:
+            event = "classes_loaded"
+        elif tag == "qemu-props" and message.startswith("connected to 'boot-properties'"):
+            event = "properties_connected"
+        elif tag == "SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            event = "display_start"
+        elif tag == "HostConnection" and "New Host Connection established" in message and not first_connection:
+            first_connection = True
+            event = "first_host_connection"
+        elif tag == "libEGL" and (driver := library.fullmatch(message)):
+            event = "_".join(driver.groups())
+        else:
+            continue
+        # Never copy full log lines, addresses or package names into the report.
+        events.append([at, int(pid), event])
+        if len(events) == 128:
+            break
+path = Path(directory) / f"graphics-{variant}-{phase}.log"
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text(json.dumps(dict(boot=str(uuid.UUID(boot)), renderer=renderer, events=events,
+                                limit_reached=len(events) == 128), indent=2) + "\n")
+PYGRAPHICS
 }
 
 capture_stock_controls() {
