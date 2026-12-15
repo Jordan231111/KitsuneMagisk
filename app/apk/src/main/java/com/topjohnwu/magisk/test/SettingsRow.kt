@@ -35,7 +35,9 @@ internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
         device.pressHome()
     }
     check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
-        "Expected launcher $launcher, found ${device.currentPackageName}"
+        val active = automation.rootInActiveWindow?.packageName
+        "No depth-zero launcher window for $launcher within 5 s. " +
+            "After the deadline the active window belonged to $active and the foreground package was ${device.currentPackageName}."
     }
     automation.waitForIdle(500, 5000)
     if (modern) {
