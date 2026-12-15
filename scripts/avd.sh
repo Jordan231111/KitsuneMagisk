@@ -1086,6 +1086,26 @@ dl_main() {
 }
 
 case "${1:-}" in
+  recovery-test)
+    # Dedicated 7.6 GB network fixture, 19.2 GB inflated. Leave the regular
+    # instrumentation budget and every other app-test case unchanged.
+    : "${ANDROID_SERIAL:?Select a disposable guest by serial}"
+    instrument_timeout="${AVD_RECOVERY_TIMEOUT:-1800}"
+    run_instrumentation '.FirmwareArchiveTest#testRecoveryGptProcessor' \
+      "$MAGISK_TEST_PACKAGE/com.topjohnwu.magisk.test.AppTestRunner"
+    assert_no_native_crashes
+    ;;
+  app-test)
+    # Keep the selected installation intact. Reinstalling another signer here
+    # can leave a broadcast pending for the removed UID on Android 15.
+    : "${ANDROID_SERIAL:?Select a disposable guest by serial}"
+    runner="$MAGISK_TEST_PACKAGE/com.topjohnwu.magisk.test.AppTestRunner"
+    run_instrumentation '.FirmwareInputTest' "$runner"
+    for method in testFactoryZipExtraction testOtaZipExtraction testTarProcessor; do
+      run_instrumentation ".FirmwareArchiveTest#$method" "$runner"
+    done
+    assert_no_native_crashes
+    ;;
   test)
     shift
     trap test_error EXIT
