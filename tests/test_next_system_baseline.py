@@ -549,8 +549,22 @@ elif args == ['shell', 'pm', 'path', 'android']:
     if os.environ['TEST_API'] != '23':
         raise SystemExit(1)
     print('package:/system/framework/framework-res.apk')
+elif args == ['shell', 'dumpsys', 'package', 'android']:
+    if os.environ['TEST_API'] not in ('24', '25', '26', '27'):
+        raise SystemExit(1)
+    partial = marker.with_suffix('.partial')
+    print('Packages:')
+    print('  Package [android] (a123):')
+    print('    codePath=/system/framework/framework-res.apk')
+    print('    User 10: ceDataInode=5 installed=true hidden=false')
+    if partial.exists():
+        print('    User 0: ceDataInode=42 installed=true hidden=false suspended=false')
+        marker.with_suffix('.exact').touch()
+    print('  Package [android.overlay] (a124):')
+    print('    User 0: ceDataInode=6 installed=true hidden=false')
+    partial.touch()
 elif args == ['shell', 'cmd', 'package', 'list', 'packages', '-f', '--user', '0', 'android']:
-    if os.environ['TEST_API'] == '23':
+    if int(os.environ['TEST_API']) < 28:
         raise SystemExit(1)
     partial = marker.with_suffix('.partial')
     print('package:/system/app/Settings.apk=com.android.settings')
@@ -567,7 +581,7 @@ else:
             fake_adb.chmod(0o700)
             env = dict(os.environ, ANDROID_SERIAL="127.0.0.1:5557",
                        PATH=str(root) + os.pathsep + os.environ["PATH"])
-            for api in ("23", "24"):
+            for api in ("23", "24", "28"):
                 with self.subTest(api=api):
                     marker = root / f"connected-{api}"
                     result = subprocess.run([sys.executable, "-c", waiter, api],
@@ -575,7 +589,34 @@ else:
                                             capture_output=True, text=True, timeout=15)
                     self.assertEqual(0, result.returncode, result.stderr)
                     self.assertTrue(marker.exists())
-                    self.assertEqual(marker.with_suffix(".exact").exists(), api == "24")
+                    self.assertEqual(marker.with_suffix(".exact").exists(), api != "23")
+
+    def test_android_7_and_8_framework_dump_requires_one_active_installed_system_user_record(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1]
+        setup = waiter.split("\nactive = None", 1)[0]
+        valid = ("Packages:\n  Package [android] (e5246b1):\n"
+                 "    codePath=/system/framework/framework-res.apk\n"
+                 "    User 0: ceDataInode=98628 installed=true hidden=false suspended=false\n")
+        for api in (24, 25, 26, 27):
+            with mock.patch.dict(os.environ, ANDROID_SERIAL="emulator-5556"), \
+                    mock.patch.object(sys, "argv", ["-", str(api)]):
+                namespace = {}
+                exec(setup, namespace)
+            self.assertEqual(["shell", "dumpsys", "package", "android"], namespace["package_query"])
+            ready = namespace["framework_ready"]
+            self.assertTrue(ready(valid))
+            self.assertTrue(ready(valid.replace("\n", "\r\n")))
+            for original, replacement in [
+                ("Packages:", "Hidden system packages:"), ("[android]", "[android.overlay]"),
+                ("User 0:", "User 10:"), ("installed=true", "installed=false"),
+                ("hidden=false", "hidden=true"), ("/system/framework/framework-res.apk", "/"),
+                ("    User 0:", "Shared users:\n    User 0:"),
+                ("    User 0:", "  Package [other] (fff):\n    User 0:"),
+            ]:
+                with self.subTest(api=api, replacement=replacement):
+                    self.assertFalse(ready(valid.replace(original, replacement)))
+            self.assertFalse(ready(valid.split("User 0:")[0]))
 
     def test_avd_boot_waiter_reaps_a_hung_adb_process_group(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")

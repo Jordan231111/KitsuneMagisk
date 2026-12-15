@@ -155,14 +155,44 @@ serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
 adb = ["adb", "-s", serial]
-# Android 7 added the package service's shell interface. Query it directly
-# instead of starting a separate Java VM for the legacy pm client.
-if int(sys.argv[1]) >= 24:
+# On Android 7 and 8, both the Java pm client and the native cmd client have
+# recorded Binder shutdown crashes (#43). dumpsys reads the same framework
+# package state without starting the cmd client's Binder thread pool.
+api = int(sys.argv[1])
+if 24 <= api <= 27:
+    package_query = ["shell", "dumpsys", "package", "android"]
+elif api >= 28:
     package_query = ["shell", "cmd", "package", "list", "packages", "-f", "--user", "0", "android"]
-    framework_line = re.compile(r"package:/.+=android")
 else:
     package_query = ["shell", "pm", "path", "android"]
-    framework_line = re.compile(r"package:/.+")
+
+
+def framework_ready(output):
+    lines = output.splitlines()
+    if not 24 <= api <= 27:
+        pattern = r"package:/.+=android" if api >= 28 else r"package:/.+"
+        return any(re.fullmatch(pattern, line) for line in lines)
+
+    # Ignore permissions, shared users and any disabled package record. Require
+    # the path and user state in the same active package block, even on a retry.
+    packages = framework = path = False
+    for line in lines:
+        if not line.strip():
+            continue
+        if not line.startswith(" "):
+            packages = line == "Packages:"
+            framework = path = False
+        elif packages and not line.startswith("    "):
+            framework = line.startswith("  Package [android] (")
+            path = False
+        elif framework:
+            if re.fullmatch(r"    codePath=/\S+", line):
+                path = True
+            elif path and line.startswith("    User 0: "):
+                return "installed=true" in line.split() and "hidden=false" in line.split()
+    return False
+
+
 active = None
 spawning = False
 pending_signal = None
@@ -288,7 +318,7 @@ while True:
             if (
                 framework is not None
                 and framework[0] == 0
-                and any(framework_line.fullmatch(line) for line in framework[1].splitlines())
+                and framework_ready(framework[1])
             ):
                 time.sleep(5)
                 raise SystemExit(0)
