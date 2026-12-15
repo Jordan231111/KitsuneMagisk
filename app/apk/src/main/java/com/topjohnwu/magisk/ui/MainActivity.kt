@@ -238,6 +238,12 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         freshLaunch = false
         pendingDownload.onUiReady()
 
+        // Resolve navigation before the pager measures its first page. External
+        // installation requests still need the composable confirmation dialog.
+        intentState.value?.takeUnless { it.action == FlashUtils.INTENT_FLASH }?.let {
+            requestDestination(it)
+            intentState.compareAndSet(it, null)
+        }
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         setContent {
@@ -412,14 +418,18 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                     return@LaunchedEffect
                 }
             } else {
-                // A plain launcher intent resumes the current page. For an explicit destination,
-                // the main screen consumes the request when it becomes visible again.
-                getRequestedTab(currentIntent)?.let { requestedTab.value = it }
-                if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
-                    showInstall.value = true
-                }
+                requestDestination(currentIntent)
             }
             intentState.compareAndSet(currentIntent, null)
+        }
+    }
+
+    private fun requestDestination(currentIntent: Intent) {
+        // A plain launcher intent resumes the current page. For an explicit destination,
+        // the main screen consumes the request when it becomes visible again.
+        getRequestedTab(currentIntent)?.let { requestedTab.value = it }
+        if (currentIntent.getStringExtra(Const.Key.OPEN_SECTION) == Const.Nav.INSTALL) {
+            showInstall.value = true
         }
     }
 

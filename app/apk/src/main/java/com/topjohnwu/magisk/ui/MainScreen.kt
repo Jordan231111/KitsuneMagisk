@@ -84,6 +84,11 @@ enum class Tab(val titleRes: Int, val iconRes: Int) {
     SETTINGS(CoreR.string.settings, R.drawable.ic_settings);
 }
 
+internal fun List<Tab>.pageFor(request: Int?): Int {
+    val target = request?.let { Tab.entries.getOrNull(it) } ?: Tab.HOME
+    return indexOf(target).takeIf { it >= 0 } ?: indexOf(Tab.HOME).coerceAtLeast(0)
+}
+
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
@@ -108,12 +113,15 @@ fun MainScreen(
             }
         }
     }
-    val initialPage = visibleTabs.indexOf(Tab.HOME).coerceAtLeast(0)
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { visibleTabs.size })
+    val pagerState = rememberPagerState(
+        initialPage = visibleTabs.pageFor(requestedTab), pageCount = { visibleTabs.size }
+    )
     LaunchedEffect(requestedTab) {
         requestedTab?.let {
-            val target = Tab.entries.getOrNull(it) ?: Tab.HOME
-            pagerState.scrollToPage(visibleTabs.indexOf(target).takeIf { page -> page >= 0 } ?: initialPage)
+            val page = visibleTabs.pageFor(it)
+            if (pagerState.currentPage != page || pagerState.isScrollInProgress ||
+                pagerState.currentPageOffsetFraction != 0f
+            ) pagerState.scrollToPage(page)
             onTabHandled(it)
         }
     }
