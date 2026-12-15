@@ -8,6 +8,9 @@
     <string name="install">நிறுவு</string>
     <string name="section_home">முகப்புப்பக்கம்</string>
     <string name="section_theme">வடிவமைப்புகள்</string>
+    <string name="theme_system_colors">சிஸ்டம் வண்ணங்கள்</string>
+    <string name="module_enable_named">%1$s என்பதை இயக்கவும்</string>
+    <string name="su_access_named">%1$s பயன்பாட்டிற்கான சூப்பர் யூசர் அணுகல்</string>
 
     <!--Home-->
     <string name="no_connection">இணைப்பு கிடைக்கவில்லை</string>
@@ -15,19 +18,33 @@
     <string name="loading">ஏற்றுகிறது...</string>
     <string name="update">புதுப்பிப்பு</string>
     <string name="not_available">எதுவும் இல்லை</string>
+    <string name="not_installed">நிறுவப்படவில்லை</string>
     <string name="hide">பார்வையில் இருந்து மறைத்து வை</string>
     <string name="home_package">தொகுப்பு</string>
     <string name="home_app_title">செயலி</string>
+    <string name="reinstall">மீண்டும் நிறுவு</string>
 
     <string name="kitsune_notice">KitsuneMagisk ஆனது Magisk அடிப்படையில் உருவாக்கப்பட்டது. இந்தத் திட்டத்தின் சரிபார்க்கப்பட்ட வெளியீடுகளிலிருந்து புதுப்பிப்புகளைப் பெறுங்கள்.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk ஆனது Magisk அடிப்படையில் உருவாக்கப்பட்டது. இந்த இணைப்புகள் வழியாக அளிக்கும் நன்கொடைகள் மூல Magisk திட்டத்தைப் பராமரிக்கும் குழுவுக்கு உதவும்.</string>
+    <string name="kitsune_credits">Kitsune மற்றும் Magisk பங்களிப்பாளர்கள்</string>
+    <string name="sulist_disable_required">SuList-ஐ முடக்க MagiskHide என்பதைத் தேர்ந்தெடுத்து மறுதொடக்கம் செய்யவும்.</string>
+    <string name="su_user_label">Android பயனர் %1$d</string>
+    <string name="hidden_cleanup">முழுப் பயன்பாடும் நிறுவப்பட்டது. இந்தத் திரையில் பழைய மறைக்கப்பட்ட பயன்பாட்டை அகற்றவும்.</string>
+    <string name="su_prompt_protection_summary">ரூட் கோரிக்கைகளின் மறைக்கப்பட்ட பகுதிகளில் தட்டுவதையும் திரை வாசிப்பான் மூலம் கோரிக்கைகளைக் கட்டுப்படுத்துவதையும் தடுக்கவும். நீங்கள் நம்பும் உதவிச் சேவைகளுக்கு இதை முடக்கவும்.</string>
+    <string name="hidden_restore_defaults">முழுப் பயன்பாட்டையும் மீட்டமைக்கும்போது அதன் அமைப்புகள் இயல்புநிலைக்குத் திரும்பும்.</string>
+    <string name="module_update_failed">தொகுதியின் எல்லா அமைப்புகளையும் புதுப்பிக்க முடியவில்லை. பட்டியலைப் புதுப்பித்து மீண்டும் முயலவும்.</string>
+    <string name="emulator_update_runtime">எமுலேட்டரின் இயக்கநேரக் கோப்புகளைப் புதுப்பி</string>
+    <string name="emulator_update_runtime_summary">நிறுவிய Magisk கோப்புகளைப் புதுப்பித்து தற்போதைய பூட் இமேஜைத் தக்கவைக்கவும்.</string>
     <string name="home_support_title">எங்களை ஆதரியுங்கள்</string>
     <string name="home_item_source">ஆரம்ப இடம்</string>
     <string name="home_installed_version">நிறுவப்பட்டுள்ளது</string>
     <string name="home_latest_version">அண்மை</string>
     <string name="invalid_update_channel">புதுப்பிப்பு சேனல் தவறானது</string>
+    <string name="update_unavailable">சரிபார்க்கப்பட்ட புதுப்பிப்பு எதுவும் கிடைக்கவில்லை. இணைய இணைப்பையும் சாதனத்தின் நேரத்தையும் சரிபார்க்கவும். அல்லது பொருத்தமான, டிஜிட்டல் கையொப்பமிட்ட வெளியீட்டை நீங்களே நிறுவவும்.</string>
+    <string name="update_feed_hint">திட்டத்தின் டிஜிட்டல் கையொப்பமிட்ட HTTPS ஊட்டத்தைப் பயன்படுத்தவும். அதன் URL, stable.json, beta.json அல்லது canary.json என முடிவடைய வேண்டும்.</string>
     <string name="uninstall_magisk_title">மேஜிஸ்க் நிறுவலை நீக்கு</string>
     <string name="uninstall_magisk_msg">அனைத்து தொகுதிகள் முடக்கப்படும்/அகற்றப்படும்!\nரூட் அகற்றப்படும்!\nஏற்கனவே இல்லையென்றால் உங்கள் தரவு குறியாக்கம் செய்யப்படலாம்!</string>
+    <string name="finish_current_operation">வேறொரு தொகுதியைத் திறக்கும் முன் தற்போதைய பணியை முடித்துவிட்டுப் பின்செல்லவும்.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">குறியாக்கத்தைப் பாதுகாக்கவும்</string>
@@ -35,10 +52,19 @@
     <string name="recovery_mode">மீட்பு செயல்முறை</string>
     <string name="manager_download_install">பதிவிறக்கி நிறுவ இந்த பொத்தானை அழுத்தவும்</string>
     <string name="direct_install">நேரடி நிறுவல் (பரிந்துரைக்கப்படுகிறது)</string>
+    <string name="direct_install_system_mode">சிஸ்டம் பயன்முறை</string>
+    <string name="system_mode_warning">சிஸ்டம் பகிர்வில் Magisk-ஐ நிறுவவா? பொருந்துமா என்பதைப் பயன்பாடு தானாகவே சரிபார்க்கும். நிறுவல் முடிந்ததும் சாதனத்தை மறுதொடக்கம் செய்யவும்.</string>
+    <string name="system_mode_unavailable">சிஸ்டம் பயன்முறைக்கு உற்பத்தியாளர் வழங்கும் பூட்ஸ்ட்ராப் ரூட் தேவை அல்லது சிஸ்டம் பயன்முறை ஏற்கெனவே நிறுவப்பட்டிருக்க வேண்டும். வழக்கமான முறையில் Magisk மூலம் ரூட் செய்யப்பட்ட சாதனத்தில் வழக்கமான Magisk நிறுவலைப் பயன்படுத்தவும்.</string>
+    <string name="system_mode_uninstall_msg">இந்தச் சிஸ்டம் பயன்முறை நிறுவலை அகற்றவும். உங்கள் தொகுதிகள், ரூட் கொள்கைகள் மற்றும் ஸ்கிரிப்ட்கள் தக்கவைக்கப்படும். பணி முடிந்ததும் சாதனத்தை மறுதொடக்கம் செய்யவும்.</string>
+    <string name="system_mode_recovery">சிஸ்டம் பயன்முறையை மீட்டெடு</string>
+    <string name="system_mode_recovery_msg">சேமித்த பரிவர்த்தனைப் பதிவைப் பயன்படுத்தி இடையில் நின்ற சிஸ்டம் பயன்முறை நிறுவலை மீட்டெடுக்கவும். பணி முடிந்ததும் சாதனத்தை மறுதொடக்கம் செய்யவும்.</string>
     <string name="install_inactive_slot">செயலற்ற ஸ்லாட்டுக்கு நிறுவவும் (OTA க்குப் பிறகு)</string>
     <string name="install_inactive_slot_msg">மறுதொடக்கம் செய்தபின் தற்போதைய செயலற்ற ஸ்லாட்டுக்கு துவக்க உங்கள் சாதனம் கட்டாயப்படுத்தப்படும்!\nOTA முடிந்தபின் மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும்.\nதொடரவா?</string>
     <string name="select_patch_file">ஒரு கோப்பைத் தேர்ந்தெடுத்து ஒட்டவும்</string>
     <string name="patch_file_msg">மூல படம் (* .img) அல்லது ODIN டார்ஃபைல் (* .tar) ஐத் தேர்ந்தெடுக்கவும்</string>
+    <string name="download_patch_file">கோப்பைப் பதிவிறக்கிப் பேட்ச் செய்யவும்</string>
+    <string name="download_dialog_title">இமேஜின் URL-ஐ உள்ளிடவும்</string>
+    <string name="download_dialog_msg">HTTPS இமேஜ், OTA ZIP, தொழிற்சாலை ZIP அல்லது AP TAR</string>
     <string name="reboot_delay_toast">5 வினாடிகளில் மீண்டும் துவக்குகிறது…</string>
     <string name="flash_screen_title">நிறுவல்</string>
 
@@ -65,7 +91,9 @@
     <string name="su_revoke_title">ரத்து செய்?</string>
     <string name="su_revoke_msg">%1$s உரிமைகளை ரத்து செய்ய உறுதிப்படுத்தவும்</string>
     <string name="toast">செய்தி</string>
+    <string name="notification">அறிவிப்பு</string>
     <string name="none">எதுவும் இல்லை</string>
+    <string name="back">பின்செல்</string>
 
     <string name="superuser_toggle_notification">அறிவிப்புகள்</string>
     <string name="superuser_toggle_revoke">ரத்து செய்</string>
@@ -82,6 +110,11 @@
     <string name="logs_cleared">Lபதிவு வெற்றிகரமாக அழிக்கப்பட்டது</string>
     <string name="pid">பிஐடி: %1$d</string>
     <string name="target_uid">இலக்கு பிஐடி: %1$d</string>
+    <string name="target_pid">இலக்கு PID: %s</string>
+    <string name="selinux_context">SELinux சூழல்: %s</string>
+    <string name="supp_group">கூடுதல் குழு: %s</string>
+    <string name="granted">அனுமதி வழங்கப்பட்டது</string>
+    <string name="denied">அனுமதி மறுக்கப்பட்டது</string>
 
     <!--SafetyNet-->
 
@@ -89,6 +122,12 @@
     <string name="show_system_app">தொலைபேசி பயன்பாடுகளைக் காட்டு</string>
     <string name="show_os_app">OS பயன்பாடுகளைக் காட்டு</string>
     <string name="hide_filter_hint">பெயரால் வடிகட்டவும்</string>
+    <string name="sort_by_name">பெயரின்படி வரிசைப்படுத்து</string>
+    <string name="sort_by_package_name">தொகுப்பின் பெயரின்படி வரிசைப்படுத்து</string>
+    <string name="sort_by_install_time">நிறுவிய நேரத்தின்படி வரிசைப்படுத்து</string>
+    <string name="sort_by_update_time">புதுப்பித்த நேரத்தின்படி வரிசைப்படுத்து</string>
+    <string name="sort_reverse">தலைகீழ் வரிசை</string>
+    <string name="menu_sort">வரிசைப்படுத்து</string>
 
     <!--Module-->
     <string name="no_info_provided">(எந்த தகவலும் வழங்கப்படவில்லை)</string>
@@ -97,11 +136,19 @@
     <string name="reboot_bootloader">துவக்க ஏற்றிக்கு மீண்டும் துவக்கவும்</string>
     <string name="reboot_download">பதிவிறக்க பயன்முறையில் மீண்டும் துவக்கவும்</string>
     <string name="reboot_edl">EDL க்கு மறுதொடக்கம் செய்</string>
+    <string name="reboot_safe_mode">பாதுகாப்பான பயன்முறை</string>
     <string name="module_version_author">%1$s மூலமாக %2$s</string>
     <string name="module_state_remove">அகற்று</string>
+    <string name="module_action">செயல்</string>
     <string name="module_state_restore">மீட்டமை</string>
     <string name="module_action_install_external">சேமிப்பிலிருந்து நிறுவவும்</string>
     <string name="update_available">புதுப்பிப்பு கிடைக்கிறது</string>
+    <string name="suspend_text_riru">%1$s இயக்கப்பட்டுள்ளதால் தொகுதி தற்காலிகமாக நிறுத்தப்பட்டுள்ளது</string>
+    <string name="zygisk_external_notice">உள்ளமைந்த Zygisk முடக்கப்பட்டுள்ளது. இந்தத் தொகுதிக்கு வெளிப்புற Zygisk வழங்குநர் தேவை.</string>
+    <string name="zygisk_module_unloaded">பொருந்தாததால் Zygisk தொகுதி ஏற்றப்படவில்லை</string>
+    <string name="module_empty">எந்தத் தொகுதியும் நிறுவப்படவில்லை</string>
+    <string name="confirm_install">%1$s தொகுதியை நிறுவவா?</string>
+    <string name="confirm_install_title">நிறுவலை உறுதிப்படுத்து</string>
 
     <!--Settings-->
     <string name="color_mode_system">தொலைபேசி அமைப்புகளைப் பின்பற்றவும்</string>
@@ -115,6 +162,7 @@
     <string name="settings_restore_app_summary">பயன்பாட்டை மறைத்து, அசல் APK க்கு மீண்டும் மீட்டமைக்கவும்</string>
     <string name="language">மொழி</string>
     <string name="system_default">(தொலைபேசியின் இயல்புநிலை)</string>
+    <string name="settings_update_schedule_failed">இந்த அமைப்பை Android-ஆல் செயல்படுத்த முடியவில்லை. மீண்டும் முயல அமைப்புகளை மறுபடியும் திறக்கவும்.</string>
     <string name="settings_check_update_title">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="settings_check_update_summary">பின்னணியில் புதுப்பிப்புகளை அவ்வப்போது சரிபார்க்கவும்</string>
     <string name="settings_update_channel_title">புதுப்பிப்பு வழி</string>
@@ -122,6 +170,7 @@
     <string name="settings_update_beta">தற்காலிகமானது</string>
     <string name="settings_update_custom">தனிப்பயன் வழி</string>
     <string name="settings_update_custom_msg">தனிப்பயன் URL ஐ உள்ளிடவும்</string>
+    <string name="settings_zygisk_summary">Magisk-இன் சில பகுதிகளை Zygote டீமானில் இயக்கவும்</string>
     <string name="settings_hosts_title">கணினி இல்லாத ஹோஸ்ட்கள்</string>
     <string name="settings_hosts_summary">கணினி இல்லாத ஹோஸ்ட்கள் Adblock பயன்பாடுகளுக்கு ஆதரவளிக்கின்றன</string>
     <string name="settings_hosts_toast">கணினி இல்லாத ஹோஸ்ட்கள் தொகுதி சேர்க்கப்பட்டது</string>
@@ -143,10 +192,16 @@
     <string name="settings_su_reauth_title">மேம்படுத்தப்பட்ட பிறகு மீண்டும் அங்கீகரிக்கவும்</string>
     <string name="settings_su_reauth_summary">பயன்பாட்டு மேம்படுத்தல்களுக்குப் பிறகு சூப்பர் யூசர் அனுமதிகளை மீண்டும் அங்கீகரிக்கவும்</string>
     <string name="settings_su_tapjack_title">டாப்ஜாகிங் பாதுகாப்பை இயக்கு</string>
+    <string name="settings_su_auth_title">பயனர் அடையாளச் சரிபார்ப்பு</string>
+    <string name="settings_su_restrict_title">ரூட் திறன்களைக் கட்டுப்படுத்து</string>
+    <string name="settings_su_restrict_summary">புதிய சூப்பர் யூசர் பயன்பாடுகளுக்கு இயல்பாகவே கட்டுப்பாடுகள் விதிக்கப்படும். எச்சரிக்கை! இதனால் பெரும்பாலான பயன்பாடுகள் செயல்படாது. இதன் விளைவுகளைத் தெளிவாக அறியாமல் இயக்க வேண்டாம்.</string>
     <string name="settings_customization">தனிப்பயனாக்கம்</string>
+    <string name="settings_color_mode">வண்ணப் பயன்முறை</string>
     <string name="setting_add_shortcut_summary">பயன்பாட்டை மறைத்தபின் பெயர் மற்றும் ஐகான் அடையாளம் காண கடினமாக இருந்தால் முகப்புத் திரையில் அழகான குறுக்குவழியைச் சேர்க்கவும்</string>
     <string name="settings_doh_title">HTTPS வழியாக டி.என்.எஸ்</string>
     <string name="settings_doh_description">சில நாடுகளில் டி.என்.எஸ் பணிபுரியும்</string>
+    <string name="settings_random_name_title">வெளியீட்டுக்குச் சீரற்ற பெயரிடு</string>
+    <string name="settings_random_name_description">பேட்ச் செய்யப்பட்ட இமேஜ்களையும் TAR கோப்புகளையும் கண்டறிவதைத் தவிர்க்க அவற்றின் வெளியீட்டுக் கோப்புகளுக்குச் சீரற்ற பெயர்களை இடவும்</string>
 
     <string name="multiuser_mode">மல்டியூசர் பயன்முறை</string>
     <string name="settings_owner_only">சாதன உரிமையாளர் மட்டுமே</string>
@@ -167,16 +222,25 @@
     <!--Notifications-->
     <string name="update_channel">மேஜிக் புதுப்பிப்புகள்</string>
     <string name="progress_channel">முன்னேற்ற அறிவிப்புகள்</string>
+    <string name="updated_channel">புதுப்பிப்பு முடிந்தது</string>
+    <string name="su_notification_channel">சூப்பர் யூசர் அறிவிப்புகள்</string>
     <string name="download_complete">பதிவிறக்கம் முடிந்தது</string>
     <string name="download_file_error">கோப்பை பதிவிறக்குவதில் பிழை</string>
     <string name="magisk_update_title">மேஜிஸ்க் புதுப்பிப்பு கிடைக்கிறது!</string>
+    <string name="updated_title">Magisk புதுப்பிக்கப்பட்டது</string>
+    <string name="updated_text">பயன்பாட்டைத் திறக்கத் தட்டவும்</string>
+    <string name="su_notification_granted_title">சூப்பர் யூசர் அனுமதி வழங்கப்பட்டது</string>
+    <string name="su_notification_denied_title">சூப்பர் யூசர் அனுமதி மறுக்கப்பட்டது</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">ஆம்</string>
     <string name="no">இல்லை</string>
+    <string name="enabled">இயக்கப்பட்டது</string>
+    <string name="disabled">முடக்கப்பட்டது</string>
     <string name="repo_install_title">நிறுவு %1$s %2$s(%3$d)</string>
     <string name="download">பதிவிறக்கம்</string>
     <string name="reboot">மறுதொடக்கம்</string>
+    <string name="close">மூடு</string>
     <string name="release_notes">வெளியீட்டு குறிப்புகள்</string>
     <string name="flashing">ஏற்றுகிறது…</string>
     <string name="done">முடிந்தது!</string>
@@ -191,11 +255,58 @@
     <string name="setup_fail">அமைப்பு தோல்வியுற்றது</string>
     <string name="env_fix_title">கூடுதல் அமைப்பு தேவை</string>
     <string name="env_fix_msg">மேகிஸ்க் சரியாக வேலை செய்ய உங்கள் சாதனத்திற்கு கூடுதல் அமைப்பு தேவை. மறுதொடக்கம் செய்ய விரும்புகிறீர்களா??</string>
+    <string name="env_full_fix_msg">Magisk சரியாகச் செயல்பட அதை மீண்டும் ஃபிளாஷ் செய்ய வேண்டும். மீட்புப் பயன்முறையில் சாதனத்தின் சரியான விவரங்கள் கிடைக்காது. பயன்பாட்டிலிருந்தே Magisk-ஐ மீண்டும் நிறுவவும்.</string>
     <string name="unsupport_magisk_title">ஆதரிக்கப்படாத மேஜிஸ்க் பதிப்பு</string>
     <string name="unsupport_magisk_msg">பயன்பாட்டின் இந்த பதிப்பு மேஜிஸ்க் பதிப்பை %1$s ஐ விடக் குறைவாக ஆதரிக்காது.</string>
+    <string name="unsupport_general_title">இயல்பற்ற நிலை</string>
+    <string name="unsupport_system_app_msg">இந்தப் பயன்பாட்டை சிஸ்டம் பயன்பாடாக இயக்க முடியாது. மீண்டும் பயனர் பயன்பாடாக மாற்றவும்.</string>
+    <string name="unsupport_other_su_msg">Magisk வழங்காத “su” பைனரி கண்டறியப்பட்டது. முரண்படும் மற்ற ரூட் மென்பொருளை அகற்றவும் அல்லது Magisk-ஐ மீண்டும் நிறுவவும். தேவைப்பட்டால் இரண்டையும் செய்யவும்.</string>
+    <string name="unsupport_external_storage_msg">Magisk வெளிப்புறச் சேமிப்பகத்தில் நிறுவப்பட்டுள்ளது. பயன்பாட்டை உள் சேமிப்பகத்திற்கு மாற்றவும்.</string>
+    <string name="unsupport_nonroot_stub_msg">ரூட் அணுகலை இழந்ததால் மறைக்கப்பட்ட Magisk பயன்பாடு தொடர்ந்து செயல்பட முடியாது. அசல் APK-ஐ மீட்டமைக்கவும்.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">இந்த செயல்பாட்டை இயக்க சேமிப்பக அனுமதி வழங்கவும்</string>
+    <string name="post_notifications_denied">இந்த வசதியை இயக்க அறிவிப்புகளுக்கு அனுமதி வழங்கவும்</string>
+    <string name="install_unknown_denied">இந்த வசதியை இயக்க “தெரியாத பயன்பாடுகளை நிறுவு” என்பதற்கு அனுமதி வழங்கவும்</string>
     <string name="add_shortcut_title">முகப்புத் திரையில் குறுக்குவழியைச் சேர்க்கவும்</string>
     <string name="add_shortcut_msg">இந்த பயன்பாட்டை மறைத்த பிறகு, அதன் பெயர் மற்றும் ஐகானை அடையாளம் காண்பது கடினமாகிவிடும். முகப்புத் திரையில் அழகான குறுக்குவழியைச் சேர்க்க விரும்புகிறீர்களா??</string>
     <string name="app_not_found">இந்த செயலைக் கையாள எந்த பயன்பாடும் கிடைக்கவில்லை</string>
+    <string name="reboot_apply_change">மாற்றங்களைப் பயன்படுத்த மறுதொடக்கம் செய்யவும்</string>
+    <string name="restore_app_confirmation">இதன் மூலம் மறைக்கப்பட்ட பயன்பாட்டிற்குப் பதிலாக அசல் பயன்பாடு மீட்டமைக்கப்படும். இதைச் செய்ய விரும்புகிறீர்களா?</string>
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">தேர்வுப் பயன்முறை</string>
+    <string name="hide_summary">தேர்ந்தெடுத்த செயல்முறைகளிலிருந்து Magisk மற்றும் தொகுதிகளின் மவுண்ட்கள் அகற்றப்படும். பட்டியலைத் திருத்திய பிறகு பயன்பாடுகளை மீண்டும் திறக்கவும்.</string>
+    <string name="sulist_summary">தேர்ந்தெடுத்த பயன்பாடுகளுக்கு மட்டுமே ரூட்டும் தொகுதிகளும் தொடர்ந்து தெரியும். பயன்பாட்டைத் தேர்ந்தெடுப்பதால் அதற்கு ரூட் அனுமதி வழங்கப்படாது.</string>
+    <string name="hide_restart_required">சேமித்த பயன்முறையையோ வழங்குநரையோ செயல்படுத்த மறுதொடக்கம் செய்யவும். அதுவரை தற்போதைய பட்டியலைப் பார்க்க மட்டுமே முடியும்.</string>
+    <string name="hide_invalid_name">செயல்முறையின் பெயர் தவறானது. பட்டியலைப் புதுப்பித்து மீண்டும் முயலவும்.</string>
+    <string name="hide_namespace_error">மவுண்ட் நேம்ஸ்பேஸ் கிடைக்கவில்லை. மறுதொடக்கம் செய்து மீண்டும் முயலவும்.</string>
+    <string name="hide_provider_error">இந்தப் பயன்முறையை வழங்குநரால் செயல்படுத்த முடியவில்லை. முரண்படும் வழங்குநர்களை முடக்கவும் அல்லது பொருத்தமான அடாப்டரைப் பயன்படுத்தவும்.</string>
+    <string name="hide_operation_error">மையக் கூறால் இந்தப் பணியை முடிக்க முடியவில்லை. புதுப்பித்துப் பார்க்கவும் அல்லது பயன்பாட்டையும் மையக் கூறையும் ஒன்றாகப் புதுப்பிக்கவும்.</string>
+    <string name="hide_provider">Hide வழங்குநர்</string>
+    <string name="hide_provider_core">உள்ளமைந்தது, இன்ஜெக்ஷன் இல்லை</string>
+    <string name="hide_provider_external">வெளிப்புற அடாப்டர்</string>
+    <string name="hide_engine">இயங்கும் என்ஜின்: %1$s</string>
+    <string name="hide_configure">Hide / SuList அமைப்புகளை மாற்று</string>
+    <string name="hide_list_summary">தற்போதைய பயன்முறைக்கான தேர்வைத் திருத்தவும். இது எல்லா Android பயனர்களுக்கும் பொருந்தும்.</string>
+    <string name="su_auth_summary">புதிய அனுமதிகள் வழங்கும்போது Android மூலம் உங்கள் அடையாளத்தைச் சரிபார்க்கவும். ஏற்கெனவே வழங்கிய அனுமதிகள் திரும்பப் பெறும் வரை செல்லுபடியாகும்.</string>
+    <string name="su_auth_unavailable">சாதனத்தில் திரைப் பூட்டை அமைக்கவும். அடையாளத்தைச் சரிபார்க்க முடியும் வரை சரிபார்ப்பு தேவைப்படும் புதிய அனுமதிகள் மறுக்கப்படும்.</string>
+    <string name="system_mode_title">சிஸ்டம் பயன்முறை</string>
+    <string name="system_mode_status_summary">நிறுவல் நிலையும் மீட்பும்</string>
+    <string name="system_mode_running">சிஸ்டம் பயன்முறை செயலில் உள்ளது.</string>
+    <string name="system_mode_ordinary">ஆதரவு இருந்தால் பூட் இமேஜைப் பயன்படுத்தும் வழக்கமான நிறுவல் முறையைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="system_mode_state">பதிவான பரிவர்த்தனை: %1$s</string>
+    <string name="system_mode_status_unauthorized">சிஸ்டம் பயன்முறையின் நிறுவல் பதிவைப் படிக்க ரூட் அணுகல் தேவை.</string>
+    <string name="system_mode_install_summary">முகப்புத் திரையில் நிறுவல் விருப்பங்களைத் திறந்து சிஸ்டம் பயன்முறையைத் தேர்ந்தெடுக்கவும். இணக்கத்தன்மை தானாகச் சரிபார்க்கப்படும்.</string>
+    <string name="system_mode_emulator_install">நிறுவிய கோப்புகளைப் புதுப்பிக்க முகப்புத் திரையில் நிறுவல் விருப்பங்களைத் திறந்து %1$s என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="system_mode_unverified_files">சிஸ்டம் பயன்முறை கோப்புகள் உள்ளன, ஆனால் நிறுவல் பதிவைச் சரிபார்க்க மேலாளருக்கு ரூட் அணுகல் தேவை. புதுப்பிப்பு இடையில் நின்றிருந்தால் சாதனத்தை ஒருமுறை மறுதொடக்கம் செய்து இந்தத் திரையைப் புதுப்பிக்கவும். எமுலேட்டரைப் பயன்படுத்தினால் அதை முழுமையாக மூடி மீண்டும் திறக்கவும். பயனர் தரவு மீட்டமைக்கப்பட்டிருந்தால் சிஸ்டம் பயன்முறையை மீண்டும் நிறுவும் முன் சாதனத்திற்குப் பொருத்தமான அசல் சிஸ்டம் இமேஜை மீட்டமைக்கவும்.</string>
+    <string name="system_mode_recovery_help">மீட்பு முடிந்ததும் மறுதொடக்கம் செய்யவும். எமுலேட்டரைப் பயன்படுத்தினால் அந்த அமர்வை முழுமையாக மூடி மீண்டும் திறக்கவும்.</string>
+    <string name="system_mode_missing_receipt">சிஸ்டம் பயன்முறை நிறுவப்பட்ட இடத்தில் கோப்புகள் உள்ளன, ஆனால் நிறுவல் பதிவைக் காணவில்லை. பயனர் தரவு மீட்டமைக்கப்பட்டிருந்தால் சிஸ்டம் பயன்முறையை மீண்டும் நிறுவும் முன் சாதனத்திற்குப் பொருத்தமான அசல் சிஸ்டம் இமேஜை மீட்டமைக்கவும்.</string>
+    <string name="unsupport_package_msg">நிறுவப்பட்ட Magisk சேவை வேறொரு மேலாளருக்குரியது. அந்தச் சேவையுடன் வழங்கப்பட்ட மேலாளரைப் பயன்படுத்தவும்.</string>
+    <string name="unsupport_protocol_msg">மேலாளரும் Magisk சேவையும் வெவ்வேறு நெறிமுறைப் பதிப்புகளைப் பயன்படுத்துகின்றன. இரண்டையும் ஒரே KitsuneMagisk வெளியீட்டிலிருந்து நிறுவவும்.</string>
+    <string name="manager_refresh">புதுப்பித்துப் பார்</string>
+    <string name="manager_diagnostics">கண்டறிதல் அறிக்கையை ஏற்றுமதி செய்</string>
+    <string name="su_auth_migration">பழைய மேலாளரின் பயோமெட்ரிக் அடையாளச் சரிபார்ப்பு இப்போது Android மூலம் நடைபெறுகிறது. சாதனத்தில் திரைப் பூட்டை அமைத்திருக்கவும்.</string>
+    <string name="lite_migration">முந்தைய Lite அமைப்பிற்கு மேம்படுத்தும் முன் SuList என்பதைத் தேர்ந்தெடுத்து, Zygisk-ஐ முடக்கியே வைத்து, தொகுதிகளையும் முடக்கவும்.</string>
+    <string name="ota_restart">நிறுவல் முடிந்தது. புதுப்பிப்பை முடிக்க Android சிஸ்டம் புதுப்பிப்புகளில் மறுதொடக்கம் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
 
 </resources>

@@ -8,6 +8,9 @@
     <string name="install">Install</string>
     <string name="section_home">Home</string>
     <string name="section_theme">Themes</string>
+    <string name="theme_system_colors">System ke rang</string>
+    <string name="module_enable_named">%1$s chalu karo</string>
+    <string name="su_access_named">%1$s ke liye Superuser access</string>
 
     <!--Home-->
     <string name="no_connection">Net nahi chal rha hai</string>
@@ -15,29 +18,52 @@
     <string name="loading">Loading ho rha hai…</string>
     <string name="update">Update</string>
     <string name="not_available">Available nahi hai</string>
+    <string name="not_installed">Install nahi hai</string>
     <string name="hide">Chhupao</string>
     <string name="home_package">Package</string>
     <string name="home_app_title">App</string>
+    <string name="reinstall">Dobara install karo</string>
     <string name="kitsune_notice">KitsuneMagisk, Magisk par bana hai. Updates is project ki verified releases se download karein.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk, Magisk par bana hai. In links se kiya gaya donation original Magisk ki team ko milta hai.</string>
+    <string name="kitsune_credits">Kitsune aur Magisk mein yogdaan dene waale</string>
+    <string name="sulist_disable_required">SuList band karne ke liye MagiskHide chuno aur restart karo.</string>
+    <string name="su_user_label">Android user number %1$d</string>
+    <string name="hidden_cleanup">Poora app install ho gaya. Isi screen par puraana chhupaya hua app hatao.</string>
+    <string name="su_prompt_protection_summary">Root maangne waali windows mein dhake hue hisson par tap aur screen reader se control ko roko. Bharosemand accessibility services ke liye ise band karo.</string>
+    <string name="hidden_restore_defaults">Poora app restore karne par app ki settings default par wapas aa jaayengi.</string>
+    <string name="module_update_failed">Module ki sabhi settings update nahi ho paayin. List refresh karke dobara try karo.</string>
+    <string name="emulator_update_runtime">Emulator ki runtime files update karo</string>
+    <string name="emulator_update_runtime_summary">Install hui Magisk files refresh karo aur abhi ki boot image rakho.</string>
     <string name="home_support_title">Humein Support karo</string>
     <string name="home_item_source">Source</string>
     <string name="home_installed_version">Jo version install hai</string>
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Galat update channel</string>
+    <string name="update_unavailable">Koi verified update nahi mila. Internet connection aur device ka time check karo ya sahi signed release khud install karo.</string>
+    <string name="update_feed_hint">Project ki digitally signed HTTPS feed use karo jiska URL stable.json, beta.json ya canary.json par khatam hota ho.</string>
     <string name="uninstall_magisk_title">Magisk uninstall karo</string>
     <string name="uninstall_magisk_msg">Saare modules disable ya remove ho jayenge!\nRoot khatam ho jayega!\nAgar Magisk ne storage ko decrypt kiya tha toh wo phir se encrypt ho jayega!</string>
+    <string name="finish_current_operation">Doosra module kholne se pehle abhi ka kaam poora karke wapas jao.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Force encryption ko preserve karo</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity ko preserve karo</string>
     <string name="recovery_mode">Recovery mode</string>
     <string name="manager_download_install">Download aur install karne ke liye dabao</string>
-    <string name="direct_install">Direct install (Recommended)</string>
+    <string name="direct_install">Seedha install karo (sujhaaya gaya tareeka)</string>
+    <string name="direct_install_system_mode">System mode</string>
+    <string name="system_mode_warning">Magisk ko system partition par install karein? App khud check karega ki device compatible hai ya nahi. Installation ke baad restart karo.</string>
+    <string name="system_mode_unavailable">System mode ke liye vendor ka bootstrap root chahiye ya system mode pehle se install hona chahiye. Agar device par normal Magisk root hai, toh normal Magisk installation use karo.</string>
+    <string name="system_mode_uninstall_msg">Is system mode installation ko hatao. Aapke modules, root policies aur scripts nahi hatengi. Kaam poora hone par device restart karo.</string>
+    <string name="system_mode_recovery">System mode recover karo</string>
+    <string name="system_mode_recovery_msg">Adhoori system mode installation ko uske saved transaction ki madad se recover karo. Kaam poora hone par device restart karo.</string>
     <string name="install_inactive_slot">Inactive slot par install karo (OTA ke baad)</string>
     <string name="install_inactive_slot_msg">Reboot ke baad device ko inactive slot se boot karna padega!\nSirf tab use karo jab OTA complete ho chuka ho.\nAage badhna hai?</string>
     <string name="select_patch_file">File select karke patch karo</string>
     <string name="patch_file_msg">Raw image (*.img), ODIN tar file (*.tar), ya payload.bin (*.bin) select karo</string>
+    <string name="download_patch_file">File download karke patch karo</string>
+    <string name="download_dialog_title">Image ka URL daalo</string>
+    <string name="download_dialog_msg">HTTPS image, OTA ZIP, factory ZIP ya AP TAR</string>
     <string name="reboot_delay_toast">Phone 5 second mein reboot hoga…</string>
     <string name="flash_screen_title">Installation ho rahi hai</string>
 
@@ -64,7 +90,9 @@
     <string name="su_revoke_title">Access wapas lena hai?</string>
     <string name="su_revoke_msg">Kya aap confirm karte ho ki %1$s ka ROOT access hata diya jaye?</string>
     <string name="toast">Toast</string>
+    <string name="notification">Soochna</string>
     <string name="none">Kuch nahi</string>
+    <string name="back">Wapas</string>
     <string name="superuser_toggle_notification">Notifications</string>
     <string name="superuser_toggle_revoke">Wapas lelo</string>
     <string name="superuser_policy_none">Ab tak kisi bhi app ne ROOT access nahi manga hai</string>
@@ -83,11 +111,19 @@
     <string name="target_pid">Target PID: %s</string>
     <string name="selinux_context">SELinux context: %s</string>
     <string name="supp_group">Supplementary group: %s</string>
+    <string name="granted">Permission mil gayi</string>
+    <string name="denied">Permission nahi mili</string>
 
     <!--MagiskHide-->
     <string name="show_system_app">System apps dikhao</string>
     <string name="show_os_app">OS apps dikhao</string>
     <string name="hide_filter_hint">Naam ke hisaab se filter karo</string>
+    <string name="sort_by_name">Naam ke hisaab se</string>
+    <string name="sort_by_package_name">Package naam ke hisaab se</string>
+    <string name="sort_by_install_time">Install karne ke time ke hisaab se</string>
+    <string name="sort_by_update_time">Update karne ke time ke hisaab se</string>
+    <string name="sort_reverse">Order ulta karo</string>
+    <string name="menu_sort">Sort karo</string>
 
     <!--Module-->
     <string name="no_info_provided">(Koi info nahi di gayi)</string>
@@ -104,6 +140,7 @@
     <string name="module_action_install_external">Storage se install karo</string>
     <string name="update_available">Naya update available hai</string>
     <string name="suspend_text_riru">Module suspend kiya gaya kyunki %1$s enabled hai</string>
+    <string name="zygisk_external_notice">Built-in Zygisk band hai. Is module ko external Zygisk provider chahiye.</string>
     <string name="zygisk_module_unloaded">Zygisk module compatible nahi tha, isliye load nahi hua</string>
     <string name="module_empty">Koi module install nahi hai</string>
     <string name="confirm_install">>%1$s module install karna hai?</string>
@@ -121,6 +158,7 @@
     <string name="settings_restore_app_summary">App ko unhide karo aur original APK wapas lao</string>
     <string name="language">Language</string>
     <string name="system_default">(System ki default)</string>
+    <string name="settings_update_schedule_failed">Android ye setting apply nahi kar paaya. Phir se try karne ke liye Settings dobara kholo.</string>
     <string name="settings_check_update_title">Updates check karo</string>
     <string name="settings_check_update_summary">Background mein updates auto check honge</string>
     <string name="settings_update_channel_title">Update channel</string>
@@ -154,6 +192,7 @@
     <string name="settings_su_restrict_title">Root access ko limit karo</string>
     <string name="settings_su_restrict_summary">Nayeapps ko ROOT access maangne se block karega. Warning: Isse zyada tarr apps kaam karna band kar denge. Sirf tab enable karo jab aapko pata ho aap kya kar rahe ho.</string>
     <string name="settings_customization">Customization</string>
+    <string name="settings_color_mode">Rang ka mode</string>
     <string name="setting_add_shortcut_summary">Agar app hide karne ke baad uska naam ya icon samajhne mein dikkat ho rahi ho, toh home screen pe ek shortcut add kar lo</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">DNS poisoning se bachne ke liye (kuch countries mein zaroori padti hai)</string>
@@ -178,15 +217,20 @@
     <string name="update_channel">Magisk updates</string>
     <string name="progress_channel">Progress notifications</string>
     <string name="updated_channel">Update ho gaya</string>
+    <string name="su_notification_channel">Superuser ki notifications</string>
     <string name="download_complete">Download ho gaya</string>
     <string name="download_file_error">File download karne mein error aaya</string>
     <string name="magisk_update_title">Magisk ka naya update available hai!</string>
     <string name="updated_title">Magisk update ho gaya</string>
     <string name="updated_text">App open karne ke liye tap karo</string>
+    <string name="su_notification_granted_title">Superuser access mil gaya</string>
+    <string name="su_notification_denied_title">Superuser access nahi mila</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Haan</string>
     <string name="no">Nahi</string>
+    <string name="enabled">Chalu hai</string>
+    <string name="disabled">Band hai</string>
     <string name="repo_install_title">%1$s %2$s(%3$d) Install karo</string>
     <string name="download">Download karo</string>
     <string name="reboot">Reboot karo</string>
@@ -221,5 +265,41 @@
     <string name="app_not_found">Is action ko handle karne ke liye koi app nahi mila</string>
     <string name="reboot_apply_change">Changes apply karne ke liye reboot krna zaroori hai</string>
     <string name="restore_app_confirmation">Ye action hidden app ko original version mein wapas laayega. Kya aap sach mein ye karna chahte ho?</string>
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Selection ka tareeka</string>
+    <string name="hide_summary">Chune hue processes mein Magisk aur modules ke mounts nahi rahenge. List badalne ke baad apps dobara kholo.</string>
+    <string name="sulist_summary">Sirf chune hue apps ko root aur modules dikhte rahenge. App chunne se use root permission nahi milti.</string>
+    <string name="hide_restart_required">Save kiya hua mode ya provider apply karne ke liye restart karo. Tab tak list sirf dekh sakte ho.</string>
+    <string name="hide_invalid_name">Process ka naam sahi nahi hai. List refresh karke dobara try karo.</string>
+    <string name="hide_namespace_error">Mount namespace available nahi hai. Restart karke dobara try karo.</string>
+    <string name="hide_provider_error">Provider ye mode apply nahi kar sakta. Takraav wale providers band karo ya compatible adapter use karo.</string>
+    <string name="hide_operation_error">Core ye kaam poora nahi kar paaya. Refresh karo ya app aur core dono ko saath mein update karo.</string>
+    <string name="hide_provider">Hide ka provider</string>
+    <string name="hide_provider_core">Built-in, bina injection ke</string>
+    <string name="hide_provider_external">Baahari adapter</string>
+    <string name="hide_engine">Abhi chal raha engine: %1$s</string>
+    <string name="hide_configure">Hide / SuList ki settings</string>
+    <string name="hide_list_summary">Abhi active mode ki selection badlo. Ye sabhi Android users par laagu hogi.</string>
+    <string name="su_auth_summary">Nayi root permissions ke liye Android se apni pehchaan verify karo. Pehle di gayi permissions wapas lene tak valid rahengi.</string>
+    <string name="su_auth_unavailable">Device par screen lock lagao. Jab tak pehchaan verify nahi ho sakti, verification maangne waali nayi permissions nahi di jaayengi.</string>
+    <string name="system_mode_title">System mode</string>
+    <string name="system_mode_status_summary">Installation ka status aur recovery</string>
+    <string name="system_mode_running">System mode chalu hai.</string>
+    <string name="system_mode_ordinary">Agar device support karta hai, toh boot image se normal installation karo.</string>
+    <string name="system_mode_state">Save hua transaction: %1$s</string>
+    <string name="system_mode_status_unauthorized">System mode ki installation ka record padhne ke liye root access chahiye.</string>
+    <string name="system_mode_install_summary">Home screen par installation ke options kholo aur system mode chuno. App khud compatibility check karega.</string>
+    <string name="system_mode_emulator_install">Install hui files refresh karne ke liye Home screen par installation ke options kholo aur %1$s chuno.</string>
+    <string name="system_mode_unverified_files">System mode ki files maujood hain, lekin installation ka record check karne ke liye manager ko root access chahiye. Agar update beech mein ruk gaya tha, toh device ek baar restart karke ye screen refresh karo. Emulator ko poori tarah band karke phir se kholo. Agar user data reset hua tha, toh system mode dobara install karne se pehle device se match karne waali original system image restore karo.</string>
+    <string name="system_mode_recovery_help">Recovery ke baad restart karo. Emulator par instance ko poori tarah band karke dobara kholo.</string>
+    <string name="system_mode_missing_receipt">System mode ki installation waali jagah par files hain, lekin installation ka record nahi mila. Agar user data reset hua tha, toh system mode dobara install karne se pehle device se match karne waali original system image restore karo.</string>
+    <string name="unsupport_package_msg">Install hui Magisk service kisi aur manager ki hai. Us service ke saath mila manager use karo.</string>
+    <string name="unsupport_protocol_msg">Manager aur Magisk service alag protocol versions use kar rahe hain. Dono ko KitsuneMagisk ki ek hi release se install karo.</string>
+    <string name="manager_refresh">Refresh karo</string>
+    <string name="manager_diagnostics">Diagnostic report export karo</string>
+    <string name="su_auth_migration">Puraane manager ka biometric verification ab Android ke zariye hota hai. Device ka screen lock chalu rakho.</string>
+    <string name="lite_migration">Puraane Lite setup ke liye upgrade karne se pehle SuList chuno, Zygisk band rehne do aur modules band karo.</string>
+    <string name="ota_restart">Installation poori ho gayi. Update poora karne ke liye Android ke System Updates mein Restart dabao.</string>
 
 </resources>

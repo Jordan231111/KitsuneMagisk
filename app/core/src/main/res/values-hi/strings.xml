@@ -8,6 +8,9 @@
     <string name="install">इंस्टॉल</string>
     <string name="section_home">होम</string>
     <string name="section_theme">थीम</string>
+    <string name="theme_system_colors">सिस्टम के रंग</string>
+    <string name="module_enable_named">%1$s चालू करें</string>
+    <string name="su_access_named">%1$s के लिए सुपरयूज़र ऐक्सेस</string>
 
     <!--Home-->
     <string name="no_connection">कोई कनेक्शन उपलब्ध नहीं है</string>
@@ -15,19 +18,33 @@
     <string name="loading">लोड हो रहा है…</string>
     <string name="update">अद्यतन करें</string>
     <string name="not_available">उपलब्ध नहीं है</string>
+    <string name="not_installed">इंस्टॉल नहीं है</string>
     <string name="hide">छिपाएँ</string>
     <string name="home_package">पैकेज</string>
     <string name="home_app_title">ऐप</string>
+    <string name="reinstall">फिर से इंस्टॉल करें</string>
 
     <string name="kitsune_notice">KitsuneMagisk, Magisk पर आधारित है। अपडेट इस प्रोजेक्ट की सत्यापित रिलीज़ से डाउनलोड करें।</string>
     <string name="kitsune_upstream_support">KitsuneMagisk, Magisk पर आधारित है। इन लिंक से किया गया दान मूल Magisk प्रोजेक्ट की देखरेख करने वाली टीम को मिलता है।</string>
+    <string name="kitsune_credits">Kitsune और Magisk में योगदान देने वाले</string>
+    <string name="sulist_disable_required">SuList बंद करने के लिए MagiskHide चुनें और रीस्टार्ट करें।</string>
+    <string name="su_user_label">Android उपयोगकर्ता %1$d</string>
+    <string name="hidden_cleanup">पूरा ऐप इंस्टॉल हो गया। इसी स्क्रीन से पुराना छिपा हुआ ऐप हटाएँ।</string>
+    <string name="su_prompt_protection_summary">रूट अनुरोधों के ढके हुए हिस्सों पर टैप करने और स्क्रीन रीडर से उन्हें नियंत्रित करने पर रोक लगाएँ। भरोसेमंद सहायक सेवाओं के लिए इसे बंद करें।</string>
+    <string name="hidden_restore_defaults">पूरा ऐप बहाल करने पर ऐप की सेटिंग्स वापस डिफ़ॉल्ट पर आ जाएँगी।</string>
+    <string name="module_update_failed">मॉड्यूल की सभी सेटिंग्स अपडेट नहीं हो सकीं। सूची रीफ़्रेश करके फिर से कोशिश करें।</string>
+    <string name="emulator_update_runtime">एम्युलेटर की रनटाइम फ़ाइलें अपडेट करें</string>
+    <string name="emulator_update_runtime_summary">इंस्टॉल की गई Magisk फ़ाइलें रीफ़्रेश करें और मौजूदा बूट इमेज बनाए रखें।</string>
     <string name="home_support_title">हमें सहयोग दीजिये</string>
     <string name="home_item_source">स्रोत</string>
     <string name="home_installed_version">इंस्टॉल्ड</string>
     <string name="home_latest_version">नवीनतम</string>
     <string name="invalid_update_channel">अमान्य अपडेट चैनल</string>
+    <string name="update_unavailable">कोई सत्यापित अपडेट उपलब्ध नहीं है। इंटरनेट कनेक्शन और डिवाइस का समय जाँचें या अपने डिवाइस के लिए सही हस्ताक्षरित रिलीज़ खुद इंस्टॉल करें।</string>
+    <string name="update_feed_hint">प्रोजेक्ट की हस्ताक्षरित HTTPS फ़ीड इस्तेमाल करें जिसका यूआरएल stable.json, beta.json या canary.json पर खत्म होता हो।</string>
     <string name="uninstall_magisk_title">मैजिस्क को अनइंस्टॉल करें</string>
     <string name="uninstall_magisk_msg">सभी मॉड्यूल्स को निष्क्रिय/हटा दिया जाएगा!\n रूट को हटा दिया जाएगा!\n आपका डेटा संभावित रूप से एन्क्रिप्ट किया गया है यदि पहले से नहीं है!</string>
+    <string name="finish_current_operation">दूसरा मॉड्यूल खोलने से पहले मौजूदा काम पूरा करके वापस जाएँ।</string>
 
     <!--Install-->
     <string name="keep_force_encryption">फ़ोर्स एन्क्रिप्शन को संरक्षित रखें</string>
@@ -35,10 +52,19 @@
     <string name="recovery_mode">रिकवरी मोड</string>
     <string name="manager_download_install">डाउनलोड और इंस्टॉल करने के लिए दबाएं</string>
     <string name="direct_install">प्रत्यक्ष इंस्टॉल (अनुशंसित)</string>
+    <string name="direct_install_system_mode">सिस्टम मोड</string>
+    <string name="system_mode_warning">क्या सिस्टम पार्टिशन पर Magisk इंस्टॉल करें? ऐप अपने आप जाँचेगा कि डिवाइस संगत है या नहीं। इंस्टॉलेशन पूरा होने पर रीस्टार्ट करें।</string>
+    <string name="system_mode_unavailable">सिस्टम मोड के लिए निर्माता का बूटस्ट्रैप रूट चाहिए या सिस्टम मोड पहले से इंस्टॉल होना चाहिए। अगर डिवाइस को Magisk के सामान्य तरीके से रूट किया गया है, तो Magisk का सामान्य इंस्टॉलेशन चुनें।</string>
+    <string name="system_mode_uninstall_msg">सिस्टम मोड का यह इंस्टॉलेशन हटाएँ। आपके मॉड्यूल, रूट की नीतियाँ और स्क्रिप्ट बनी रहेंगी। काम पूरा होने पर डिवाइस रीस्टार्ट करें।</string>
+    <string name="system_mode_recovery">सिस्टम मोड बहाल करें</string>
+    <string name="system_mode_recovery_msg">सहेजे गए ट्रांज़ैक्शन की मदद से सिस्टम मोड का अधूरा इंस्टॉलेशन बहाल करें। काम पूरा होने पर डिवाइस रीस्टार्ट करें।</string>
     <string name="install_inactive_slot">निष्क्रिय स्लॉट में इंस्टॉल करें (OTA के बाद)</string>
     <string name="install_inactive_slot_msg">आपका डिवाइस रीबूट होने के बाद वर्तमान निष्क्रिय स्लॉट में बूट करने के लिए मजबूर किया जाएगा!\n इस विकल्प का उपयोग सिर्फ OTA हो जाने के बाद करें।\n जारी रखें?</string>
     <string name="select_patch_file">एक फ़ाइल का चयन और पैच करें</string>
     <string name="patch_file_msg">एक रॉ छवि (* .img) या एक ODIN tarfile (* .tar) का चयन करें</string>
+    <string name="download_patch_file">फ़ाइल डाउनलोड करके पैच करें</string>
+    <string name="download_dialog_title">इमेज का यूआरएल डालें</string>
+    <string name="download_dialog_msg">HTTPS इमेज, OTA ZIP, फ़ैक्ट्री ZIP या AP TAR</string>
     <string name="reboot_delay_toast">5 सेकंड में रिबूट हो रहा है...</string>
     <string name="flash_screen_title">इंस्टॉलेशन</string>
 
@@ -65,7 +91,9 @@
     <string name="su_revoke_title">अधिकार वापस लें?</string>
     <string name="su_revoke_msg"> %1$s के अधिकारों को रद्द करने की पुष्टि करें?</string>
     <string name="toast">पॉप-अप सूचना</string>
+    <string name="notification">सूचना</string>
     <string name="none">कोई नहीं</string>
+    <string name="back">वापस</string>
 
     <string name="superuser_toggle_notification">सूचनाएं</string>
     <string name="superuser_toggle_revoke">अधिकार वापस लें</string>
@@ -82,6 +110,11 @@
     <string name="logs_cleared">लॉग सफलतापूर्वक साफ़ किया गया।</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">लक्षित UID: %1$d</string>
+    <string name="target_pid">लक्षित PID: %s</string>
+    <string name="selinux_context">SELinux कॉन्टेक्स्ट: %s</string>
+    <string name="supp_group">अतिरिक्त समूह: %s</string>
+    <string name="granted">अनुमति दी गई</string>
+    <string name="denied">अनुमति नहीं दी गई</string>
 
     <!--SafetyNet-->
 
@@ -89,6 +122,12 @@
     <string name="show_system_app">सिस्टम ऐप्स दिखाएं</string>
     <string name="show_os_app">OS एप्लिकेशन दिखाएं</string>
     <string name="hide_filter_hint">नाम से फ़िल्टर करें</string>
+    <string name="sort_by_name">नाम के अनुसार क्रम लगाएँ</string>
+    <string name="sort_by_package_name">पैकेज के नाम के अनुसार क्रम लगाएँ</string>
+    <string name="sort_by_install_time">इंस्टॉल करने के समय के अनुसार क्रम लगाएँ</string>
+    <string name="sort_by_update_time">अपडेट करने के समय के अनुसार क्रम लगाएँ</string>
+    <string name="sort_reverse">उलटा क्रम</string>
+    <string name="menu_sort">क्रम लगाएँ</string>
 
     <!--Module -->
     <string name="no_info_provided">(कोई जानकारी नहीं दी गई)</string>
@@ -97,14 +136,19 @@
     <string name="reboot_bootloader">बूटलोडर रिबूट</string>
     <string name="reboot_download">डाउनलोड मोड रिबूट</string>
     <string name="reboot_edl">EDL रिबूट</string>
+    <string name="reboot_safe_mode">सुरक्षित मोड</string>
     <string name="module_version_author"> %2$s के द्वारा %1$s</string>
     <string name="module_state_remove">हटाएँ</string>
+    <string name="module_action">कार्रवाई</string>
     <string name="module_state_restore">रिस्टोर करें</string>
     <string name="module_action_install_external">स्टोरेज से इनस्टॉल करें</string>
     <string name="update_available">अपडेट उपलब्ध</string>
     <string name="suspend_text_riru">%1$s सक्रिय होने के कारण मॉड्यूल निलंबित</string>
+    <string name="zygisk_external_notice">पहले से मौजूद Zygisk बंद है। इस मॉड्यूल को किसी बाहरी Zygisk प्रदाता की ज़रूरत है।</string>
     <string name="zygisk_module_unloaded">Zygisk मॉड्यूल असंगतता के कारण लोड होने में असमर्थ</string>
     <string name="module_empty">कोई मॉड्यूल इंस्टॉल्ड नहीं</string>
+    <string name="confirm_install">क्या %1$s मॉड्यूल इंस्टॉल करें?</string>
+    <string name="confirm_install_title">इंस्टॉलेशन की पुष्टि</string>
 
     <!--Settings -->
     <string name="color_mode_system">सिस्टम के अनुसार</string>
@@ -118,6 +162,7 @@
     <string name="settings_restore_app_summary">ऐप को उनहीदे करें और मूल एपीके को पुनर्स्थापित करें</string>
     <string name="language">भाषा</string>
     <string name="system_default">(सिस्टम डिफ़ॉल्ट)</string>
+    <string name="settings_update_schedule_failed">Android इस सेटिंग को लागू नहीं कर सका। फिर से कोशिश करने के लिए सेटिंग्स दोबारा खोलें।</string>
     <string name="settings_check_update_title">अपडेट जांचें</string>
     <string name="settings_check_update_summary">समय-समय पर बैकग्राउंड में अपडेट की जांच करते रहें</string>
     <string name="settings_update_channel_title">अपडेट चैनल</string>
@@ -147,10 +192,16 @@
     <string name="settings_su_reauth_title">अपग्रेड के बाद प्रमाणीकरण</string>
     <string name="settings_su_reauth_summary">एक ऐप अपडेट होने के बाद सुपरयूज़र अनुमति प्रमाणित करें</string>
     <string name="settings_su_tapjack_title">टैपजैकिंग सुरक्षा</string>
+    <string name="settings_su_auth_title">उपयोगकर्ता की पहचान की पुष्टि</string>
+    <string name="settings_su_restrict_title">रूट की क्षमताएँ सीमित करें</string>
+    <string name="settings_su_restrict_summary">नए सुपरयूज़र ऐप्स की क्षमताएँ डिफ़ॉल्ट रूप से सीमित रहेंगी। चेतावनी! इससे ज़्यादातर ऐप्स काम करना बंद कर देंगे। इसके असर को समझे बिना इसे चालू न करें।</string>
     <string name="settings_customization">कस्टमाईजेशन</string>
+    <string name="settings_color_mode">रंग मोड</string>
     <string name="setting_add_shortcut_summary">ऐप को छिपाने के बाद नाम और आइकन को पहचानना मुश्किल है, तो होम स्क्रीन में एक सुंदर शॉर्टकट जोड़ें</string>
     <string name="settings_doh_title">HTTPS पर DNS</string>
     <string name="settings_doh_description">कुछ राष्ट्रों में चल रही DNS विषाक्तता का समाधान</string>
+    <string name="settings_random_name_title">आउटपुट का नाम रैंडम रखें</string>
+    <string name="settings_random_name_description">पैच की गई इमेज और TAR फ़ाइलों की पहचान होने से बचाने के लिए उनके आउटपुट का नाम रैंडम रखें</string>
 
     <string name="multiuser_mode">बहु उपयोगकर्ता मोड</string>
     <string name="settings_owner_only">केवल डिवाइस का मालिक</string>
@@ -172,18 +223,24 @@
     <string name="update_channel">मैजिस्क अपडेट</string>
     <string name="progress_channel">प्रगति सूचनाएँ</string>
     <string name="updated_channel">अपडेट पूरा हुआ</string>
+    <string name="su_notification_channel">सुपरयूज़र की सूचनाएँ</string>
     <string name="download_complete">डाउनलोड सम्पन्न हुआ</string>
     <string name="download_file_error">फ़ाइल डाउनलोड करने में त्रुटि</string>
     <string name="magisk_update_title">मैजिस्क अपडेट उपलब्ध है!</string>
     <string name="updated_title">मैजिस्क अपडेट पूरा हुआ</string>
     <string name="updated_text">ऐप खोलने के लिए टैप करें</string>
+    <string name="su_notification_granted_title">सुपरयूज़र की अनुमति दी गई</string>
+    <string name="su_notification_denied_title">सुपरयूज़र की अनुमति नहीं दी गई</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
+    <string name="enabled">चालू</string>
+    <string name="disabled">बंद</string>
     <string name="repo_install_title">इंस्टॉल %1$s %2$s(%3$d)</string>
     <string name="download">डाउनलोड</string>
     <string name="reboot">रीबूट</string>
+    <string name="close">बंद करें</string>
     <string name="release_notes">रिलीज नोट्स</string>
     <string name="flashing">फ़्लैश हो रहा है...</string>
     <string name="done">सफल हुआ!</string>
@@ -198,6 +255,7 @@
     <string name="setup_fail">सेटअप असफल हुआ</string>
     <string name="env_fix_title">अतिरिक्त सेटअप की आवश्यकता</string>
     <string name="env_fix_msg">मैजिस्क के ठीक से काम करने के लिए आपके डिवाइस को अतिरिक्त सेटअप की आवश्यकता है। क्या आप आगे बढ़ना और रिबूट करना चाहते हैं?</string>
+    <string name="env_full_fix_msg">Magisk के सही ढंग से काम करने के लिए इसे फिर से फ़्लैश करना होगा। ऐप से ही Magisk दोबारा इंस्टॉल करें। रिकवरी मोड में डिवाइस की सही जानकारी नहीं मिल पाती।</string>
     <string name="unsupport_magisk_title">असमर्थित मैजिस्क संस्करण</string>
     <string name="unsupport_magisk_msg">ऐप का यह संस्करण %1$s से कम के मैजिस्क संस्करणों का समर्थन नहीं करता है।\n\nऐप ऐसा व्यवहार करेगा जैसे कोई मैजिस्क इंस्टॉल नहीं है, कृपया जितनी जल्दी हो सके मैजिस्क को अपग्रेड करें।</string>
     <string name="unsupport_general_title">असामान्य अवस्था</string>
@@ -207,11 +265,48 @@
     <string name="unsupport_nonroot_stub_msg">छिपा हुआ मैजिक ऐप काम करना जारी नहीं रख सकता क्योंकि रूट खो गया था। कृपया मूल APK को पुनर्स्थापित करें।</string>
     <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">इसका उपयोग करने के लिए स्टोरेज अनुमति प्रदान करें</string>
+    <string name="post_notifications_denied">इस सुविधा को चालू करने के लिए सूचनाओं की अनुमति दें</string>
     <string name="install_unknown_denied">इस कार्यक्षमता को सक्षम करने के लिए "अज्ञात ऐप्स इंस्टॉल करें" की अनुमति दें</string>
     <string name="add_shortcut_title">होम स्क्रीन पर शॉर्टकट जोड़ें</string>
     <string name="add_shortcut_msg">इस ऐप को छिपाने के बाद इसका नाम और आइकन पहचानना मुश्किल हो सकता है। क्या आप होम स्क्रीन पर एक सुंदर शॉर्टकट जोड़ना चाहते हैं?</string>
     <string name="app_not_found">इस एक्शन को संभालने के लिए कोई एप्लिकेशन नहीं मिली</string>
     <string name="reboot_apply_change">परिवर्तन लागू करने के लिए रीबूट करें</string>
     <string name="restore_app_confirmation">यह छिपे हुए ऐप को मूल ऐप पर वापस बहाल कर देगा। क्या आप वाकई ऐसा करना चाहते हैं?</string>
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">चयन का तरीका</string>
+    <string name="hide_summary">चुनी गई प्रोसेस में Magisk और मॉड्यूल के माउंट नहीं रहेंगे। सूची बदलने के बाद ऐप्स दोबारा खोलें।</string>
+    <string name="sulist_summary">सिर्फ़ चुने गए ऐप्स को रूट और मॉड्यूल दिखते रहेंगे। किसी ऐप को चुनने से उसे रूट की अनुमति नहीं मिलती।</string>
+    <string name="hide_restart_required">सहेजा गया मोड या प्रदाता लागू करने के लिए रीस्टार्ट करें। तब तक आप मौजूदा सूची को सिर्फ़ देख सकते हैं।</string>
+    <string name="hide_invalid_name">प्रोसेस का नाम मान्य नहीं है। सूची रीफ़्रेश करके फिर से कोशिश करें।</string>
+    <string name="hide_namespace_error">माउंट नेमस्पेस उपलब्ध नहीं है। रीस्टार्ट करके फिर से कोशिश करें।</string>
+    <string name="hide_provider_error">यह प्रदाता इस मोड को लागू नहीं कर सकता। टकराव पैदा करने वाले प्रदाता बंद करें या संगत अडैप्टर इस्तेमाल करें।</string>
+    <string name="hide_operation_error">कोर यह काम पूरा नहीं कर सका। रीफ़्रेश करें या ऐप और कोर को एक साथ अपडेट करें।</string>
+    <string name="hide_provider">Hide प्रदाता</string>
+    <string name="hide_provider_core">बिल्ट-इन, बिना इंजेक्शन के</string>
+    <string name="hide_provider_external">बाहरी अडैप्टर</string>
+    <string name="hide_engine">सक्रिय इंजन: %1$s</string>
+    <string name="hide_configure">Hide / SuList की सेटिंग्स</string>
+    <string name="hide_list_summary">सक्रिय मोड के लिए चयन बदलें। यह सभी Android उपयोगकर्ताओं पर लागू होता है।</string>
+    <string name="su_auth_summary">नई अनुमतियाँ देने के लिए Android से अपनी पहचान की पुष्टि करें। पहले दी गई अनुमतियाँ वापस लिए जाने तक मान्य रहेंगी।</string>
+    <string name="su_auth_unavailable">डिवाइस पर स्क्रीन लॉक सेट करें। पहचान की पुष्टि उपलब्ध होने तक ऐसी नई अनुमतियाँ नहीं दी जाएँगी जिनके लिए पुष्टि ज़रूरी है।</string>
+    <string name="system_mode_title">सिस्टम मोड</string>
+    <string name="system_mode_status_summary">इंस्टॉलेशन की स्थिति और रिकवरी</string>
+    <string name="system_mode_running">सिस्टम मोड सक्रिय है।</string>
+    <string name="system_mode_ordinary">अगर डिवाइस में यह सुविधा है तो बूट इमेज से सामान्य इंस्टॉलेशन करें।</string>
+    <string name="system_mode_state">दर्ज ट्रांज़ैक्शन: %1$s</string>
+    <string name="system_mode_status_unauthorized">सिस्टम मोड के इंस्टॉलेशन का रिकॉर्ड पढ़ने के लिए रूट ऐक्सेस चाहिए।</string>
+    <string name="system_mode_install_summary">होम स्क्रीन पर इंस्टॉलेशन के विकल्प खोलें और सिस्टम मोड चुनें। संगतता की जाँच अपने आप होगी।</string>
+    <string name="system_mode_emulator_install">इंस्टॉल की गई फ़ाइलें रीफ़्रेश करने के लिए होम स्क्रीन पर इंस्टॉलेशन के विकल्प खोलें और %1$s चुनें।</string>
+    <string name="system_mode_unverified_files">सिस्टम मोड की फ़ाइलें मौजूद हैं, लेकिन इंस्टॉलेशन का रिकॉर्ड जाँचने के लिए मैनेजर को रूट ऐक्सेस चाहिए। अगर अपडेट बीच में रुक गया था तो डिवाइस एक बार रीस्टार्ट करके यह स्क्रीन रीफ़्रेश करें। एम्युलेटर को पूरी तरह बंद करके दोबारा खोलें। अगर यूज़र डेटा रीसेट हुआ था तो सिस्टम मोड फिर से इंस्टॉल करने से पहले डिवाइस के लिए सही मूल सिस्टम इमेज बहाल करें।</string>
+    <string name="system_mode_recovery_help">रिकवरी के बाद रीस्टार्ट करें। एम्युलेटर का इस्तेमाल कर रहे हैं तो उस इंस्टेंस को पूरी तरह बंद करके दोबारा खोलें।</string>
+    <string name="system_mode_missing_receipt">सिस्टम मोड की इंस्टॉलेशन डायरेक्ट्री में फ़ाइलें बची हैं, लेकिन इंस्टॉलेशन का रिकॉर्ड नहीं मिला। अगर यूज़र डेटा रीसेट हुआ था तो सिस्टम मोड दोबारा इंस्टॉल करने से पहले डिवाइस के लिए सही मूल सिस्टम इमेज बहाल करें।</string>
+    <string name="unsupport_package_msg">इंस्टॉल की गई Magisk सेवा किसी दूसरे मैनेजर की है। उस सेवा के साथ मिला मैनेजर इस्तेमाल करें।</string>
+    <string name="unsupport_protocol_msg">मैनेजर और Magisk सेवा के प्रोटोकॉल के वर्शन अलग हैं। दोनों को KitsuneMagisk की एक ही रिलीज़ से इंस्टॉल करें।</string>
+    <string name="manager_refresh">रीफ़्रेश करें</string>
+    <string name="manager_diagnostics">जाँच रिपोर्ट एक्सपोर्ट करें</string>
+    <string name="su_auth_migration">पुराने मैनेजर की बायोमेट्रिक जाँच अब Android से होती है। डिवाइस पर स्क्रीन लॉक सेट रखें।</string>
+    <string name="lite_migration">पुराने Lite सेटअप के लिए अपग्रेड से पहले SuList चुनें, Zygisk को बंद रहने दें और मॉड्यूल बंद करें।</string>
+    <string name="ota_restart">इंस्टॉलेशन पूरा हुआ। अपडेट पूरा करने के लिए Android के सिस्टम अपडेट में रीस्टार्ट चुनें।</string>
 
 </resources>
