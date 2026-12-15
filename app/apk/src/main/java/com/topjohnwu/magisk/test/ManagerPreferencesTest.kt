@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -35,6 +37,7 @@ import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.Tab
 import com.topjohnwu.magisk.ui.pageFor
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.mediumBarForeground
 import com.topjohnwu.magisk.ui.PendingDownload
 import com.topjohnwu.magisk.ui.PendingDestination
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
@@ -427,6 +430,30 @@ class ManagerPreferencesTest {
             }
             assertEquals(SettingsViewModel.HideUiState(status = updated), vm.hideState.value)
         }
+    }
+
+    @Test
+    fun testMediumNavigationLabelContrastsWithItsSelectionIndicator() {
+        fun checkIndicator(foreground: Color, background: Color) {
+            val a = foreground.luminance()
+            val b = background.luminance()
+            val ratio = (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+            assertTrue("Selected label contrast $ratio for $foreground on $background", ratio >= 4.5f)
+        }
+        for (palette in ManagerPalette.entries) {
+            for (dark in listOf(false, true)) {
+                val scheme = palette.colors(dark)
+                checkIndicator(scheme.mediumBarForeground(), scheme.secondaryContainer)
+            }
+        }
+        // System colors observed on an API 35 landscape guest.
+        val scheme = ManagerPalette.NEXT.colors(false).copy(
+            secondary = Color(0xff3c4255), secondaryContainer = Color(0xff6e7488),
+            onSecondaryContainer = Color.White,
+        )
+        assertEquals(Color.White, scheme.mediumBarForeground())
+        val lowContrast = scheme.copy(onSecondaryContainer = scheme.secondary)
+        checkIndicator(lowContrast.mediumBarForeground(), lowContrast.secondaryContainer)
     }
 
     @Test

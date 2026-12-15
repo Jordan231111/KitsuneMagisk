@@ -23,10 +23,12 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -45,6 +47,8 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +56,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.VMFactory
@@ -87,6 +92,15 @@ enum class Tab(val titleRes: Int, val iconRes: Int) {
 internal fun List<Tab>.pageFor(request: Int?): Int {
     val target = request?.let { Tab.entries.getOrNull(it) } ?: Tab.HOME
     return indexOf(target).takeIf { it >= 0 } ?: indexOf(Tab.HOME).coerceAtLeast(0)
+}
+
+// Only the medium bar puts both icon and text inside the selected indicator.
+// Keep the palette's foreground where it meets normal text contrast.
+internal fun ColorScheme.mediumBarForeground(): Color {
+    val background = secondaryContainer.toArgb()
+    fun contrast(color: Color) = ColorUtils.calculateContrast(color.toArgb(), background)
+    if (contrast(onSecondaryContainer) >= 4.5) return onSecondaryContainer
+    return if (contrast(Color.White) > contrast(Color.Black)) Color.White else Color.Black
 }
 
 @Composable
@@ -143,6 +157,15 @@ fun MainScreen(
     }
     val isBar = navType == NavigationSuiteType.ShortNavigationBarCompact ||
         navType == NavigationSuiteType.ShortNavigationBarMedium
+    val itemColors = if (navType == NavigationSuiteType.ShortNavigationBarMedium) {
+        val scheme = MaterialTheme.colorScheme
+        val foreground = remember(scheme) { scheme.mediumBarForeground() }
+        ShortNavigationBarItemDefaults.colors(
+            selectedIconColor = foreground,
+            selectedTextColor = foreground,
+            selectedIndicatorColor = scheme.secondaryContainer,
+        )
+    } else null
     val showFab = isModulesTab && moduleFabAction != null
     val hasFabTab = Tab.MODULES in visibleTabs
 
@@ -156,6 +179,7 @@ fun MainScreen(
                 val isModulesItem = tab == Tab.MODULES
                 NavigationSuiteItem(
                     navigationSuiteType = navType,
+                    colors = itemColors,
                     selected = pagerState.currentPage == index,
                     onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
                     modifier = Modifier
