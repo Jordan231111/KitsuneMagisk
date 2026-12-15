@@ -11,6 +11,79 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(), "Requires ONDK")
 class ManagedBootUpdateTest(unittest.TestCase):
+    def test_block_discovery_does_not_reuse_stale_device_numbers(self):
+        mount = (ROOT / "native/src/init/mount.cpp").read_text()
+        base = (ROOT / "native/src/base/base.cpp").read_text()
+        # Stub only the property reader. Exercise the native parser with the
+        # same destination object on consecutive good, missing and bad reads.
+        program = r"""
+#include <cassert>
+#include <cctype>
+#include <cstdarg>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <limits.h>
+#include <string>
+#include <string_view>
+#include <unistd.h>
+using namespace std;
+struct Utf8CStr : string {
+    Utf8CStr(string s) : string(s) {}
+    string_view sv() const { return *this; }
+};
+template<class F> void parse_prop_file(const char *file, F read) {
+    ifstream in(file);
+    string line;
+    while (getline(in, line)) {
+        auto pos = line.find('=');
+        if (pos != string::npos && !read(line.substr(0, pos), line.substr(pos + 1))) break;
+    }
+}
+"""
+        program += base[base.index("template<typename T, int base>"):base.index("uint32_t parse_uint32_hex")]
+        start = base.index("int vssprintf(")
+        program += base[start:base.index("#undef vsnprintf", start)]
+        program += "#define snprintf __use_ssprintf_instead__\n"
+        program += mount[mount.index("struct devinfo"):mount.index("static vector<devinfo>")]
+        program += mount[mount.index("static bool parse_device("):mount.index("void MagiskInit::collect_devices")]
+        program += r"""
+int main() {
+    devinfo dev;
+    const string fields = "MAJOR=253\nMINOR=3\nDEVNAME=dm-3\n";
+    auto check = [&](const string &data, string_view address = "253:3") {
+        ofstream("uevent") << data;
+        return parse_device(dev, "uevent", address);
+    };
+    assert(check(fields + "PARTNAME=boot_a\n"));
+    assert(dev.major == 253 && dev.minor == 3 && string_view(dev.partname) == "boot_a");
+    assert(!parse_device(dev, "missing", "253:3"));
+    assert(!check("DEVNAME=dm-3\nPARTNAME=boot_a\n"));
+    assert(!check(fields, "253:4"));
+    assert(!check(fields + "MINOR=4\n"));
+    assert(!check("MAJOR=253\nMINOR=\nDEVNAME=dm-3\n"));
+    assert(!check("MAJOR=9999999999999999\nMINOR=3\nDEVNAME=dm-3\n"));
+    string full(64, 'x');
+    assert(check(fields + "PARTNAME=" + full + "\n"));
+    assert(dev.partname == full);
+    assert(check(fields + "PARTNAME=" + string(NAME_MAX + 1, 'x') + "\n"));
+    assert(!dev.partname[0]);
+    assert(!symlink("../../devices/platform/block/legacy", "alias"));
+    read_device_link(dev, "alias");
+    assert(string_view(dev.devpath).ends_with("/legacy"));
+    read_device_link(dev, "missing");
+    assert(!dev.devpath[0]);
+}
+"""
+        with tempfile.TemporaryDirectory(prefix="kitsune-sysfs-") as directory:
+            root = Path(directory)
+            cpp = root / "devices.cpp"
+            cpp.write_text(program)
+            executable = root / "devices"
+            subprocess.run([str(ROOT / "scripts/env.py"), "c++", "-std=c++20",
+                            str(cpp), "-o", str(executable)], check=True)
+            subprocess.run([str(executable)], cwd=root, check=True, timeout=10)
+
     def test_charger_boot_mounts_legacy_system_root_before_launching_init(self):
         # Compile the real dispatch with inert stage handlers. PID 1 and the host
         # filesystem must never be used to exercise combinations of boot flags.

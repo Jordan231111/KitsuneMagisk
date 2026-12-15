@@ -345,19 +345,3 @@ unsafe extern "C" fn xmknod(pathname: *const c_char, mode: mode_t, dev: dev_t) -
             .unwrap_or(-1)
     }
 }
-
-#[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
-unsafe extern "C" fn xrealpath(path: *const c_char, buf: *mut u8, bufsz: usize) -> isize {
-    unsafe {
-        match Utf8CStr::from_ptr(path) {
-            Ok(path) => {
-                let mut buf = crate::cstr::buf::wrap_ptr(buf, bufsz);
-                path.realpath(&mut buf)
-                    .log()
-                    .map_or(-1, |_| buf.len() as isize)
-            }
-            Err(_) => -1,
-        }
-    }
-}
