@@ -1,8 +1,6 @@
 package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,9 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
@@ -52,6 +55,8 @@ import com.topjohnwu.magisk.ui.component.MarkdownText
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
+import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -65,7 +70,7 @@ fun InstallDialog(
 ) {
     val installUiState by installVm.uiState.collectAsStateWithLifecycle()
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val filePicker = rememberFilePicker("*/*") { uri ->
         uri?.let { installVm.onPatchFileSelected(it) }
     }
 
@@ -90,8 +95,8 @@ fun InstallDialog(
 
     LaunchedEffect(installUiState.requestFilePicker) {
         if (installUiState.requestFilePicker) {
-            filePicker.launch("*/*")
             installVm.onFilePickerConsumed()
+            filePicker()
         }
     }
 
@@ -130,6 +135,24 @@ fun InstallDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            // The edge-to-edge dialog owns a window separate from the activity.
+            val view = LocalView.current
+            val window = (view.parent as? DialogWindowProvider)?.window
+            val lightTop = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+            val lightBottom = MaterialTheme.colorScheme.background.luminance() > 0.5f
+            if (window != null) {
+                DisposableEffect(view, window, lightTop, lightBottom) {
+                    val controller = WindowCompat.getInsetsController(window, view)
+                    val oldTop = controller.isAppearanceLightStatusBars
+                    val oldBottom = controller.isAppearanceLightNavigationBars
+                    controller.isAppearanceLightStatusBars = lightTop
+                    controller.isAppearanceLightNavigationBars = lightBottom
+                    onDispose {
+                        controller.isAppearanceLightStatusBars = oldTop
+                        controller.isAppearanceLightNavigationBars = oldBottom
+                    }
+                }
+            }
             val scrollState = rememberScrollState()
             Scaffold(
                 modifier = modifier.fillMaxSize(),
@@ -159,10 +182,6 @@ fun InstallDialog(
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    if (installUiState.notes.isNotEmpty()) {
-                        MarkdownText(installUiState.notes)
-                    }
-
                     if (!installVm.skipOptions) {
                         InstallOptionsSection()
                     }
@@ -176,7 +195,7 @@ fun InstallDialog(
                     ) {
                         SettingsArrow(
                             title = stringResource(CoreR.string.select_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.PATCH)
                             },
@@ -184,7 +203,7 @@ fun InstallDialog(
 
                         SettingsArrow(
                             title = stringResource(CoreR.string.download_patch_file),
-                            onClick = {
+                            onClick = rememberExternalStoragePermissionLauncher {
                                 onDismiss()
                                 installVm.selectMethod(InstallViewModel.Method.DOWNLOAD)
                             },
@@ -230,6 +249,14 @@ fun InstallDialog(
                                 )
                             }
                         }
+                    }
+
+                    if (installUiState.notes.isNotEmpty()) {
+                        Text(
+                            text = stringResource(CoreR.string.app_changelog),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        MarkdownText(installUiState.notes)
                     }
                 }
             }

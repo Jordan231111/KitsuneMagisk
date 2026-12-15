@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.test
 
+import android.accessibilityservice.AccessibilityService
 import android.app.UiAutomation
 import android.graphics.Rect
 import android.os.Build
@@ -12,14 +13,21 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.ByteArrayOutputStream
 
-// On Android 7 the previous task stack can still detach the new window even
-// after Activity.onResume. Complete the Home transition between UI cases.
+// Android 7 can detach a freshly resumed window during Home. On Android 15+
+// key injection may still be waiting when the launcher already has focus.
 internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
-    device.pressHome()
-    if (Build.VERSION.SDK_INT in 24..25) {
+    val modern = Build.VERSION.SDK_INT >= 35
+    if (modern) {
+        check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)) {
+            "Android rejected the Home action"
+        }
+    } else {
+        device.pressHome()
+    }
+    if (modern || Build.VERSION.SDK_INT in 24..25) {
         val launcher = checkNotNull(device.launcherPackageName)
         check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
-            "Launcher did not become visible during test cleanup"
+            "Expected launcher $launcher, found ${device.currentPackageName}"
         }
         automation.waitForIdle(500, 5000)
     }
@@ -57,6 +65,60 @@ private fun AccessibilityNodeInfo.visit(pkg: String, parentRow: ClickableRow? = 
 internal fun UiAutomation.refreshWindow() {
     // Compose can finish scrolling without invalidating cached node bounds on the automation client.
     if (Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo = serviceInfo
+}
+
+// A system window with no accessibility root can take seconds to query on
+// Cuttlefish. Never search background windows for time-limited dialog controls.
+@Suppress("DEPRECATION")
+internal fun UiAutomation.activeDialogButton(
+    pkg: String, message: String, button: String, deadline: Long
+): Rect {
+    var window: Int? = null
+    var readyAt = Long.MAX_VALUE
+    var previousBounds: Rect? = null
+    do {
+        refreshWindow()
+        val root = rootInActiveWindow
+        if (root != null) {
+            try {
+                var visible = false
+                var bounds: Rect? = null
+                root.visit(pkg) { node, row ->
+                    when (node.text?.toString()) {
+                        message -> visible = !node.bounds().isEmpty
+                        button -> if (row != null && node.isEnabled && !row.bounds.isEmpty) {
+                            bounds = row.bounds
+                        }
+                    }
+                    visible && bounds != null
+                }
+                val now = SystemClock.uptimeMillis()
+                if (visible) {
+                    if (window == null) {
+                        window = root.windowId
+                        // Exercise the same consent guard on the harmless Settings dialog.
+                        readyAt = now + 1200
+                    }
+                    if (window != root.windowId) throw AssertionError("The dialog changed during confirmation")
+                    // A newly attached dialog can still move with the task animation.
+                    val current = bounds
+                    if (current != null && current == previousBounds && now in readyAt until deadline) {
+                        return current
+                    }
+                    previousBounds = current
+                } else {
+                    previousBounds = null
+                }
+            } finally {
+                root.recycle()
+            }
+        } else {
+            previousBounds = null
+        }
+        SystemClock.sleep(50)
+    } while (SystemClock.uptimeMillis() < deadline)
+    throw AssertionError(if (window == null) "Dialog message must be visible in $pkg"
+        else "Dialog control '$button' must be enabled and accessible in $pkg")
 }
 
 @Suppress("DEPRECATION")

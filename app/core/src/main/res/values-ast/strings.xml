@@ -8,7 +8,6 @@
     <string name="install">Instalar</string>
     <string name="section_home">Aniciu</string>
     <string name="section_theme">Estilos</string>
-    <string name="denylist">Llista d\'esclusión</string>
     <!--Home-->
     <string name="no_connection">L\'accesu a internet nun ta disponible</string>
     <string name="app_changelog">Rexistru de cambeos</string>
@@ -18,11 +17,8 @@
     <string name="hide">Esconder</string>
     <string name="home_package">Paquete</string>
     <string name="home_app_title">Aplicación</string>
-    <string name="home_notice_content">Baxa Magisk NAMÁS dende la páxina oficial de GitHub. ¡Los ficheros de fontes desconocíes puen ser maliciosos!</string>
     <string name="home_support_title">Collaboración</string>
-    <string name="home_follow_title">Redes sociales</string>
     <string name="home_item_source">Códigu fonte</string>
-    <string name="home_support_content">Magisk ye y va ser de códigu abiertu y gratuitu. Sicasí, pues ayudanos faciendo una donación o collaborando.</string>
     <string name="home_installed_version">Versión instalada</string>
     <string name="home_latest_version">Última versión</string>
     <string name="invalid_update_channel">La canal d\'anovamientu nun ye válida</string>
@@ -32,21 +28,15 @@
     <string name="keep_force_encryption">Caltener el cifráu forciáu</string>
     <string name="keep_dm_verity">Caltener l\'AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Mou de recuperación</string>
-    <string name="install_options_title">Opciones</string>
-    <string name="install_method_title">Métodu</string>
-    <string name="install_next">Siguiente</string>
-    <string name="install_start">Siguir</string>
     <string name="manager_download_install">Primi equí pa baxalu ya instalalu</string>
     <string name="direct_install">Instalación direuta (aconséyase)</string>
     <string name="install_inactive_slot">Instalar na ralura inactiva (darréu del OTA)</string>
     <string name="install_inactive_slot_msg">¡El preséu va arrincar OBLIGATORIAMENTE na ralura inactiva dempués de reaniciar!\nUsa esta opción namás dempués d\'acabar l\'anovamientu per OTA.\n¿Quies siguir?</string>
-    <string name="setup_title">Configuración adicional</string>
     <string name="select_patch_file">Seleicionar y parchiar un ficheru</string>
     <string name="patch_file_msg">Seleiciona una imaxe en bruto (*.img), un archivu d\'ODIN (*.tar) o un ficheru payload.bin (*.bin)</string>
     <string name="reboot_delay_toast">Reaniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
     <!--Superuser-->
-    <string name="su_request_title">Solicitú de superusuariu</string>
     <string name="touch_filtered_warning">Como una aplicación torga la solicitú de superusuariu, Magisk nun pue verificar la to rempuesta</string>
     <string name="deny">Negar</string>
     <string name="prompt">Entrugar</string>
@@ -90,7 +80,6 @@
     <string name="show_system_app">Aplicaciones del sistema</string>
     <string name="show_os_app">Aplicaciones del SO</string>
     <string name="hide_filter_hint">Peñerar pol nome</string>
-    <string name="hide_search">Buscar</string>
     <!--Module-->
     <string name="no_info_provided">(Nun s\'apurrió nenguna información)</string>
     <string name="reboot_userspace">Reaniciu del sistema</string>
@@ -106,20 +95,14 @@
     <string name="module_action_install_external">Instalar dende l\'almacenamientu</string>
     <string name="update_available">Hai un anovamientu disponible</string>
     <string name="suspend_text_riru">Suspendióse\'l módulu porque s\'activó «%1$s»</string>
-    <string name="suspend_text_zygisk">Suspendióse\'l módulu porque nun s\'activó «%1$s»</string>
     <string name="zygisk_module_unloaded">El módulu de Zygisk nun cargó por haber incompatibilidaes</string>
     <string name="module_empty">Nun hai nengún módulu instaláu</string>
     <string name="confirm_install">¿Quies instalar el módulu «%1$s»?</string>
     <string name="confirm_install_title">Confirmación de la instalación</string>
     <!--Settings-->
-    <string name="settings_dark_mode_title">Mou del estilu</string>
-    <string name="settings_dark_mode_message">¡Seleiciona\'l mou que meyor s\'adaute al to estilu!</string>
-    <string name="settings_dark_mode_light">Claridá</string>
-    <string name="settings_dark_mode_system">L\'estilu del sistema</string>
-    <string name="settings_dark_mode_dark">Escuridá</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">L\'estilu del sistema</string>
+    <string name="color_mode_light">Claridá</string>
+    <string name="color_mode_dark">Escuridá</string>
     <string name="settings_download_path_title">Camín de les descargues</string>
     <string name="settings_download_path_message">Los ficheros van guardase en «%1$s»</string>
     <string name="settings_hide_app_title">Esconder Magisk</string>
@@ -136,16 +119,10 @@
     <string name="settings_update_custom">Canal personalizada</string>
     <string name="settings_update_custom_msg">Inxerta la URL d\'una canal personalizada</string>
     <string name="settings_zygisk_summary">Executa partes de Magisk nel degorriu de Zygote</string>
-    <string name="settings_denylist_title">Forciar la llista d\'esclusión</string>
-    <string name="settings_denylist_summary">Los procesos de la llista d\'esclusión tienen toles modificaciones de Magisk anulaes</string>
-    <string name="settings_denylist_config_title">Configurar la llista d\'esclusión</string>
-    <string name="settings_denylist_config_summary">Seleiciona los procesos que s\'inclúin na llista d\'esclusión</string>
     <string name="settings_hosts_title">Módulu «Systemless Hosts»</string>
     <string name="settings_hosts_summary">Un módulu pa les aplicaciones que bloquien anuncios</string>
     <string name="settings_hosts_toast">Amestóse\'l módulu «Systemless Hosts»</string>
     <string name="settings_app_name_hint">Nome nuevu</string>
-    <string name="settings_app_name_helper">L\'aplicación va volver empaquetase con esti nome</string>
-    <string name="settings_app_name_error">El formatu nun ye válidu</string>
     <string name="settings_su_app_adb">Aplicaciones y ADB</string>
     <string name="settings_su_app">Namás aplicaciones</string>
     <string name="settings_su_adb">Namás ADB</string>
@@ -163,10 +140,7 @@
     <string name="settings_su_reauth_title">Volver autenticar dempués d\'anovar</string>
     <string name="settings_su_reauth_summary">Vuelve pidir los permisos de superusuariu dempués d\'anovar les aplicaciones</string>
     <string name="settings_su_tapjack_title">Proteición escontra\'l tapjacking</string>
-    <string name="settings_su_tapjack_summary">El diálogu de concesión de permisos de superusuariu nun respuende a la entrada mentanto lu torgue otra ventana o superposición</string>
     <string name="settings_su_auth_title">Autenticación d\'usuariu</string>
-    <string name="settings_su_auth_summary">Pide l\'autenticación demientres les solicitúes de superusuariu</string>
-    <string name="settings_su_auth_insecure">Nun se configuró nengún métodu d\'autenticación nel preséu</string>
     <string name="settings_customization">Personalización</string>
     <string name="setting_add_shortcut_summary">Amiesta un atayu a la pantalla d\'aniciu en casu de que\'l nome y l\'iconu seyan difíciles de reconocer dempués d\'esconder l\'aplicación</string>
     <string name="settings_doh_title">DNS per HTTPS</string>
@@ -205,7 +179,6 @@
     <string name="close">Zarrar</string>
     <string name="release_notes">Notes de la versión</string>
     <string name="flashing">Flaxando…</string>    <string name="done">¡Fecho!</string>
-    <string name="done_action">Completóse l\'aición de: %1$s</string>
     <string name="failure">¡Falló!</string>
     <string name="hide_app_title">Escondiendo l\'aplicación Magisk…</string>
     <string name="open_link_failed_toast">Nun s\'atopó nenguna aplicación p\'abrir l\'enllaz</string>
@@ -218,7 +191,6 @@
     <string name="env_fix_title">Configuración adicional</string>
     <string name="env_fix_msg">El preséu precisa una configuración adicional pa que Magisk funcione afayadizamente. ¿Quies siguir y reaniciar?</string>
     <string name="env_full_fix_msg">El preséu precisa volver flaxar Magisk pa que funcione afayadizamente. Volvi instalar Magisk dientro de l\'aplicación porque\'l mou de recuperación nun pue consiguir la información correuta del preséu.</string>
-    <string name="setup_msg">Executando la configuración del entornu…</string>
     <string name="unsupport_magisk_title">Versión non compatible</string>
     <string name="unsupport_magisk_msg">Esta versión de l\'aplicación nun ye compatible coles versiones de Magisk anteriores a la %1$s.\n\nL\'aplicación va comportase como si Magisk nun tuviere instaláu, anueva Magisk namás que puedas.</string>
     <string name="unsupport_general_title">Estáu anormal</string>

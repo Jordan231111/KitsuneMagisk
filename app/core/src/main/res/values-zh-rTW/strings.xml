@@ -8,7 +8,6 @@
     <string name="install">安裝</string>
     <string name="section_home">首頁</string>
     <string name="section_theme">主題</string>
-    <string name="denylist">黑名單</string>
 
     <!--Home-->
     <string name="no_connection">無法連線</string>
@@ -20,11 +19,8 @@
     <string name="home_package">套件</string>
     <string name="home_app_title">應用程式</string>
 
-    <string name="home_notice_content">請從官方的 Github 網頁下載 Magisk。從未知來源下載的檔案可能懷有惡意！</string>
     <string name="home_support_title">支持開發</string>
-    <string name="home_follow_title">追蹤我們</string>
     <string name="home_item_source">原始碼</string>
-    <string name="home_support_content">Magisk 無論現在和未來永遠是免費且開源。但您可以透過發送小額的抖內來彰顯您對我們的支持。</string>
     <string name="home_installed_version">已安裝</string>
     <string name="home_latest_version">最新</string>
     <string name="invalid_update_channel">無效的更新頻道</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">保持強制加密</string>
     <string name="keep_dm_verity">保持 AVB 2.0/dm-verity</string>
     <string name="recovery_mode">安裝至 Recovery</string>
-    <string name="install_options_title">選項</string>
-    <string name="install_method_title">安裝方式</string>
-    <string name="install_next">下一步</string>
-    <string name="install_start">開始執行</string>
     <string name="manager_download_install">點選以下載並安裝</string>
     <string name="direct_install">直接安裝（建議）</string>
     <string name="install_inactive_slot">安裝到非使用中的槽位（在 OTA 更新後）</string>
     <string name="install_inactive_slot_msg">您的裝置將在下次重新啟動後強制切換到非使用中的槽位！\n這個選項僅在 OTA 更新完畢後使用。\n請問是否繼續？</string>
-    <string name="setup_title">修復安裝</string>
     <string name="select_patch_file">選擇並修補檔案</string>
     <string name="patch_file_msg">請選取未修改過的映像檔 (*.img) 或 Odin 的 TAR 檔案 (*.tar) 或 payload.bin (*.bin)</string>
     <string name="reboot_delay_toast">將在 5 秒後重新啟動……</string>
     <string name="flash_screen_title">安裝</string>
 
     <!--Superuser-->
-    <string name="su_request_title">超級使用者要求</string>
     <string name="touch_filtered_warning">由於某個應用程式遮蔽了超級使用者要求的視窗，因此 Magisk 無法驗證您的回應</string>
     <string name="deny">拒絕</string>
     <string name="prompt">提示</string>
@@ -95,7 +85,6 @@
     <string name="show_system_app">顯示系統應用程式</string>
     <string name="show_os_app">顯示作業系统</string>
     <string name="hide_filter_hint">過濾名稱</string>
-    <string name="hide_search">搜尋</string>
 
     <!--Module -->
     <string name="no_info_provided">（未提供資訊）</string>
@@ -110,21 +99,15 @@
     <string name="module_action_install_external">從本機安裝</string>
     <string name="update_available">有可用的更新</string>
     <string name="suspend_text_riru">此模組因 %1$s 已啟用而暫停運作</string>
-    <string name="suspend_text_zygisk">此模組因 %1$s 未啟用而暫停運作</string>
     <string name="zygisk_module_unloaded">此模組因不相容 Zygisk 而未載入</string>
     <string name="module_empty">未安裝任何模組</string>
     <string name="confirm_install">安裝模組 %1$s？</string>
     <string name="confirm_install_title">安裝確認</string>
 
     <!--Settings -->
-    <string name="settings_dark_mode_title">主題模式</string>
-    <string name="settings_dark_mode_message">選擇最符合您風格的模式！</string>
-    <string name="settings_dark_mode_light">淺色模式</string>
-    <string name="settings_dark_mode_system">跟隨系統</string>
-    <string name="settings_dark_mode_dark">深色模式</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">跟隨系統</string>
+    <string name="color_mode_light">淺色模式</string>
+    <string name="color_mode_dark">深色模式</string>
     <string name="settings_download_path_title">下載路徑</string>
     <string name="settings_download_path_message">檔案將被儲存在：%1$s</string>
     <string name="settings_hide_app_title">隱藏 Magisk</string>
@@ -141,16 +124,10 @@
     <string name="settings_update_custom">自訂頻道</string>
     <string name="settings_update_custom_msg">輸入一個自訂的網址</string>
     <string name="settings_zygisk_summary">在 Zygote 中執行 Magisk</string>
-    <string name="settings_denylist_title">強制黑名單</string>
-    <string name="settings_denylist_summary">Magisk 黑名單上的處理程序將復原變更</string>
-    <string name="settings_denylist_config_title">設定黑名單</string>
-    <string name="settings_denylist_config_summary">選擇要包含在黑名單的處理程序</string>
     <string name="settings_hosts_title">主機（hosts）模組化</string>
     <string name="settings_hosts_summary">為廣告阻擋程式提供主機模組</string>
     <string name="settings_hosts_toast">已安裝主機模組</string>
     <string name="settings_app_name_hint">新的名稱</string>
-    <string name="settings_app_name_helper">應用程式將以此名稱重新封裝</string>
-    <string name="settings_app_name_error">無效的格式</string>
     <string name="settings_su_app_adb">應用程式及 ADB</string>
     <string name="settings_su_app">僅限應用程式</string>
     <string name="settings_su_adb">僅限 ADB</string>
@@ -168,7 +145,6 @@
     <string name="settings_su_reauth_title">更新後重新驗證</string>
     <string name="settings_su_reauth_summary">應用程式更新後，重新驗證超級使用者的要求</string>
     <string name="settings_su_tapjack_title">啟用點選攔截保護</string>
-    <string name="settings_su_tapjack_summary">發現有其他應用程式重疊在超級使用者視窗上面時，不回應允許操作</string>
     <string name="settings_customization">客製化</string>
     <string name="setting_add_shortcut_summary">在主螢幕中新增一個精緻的捷徑。防止隱藏 Magisk 以後，其名稱與圖示將難以辨識</string>
     <string name="settings_doh_title">安全化的網域解析(DoH)</string>
@@ -221,7 +197,6 @@
     <string name="env_fix_title">需要修復執行環境</string>
     <string name="env_fix_msg">缺少讓 Magisk 正常執行所需的檔案。請您同意讓 Magisk 額外下載安裝包進行修復安裝，修復完成後將自動重新啟動。請問您是否繼續？</string>
     <string name="env_full_fix_msg">需要重新安裝才能使 Magisk 正常工作。請在應用程式內重新安裝，recovery 模式無法正確獲取設備訊息。</string>
-    <string name="setup_msg">正在修復執行環境……</string>
     <string name="unsupport_magisk_title">不支援的 Magisk 版本</string>
     <string name="unsupport_magisk_msg">此應用程式的版本不支援 Magisk %1$s 版或更低的版本。\n\nMagisk 將顯示為未安裝的狀態。不過您仍然可以升級功能，請盡快升級。</string>
     <string name="unsupport_general_title">異常狀態</string>

@@ -8,7 +8,6 @@
     <string name="install">Installa</string>
     <string name="section_home">Home</string>
     <string name="section_theme">Temi</string>
-    <string name="denylist">Lista di blocco</string>
 
     <!--Home-->
     <string name="no_connection">Connessione non disponibile</string>
@@ -18,11 +17,9 @@
     <string name="not_available">N/D</string>
     <string name="hide">Nascondi</string>    <string name="home_package">Pacchetto</string>
     <string name="home_app_title">App</string>    <string name="reinstall">Reinstalla</string>
-    <string name="home_notice_content">Scarica Magisk SOLTANTO dalla pagina GitHub ufficiale. I file provenienti da fonti sconosciute possono essere dannosi!</string>
     <string name="home_support_title">Supportaci</string>
-    <string name="home_follow_title">Seguici</string>
     <string name="home_item_source">Codice sorgente</string>
-    <string name="home_support_content">Magisk è, e sempre sarà, gratuito ed open source. Puoi comunque mostrarci il tuo apprezzamento facendo una donazione.</string>    <string name="home_installed_version">Installata</string>
+    <string name="home_installed_version">Installata</string>
     <string name="home_latest_version">Ultima</string>
     <string name="invalid_update_channel">Canale di aggiornamento non valido</string>    <string name="uninstall_magisk_title">Disinstalla Magisk</string>
     <string name="uninstall_magisk_msg">Tutti i moduli verranno disabilitati/rimossi!\nIl root verrà rimosso!\nGli spazi di archiviazione interni decriptati tramite l\'uso di Magisk verranno nuovamente criptati!</string>
@@ -31,13 +28,8 @@
     <string name="keep_force_encryption">Mantieni crittografia forzata</string>
     <string name="keep_dm_verity">Mantieni AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Modalità recovery</string>
-    <string name="install_options_title">Opzioni</string>
-    <string name="install_method_title">Metodo</string>
-    <string name="install_next">Avanti</string>
-    <string name="install_start">Andiamo!</string>
     <string name="manager_download_install">Apri questa notifica per scaricare e installare</string>
     <string name="direct_install">Installazione diretta (raccomandata)</string>    <string name="install_inactive_slot">Installa nello slot inattivo (dopo un aggiornamento OTA)</string>    <string name="install_inactive_slot_msg">Questo dispositivo verrà FORZATO ad avviarsi usando lo slot inattivo!\nUsa questo metodo solo dopo che un aggiornamento OTA è stato installato.\nVuoi continuare?</string>
-    <string name="setup_title">Configurazione aggiuntiva</string>
     <string name="select_patch_file">Seleziona e aggiorna un file</string>
     <string name="patch_file_msg">Seleziona un\'immagine in formato .img, un file .tar di ODIN o un file payload.bin</string>
     <string name="download_patch_file">Scarica e applica una patch a un file</string>
@@ -47,11 +39,9 @@
     <string name="flash_screen_title">Installazione</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Richiesta di accesso root</string>
     <string name="touch_filtered_warning">Magisk non può verificare la tua risposta perché un\'app sta oscurando una richiesta di accesso root</string>
     <string name="deny">Nega</string>
     <string name="prompt">Chiedi</string>
-    <string name="restrict">Limita</string>
     <string name="grant">Consenti</string>
     <string name="su_warning">Concede il pieno accesso al dispositivo.\nNega se non sei sicuro!</string>
     <string name="forever">Sempre</string>
@@ -106,7 +96,6 @@
     <string name="sort_by_update_time">Ordina per data di aggiornamento</string>
     <string name="sort_reverse">Ordine inverso</string>
     <string name="menu_sort">Ordina</string>
-    <string name="hide_search">Cerca</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nessuna informazione)</string>
@@ -123,18 +112,12 @@
     <string name="module_action_install_external">Installa dal dispositivo</string>
     <string name="update_available">Aggiornamento disponibile</string>
     <string name="suspend_text_riru">Modulo sospeso perché %1$s è abilitato</string>
-    <string name="suspend_text_zygisk">Modulo sospeso perché %1$s non è abilitato</string>
     <string name="zygisk_module_unloaded">Modulo Zygisk non caricato a causa di incompatibilità</string>
     <string name="module_empty">Nessun modulo installato</string>
 
     <!--Settings -->
     <string name="confirm_install">Vuoi installare il modulo %1$s?</string>
     <string name="confirm_install_title">Conferma installazione</string>
-    <string name="settings_dark_mode_title">Impostazioni tema</string>
-    <string name="settings_dark_mode_message">Seleziona il tema che si adatta meglio al tuo stile!</string>
-    <string name="settings_dark_mode_light">Chiaro</string>
-    <string name="settings_dark_mode_system">Adatta al sistema</string>
-    <string name="settings_dark_mode_dark">Scuro</string>
     <string name="settings_download_path_title">Percorso di download</string>
     <string name="settings_download_path_message">I file verranno salvati in %1$s</string>
     <string name="settings_hide_app_title">Nascondi l\'app di Magisk</string>
@@ -152,16 +135,10 @@
     <string name="settings_update_custom">Personalizzato</string>
     <string name="settings_update_custom_msg">Inserisci l\'URL del canale personalizzato</string>
     <string name="settings_zygisk_summary">Esegui parti di Magisk nel processo zygote</string>
-    <string name="settings_denylist_title">Applica lista di blocco</string>
-    <string name="settings_denylist_summary">Tutte le modifiche apportate da Magisk verranno annullate per i processi in lista di blocco</string>
-    <string name="settings_denylist_config_title">Configura lista di blocco</string>
-    <string name="settings_denylist_config_summary">Seleziona i processi da includere nella lista di blocco</string>
     <string name="settings_hosts_title">File hosts systemless</string>
     <string name="settings_hosts_summary">Supporto al file hosts systemless per le app che bloccano le pubblicità</string>
     <string name="settings_hosts_toast">Aggiunto modulo per il supporto al file hosts systemless</string>
     <string name="settings_app_name_hint">Nuovo nome</string>
-    <string name="settings_app_name_helper">L\'app sarà ricreata con questo nome</string>
-    <string name="settings_app_name_error">Formato non valido</string>
     <string name="settings_su_app_adb">App e ADB</string>
     <string name="settings_su_app">Solo app</string>
     <string name="settings_su_adb">Solo ADB</string>
@@ -179,10 +156,7 @@
     <string name="settings_su_reauth_title">Riautentica dopo aggiornamento</string>
     <string name="settings_su_reauth_summary">Richiedi nuovamente i permessi di root dopo l\'aggiornamento di un\'app</string>
     <string name="settings_su_tapjack_title">Protezione anti-tapjacking</string>
-    <string name="settings_su_tapjack_summary">La schermata di richiesta dei permessi di root non risponderà al tocco mentre è oscurata da altre finestre o elementi in sovraimpressione</string>
     <string name="settings_su_auth_title">Autenticazione utente</string>
-    <string name="settings_su_auth_summary">Richiedi l\'autenticazione dell\'utente per le richieste di accesso root</string>
-    <string name="settings_su_auth_insecure">Sul dispositivo non è configurato alcun metodo di autenticazione</string>
     <string name="settings_su_restrict_title">Limita capacità root</string>
     <string name="settings_su_restrict_summary">Limita per impostazione predefinita le nuove app che richiedono accesso root. Attenzione: ciò causerà malfunzionamenti nella maggior parte delle app. Non abilitare a meno che tu non sappia cosa stai facendo.</string>
     <string name="settings_customization">Personalizzazione</string>
@@ -234,7 +208,6 @@
     <string name="close">Chiudi</string>
     <string name="release_notes">Note di rilascio</string>
     <string name="flashing">Flash in corso…</string>    <string name="done">Completato!</string>
-    <string name="done_action">Azione di %1$s completata</string>
     <string name="failure">Fallito</string>
     <string name="hide_app_title">Sto nascondendo l\'app di Magisk…</string>
     <string name="open_link_failed_toast">Nessuna app disponibile per aprire il link</string>
@@ -247,7 +220,6 @@
     <string name="env_fix_title">Configurazione aggiuntiva richiesta</string>
     <string name="env_fix_msg">Il tuo dispositivo necessita di una configurazione aggiuntiva per far funzionare Magisk correttamente. Vuoi procedere e riavviare il dispositivo?</string>
     <string name="env_full_fix_msg">È necessario eseguire di nuovo il flash di Magisk per farlo funzionare correttamente. Reinstalla Magisk utilizzando l\'app, in modalità recovery non è possibile ottenere informazioni corrette sul dispositivo.</string>
-    <string name="setup_msg">Configurazione dell\'ambiente in corso…</string>
     <string name="unsupport_magisk_title">Versione di Magisk non supportata</string>
     <string name="unsupport_magisk_msg">Questa versione dell\'app non supporta le versioni di Magisk inferiori a %1$s.\n\nL\'app si comporterà come se Magisk non fosse installato: aggiornalo il prima possibile.</string>
     <string name="unsupport_general_title">Stato anomalo rilevato</string>

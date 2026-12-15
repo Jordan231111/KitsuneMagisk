@@ -23,8 +23,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
+
+// Changing a restriction is never consent to create a grant.
+internal fun SuPolicy.changedRestriction(): Int? = when (policy) {
+    SuPolicy.ALLOW -> SuPolicy.RESTRICT
+    SuPolicy.RESTRICT -> SuPolicy.ALLOW
+    else -> null
+}
+
+internal fun SuPolicy.changedAccess(restrictByDefault: Boolean): Int? = when (policy) {
+    SuPolicy.ALLOW, SuPolicy.RESTRICT -> SuPolicy.DENY
+    SuPolicy.DENY -> if (restrictByDefault) SuPolicy.RESTRICT else SuPolicy.ALLOW
+    else -> null
+}
 
 data class PolicyItem(
     val policy: SuPolicy,
@@ -34,7 +49,7 @@ data class PolicyItem(
     val appName: String,
 ) {
     val title get() = appName
-    val isEnabled get() = policy.policy >= SuPolicy.ALLOW
+    val isEnabled get() = policy.policy == SuPolicy.ALLOW || isRestricted
     val isRestricted get() = policy.policy == SuPolicy.RESTRICT
 }
 
@@ -61,13 +76,22 @@ class SuperuserViewModel(
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    @SuppressLint("InlinedApi")
+    // Read and publish each snapshot in order with edits. Authentication
+    // stays outside this lock, and the database still rejects stale edits.
+    private val policyChanges = Mutex()
+
     override suspend fun doLoadWork() {
+        policyChanges.withLock { refreshPolicies() }
+    }
+
+    @SuppressLint("InlinedApi")
+    private suspend fun refreshPolicies() {
         if (!Info.showSuperUser) {
-            _uiState.update { it.copy(loading = false) }
+            _uiState.update { it.copy(loading = false, policies = emptyList(), error = false) }
             return
         }
-        _uiState.update { it.copy(loading = true, error = false) }
+        // Keep the existing rows and their scroll position through a refresh.
+        _uiState.update { it.copy(error = false) }
         try {
             withContext(Dispatchers.IO) {
                 db.deleteOutdated()
@@ -127,10 +151,10 @@ class SuperuserViewModel(
     private fun editPolicy(action: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                action()
+                policyChanges.withLock { action() }
             } catch (_: java.io.IOException) {
                 showSnackbar(R.string.hide_operation_error)
-                startLoading()
+                reload()
             }
         }
     }
@@ -167,19 +191,19 @@ class SuperuserViewModel(
             if (enabled) R.string.su_snack_log_on else R.string.su_snack_log_off)
     }
 
-    fun updatePolicy(item: PolicyItem, newPolicy: Int) {
+    private fun updatePolicy(item: PolicyItem, newPolicy: Int) {
         fun updateState() = update(item, item.policy.copy(policy = newPolicy),
             if (newPolicy >= SuPolicy.ALLOW) R.string.su_snack_grant else R.string.su_snack_deny)
         if (Config.suAuth) authenticate { updateState() } else updateState()
     }
 
     fun togglePolicy(item: PolicyItem) {
-        val newPolicy = if (item.isEnabled) SuPolicy.DENY else SuPolicy.ALLOW
+        val newPolicy = item.policy.changedAccess(Config.suRestrict) ?: return
         updatePolicy(item, newPolicy)
     }
 
     fun toggleRestrict(item: PolicyItem) {
-        val newPolicy = if (item.isRestricted) SuPolicy.ALLOW else SuPolicy.RESTRICT
+        val newPolicy = item.policy.changedRestriction() ?: return
         updatePolicy(item, newPolicy)
     }
 }

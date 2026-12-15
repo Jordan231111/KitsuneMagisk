@@ -8,7 +8,6 @@
     <string name="install">Орнату</string>
     <string name="section_home">Басты бет</string>
     <string name="section_theme">Кейіп</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Байланыс жоқ</string>
@@ -20,11 +19,8 @@
     <string name="home_package">Десте атауы</string>
     <string name="home_app_title">Қолданба</string>
 
-    <string name="home_notice_content">Magisk-ті ТЕК ресми GitHub репозиториінен жүктеп алыңыз. Басқа көзден алынған файлдар зиянды болуы мүмкін!</string>
     <string name="home_support_title">Бізді қолдау</string>
-    <string name="home_follow_title">Бізге жазылу</string>
     <string name="home_item_source">Бастапқы коды</string>
-    <string name="home_support_content">Magisk жобасы тегін әрі еркін болып, болашақта да солай болып қала бермек. Қиын болмаса, бізді қаржылай қолдасаңыз болады.</string>
     <string name="home_installed_version">Орнатылған</string>
     <string name="home_latest_version">Соңғы</string>
     <string name="invalid_update_channel">Жарамсыз жаңарту көзі</string>
@@ -35,22 +31,16 @@
     <string name="keep_force_encryption">Шифрлауды сөндірмей қалдыру</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity қалдыру</string>
     <string name="recovery_mode">Recovery режімі</string>
-    <string name="install_options_title">Баптау</string>
-    <string name="install_method_title">Тәсіл</string>
-    <string name="install_next">Келесі</string>
-    <string name="install_start">Бастау</string>
     <string name="manager_download_install">Жүктеп алып, орнату үшін басыңыз</string>
     <string name="direct_install">Тікелей орнату (ұсынылады)</string>
     <string name="install_inactive_slot">Белсенді емес слотқа орнату (OTA-дан кейін)</string>
     <string name="install_inactive_slot_msg">Құрылғыңыз белсенді емес слотқа МӘЖБҮРЛІ ТҮРДЕ қайта жүктеледі!\nБұл тәсілді тек OTA жаңартуынан кейін қолданыңыз.\nЖалғастырасыз ба?</string>
-    <string name="setup_title">Қосымша баптау</string>
     <string name="select_patch_file">Файл таңдап, патчтау</string>
     <string name="patch_file_msg">Жад бөлімінің бейнесін (*.img), ODIN мұрағатын (*.tar) немесе payload.bin (*.bin) файлын таңдаңыз</string>
     <string name="reboot_delay_toast">5 секундтан кейін қайта жүктеледі…</string>
     <string name="flash_screen_title">Орнату</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superuser құқығына сұраным</string>
     <string name="touch_filtered_warning">Өзге қолданба Magisk терезесін бүркегендіктен, Superuser құқығына сұраным қабылданбады</string>
     <string name="deny">Бас тарту</string>
     <string name="prompt">Сұрау</string>
@@ -98,7 +88,6 @@
     <string name="show_system_app">Жүйе қолданбаларын көрсету</string>
     <string name="show_os_app">ОЖ қолданбаларын көрсету</string>
     <string name="hide_filter_hint">Атауы бойынша іздеу</string>
-    <string name="hide_search">Іздеу</string>
 
     <!--Module-->
     <string name="no_info_provided">(Ақпары жоқ)</string>
@@ -114,21 +103,15 @@
     <string name="module_action_install_external">Құрылғы жадынан орнату</string>
     <string name="update_available">Жаңарту қолжетімді</string>
     <string name="suspend_text_riru">Модуль сөндірілді, себебі %1$s қосылған</string>
-    <string name="suspend_text_zygisk">Модуль сөндірілді, себебі %1$s қосылмаған</string>
     <string name="zygisk_module_unloaded">Zygisk модулі үйлеспегендіктен жүктелмеді</string>
     <string name="module_empty">Еш модуль орнатылған жоқ</string>
     <string name="confirm_install">%1$s модулін орнатасыз ба?</string>
     <string name="confirm_install_title">Орнатуды растау</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Кейіп режімі</string>
-    <string name="settings_dark_mode_message">Өзіңізге ұнаған режімді таңдаңыз!</string>
-    <string name="settings_dark_mode_light">Әрдайым ақшыл</string>
-    <string name="settings_dark_mode_system">Жүйедегідей</string>
-    <string name="settings_dark_mode_dark">Әрдайым қараңғы</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Жүйедегідей</string>
+    <string name="color_mode_light">Әрдайым ақшыл</string>
+    <string name="color_mode_dark">Әрдайым қараңғы</string>
     <string name="settings_download_path_title">Жүктеу бумасы</string>
     <string name="settings_download_path_message">Файлдар %1$s бумасына сақталады</string>
     <string name="settings_hide_app_title">Magisk қолданбасын жасыру</string>
@@ -145,16 +128,10 @@
     <string name="settings_update_custom">Басқа</string>
     <string name="settings_update_custom_msg">Басқа арнаның URL мекенжайын енгізіңіз</string>
     <string name="settings_zygisk_summary">Magisk кодын zygote процесіне енгізу</string>
-    <string name="settings_denylist_title">DenyList-тi қолдану</string>
-    <string name="settings_denylist_summary">Magisk жасаған барлық өзгеріс DenyList-тегі процестерден жасырылады.</string>
-    <string name="settings_denylist_config_title">DenyList-тi баптау</string>
-    <string name="settings_denylist_config_summary">DenyList-ке қосқыңыз келетін процестерді таңдаңыз</string>
     <string name="settings_hosts_title">Жүйеден тыс hosts</string>
     <string name="settings_hosts_summary">Жарнама өшіретін қолданбалар үшін /system бөлімінен тыс hosts файлын қолдану</string>
     <string name="settings_hosts_toast">Жүйеден тыс hosts модулі қосылды</string>
     <string name="settings_app_name_hint">Жаңа атау</string>
-    <string name="settings_app_name_helper">Қолданбаның қайта құрылған нұсқасы осы атауға ие болады</string>
-    <string name="settings_app_name_error">Жарамсыз пішім</string>
     <string name="settings_su_app_adb">Қолданбалар мен ADB</string>
     <string name="settings_su_app">Қолданбалар ғана</string>
     <string name="settings_su_adb">ADB ғана</string>
@@ -172,10 +149,7 @@
     <string name="settings_su_reauth_title">Жаңартудан кейін қайта растау</string>
     <string name="settings_su_reauth_summary">Әлдебір қолданба жаңартылғаннан кейін оның Superuser құқығын қайта растау</string>
     <string name="settings_su_tapjack_title">Қабаттасудан қорғау</string>
-    <string name="settings_su_tapjack_summary">Өзге қолданба Magisk терезесін бүркесе, Superuser құқығын беру батырмасы сөндіріледі (tapjacking шабуылына жол бермеу үшін)</string>
     <string name="settings_su_auth_title">Қолданушыны растау</string>
-    <string name="settings_su_auth_summary">Superuser құқығына сұраным келгенде қолданушының құпиясөзін не биометриялық дерегін сұрау</string>
-    <string name="settings_su_auth_insecure">Бұл құрылғыда аутентификация әдісі орнатылмаған</string>
     <string name="settings_customization">Сыртқы көрініс</string>
     <string name="setting_add_shortcut_summary">Жасырылған қолданбаны табу қиын болса, бастапқы экранға ыңғайлы таңбаша қосуға болады</string>
     <string name="settings_doh_title">HTTPS арқылы DNS</string>
@@ -228,7 +202,6 @@
     <string name="env_fix_title">Қосымша баптау керек</string>
     <string name="env_fix_msg">Magisk дұрыс жұмыс істеуі үшін қосымша әрекет қажет. Орнатуды жалғастырып, құрылғыны қайта қосасыз ба?</string>
     <string name="env_full_fix_msg">Magisk дұрыс жұмыс істеуі үшін оны қайта орнату керек. Magisk-ті қолданба арқылы қайта орнатыңыз; Recovery режімі құрылғыңыз туралы дұрыс ақпаратты таба алмайды.</string>
-    <string name="setup_msg">Жұмыс ортасын баптауда…</string>
     <string name="unsupport_magisk_title">Үйлеспейтін Magisk нұсқасы</string>
     <string name="unsupport_magisk_msg">Қолданбаның осы нұсқасы Magisk-тің %1$s дейінгі нұсқаларына үйлеспейді.\n\nҚолданба Magisk орнатылмағандай жұмыс істейді; Magisk-ті жақын арада жаңартыңыз.</string>
     <string name="unsupport_general_title">Қалыпты емес жағдай</string>

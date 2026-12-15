@@ -47,7 +47,6 @@
     <string name="direct_install">Директна инсталација (Препорачано)</string>
     <string name="install_inactive_slot">Инсталирај во неактивен слот (по ОТА)</string>
     <string name="install_inactive_slot_msg">Вашиот уред ќе биде ПРИНУДЕН да се подигне на тековниот неактивен слот по рестартирањето!\nОваа опција користете ја само откако OTA ажурирање е направено.\nПродолжи?</string>
-    <string name="setup_title">Дополнителни подесувања</string>
     <string name="select_patch_file">Избери и обнови ја датотеката</string>
     <string name="patch_file_msg">Избери само image датотека (*.img) или ODIN tar датотека (*.tar)</string>
     <string name="reboot_delay_toast">Рестартирање за 5 секунди…</string>
@@ -67,7 +66,6 @@
     <string name="restore_fail">Не постои оригинална резервна копија!</string>
     <string name="setup_fail">Поставувањето е неуспешно.</string>
     <string name="env_fix_title">Потребни е дополнително поставување</string>
-    <string name="setup_msg">Надградба на работната околина…</string>
 
     <!--Settings Activity -->
     <string name="language">Јазик</string>
@@ -117,7 +115,6 @@
     <string name="isolate_summary">Секоја рут сесија ќе има свој изолиран именски простор.</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Супер-корисник барање</string>
     <string name="deny">Одбиј</string>
     <string name="prompt">Прашај</string>
     <string name="grant">Одобри</string>
@@ -147,5 +144,9 @@
 
     <!-- MagiskHide -->
     <string name="show_system_app">Прикажи ги системските апликации</string>
+
+    <string name="color_mode_system">Системски</string>
+    <string name="color_mode_light">Светол</string>
+    <string name="color_mode_dark">Темен</string>
 
 </resources>

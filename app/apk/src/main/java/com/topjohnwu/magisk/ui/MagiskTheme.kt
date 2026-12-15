@@ -137,16 +137,20 @@ enum class ManagerPalette(
     }
 }
 
+internal fun readColorMode(prefs: SharedPreferences): ColorMode {
+    if (prefs.contains(Config.Key.COLOR_MODE)) {
+        return ColorMode.fromValue(prefs.getInt(Config.Key.COLOR_MODE, ColorMode.MONET_SYSTEM.value))
+    }
+    if (prefs.contains(Config.Key.THEME_ORDINAL) || prefs.contains(Config.Key.DARK_THEME)) {
+        return ColorMode.forAppearance(prefs.getInt(Config.Key.DARK_THEME, -1), monet = false)
+    }
+    return ColorMode.MONET_SYSTEM
+}
+
 object ThemeState {
     var palette by mutableStateOf(ManagerPalette.fromPreferences(Config.prefs))
         private set
-    var mode by mutableStateOf(
-        if (!Config.prefs.contains(Config.Key.COLOR_MODE) &&
-            (Config.prefs.contains(Config.Key.THEME_ORDINAL) || Config.prefs.contains(Config.Key.DARK_THEME))) {
-            // The legacy night-mode preference uses 1 for light and 2 for dark.
-            ColorMode.forAppearance(Config.darkTheme, monet = false)
-        } else ColorMode.fromValue(Config.colorMode)
-    )
+    var mode by mutableStateOf(readColorMode(Config.prefs))
         private set
 
     fun select(mode: ColorMode, palette: ManagerPalette = this.palette) {

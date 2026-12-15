@@ -8,7 +8,6 @@
     <string name="install">تثبيت</string>
     <string name="section_home">الرئيسية</string>
     <string name="section_theme">السمات</string>
-    <string name="denylist">قائمة الحظر</string>
 
     <!--Home-->
     <string name="no_connection">لا يوجد اتصال بالإنترنت</string>
@@ -18,11 +17,9 @@
     <string name="not_available">غير متاح</string>
     <string name="hide">إخفاء</string>    <string name="home_package">الحزمة</string>
     <string name="home_app_title">التطبيق</string>    <string name="reinstall">إعادة التثبيت</string>
-    <string name="home_notice_content">قم بتنزيل Magisk من صفحة GitHub الرسمية فقط. الملفات من مصادر مجهولة قد تكون ضارة!</string>
     <string name="home_support_title">ادعمنا</string>
-    <string name="home_follow_title">تابعنا</string>
     <string name="home_item_source">المصدر</string>
-    <string name="home_support_content">Magisk مجاني ومفتوح المصدر، وسيظل كذلك دائمًا. غير أنك تستطيع التعبير عن اهتمامك بالتبرع.</string>    <string name="home_installed_version">المثبّت</string>
+    <string name="home_installed_version">المثبّت</string>
     <string name="home_latest_version">الأحدث</string>
     <string name="invalid_update_channel">قناة التحديث غير صالحة</string>    <string name="uninstall_magisk_title">إلغاء تثبيت Magisk</string>
     <string name="uninstall_magisk_msg">سيتم تعطيل/إزالة جميع الإضافات!\nسيتم إزالة الوصول الجذري!\nسيتم إعادة تشفير أي تخزين داخلي تم فك تشفيره باستخدام Magisk!</string>
@@ -31,13 +28,8 @@
     <string name="keep_force_encryption">الحفاظ على التشفير الإجباري</string>
     <string name="keep_dm_verity">الحفاظ على AVB 2.0/dm-verity</string>
     <string name="recovery_mode">وضع الاسترداد</string>
-    <string name="install_options_title">الخيارات</string>
-    <string name="install_method_title">طريقة التثبيت</string>
-    <string name="install_next">التالي</string>
-    <string name="install_start">هيا بنا</string>
     <string name="manager_download_install">اضغط للتنزيل والتثبيت</string>
     <string name="direct_install">التثبيت المباشر (موصى به)</string>    <string name="install_inactive_slot">التثبيت على الفتحة غير النشطة (بعد OTA)</string>    <string name="install_inactive_slot_msg">سيُجبَر جهازك على الإقلاع من الفتحة غير النشطة الحالية بعد إعادة التشغيل!\nاستخدم هذا الخيار فقط بعد اكتمال تحديث OTA.\nهل تريد المتابعة؟</string>
-    <string name="setup_title">إعداد إضافي</string>
     <string name="select_patch_file">تحديد ملف وتصحيحه</string>
     <string name="patch_file_msg">حدد ملف خام (‎*.img) أو ملف ODIN tar (‎*.tar) أو ملف payload.bin (‎*.bin)</string>
     <string name="download_patch_file">تنزيل ملف وتعديله</string>
@@ -47,11 +39,9 @@
     <string name="flash_screen_title">التثبيت</string>
 
     <!--Superuser-->
-    <string name="su_request_title">يطلب هذا التطبيق صلاحية الروت، يمنح وصولًا كاملًا إلى جهازك. ارفض إن لم تكن متأكدًا!</string>
     <string name="touch_filtered_warning">يحجب أحد التطبيقات طلب صلاحية الروت، لذا لا يستطيع Magisk التحقق من استجابتك.</string>
     <string name="deny">رفض</string>
     <string name="prompt">اسأل</string>
-    <string name="restrict">تقييد</string>
     <string name="grant">منح</string>
     <string name="su_warning">يمنح وصولًا كاملًا إلى جهازك.\nارفض إن لم تكن متأكدًا!</string>
     <string name="forever">للأبد</string>
@@ -106,7 +96,6 @@
     <string name="sort_by_update_time">ترتيب حسب وقت التحديث</string>
     <string name="sort_reverse">عكس الترتيب</string>
     <string name="menu_sort">ترتيب</string>
-    <string name="hide_search">بحث</string>
 
     <!--Module-->
     <string name="no_info_provided">(لا توجد معلومات)</string>
@@ -123,18 +112,12 @@
     <string name="module_action_install_external">تثبيت من التخزين</string>
     <string name="update_available">يتوفر تحديث</string>
     <string name="suspend_text_riru">الإضافة معلّقة لأن %1$s مفعّل</string>
-    <string name="suspend_text_zygisk">الإضافة معلّقة لأن %1$s غير مفعّل</string>
     <string name="zygisk_module_unloaded">لم يتم تحميل إضافة Zygisk بسبب عدم التوافق</string>
     <string name="module_empty">لا توجد إضافات مثبّتة</string>
     <string name="confirm_install">تثبيت الإضافة %1$s؟</string>
     <string name="confirm_install_title">تأكيد التثبيت</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">وضع السمة</string>
-    <string name="settings_dark_mode_message">اختر الوضع الذي يناسب أسلوبك!</string>
-    <string name="settings_dark_mode_light">فاتح دائمًا</string>
-    <string name="settings_dark_mode_system">تبعًا للنظام</string>
-    <string name="settings_dark_mode_dark">داكن دائمًا</string>
     <string name="settings_download_path_title">مسار التنزيل</string>
     <string name="settings_download_path_message">سيتم حفظ الملفات في %1$s</string>
     <string name="settings_hide_app_title">إخفاء تطبيق Magisk</string>
@@ -152,16 +135,10 @@
     <string name="settings_update_custom">مخصص</string>
     <string name="settings_update_custom_msg">أدخل رابط قناة مخصصة</string>
     <string name="settings_zygisk_summary">تشغيل أجزاء من Magisk داخل عملية Zygote</string>
-    <string name="settings_denylist_title">تطبيق قائمة الحظر</string>
-    <string name="settings_denylist_summary">ستُعاد جميع تعديلات Magisk على العمليات المدرجة في قائمة الحظر</string>
-    <string name="settings_denylist_config_title">ضبط قائمة الحظر</string>
-    <string name="settings_denylist_config_summary">تحديد العمليات المراد إدراجها في قائمة الحظر</string>
     <string name="settings_hosts_title">ملفات Hosts بدون نظام</string>
     <string name="settings_hosts_summary">دعم ملفات hosts بدون نظام لتطبيقات حجب الإعلانات</string>
     <string name="settings_hosts_toast">تمت تثبيت إضافة ملفات hosts بدون نظام</string>
     <string name="settings_app_name_hint">الاسم الجديد</string>
-    <string name="settings_app_name_helper">سيتم إعادة تعبئة التطبيق بهذا الاسم</string>
-    <string name="settings_app_name_error">صيغة غير صالحة</string>
     <string name="settings_su_app_adb">التطبيقات و ADB</string>
     <string name="settings_su_app">التطبيقات فقط</string>
     <string name="settings_su_adb">ADB فقط</string>
@@ -179,10 +156,7 @@
     <string name="settings_su_reauth_title">إعادة المصادقة بعد الترقية</string>
     <string name="settings_su_reauth_summary">طلب صلاحيات صلاحية الروت مجددًا بعد ترقية التطبيقات</string>
     <string name="settings_su_tapjack_title">الحماية من اختطاف النقرات</string>
-    <string name="settings_su_tapjack_summary">لن يستجيب مربع حوار طلب صلاحية الروت للمدخلات إذا كان محجوبًا بأي نافذة أو طبقة عرض أخرى</string>
     <string name="settings_su_auth_title">مصادقة المستخدم</string>
-    <string name="settings_su_auth_summary">طلب مصادقة المستخدم عند منح صلاحيات الروت</string>
-    <string name="settings_su_auth_insecure">لا توجد وسيلة مصادقة مضبوطة على الجهاز</string>
     <string name="settings_su_restrict_title">تقييد صلاحيات الروت</string>
     <string name="settings_su_restrict_summary">سيتم تقييد التطبيقات الجديدة التي تطلب الروت افتراضيًا. تحذير: قد يُعطل معظم التطبيقات. لا تفعّل هذا الخيار إلا إذا كنت تعرف ما تفعله.</string>
     <string name="settings_customization">تخصيص</string>
@@ -232,7 +206,6 @@
     <string name="close">إغلاق</string>
     <string name="release_notes">ملاحظات الإصدار</string>
     <string name="flashing">جارٍ التثبيت…</string>    <string name="done">تم!</string>
-    <string name="done_action">اكتمل تنفيذ إجراء %1$s</string>
     <string name="failure">فشل!</string>
     <string name="hide_app_title">جارٍ إخفاء تطبيق Magisk…</string>
     <string name="open_link_failed_toast">لا يوجد تطبيق لفتح الرابط</string>
@@ -245,7 +218,6 @@
     <string name="env_fix_title">يتطلب إعدادًا إضافيًا</string>
     <string name="env_fix_msg">يحتاج جهازك إلى إعداد إضافي لكي يعمل Magisk بشكل صحيح. هل تريد المتابعة وإعادة التشغيل؟</string>
     <string name="env_full_fix_msg">يحتاج جهازك إلى إعادة كتابة Magisk لكي يعمل بشكل صحيح. يرجى إعادة تثبيت Magisk من داخل التطبيق، إذ لا يستطيع وضع الاسترداد الحصول على معلومات الجهاز الصحيحة.</string>
-    <string name="setup_msg">جارٍ تهيئة البيئة…</string>
     <string name="unsupport_magisk_title">إصدار Magisk غير مدعوم</string>
     <string name="unsupport_magisk_msg">هذا الإصدار من التطبيق لا يدعم إصدارات Magisk الأقدم من %1$s.\n\nسيتصرف التطبيق كما لو لم يكن Magisk مثبّتًا. يرجى تحديث Magisk في أقرب وقت.</string>
     <string name="unsupport_general_title">حالة غير طبيعية</string>

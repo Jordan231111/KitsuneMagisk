@@ -11,6 +11,8 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.content.res.loader.ResourcesLoader;
 import android.content.res.loader.ResourcesProvider;
@@ -23,7 +25,6 @@ import android.system.OsConstants;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
 
-import com.topjohnwu.magisk.net.Networking;
 import com.topjohnwu.magisk.update.UpdateClient;
 import com.topjohnwu.magisk.update.UpdateFiles;
 import com.topjohnwu.magisk.utils.APKInstall;
@@ -76,7 +77,9 @@ public class DownloadActivity extends Activity {
 
         ProviderInstaller.install(this);
 
-        if (Networking.checkNetworkStatus(this)) {
+        ConnectivityManager manager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        NetworkInfo network = manager == null ? null : manager.getActiveNetworkInfo();
+        if (network != null && network.isConnected()) {
             showDialog();
         } else {
             new AlertDialog.Builder(this)

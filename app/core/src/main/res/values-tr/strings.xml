@@ -8,7 +8,6 @@
     <string name="install">Yükle</string>
     <string name="section_home">Ana Sayfa</string>
     <string name="section_theme">Temalar</string>
-    <string name="denylist">Reddetme Listesi</string>
 
     <!--Home-->
     <string name="no_connection">Bağlantı yok</string>
@@ -18,11 +17,9 @@
     <string name="not_available">Yok</string>
     <string name="hide">Gizle</string>    <string name="home_package">Paket</string>
     <string name="home_app_title">Uygulama</string>    <string name="reinstall">Yeniden Yükle</string>
-    <string name="home_notice_content">Magisk\'i SADECE resmi GitHub sayfasından indirin. Bilinmeyen kaynaklardan alınan dosyalar kötü amaçlı olabilir!</string>
     <string name="home_support_title">Bizi Destekleyin</string>
-    <string name="home_follow_title">Bizi Takip Edin</string>
     <string name="home_item_source">Kaynak</string>
-    <string name="home_support_content">Magisk her zaman ücretsiz ve açık kaynaklı kalacaktır. Ancak bağış yaparak bize destek olduğunuzu gösterebilirsiniz.</string>    <string name="home_installed_version">Yüklü</string>
+    <string name="home_installed_version">Yüklü</string>
     <string name="home_latest_version">En Son</string>
     <string name="invalid_update_channel">Geçersiz güncelleme kanalı</string>    <string name="uninstall_magisk_title">Magisk\'i Kaldır</string>
     <string name="uninstall_magisk_msg">Tüm modüller devre dışı bırakılacak/kaldırılacak!\nRoot kaldırılacak!\nMagisk kullanımıyla şifresi çözülen tüm dahili depolama birimleri yeniden şifrelenecek!</string>
@@ -31,24 +28,17 @@
     <string name="keep_force_encryption">Zorunlu şifrelemeyi (force encryption) koru</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity koru</string>
     <string name="recovery_mode">Kurtarma (Recovery) modu</string>
-    <string name="install_options_title">Seçenekler</string>
-    <string name="install_method_title">Yöntem</string>
-    <string name="install_next">İleri</string>
-    <string name="install_start">Başlayalım</string>
     <string name="manager_download_install">İndirmek ve yüklemek için dokunun</string>
     <string name="direct_install">Doğrudan kurulum (Önerilen)</string>    <string name="install_inactive_slot">Etkin olmayan slota kur (OTA\'dan sonra)</string>    <string name="install_inactive_slot_msg">Cihazınız yeniden başlatıldıktan sonra mevcut etkin olmayan slottan başlatılmaya ZORLANACAK!\nBu seçeneği yalnızca OTA işlemi bittikten sonra kullanın.\nDevam edilsin mi?</string>
-    <string name="setup_title">Ek kurulum</string>
     <string name="select_patch_file">Bir dosya seçin ve yamalayın</string>
     <string name="patch_file_msg">Bir ham imaj (*.img), ODIN tar dosyası (*.tar) veya payload.bin (*.bin) seçin</string>
     <string name="reboot_delay_toast">5 saniye içinde yeniden başlatılıyor…</string>
     <string name="flash_screen_title">Kurulum</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Bu uygulama root izni istiyor. Cihazınıza tam erişim sağlar. Emin değilseniz reddedin!</string>
     <string name="touch_filtered_warning">Bir uygulama Süper Kullanıcı isteğini perdelendiği için Magisk yanıtınızı doğrulayamıyor.</string>
     <string name="deny">Reddet</string>
     <string name="prompt">Sor</string>
-    <string name="restrict">Kısıtla</string>
     <string name="grant">İzin Ver</string>
     <string name="su_warning">Cihazınıza tam erişim sağlar.\nEmin değilseniz reddedin!</string>
     <string name="forever">Süresiz</string>
@@ -101,7 +91,6 @@
     <string name="sort_by_update_time">Güncellenme zamanına göre sırala</string>
     <string name="sort_reverse">Tersine sırala</string>
     <string name="menu_sort">Sırala</string>
-    <string name="hide_search">Ara</string>
 
     <!--Module-->
     <string name="no_info_provided">(Bilgi sağlanmadı)</string>
@@ -118,18 +107,12 @@
     <string name="module_action_install_external">Depolamadan yükle</string>
     <string name="update_available">Güncelleme mevcut</string>
     <string name="suspend_text_riru">%1$s etkinleştirildiği için modül askıya alındı</string>
-    <string name="suspend_text_zygisk">%1$s etkinleştirilmediği için modül askıya alındı</string>
     <string name="zygisk_module_unloaded">Zygisk modülü uyumsuzluk nedeniyle yüklenmedi</string>
     <string name="module_empty">Yüklü modül yok</string>
     <string name="confirm_install">%1$s modülü yüklensin mi?</string>
     <string name="confirm_install_title">Kurulum onayı</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Tema modu</string>
-    <string name="settings_dark_mode_message">Tarzınıza en uygun modu seçin!</string>
-    <string name="settings_dark_mode_light">Her zaman açık</string>
-    <string name="settings_dark_mode_system">Sistemi takip et</string>
-    <string name="settings_dark_mode_dark">Her zaman koyu</string>
     <string name="settings_download_path_title">İndirme yolu</string>
     <string name="settings_download_path_message">Dosyalar %1$s konumuna kaydedilecek</string>
     <string name="settings_hide_app_title">Magisk uygulamasını gizle</string>
@@ -147,16 +130,10 @@
     <string name="settings_update_custom">Özel</string>
     <string name="settings_update_custom_msg">Özel bir kanal URL\'si girin</string>
     <string name="settings_zygisk_summary">Magisk\'in bazı kısımlarını Zygote arka plan yordamında çalıştırın</string>
-    <string name="settings_denylist_title">Reddetme Listesini Zorla</string>
-    <string name="settings_denylist_summary">Reddetme listesindeki işlemler için tüm Magisk değişiklikleri geri alınacaktır</string>
-    <string name="settings_denylist_config_title">Reddetme Listesini Yapılandır</string>
-    <string name="settings_denylist_config_summary">Reddetme listesine eklenecek işlemleri seçin</string>
     <string name="settings_hosts_title">Sistemsiz (Systemless) hosts</string>
     <string name="settings_hosts_summary">Reklam engelleme uygulamaları için sistemsiz hosts desteği</string>
     <string name="settings_hosts_toast">Sistemsiz hosts modülü eklendi</string>
     <string name="settings_app_name_hint">Yeni isim</string>
-    <string name="settings_app_name_helper">Uygulama bu isimle yeniden paketlenecek</string>
-    <string name="settings_app_name_error">Geçersiz biçim</string>
     <string name="settings_su_app_adb">Uygulamalar ve ADB</string>
     <string name="settings_su_app">Sadece uygulamalar</string>
     <string name="settings_su_adb">Sadece ADB</string>
@@ -174,10 +151,7 @@
     <string name="settings_su_reauth_title">Yükseltmeden sonra yeniden kimlik doğrula</string>
     <string name="settings_su_reauth_summary">Uygulamaları yükselttikten sonra Süper Kullanıcı izinlerini tekrar sor</string>
     <string name="settings_su_tapjack_title">Dokunma hırsızlığı (Tapjacking) koruması</string>
-    <string name="settings_su_tapjack_summary">Süper Kullanıcı onay penceresi, başka bir pencere veya katman tarafından perdelendiğinde dokunuşlara tepki vermez</string>
     <string name="settings_su_auth_title">Kullanıcı kimlik doğrulaması</string>
-    <string name="settings_su_auth_summary">Süper Kullanıcı istekleri sırasında kullanıcı kimlik doğrulaması iste</string>
-    <string name="settings_su_auth_insecure">Cihazda yapılandırılmış bir kimlik doğrulama yöntemi yok</string>
     <string name="settings_su_restrict_title">Root yeteneklerini kısıtla</string>
     <string name="settings_su_restrict_summary">Varsayılan olarak yeni Süper Kullanıcı uygulamalarını kısıtlar. Uyarı: Bu, çoğu uygulamayı bozacaktır. Ne yaptığınızı bilmiyorsanız etkinleştirmeyin.</string>
     <string name="settings_customization">Özelleştirme</string>
@@ -227,7 +201,6 @@
     <string name="close">Kapat</string>
     <string name="release_notes">Sürüm notları</string>
     <string name="flashing">Yazılıyor…</string>    <string name="done">Tamamlandı!</string>
-    <string name="done_action">%1$s işlemi tamamlandı</string>
     <string name="failure">Başarısız!</string>
     <string name="hide_app_title">Magisk uygulaması gizleniyor…</string>
     <string name="open_link_failed_toast">Bağlantıyı açacak uygulama bulunamadı</string>
@@ -240,7 +213,6 @@
     <string name="env_fix_title">Ek kurulum gerektiriyor</string>
     <string name="env_fix_msg">Cihazınızın Magisk\'in düzgün çalışabilmesi için ek kuruluma ihtiyacı var. Devam edip yeniden başlatmak istiyor musunuz?</string>
     <string name="env_full_fix_msg">Magisk\'in düzgün çalışması için cihazınıza yeniden flaşlanması gerekiyor. Lütfen Magisk\'i uygulama içinden yeniden yükleyin, Kurtarma (Recovery) modu doğru cihaz bilgisini alamıyor.</string>
-    <string name="setup_msg">Ortam kurulumu çalıştırılıyor…</string>
     <string name="unsupport_magisk_title">Desteklenmeyen Magisk sürümü</string>
     <string name="unsupport_magisk_msg">Uygulamanın bu sürümü %1$s sürümünden daha eski Magisk sürümlerini desteklemiyor.\n\nUygulama, Magisk hiç yüklenmemiş gibi davranacaktır. Lütfen Magisk\'i en kısa sürede güncelleyin.</string>
     <string name="unsupport_general_title">Anormal durum</string>

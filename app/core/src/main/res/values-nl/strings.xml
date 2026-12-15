@@ -20,7 +20,6 @@
 
     <string name="home_support_title">Ondersteun ons</string>
     <string name="home_item_source">Broncode</string>
-    <string name="home_support_content">Magisk is en zal altijd gratis en open source blijven, maar als je wilt, kun je een kleine donatie doen.</string>
     <string name="home_installed_version">Geïnstalleerd</string>
     <string name="home_latest_version">Actueel</string>
     <string name="invalid_update_channel">Ongeldig updatekanaal</string>
@@ -32,22 +31,16 @@
     <string name="keep_force_encryption">Afgedwongen versleuteling behouden</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity behouden</string>
     <string name="recovery_mode">Herstelmodus</string>
-    <string name="install_options_title">Opties</string>
-    <string name="install_method_title">Methode</string>
-    <string name="install_next">Volgende</string>
-    <string name="install_start">Aan de slag</string>
     <string name="manager_download_install">Druk om te downloaden en installeren</string>
     <string name="direct_install">Direct installeren (aanbevolen)</string>
     <string name="install_inactive_slot">Installeren in inactieve sleuf (na OTA)</string>
     <string name="install_inactive_slot_msg">Je apparaat wordt GEDWONGEN opgestart in de huidige inactieve sleuf na het herstarten!\nGebruik deze optie alleen NA het installeren van een OTA-update.\nWil je doorgaan?</string>
-    <string name="setup_title">Installatie afronden</string>
     <string name="select_patch_file">Kies en patch een bestand</string>
     <string name="patch_file_msg">Kies een schijfkopie (*.img) of ODIN-tarbestand (*.tar)</string>
     <string name="reboot_delay_toast">Je apparaat wordt over 5 seconden herstart…</string>
     <string name="flash_screen_title">Installatie</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superuserverzoek</string>
     <string name="deny">Weigeren</string>
     <string name="prompt">Vraag</string>
     <string name="grant">Toestaan</string>
@@ -90,7 +83,6 @@
     <!-- MagiskHide -->
     <string name="show_system_app">Systeemapps tonen</string>
     <string name="hide_filter_hint">Filteren op naam</string>
-    <string name="hide_search">Zoeken</string>
 
     <!--Module Fragment-->
     <string name="no_info_provided">(geen informatie verstrekt)</string>
@@ -105,14 +97,9 @@
     <string name="update_available">Update beschikbaar</string>
 
     <!--Settings -->
-    <string name="settings_dark_mode_title">Thema</string>
-    <string name="settings_dark_mode_message">Kies het thema dat het best bij je past!</string>
-    <string name="settings_dark_mode_light">Licht</string>
-    <string name="settings_dark_mode_system">Systeemstandaard</string>
-    <string name="settings_dark_mode_dark">Donker</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Systeemstandaard</string>
+    <string name="color_mode_light">Licht</string>
+    <string name="color_mode_dark">Donker</string>
     <string name="settings_download_path_title">Downloadpad</string>
     <string name="settings_download_path_message">Bestanden worden opgeslagen in %1$s</string>
     <string name="language">Taal</string>
@@ -127,8 +114,6 @@
     <string name="settings_hosts_summary">Systeemloze hosts-ondersteuning voor advertentieblokkeringsapps.</string>
     <string name="settings_hosts_toast">De systeemloze hosts-module is toegevoegd</string>
     <string name="settings_app_name_hint">Nieuwe naam</string>
-    <string name="settings_app_name_helper">De app wordt opnieuw ingepakt onder deze naam</string>
-    <string name="settings_app_name_error">Onjuiste opmaak</string>
     <string name="settings_su_app_adb">Apps en ADB</string>
     <string name="settings_su_app">Alleen apps</string>
     <string name="settings_su_adb">Alleen ADB</string>
@@ -188,7 +173,6 @@
     <string name="restore_fail">Er is geen back-up beschikbaar.</string>
     <string name="setup_fail">Installatie mislukt</string>
     <string name="env_fix_title">Installatie nog niet afgerond</string>
-    <string name="setup_msg">Bezig met toepassen van omgevingsinstellingen…</string>
     <string name="unsupport_magisk_title">Niet-ondersteunde Magisk-versie</string>
     <string name="external_rw_permission_denied">Verleen het opslagrecht om deze functie gebruiken</string>
     <string name="add_shortcut_title">Snelkoppeling maken op startscherm</string>

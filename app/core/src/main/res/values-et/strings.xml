@@ -8,7 +8,6 @@
     <string name="install">Installi</string>
     <string name="section_home">Kodu</string>
     <string name="section_theme">Teemad</string>
-    <string name="denylist">Keeluloend</string>
 
     <!--Home-->
     <string name="no_connection">Ühendus puudub</string>
@@ -20,10 +19,8 @@
     <string name="home_package">Pakett</string>
     <string name="home_app_title">Rakendus</string>
 
-    <string name="home_notice_content">Laadi Magisk alla vaid ametlikult GitHubi lehelt. Tundmatutest allikatest laaditud failid võivad olla pahatahtlikud!</string>
     <string name="home_support_title">Toeta meid</string>
     <string name="home_item_source">Lähtekood</string>
-    <string name="home_support_content">Magisk on ja jääb alati tasuta ning avatud lähtekoodiga kättesaadavaks. Siiski, sa võid meile väikese annetuse näol toetust üles näidata.</string>
     <string name="home_installed_version">Installitud</string>
     <string name="home_latest_version">Viimatine</string>
     <string name="invalid_update_channel">Sobimatu uuenduste kanal</string>
@@ -34,22 +31,16 @@
     <string name="keep_force_encryption">Säilita sunnitud krüpteering</string>
     <string name="keep_dm_verity">Säilita AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Taastusrežiim</string>
-    <string name="install_options_title">Valikud</string>
-    <string name="install_method_title">Meetod</string>
-    <string name="install_next">Edasi</string>
-    <string name="install_start">Läksime</string>
     <string name="manager_download_install">Vajuta allalaadimiseks ja installimiseks</string>
     <string name="direct_install">Otsene install (soovitatud)</string>
     <string name="install_inactive_slot">Installi ebaaktiivsesse lahtrisse (pärast üle-õhu uuendust)</string>
     <string name="install_inactive_slot_msg">Pärast taaskäivitust SUNNITAKSE sinu seade käivituma praegusesse ebaaktiivsesse lahtrisse!\nKasuta seda valikut vaid peale üle-õhu uuenduse teostamist.\nJätkad?</string>
-    <string name="setup_title">Lisaseadistus</string>
     <string name="select_patch_file">Vali ja paika fail</string>
     <string name="patch_file_msg">Vali toortõmmis (*.img) või ODIN tar-fail (*.tar)</string>
     <string name="reboot_delay_toast">Taaskäivitamine 5 sekundi pärast…</string>
     <string name="flash_screen_title">Installimine</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superkasutaja taotlus</string>
     <string name="touch_filtered_warning">Kuna rakendus varjab superkasutaja päringut, ei saa Magisk sinu vastust kinnitada</string>
     <string name="deny">Keela</string>
     <string name="prompt">Küsi</string>
@@ -94,7 +85,6 @@
     <string name="show_system_app">Kuva uuendatavad süsteemirakendused</string>
     <string name="show_os_app">Kuva fikseeritud süsteemirakendused</string>
     <string name="hide_filter_hint">Filtreeri nime järgi</string>
-    <string name="hide_search">Otsing</string>
 
     <!--Module-->
     <string name="no_info_provided">(Info puudub)</string>
@@ -109,18 +99,12 @@
     <string name="module_action_install_external">Installi sisemälust</string>
     <string name="update_available">Uuendus saadaval</string>
     <string name="suspend_text_riru">Moodul keelatud %1$s lubamise tõttu</string>
-    <string name="suspend_text_zygisk">Moodul keelatud %1$s mittelubamise tõttu</string>
     <string name="zygisk_module_unloaded">Zygisk-moodulit ei laaditud ühildumatuse tõttu</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Teema režiim</string>
-    <string name="settings_dark_mode_message">Vali režiim, mis ühtib sinu stiiliga!</string>
-    <string name="settings_dark_mode_light">Alati hele</string>
-    <string name="settings_dark_mode_system">Järgi süsteemi</string>
-    <string name="settings_dark_mode_dark">Alati tume</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Järgi süsteemi</string>
+    <string name="color_mode_light">Alati hele</string>
+    <string name="color_mode_dark">Alati tume</string>
     <string name="settings_download_path_title">Allalaadimise failitee</string>
     <string name="settings_download_path_message">Failid salvestatakse kausta %1$s</string>
     <string name="settings_hide_app_title">Peida Magiski rakendus</string>
@@ -137,16 +121,10 @@
     <string name="settings_update_custom">Kohandatud</string>
     <string name="settings_update_custom_msg">Sisesta kohandatud kanali URL</string>
     <string name="settings_zygisk_summary">Käivita teatud Magiski osi zygote-protsessis</string>
-    <string name="settings_denylist_title">Jõusta keeluloend</string>
-    <string name="settings_denylist_summary">Keeluloendis olevatel protsessidel tühistatakse kõik Magiski muudatused</string>
-    <string name="settings_denylist_config_title">Seadista keeluloendit</string>
-    <string name="settings_denylist_config_summary">Vali keeluloendisse lisatavad protsessid</string>
     <string name="settings_hosts_title">Süsteemivaba hosts</string>
     <string name="settings_hosts_summary">Süsteemivaba hosts-tugi reklaamiblokeerijatest rakendustele</string>
     <string name="settings_hosts_toast">Süsteemivaba hostsi moodul lisatud</string>
     <string name="settings_app_name_hint">Uus nimi</string>
-    <string name="settings_app_name_helper">Rakendus taaspakitakse selle nimega</string>
-    <string name="settings_app_name_error">Sobimatu vorming</string>
     <string name="settings_su_app_adb">Rakendused ja ADB</string>
     <string name="settings_su_app">Ainult rakendused</string>
     <string name="settings_su_adb">Ainult ADB</string>
@@ -164,7 +142,6 @@
     <string name="settings_su_reauth_title">Taas-autendi peale uuendust</string>
     <string name="settings_su_reauth_summary">Pärast rakenduste uuendamist küsi superkasutaja luba uuesti</string>
     <string name="settings_su_tapjack_title">Nupu varjamise kaitse</string>
-    <string name="settings_su_tapjack_summary">Superkasutaja taotluse hüpik ei reageeri vajutusele, kui seda katab mõni teine aken või ülekate</string>
     <string name="settings_customization">Kohandamine</string>
     <string name="setting_add_shortcut_summary">Lisa avakuvale ilus otsetee juhuks, kui nime ja ikooni on pärast rakenduse peitmist raske tuvastada</string>
     <string name="settings_doh_title">DNS üle HTTPSi</string>
@@ -213,7 +190,6 @@
     <string name="setup_fail">Seadistus ebaõnnnestus</string>
     <string name="env_fix_title">Vajab lisaseadistust</string>
     <string name="env_fix_msg">Sinu seade vajab Magiski korralikuks toimimiseks lisaseadistust. Kas soovid jätkata ning seadme taaskäivitada?</string>
-    <string name="setup_msg">Käivitan keskkonnaseadistust…</string>
     <string name="unsupport_magisk_title">Mittetoetatud Magiski versioon</string>
     <string name="unsupport_magisk_msg">See rakenduse versioon ei toeta Magiski versioone, mis on vanemad kui %1$s.\n\nRakendus käitub nii, nagu Magisk ei olekski installitud, palun täienda Magiskit esimesel võimalusel.</string>
     <string name="unsupport_general_title">Ebanormaalne seisund</string>

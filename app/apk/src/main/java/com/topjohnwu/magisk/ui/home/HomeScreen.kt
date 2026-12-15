@@ -2,14 +2,13 @@ package com.topjohnwu.magisk.ui.home
 
 import android.content.Intent
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,7 +61,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +68,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -80,22 +79,21 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.R
-import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.ktx.reboot
-import com.topjohnwu.magisk.core.ktx.toast
-import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
-import com.topjohnwu.magisk.ui.component.rememberLoadingDialog
+import com.topjohnwu.magisk.ui.component.LoadingDialog
+import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
-import kotlinx.coroutines.launch
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -109,20 +107,19 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     openInstall: Boolean = false,
     onInstallHandled: () -> Unit = {},
-    onInstallManager: () -> Unit = {},
+    onInstallManager: (UpdateInfo) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navigator = LocalNavigator.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val scope = rememberCoroutineScope()
-    val loadingDialog = rememberLoadingDialog()
+    LoadingDialog(visible = uiState.showLoading)
 
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
-    var showManagerDialog by rememberSaveable { mutableStateOf(false) }
+    var managerUpdate by rememberSaveable { mutableStateOf<UpdateInfo?>(null) }
     var showEnvFixDialog by rememberSaveable { mutableStateOf(false) }
     var showInstallDialog by rememberSaveable { mutableStateOf(false) }
-    var envFixCode by remember { mutableIntStateOf(0) }
+    var envFixCode by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(openInstall) {
         if (openInstall) {
             showInstallDialog = true
@@ -137,8 +134,8 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(uiState.showManagerInstall) {
-        if (uiState.showManagerInstall) {
-            showManagerDialog = true
+        uiState.showManagerInstall?.let {
+            managerUpdate = it
             viewModel.onManagerInstallConsumed()
         }
     }
@@ -152,32 +149,27 @@ fun HomeScreen(
     if (showUninstallDialog) {
         UninstallComposableDialog(
             onDismiss = { showUninstallDialog = false },
-            onCompleteUninstall = {
+            onCompleteUninstall = dropUnlessResumed {
                 showUninstallDialog = false
                 navigator.push(Route.Flash(Const.Value.UNINSTALL))
             },
             onRestoreImage = {
                 showUninstallDialog = false
-                scope.launch {
-                    val success = loadingDialog.withLoading {
-                        MagiskInstaller.Restore().exec()
-                    }
-                    context.toast(
-                        if (success) CoreR.string.restore_done else CoreR.string.restore_fail,
-                        Toast.LENGTH_SHORT
-                    )
-                }
+                viewModel.restoreImages()
             }
         )
     }
 
-    if (showManagerDialog) {
+    managerUpdate?.let { update ->
         ManagerInstallComposableDialog(
+            update = update,
             cacheDir = context.cacheDir,
-            onDismiss = { showManagerDialog = false },
-            onInstall = {
-                showManagerDialog = false
-                onInstallManager()
+            onDismiss = { managerUpdate = null },
+            onInstall = rememberExternalStoragePermissionLauncher(installManager = true) {
+                if (managerUpdate == update) {
+                    managerUpdate = null
+                    onInstallManager(update)
+                }
             }
         )
     }
@@ -192,20 +184,7 @@ fun HomeScreen(
             },
             onFixEnv = {
                 showEnvFixDialog = false
-                scope.launch {
-                    val success = loadingDialog.withLoading {
-                        MagiskInstaller.FixEnv().exec()
-                    }
-                    context.toast(
-                        if (success) CoreR.string.reboot_delay_toast else CoreR.string.setup_fail,
-                        Toast.LENGTH_LONG
-                    )
-                    if (success) {
-                        @Suppress("DEPRECATION")
-                        Handler(Looper.getMainLooper())
-                            .postDelayed({ reboot() }, 5000)
-                    }
-                }
+                viewModel.fixEnv()
             }
         )
     }
@@ -228,7 +207,7 @@ fun HomeScreen(
                         }
                     }
                     if (Info.isRooted) {
-                        RebootButton()
+                        RebootButton(viewModel.safeMode)
                     }
                 }
             )
@@ -267,7 +246,7 @@ fun HomeScreen(
                     state = uiState.appState,
                     version = uiState.managerInstalledVersion,
                     remoteVersion = uiState.managerRemoteVersion,
-                    progress = uiState.managerProgress,
+                    progress = viewModel.managerProgress.collectAsStateWithLifecycle().value,
                     isHidden = isHidden,
                     onManagerPressed = viewModel::onManagerPressed,
                     onHideRestorePressed = onAppMigration,
@@ -308,11 +287,14 @@ fun HomeScreen(
 
 @Composable
 private fun RebootButton(
+    selection: SafeModeSelection,
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    var safeModeEnabled by remember { mutableIntStateOf(Config.bootloop) }
+    val selectionState by selection.state.collectAsStateWithLifecycle()
+    val safeModeEnabled = selectionState == SafeModeSelection.State.ON
+    val known = safeModeEnabled || selectionState == SafeModeSelection.State.OFF
 
     val showUserspace = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
         context.getSystemService<PowerManager>()?.isRebootingUserspaceSupported == true
@@ -328,17 +310,16 @@ private fun RebootButton(
         add(RebootOption(CoreR.string.reboot_download, Icons.Default.Download) { reboot("download") })
         add(RebootOption(CoreR.string.reboot_edl, Icons.Default.Memory) { reboot("edl") })
         if (showSafeMode) {
-            add(RebootOption(CoreR.string.reboot_safe_mode, Icons.Default.Security) {
-                val newVal = if (safeModeEnabled >= 2) 0 else 2
-                Config.bootloop = newVal
-                safeModeEnabled = newVal
-            })
+            add(RebootOption(CoreR.string.reboot_safe_mode, Icons.Default.Security, selection::toggle))
         }
     }
 
     Box(modifier = modifier) {
         IconButton(
-            onClick = { showMenu = true },
+            onClick = {
+                if (showSafeMode) selection.refresh()
+                showMenu = true
+            },
         ) {
             Icon(
                 imageVector = Icons.Default.PowerSettingsNew,
@@ -360,8 +341,9 @@ private fun RebootButton(
                     )
                 }
                 DropdownMenuItem(
-                    modifier = if (isSafeMode) {
-                        Modifier.semantics { toggleableState = ToggleableState(safeModeEnabled >= 2) }
+                    enabled = if (isSafeMode) known else selectionState != SafeModeSelection.State.SAVING,
+                    modifier = if (isSafeMode && known) {
+                        Modifier.semantics { toggleableState = ToggleableState(safeModeEnabled) }
                     } else Modifier,
                     text = {
                         Text(
@@ -376,7 +358,12 @@ private fun RebootButton(
                             modifier = Modifier.size(20.dp)
                         )
                     },
-                    trailingIcon = if (isSafeMode && safeModeEnabled >= 2) {
+                    trailingIcon = if (isSafeMode && !known) {
+                        {
+                            Text(stringResource(if (selectionState == SafeModeSelection.State.UNKNOWN)
+                                CoreR.string.not_available else CoreR.string.loading))
+                        }
+                    } else if (isSafeMode && safeModeEnabled) {
                         {
                             Icon(
                                 imageVector = Icons.Default.Check,
@@ -471,6 +458,10 @@ private fun InstallButton(
     }
 }
 
+// Reserve the logo and button chrome plus a readable title and action at the user's text scale.
+internal fun stackCoreAction(widthDp: Float, fontScale: Float) =
+    widthDp < 64f + 56f + (136f + 48f) * fontScale
+
 @Composable
 private fun CoreCard(
     state: HomeViewModel.State,
@@ -491,51 +482,56 @@ private fun CoreCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(18.dp)) {
+            val logo = @Composable {
                 Icon(
                     painter = painterResource(CoreR.drawable.ic_magisk_outline),
                     contentDescription = null,
                     tint = if (isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(48.dp)
                 )
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = stringResource(CoreR.string.magisk),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = if (isInstalled) {
-                            version.ifEmpty { stringResource(CoreR.string.not_available) }
-                        } else {
-                            stringResource(CoreR.string.not_installed)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isInstalled) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        }
-                    )
+            }
+            val details = @Composable {
+                Text(
+                    text = stringResource(CoreR.string.magisk),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = if (isInstalled) {
+                        version.ifEmpty { stringResource(CoreR.string.not_available) }
+                    } else stringResource(CoreR.string.not_installed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isInstalled) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error
+                )
+            }
+            val action = @Composable {
+                if (actionLabel != null) {
+                    InstallButton(label = actionLabel, onClick = onInstallClicked, isPrimary = !isInstalled)
                 }
             }
 
-            if (actionLabel != null) {
-                InstallButton(
-                    label = actionLabel,
-                    onClick = onInstallClicked,
-                    isPrimary = !isInstalled,
-                )
+            if (stackCoreAction(maxWidth.value, LocalDensity.current.fontScale)) {
+                Column(Modifier.fillMaxWidth()) {
+                    details()
+                    Spacer(Modifier.height(12.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        logo()
+                        action()
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    logo()
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) { details() }
+                    action()
+                }
             }
         }
     }
@@ -547,7 +543,7 @@ private fun AppCard(
     state: HomeViewModel.State,
     version: String,
     remoteVersion: String,
-    progress: Int,
+    progress: Int?,
     isHidden: Boolean,
     onManagerPressed: () -> Unit,
     onHideRestorePressed: (() -> Unit)?,
@@ -569,9 +565,10 @@ private fun AppCard(
                 .fillMaxWidth()
                 .padding(18.dp)
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -631,12 +628,17 @@ private fun AppCard(
             AppDetailRow(label = stringResource(CoreR.string.home_installed_version), value = version)
             AppDetailRow(label = stringResource(CoreR.string.home_package), value = LocalContext.current.packageName)
 
-            if (progress in 1..99) {
+            if (progress != null) {
                 Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { progress / 100f },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (progress in 1..99) {
+                    LinearProgressIndicator(
+                        progress = { progress / 100f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    // Waiting for the first bytes or verifying the completed download.
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
             }
         }
     }
@@ -648,14 +650,16 @@ private fun AppDetailRow(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = label,
+            modifier = Modifier.padding(end = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -828,6 +832,18 @@ private fun DevelopersCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column {
+            FilledTonalButton(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                onClick = { onLinkClicked(Const.Url.SOURCE_CODE_URL) }
+            ) {
+                Icon(
+                    painter = painterResource(CoreR.drawable.ic_github),
+                    contentDescription = stringResource(CoreR.string.github),
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(CoreR.string.magisk))
+            }
             developers.forEachIndexed { index, dev ->
                 Row(
                     modifier = Modifier
@@ -888,6 +904,7 @@ private fun UninstallComposableDialog(
 
 @Composable
 private fun ManagerInstallComposableDialog(
+    update: UpdateInfo,
     cacheDir: File,
     onDismiss: () -> Unit,
     onInstall: () -> Unit,
@@ -903,8 +920,8 @@ private fun ManagerInstallComposableDialog(
         onDismiss = onDismiss,
     ) {
         MarkdownTextAsync {
-            val text = Info.update.note
-            File(cacheDir, "${Info.update.versionCode}.md").writeText(text)
+            val text = update.note
+            File(cacheDir, "${update.versionCode}.md").writeText(text)
             text
         }
     }

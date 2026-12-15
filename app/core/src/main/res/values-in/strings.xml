@@ -8,7 +8,6 @@
     <string name="install">Pasang</string>
     <string name="section_home">Beranda</string>
     <string name="section_theme">Tema</string>
-    <string name="denylist">DenyList</string>
 
     <!--Home-->
     <string name="no_connection">Koneksi tidak tersedia</string>
@@ -21,11 +20,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">Aplikasi</string>
     <string name="reinstall">Pasang ulang</string>
-    <string name="home_notice_content">Unduh Magisk HANYA dari halaman GitHub resmi. Berkas dari sumber yang tidak dikenal dapat berbahaya!</string>
     <string name="home_support_title">Dukung Kami</string>
-    <string name="home_follow_title">Ikuti Kami</string>
     <string name="home_item_source">Sumber</string>
-    <string name="home_support_content">Magisk gratis dan sumber terbuka, sekarang dan selamanya. Namun, Anda dapat menunjukkan kepedulian Anda kepada kami dengan memberikan donasi.</string>
     <string name="home_installed_version">Terpasang</string>
     <string name="home_latest_version">Terbaru</string>
     <string name="invalid_update_channel">Saluran pembaruan tidak valid</string>
@@ -36,15 +32,10 @@
     <string name="keep_force_encryption">Pertahankan enkripsi paksa</string>
     <string name="keep_dm_verity">Pertahankan AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Mode Recovery</string>
-    <string name="install_options_title">Opsi</string>
-    <string name="install_method_title">Metode</string>
-    <string name="install_next">Berikutnya</string>
-    <string name="install_start">Mulai</string>
     <string name="manager_download_install">Ketuk untuk mengunduh dan memasang</string>
     <string name="direct_install">Pasang langsung (Disarankan)</string>
     <string name="install_inactive_slot">Pasang ke slot tidak aktif (Setelah OTA)</string>
     <string name="install_inactive_slot_msg">Perangkat Anda akan DIPAKSA untuk boot ke slot tidak aktif saat ini setelah dimulai ulang!\nGunakan opsi ini hanya setelah OTA selesai.\nLanjutkan?</string>
-    <string name="setup_title">Penyiapan tambahan</string>
     <string name="select_patch_file">Pilih dan tambal berkas</string>
     <string name="patch_file_msg">Pilih berkas image mentah (*.img) atau tar ODIN (*.tar) atau payload.bin (*.bin)</string>
     <string name="download_patch_file">Unduh dan tambal berkas</string>
@@ -54,11 +45,9 @@
     <string name="flash_screen_title">Pemasangan</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Aplikasi ini meminta izin root. Ini memberikan akses penuh ke perangkat Anda. Tolak jika Anda tidak yakin!</string>
     <string name="touch_filtered_warning">Magisk tidak dapat memverifikasi respons Anda, karena ada aplikasi yang menutupi permintaan superuser.</string>
     <string name="deny">Tolak</string>
     <string name="prompt">Ajukan</string>
-    <string name="restrict">Batasi</string>
     <string name="grant">Izinkan</string>
     <string name="su_warning">Berikan akses penuh ke perangkat Anda.\nTolak jika Anda tidak yakin!</string>
     <string name="forever">Selamanya</string>
@@ -112,7 +101,6 @@
     <string name="sort_by_update_time">Waktu pembaruan</string>
     <string name="sort_reverse">Terbalik</string>
     <string name="menu_sort">Urutkan</string>
-    <string name="hide_search">Telusuri</string>
 
     <!--Module-->
     <string name="no_info_provided">(Info tidak tersedia)</string>
@@ -129,18 +117,12 @@
     <string name="module_action_install_external">Pasang dari penyimpanan</string>
     <string name="update_available">Pembaruan tersedia</string>
     <string name="suspend_text_riru">Modul ditangguhkan karena %1$s diaktifkan</string>
-    <string name="suspend_text_zygisk">Modul ditangguhkan karena %1$s tidak diaktifkan</string>
     <string name="zygisk_module_unloaded">Modul Zygisk tidak dimuat karena tidak kompatibel</string>
     <string name="module_empty">Tidak ada modul terpasang</string>
     <string name="confirm_install">Pasang modul %1$s?</string>
     <string name="confirm_install_title">Konfirmasi pemasangan</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Mode tema</string>
-    <string name="settings_dark_mode_message">Pilih mode tema yang paling sesuai dengan gaya Anda!</string>
-    <string name="settings_dark_mode_light">Selalu terang</string>
-    <string name="settings_dark_mode_system">Sistem</string>
-    <string name="settings_dark_mode_dark">Selalu gelap</string>
     <string name="settings_download_path_title">Lokasi unduhan</string>
     <string name="settings_download_path_message">Berkas akan disimpan ke %1$s</string>
     <string name="settings_hide_app_title">Sembunyikan aplikasi Magisk</string>
@@ -158,16 +140,10 @@
     <string name="settings_update_custom">Khusus</string>
     <string name="settings_update_custom_msg">Masukkan URL saluran khusus</string>
     <string name="settings_zygisk_summary">Menjalankan sebagian komponen Magisk di daemon Zygote</string>
-    <string name="settings_denylist_title">Paksa DenyList</string>
-    <string name="settings_denylist_summary">Proses pada denylist akan mengembalikan semua modifikasi Magisk</string>
-    <string name="settings_denylist_config_title">Konfigurasi DenyList</string>
-    <string name="settings_denylist_config_summary">Pilih proses yang akan disertakan ke dalam denylist</string>
     <string name="settings_hosts_title">Hosts systemless</string>
     <string name="settings_hosts_summary">Dukungan hosts systemless untuk aplikasi pemblokir iklan</string>
     <string name="settings_hosts_toast">Menambahkan modul hosts systemless</string>
     <string name="settings_app_name_hint">Nama baru</string>
-    <string name="settings_app_name_helper">Aplikasi akan dikemas ulang dengan nama tersebut</string>
-    <string name="settings_app_name_error">Format tidak valid</string>
     <string name="settings_su_app_adb">Aplikasi dan ADB</string>
     <string name="settings_su_app">Hanya Aplikasi</string>
     <string name="settings_su_adb">Hanya ADB</string>
@@ -185,10 +161,7 @@
     <string name="settings_su_reauth_title">Otentikasikan ulang setelah pembaruan</string>
     <string name="settings_su_reauth_summary">Minta izin akses superuser lagi setelah memperbarui aplikasi</string>
     <string name="settings_su_tapjack_title">Perlindungan tapjacking</string>
-    <string name="settings_su_tapjack_summary">Dialog permintaan superuser tidak akan merespons input saat tertutup oleh jendela atau overlay lain</string>
     <string name="settings_su_auth_title">Otentikasi pengguna</string>
-    <string name="settings_su_auth_summary">Minta otentikasi pengguna selama permintaan superuser</string>
-    <string name="settings_su_auth_insecure">Tidak ada metode otentikasi yang dikonfigurasi pada perangkat</string>
     <string name="settings_su_restrict_title">Batasi kemampuan root</string>
     <string name="settings_su_restrict_summary">Secara bawaan akan membatasi aplikasi superuser baru. Peringatan: dapat menyebabkan sebagian besar aplikasi tidak berfungsi. Jangan aktifkan kecuali Anda memahami risikonya.</string>
     <string name="settings_customization">Personalisasi</string>
@@ -239,7 +212,6 @@
     <string name="release_notes">Catatan rilis</string>
     <string name="flashing">Memasang…</string>
     <string name="done">Selesai!</string>
-    <string name="done_action">Aksi %1$s selesai</string>
     <string name="failure">Gagal!</string>
     <string name="hide_app_title">Menyembunyikan aplikasi Magisk…</string>
     <string name="open_link_failed_toast">Tidak ditemukan aplikasi untuk membuka tautan</string>
@@ -252,7 +224,6 @@
     <string name="env_fix_title">Perlu penyiapan tambahan</string>
     <string name="env_fix_msg">Perangkat Anda memerlukan penyiapan tambahan agar Magisk dapat berfungsi dengan benar. Apakah Anda ingin melanjutkan dan memulai ulang?</string>
     <string name="env_full_fix_msg">Perangkat Anda perlu melakukan pemasangan ulang Magisk agar berfungsi dengan benar. Harap pasang ulang Magisk melalui aplikasi, mode recovery tidak dapat memperoleh informasi perangkat yang benar.</string>
-    <string name="setup_msg">Menyiapkan lingkungan…</string>
     <string name="unsupport_magisk_title">Versi Magisk tidak didukung</string>
     <string name="unsupport_magisk_msg">Versi aplikasi ini tidak mendukung versi Magisk yang lebih rendah dari %1$s.\n\nAplikasi akan berperilaku seolah-olah tidak ada Magisk yang terpasang. Harap perbarui Magisk sesegera mungkin.</string>
     <string name="unsupport_general_title">Status abnormal</string>
