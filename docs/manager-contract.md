@@ -60,9 +60,11 @@ eligibility. Policy persistence happens in the daemon before acknowledgement;
 the manager never persists a grant from an untrusted intent. Persistence uses an
 atomic replacement with preserved notification/logging fields, compatible with
 Android 6 SQLite; [UPSERT requires SQLite 3.24](https://www.sqlite.org/lang_upsert.html#history)
-and failed on the older runtime lane. A one-time grant
-is not reused through the three-second policy cache. CLI policy changes invalidate
-that cache. Manager policy edits and database settings confirm the persisted value
+and failed on the older runtime lane. Only known integer decisions with a valid
+integer expiry qualify. A one-time grant cannot be reused. The daemon checks timed
+policies in SQLite on each request, so repeated use cannot extend their lifetime.
+Only permanent decisions can be reused through the three-second cache. CLI
+policy changes invalidate that cache. Manager policy edits and database settings confirm the persisted value
 before reporting success; failed writes reload policy or reset the settings view.
 Legacy fingerprint migration retains its requirement if persistence fails. Root and the verified manager retain their existing recovery paths.
 

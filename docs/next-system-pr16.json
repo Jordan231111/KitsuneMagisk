@@ -802,6 +802,7 @@
     "native/src/core/su/connect.rs",
     "native/src/core/su/consent.rs",
     "native/src/core/su/daemon.rs",
+    "native/src/core/su/db.rs",
     "native/src/core/su/mod.rs",
     "native/src/core/su/su.cpp",
     "native/src/core/utils.cpp",
