@@ -125,12 +125,10 @@ class HomeViewModel(
                 if (BuildConfig.DEBUG) " (D)" else ""
     }
 
-    init {
-        viewModelScope.launch {
-            Info.isConnected.asFlow().collect {
-                startLoading()
-            }
-        }
+    // LiveData delivers its current value when the page becomes active.
+    // A separate initial load could retry a rejected check on the same launch.
+    suspend fun loadWhileVisible() {
+        Info.isConnected.asFlow().collect { startLoading() }
     }
 
     override suspend fun doLoadWork() {

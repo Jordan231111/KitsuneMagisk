@@ -288,8 +288,8 @@ fun MainScreen(
                     Tab.HOME -> {
                         val vm: HomeViewModel = viewModel(factory = VMFactory)
                         val installVm: InstallViewModel = viewModel(factory = VMFactory)
-                        LaunchedEffect(isCurrentPage) {
-                            if (isCurrentPage) vm.startLoading()
+                        LaunchedEffect(vm, isCurrentPage) {
+                            if (isCurrentPage) vm.loadWhileVisible()
                         }
                         CollectNavEvents(vm, navigator)
                         CollectNavEvents(installVm, navigator)
