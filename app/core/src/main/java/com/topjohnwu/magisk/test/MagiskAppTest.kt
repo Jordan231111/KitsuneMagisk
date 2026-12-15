@@ -7,6 +7,7 @@ import android.system.Os
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
@@ -15,6 +16,7 @@ import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.view.Notifications
+import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -37,6 +39,18 @@ class MagiskAppTest : BaseTest {
         @BeforeClass
         @JvmStatic
         fun before() = BaseTest.prerequisite()
+    }
+
+    @Test
+    fun testStartupAcceptsADelayedShellWithoutReplacingTheMainSession() {
+        val main = Shell.getShell()
+        // A plain app-UID process reproduces a slow handshake without requesting root.
+        AppContext.startupShellBuilder().build(
+            "/system/bin/sh", "-c", "sleep 3 && exec /system/bin/sh"
+        ).use { delayed ->
+            assertEquals(android.os.Process.myUid().toString(), fastCmd(delayed, "id -u"))
+        }
+        assertTrue("The existing session must stay active", Shell.getShell() === main)
     }
 
     @Test

@@ -41,6 +41,15 @@ adapter; provider absence, conflicts, namespace failures, invalid names, reboot
 requirements and database/connection errors are actionable failures, not checked
 boxes. An engine label is not an external injection-health claim.
 
+## Manager startup
+
+The manager allows up to ten seconds for the initial shell handshake. A ready
+provider can answer immediately. An external provider such as MuMu may display
+its own permission prompt, and an unresponsive provider may delay startup.
+This setting does not grant access, change the timer on Kitsune’s request dialog
+or extend existing permissions. If the provider responds too late, close and
+reopen the manager and check the available installation choices.
+
 ## SU consent and authentication
 
 The `kitsune.su-consent.v1` capability identifies a paired manager/core protocol.
