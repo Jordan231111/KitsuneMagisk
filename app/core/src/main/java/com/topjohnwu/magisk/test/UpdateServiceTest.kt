@@ -15,6 +15,7 @@ import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
 import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
+import com.topjohnwu.magisk.core.download.copyManager
 import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.DownloadJobIds
 import com.topjohnwu.magisk.core.download.DownloadSession
@@ -205,7 +206,27 @@ class UpdateServiceTest : BaseTest {
             assertEquals("beta", beta.channel)
             assertEquals(manager.metadataBase + "beta.json", requests.last())
 
-            Config.updateChannel = Config.Value.STABLE_CHANNEL
+            // The selected channel can change while the output provider closes.
+            // Reject the already downloaded APK before handing it to the installer.
+            var closed = false
+            rejects {
+                runBlocking {
+                    copyManager(target, candidate.manager.size, {
+                        assertTrue(closed)
+                        manager.accept(beta.envelope, selectedUpdateChannel(manager))
+                    }) {
+                        object : java.io.OutputStream() {
+                            override fun write(b: Int) {}
+                            override fun write(b: ByteArray, off: Int, len: Int) {}
+                            override fun close() {
+                                Config.updateChannel = Config.Value.STABLE_CHANNEL
+                                closed = true
+                            }
+                        }
+                    }
+                }
+            }
+            assertTrue(closed)
             assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
             val stable = fetchUpdateMetadata(manager)
             assertEquals(manager.metadataBase + "stable.json", requests.last())
