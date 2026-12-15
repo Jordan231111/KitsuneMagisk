@@ -88,6 +88,7 @@ import com.topjohnwu.magisk.core.R as CoreR
 @Composable
 fun ModuleScreen(
     viewModel: ModuleViewModel,
+    isFabAtBottom: Boolean,
     modifier: Modifier = Modifier,
     onRegisterFab: (((() -> Unit)?) -> Unit)? = null,
     contentFocusRequester: FocusRequester? = null,
@@ -223,8 +224,13 @@ fun ModuleScreen(
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .padding(padding)
-                .verticalScrollbar(gridState, contentPadding = PaddingValues(top = 4.dp, bottom = 80.dp)),
-            contentPadding = PaddingValues(start = 12.dp, top = 16.dp, end = 12.dp, bottom = 92.dp),
+                .verticalScrollbar(
+                    gridState,
+                    contentPadding = PaddingValues(top = 4.dp, bottom = if (isFabAtBottom) 80.dp else 12.dp),
+                ),
+            contentPadding = PaddingValues(
+                start = 12.dp, top = 16.dp, end = 12.dp, bottom = if (isFabAtBottom) 92.dp else 12.dp,
+            ),
             verticalItemSpacing = 8.dp,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

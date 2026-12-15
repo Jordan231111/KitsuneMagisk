@@ -3,6 +3,8 @@ package com.topjohnwu.magisk.test
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.terminal.TerminalEmulator
+import com.topjohnwu.magisk.terminal.appendLineOnMain
+import com.topjohnwu.magisk.terminal.appendOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
 import com.topjohnwu.magisk.ui.flash.runTerminalOperation
@@ -136,6 +138,53 @@ class TerminalCommandTest : BaseTest {
         scroll.jump(0, 16f)
         scroll.consume(4f, 16f, 2)
         assertEquals(0, scroll.topRow)
+    }
+
+    @Test
+    fun horizontalBoundsFollowOutputAndViewportChanges() {
+        val scroll = TerminalScroll()
+        scroll.updateWidth(10, 8f, 96f)
+        assertEquals(0f, scroll.consumeX(-12f), 0f)
+        scroll.updateWidth(14, 8f, 96f)
+        assertEquals(32f, scroll.maxScrollX, 0f)
+        assertEquals(-4.5f, scroll.consumeX(-4.5f), 0f)
+        assertEquals(-27.5f, scroll.consumeX(-40f), 0f)
+        scroll.updateWidth(14, 8f, 120f)
+        assertEquals(8f, scroll.scrollX, 0f)
+        scroll.jumpToX(20f)
+        assertEquals(8f, scroll.scrollX, 0f)
+        scroll.updateWidth(14, 6f, 120f)
+        assertEquals(0f, scroll.scrollX, 0f)
+        scroll.updateWidth(40, 6f, 120f)
+        scroll.jumpToX(60f)
+        scroll.updateWidth(2, 6f, 120f)
+        assertEquals(0f, scroll.scrollX, 0f)
+    }
+
+    @Test
+    fun mainThreadAppendDoesNotOvertakeQueuedBytes() {
+        val terminal = TerminalEmulator(80, 24, 8, 16, null)
+        val updates = mutableListOf<String>()
+        val producer = Thread {
+            val bytes = "second\r\n".toByteArray()
+            terminal.appendOnMain(bytes, bytes.size)
+        }
+        var inline = false
+        var queued = false
+        instrumentation.runOnMainSync {
+            terminal.onScreenUpdate = { updates.add(terminal.screen.transcriptText) }
+            terminal.appendLineOnMain("first")
+            inline = updates == listOf("first")
+            // Keep the UI callback open until the worker has enqueued its bytes.
+            producer.start()
+            producer.join(2000)
+            queued = !producer.isAlive
+            terminal.appendLineOnMain("third")
+        }
+        instrumentation.runOnMainSync { terminal.onScreenUpdate = null }
+        assertTrue("An idle UI append must be immediate", inline)
+        assertTrue("A worker must not block on rendering", queued)
+        assertEquals(listOf("first", "first\nsecond", "first\nsecond\nthird"), updates)
     }
 
     @Test

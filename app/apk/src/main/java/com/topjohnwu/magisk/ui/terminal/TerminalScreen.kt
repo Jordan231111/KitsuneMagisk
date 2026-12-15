@@ -9,13 +9,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -37,6 +38,26 @@ internal class TerminalScroll {
     private var pixels = 0f
     var topRow by mutableIntStateOf(0)
         private set
+
+    var scrollX by mutableFloatStateOf(0f)
+        private set
+    var maxScrollX by mutableFloatStateOf(0f)
+        private set
+
+    fun updateWidth(usedColumns: Int, cellWidth: Float, viewportWidth: Float) {
+        maxScrollX = ((usedColumns + 2) * cellWidth - viewportWidth).coerceAtLeast(0f)
+        jumpToX(scrollX)
+    }
+
+    fun jumpToX(x: Float) {
+        scrollX = x.coerceIn(0f, maxScrollX)
+    }
+
+    fun consumeX(delta: Float): Float {
+        val old = scrollX
+        jumpToX(old - delta)
+        return old - scrollX
+    }
 
     fun jump(row: Int, lineHeight: Float) {
         topRow = row
@@ -63,10 +84,9 @@ fun TerminalScreen(
         TerminalRenderer(textSizePx, Typeface.MONOSPACE)
     }
 
-    var emulator by remember { mutableStateOf(retainedEmulator) }
     var updateTick by remember { mutableIntStateOf(0) }
+    var transcriptRows by remember { mutableIntStateOf(0) }
     val scroll = remember { TerminalScroll() }
-    var scrollX by remember { mutableFloatStateOf(0f) }
 
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -76,47 +96,40 @@ fun TerminalScreen(
         val rows = max(4, ((heightPx - renderer.fontLineSpacingAndAscent) / renderer.fontLineSpacing).toInt())
         val lineHeight = renderer.fontLineSpacing.toFloat()
 
-        @Suppress("UNUSED_EXPRESSION")
-        updateTick
-        val maxUsedCol = emulator?.maxUsedColumn ?: 0
-        val contentWidthPx = maxOf(widthPx, (maxUsedCol + 2) * renderer.fontWidth)
-        val maxScrollX = maxOf(0f, contentWidthPx - widthPx)
-
-        LaunchedEffect(cols, rows, renderer) {
-            scroll.jump(scroll.topRow, lineHeight)
-            val emu = emulator ?: TerminalEmulator(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing, null)
-            fun refresh() {
-                scroll.consume(0f, lineHeight, emu.screen.activeTranscriptRows)
-                updateTick++
+        val emulator = remember(retainedEmulator) {
+            retainedEmulator ?: TerminalEmulator(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing, null)
+        }
+        fun refresh() {
+            val available = emulator.screen.activeTranscriptRows
+            transcriptRows = available
+            scroll.consume(0f, lineHeight, available)
+            updateTick++
+        }
+        DisposableEffect(emulator, renderer) {
+            val listener = ::refresh
+            emulator.onScreenUpdate = listener
+            onDispose {
+                if (emulator.onScreenUpdate === listener) emulator.onScreenUpdate = null
             }
-            emu.onScreenUpdate = { refresh() }
-            emu.resize(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing)
+        }
+        LaunchedEffect(emulator, cols, rows, renderer) {
+            scroll.jump(scroll.topRow, lineHeight)
+            emulator.resize(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing)
             refresh()
-            emulator = emu
-            onEmulatorCreated(emu)
+            onEmulatorCreated(emulator)
+        }
+        // The widest row can change even when the viewport does not. Observe
+        // output outside composition and coalesce bursts before scanning history.
+        LaunchedEffect(emulator, widthPx, renderer) {
+            snapshotFlow { updateTick }.collect {
+                scroll.updateWidth(emulator.maxUsedColumn, renderer.fontWidth, widthPx)
+            }
         }
 
-        val attachedEmulator = emulator
-        androidx.compose.runtime.DisposableEffect(attachedEmulator) {
-            onDispose { attachedEmulator?.onScreenUpdate = null }
-        }
-
-        LaunchedEffect(maxScrollX) {
-            scrollX = scrollX.coerceIn(0f, maxScrollX)
-        }
-
-        val activeTranscriptRows = emulator?.screen?.activeTranscriptRows ?: 0
         val verticalScrollableState = rememberScrollableState { delta ->
-            val emu = emulator ?: return@rememberScrollableState 0f
-            scroll.consume(delta, lineHeight, emu.screen.activeTranscriptRows)
+            scroll.consume(delta, lineHeight, transcriptRows)
         }
-
-        val horizontalScrollableState = rememberScrollableState { delta ->
-            val oldScrollX = scrollX
-            val newScrollX = (scrollX - delta).coerceIn(0f, maxScrollX)
-            scrollX = newScrollX
-            -(newScrollX - oldScrollX)
-        }
+        val horizontalScrollableState = rememberScrollableState { delta -> scroll.consumeX(delta) }
 
         Spacer(
             modifier = Modifier
@@ -124,7 +137,7 @@ fun TerminalScreen(
                 .clipToBounds()
                 .background(Color.Black)
                 .terminalScrollbar(
-                    activeTranscriptRowsProvider = { activeTranscriptRows },
+                    activeTranscriptRowsProvider = { transcriptRows },
                     topRowProvider = { scroll.topRow },
                     visibleRows = rows,
                     onScrollToRow = { newRow ->
@@ -133,10 +146,10 @@ fun TerminalScreen(
                     isScrollInProgress = verticalScrollableState.isScrollInProgress,
                 )
                 .terminalHorizontalScrollbar(
-                    scrollXProvider = { scrollX },
-                    maxScrollXProvider = { maxScrollX },
+                    scrollXProvider = { scroll.scrollX },
+                    maxScrollXProvider = { scroll.maxScrollX },
                     viewportWidth = widthPx,
-                    onScrollToX = { newScrollX -> scrollX = newScrollX },
+                    onScrollToX = scroll::jumpToX,
                     isScrollInProgress = horizontalScrollableState.isScrollInProgress,
                 )
                 .scrollable(
@@ -150,10 +163,9 @@ fun TerminalScreen(
                 .drawBehind {
                     @Suppress("UNUSED_EXPRESSION")
                     updateTick
-                    val emu = emulator ?: return@drawBehind
                     drawIntoCanvas { canvas ->
-                        canvas.nativeCanvas.withTranslation(-scrollX, 0f) {
-                            renderer.render(emu, this, scroll.topRow, -1, -1, -1, -1)
+                        canvas.nativeCanvas.withTranslation(-scroll.scrollX, 0f) {
+                            renderer.render(emulator, this, scroll.topRow, -1, -1, -1, -1)
                         }
                     }
                 }

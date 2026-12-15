@@ -307,6 +307,7 @@ fun MainScreen(
                         CollectNavEvents(vm, navigator)
                         ModuleScreen(
                             viewModel = vm,
+                            isFabAtBottom = isBar,
                             onRegisterFab = { moduleFabAction = it },
                             contentFocusRequester = moduleContentFocusRequester,
                         )
