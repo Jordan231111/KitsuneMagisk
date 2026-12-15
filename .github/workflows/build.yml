@@ -328,10 +328,10 @@ jobs:
       - name: Test build
         run: python build.py -v -c .github/ci.prop all
 
-      - name: Run manager JVM tests
+      - name: Run manager JVM tests and lint stub resources
         if: runner.os == 'Linux'
         working-directory: app
-        run: ../scripts/env.py ./gradlew :core:testDebugUnitTest
+        run: ../scripts/env.py ./gradlew :core:testDebugUnitTest :stub-res:lintDebug
 
       - name: Check incremental stub resources
         if: runner.os == 'Linux'
