@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.tasks.FileInputControl
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
@@ -32,6 +33,7 @@ import kotlinx.coroutines.withTimeout
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
+import org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -310,6 +312,8 @@ class FirmwareInputTest {
                 }
             }
             reject(archive("boot.img" to ""), "Empty image in TAR")
+            reject(archive("vbmeta.img" to "entry", "vbmeta.img.lz4" to "duplicate"),
+                "Invalid or duplicate TAR metadata")
             val damaged = archive("boot.img" to "original")
             // Change only the mode field without updating the header checksum.
             damaged[104] = if (damaged[104] == 48.toByte()) 49 else 48
@@ -330,6 +334,64 @@ class FirmwareInputTest {
                 assertEquals("Empty output image in TAR", error.message)
             }
         } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun tarMetadataStreamsItsRemainderAndCleansUpAfterBrokenCompression() = runBlocking(Dispatchers.IO) {
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val dir = File.createTempFile("odin-metadata", ".work", cache)
+        check(dir.delete() && dir.mkdir())
+        val working = FileSystemManager.getLocal().getFile(dir.path)
+        val previous = Info.patchBootVbmeta
+        fun pending() = checkNotNull(cache.listFiles()).filter { it.name.startsWith("archive-metadata-") }.toSet()
+        val baseline = pending()
+        try {
+            val metadata = ByteArray(1_048_591) { (it * 31).toByte() }
+            val packed = ByteArrayOutputStream().also { bytes ->
+                FramedLZ4CompressorOutputStream(bytes).use { it.write(metadata) }
+            }.toByteArray()
+            for (mode in listOf("plain", "compressed", "truncated")) {
+                val data = when (mode) {
+                    "plain" -> metadata
+                    "compressed" -> packed
+                    else -> packed.copyOf(packed.size / 2)
+                }
+                val member = if (mode == "plain") "vbmeta.img" else "vbmeta.img.lz4"
+                val source = ByteArrayOutputStream()
+                TarArchiveOutputStream(source).use { writer ->
+                    for ((name, bytes) in listOf(member to data, "boot.img" to byteArrayOf(42))) {
+                        writer.putArchiveEntry(TarArchiveEntry(name).also { it.size = bytes.size.toLong() })
+                        writer.write(bytes)
+                        writer.closeArchiveEntry()
+                    }
+                }
+                val out = ByteArrayOutputStream()
+                val tar = TarProcessor(working, out, mutableListOf(), mutableListOf())
+                if (mode == "truncated") {
+                    try {
+                        tar.start(source.toByteArray().inputStream())
+                        fail("Accepted a truncated compressed metadata entry")
+                    } catch (_: IOException) {
+                        assertEquals(baseline, pending())
+                    }
+                    continue
+                }
+                val selected = tar.start(source.toByteArray().inputStream())
+                assertEquals(baseline, pending())
+                tar.finish(selected)
+                TarArchiveInputStream(out.toByteArray().inputStream()).use { reader ->
+                    assertEquals("vbmeta.img", reader.nextEntry.name)
+                    val result = reader.readBytes()
+                    assertEquals(metadata.size, result.size)
+                    assertArrayEquals(metadata.copyOfRange(256, metadata.size), result.copyOfRange(256, result.size))
+                    assertEquals("boot.img", reader.nextEntry.name)
+                    assertArrayEquals(byteArrayOf(42), reader.readBytes())
+                }
+            }
+        } finally {
+            Info.patchBootVbmeta = previous
             dir.deleteRecursively()
         }
     }

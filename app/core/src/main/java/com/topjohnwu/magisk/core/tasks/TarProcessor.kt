@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.tasks
 
+import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.copyAll
@@ -9,6 +10,8 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorInputStream
+import java.io.DataInputStream
+import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -70,6 +73,7 @@ class TarProcessor(
         var boot: BootItem? = null
         var initBoot: BootItem? = null
         var recovery: BootItem? = null
+        var sawMetadata = false
 
         while (entry != null) {
             if (!entry.isCheckSumOK) throw IOException("Invalid TAR header checksum")
@@ -102,35 +106,27 @@ class TarProcessor(
                         throw IOException("Empty image in TAR")
                 }
             } else if (imageName == "vbmeta.img") {
-                val rawData = decompressedStream().readBytes()
-                val name = imageName
-
-                // Valid vbmeta.img should be at least 256 bytes
-                if (rawData.size >= 256) {
-                    // vbmeta partition exist, disable boot vbmeta patch
-                    Info.patchBootVbmeta = false
-                    console.add("-- Patching  : $name")
-
-                    // Patch flags to AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED |
-                    // AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED
-                    ByteBuffer.wrap(rawData).putInt(120, 3)
+                if (sawMetadata || !entry.isFile || entry.isLink || entry.isSymbolicLink)
+                    throw IOException("Invalid or duplicate TAR metadata")
+                sawMetadata = true
+                if (entry.name == imageName) {
+                    writeMetadata(entry, tarIn)
                 } else {
-                    console.add("-- Copying   : $name")
+                    // Only compressed members need staging to know their output size
+                    // before the TAR header is written. Never allocate the expanded size.
+                    val staged = File.createTempFile("archive-metadata-", ".part", AppContext.cacheDir)
+                    try {
+                        val metadata = entry
+                        val size = staged.outputStream().use { decompressedStream().copyAll(it) }
+                        entry = tarIn.nextEntry
+                        metadata.name = imageName
+                        metadata.size = size
+                        staged.inputStream().use { writeMetadata(metadata, it) }
+                    } finally {
+                        if (!staged.delete()) console.add("! Could not remove temporary archive metadata")
+                    }
+                    continue
                 }
-
-                // Fetch the next entry first before modifying current entry
-                val vbmeta = entry
-                entry = tarIn.nextEntry
-
-                // Update entry with new information
-                vbmeta.name = name
-                vbmeta.size = rawData.size.toLong()
-
-                // Write output
-                tarOut.putArchiveEntry(vbmeta)
-                tarOut.write(rawData)
-                tarOut.closeArchiveEntry()
-                continue
             } else if (imageName == "userdata.img") {
                 console.add("-- Skipping  : ${entry.name}")
             } else {
@@ -172,6 +168,29 @@ class TarProcessor(
     suspend fun finish(patched: ExtendedFile) {
         target.write(patched)
         tarOut.finish()
+    }
+
+    private suspend fun writeMetadata(entry: TarArchiveEntry, source: InputStream) {
+        val name = entry.name
+        val rawData = ByteArray(minOf(entry.size, 256L).toInt())
+        DataInputStream(source).readFully(rawData)
+        // Valid vbmeta.img should be at least 256 bytes
+        if (rawData.size >= 256) {
+            // vbmeta partition exist, disable boot vbmeta patch
+            Info.patchBootVbmeta = false
+            console.add("-- Patching  : $name")
+
+            // Patch flags to AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED |
+            // AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED
+            ByteBuffer.wrap(rawData).putInt(120, 3)
+        } else {
+            console.add("-- Copying   : $name")
+        }
+        tarOut.putArchiveEntry(entry)
+        tarOut.write(rawData)
+        if (source.copyAll(tarOut) != entry.size - rawData.size)
+            throw IOException("Short TAR metadata read")
+        tarOut.closeArchiveEntry()
     }
 
     private class NoAvailableStream(s: InputStream) : FilterInputStream(s) {
