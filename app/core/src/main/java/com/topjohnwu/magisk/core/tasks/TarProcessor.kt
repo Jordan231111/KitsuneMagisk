@@ -64,14 +64,18 @@ class TarProcessor(
         var recovery: BootItem? = null
 
         while (entry != null) {
+            if (!entry.isCheckSumOK) throw IOException("Invalid TAR header checksum")
             val bootItem: BootItem?
             if (entry.name.startsWith("boot.img")) {
+                if (boot != null) throw IOException("Multiple boot images in TAR")
                 bootItem = BootItem(entry)
                 boot = bootItem
             } else if (entry.name.startsWith("init_boot.img")) {
+                if (initBoot != null) throw IOException("Multiple init_boot images in TAR")
                 bootItem = BootItem(entry)
                 initBoot = bootItem
             } else if (Config.recovery && entry.name.contains("recovery.img")) {
+                if (recovery != null) throw IOException("Multiple recovery images in TAR")
                 bootItem = BootItem(entry)
                 recovery = bootItem
             } else {
@@ -79,12 +83,14 @@ class TarProcessor(
             }
 
             if (bootItem != null) {
-                if (!entry.isFile || !bootItem.name.matches(Regex("[A-Za-z0-9_.-]+"))) {
+                if (!entry.isFile || entry.isLink || entry.isSymbolicLink ||
+                    !bootItem.name.matches(Regex("[A-Za-z0-9_.-]+"))) {
                     throw IOException("Invalid image entry")
                 }
                 console.add("-- Extracting: ${bootItem.name}")
                 bootItem.file.newOutputStream().use {
-                    decompressedStream().copyAll(it, 1024 * 1024)
+                    if (decompressedStream().copyAll(it, 1024 * 1024) == 0L)
+                        throw IOException("Empty image in TAR")
                 }
             } else if (entry.name.contains("vbmeta.img")) {
                 val rawData = decompressedStream().readBytes()

@@ -274,6 +274,51 @@ class FirmwareInputTest {
     }
 
     @Test
+    fun rejectAmbiguousAndDamagedTarInputsBeforePatching() = runBlocking(Dispatchers.IO) {
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val dir = File.createTempFile("odin-invalid", ".work", cache)
+        check(dir.delete() && dir.mkdir())
+        try {
+            val working = FileSystemManager.getLocal().getFile(dir.path)
+            fun archive(vararg entries: Pair<String, String>): ByteArray {
+                val bytes = ByteArrayOutputStream()
+                TarArchiveOutputStream(bytes).use { out ->
+                    for ((name, content) in entries) {
+                        val data = content.toByteArray()
+                        out.putArchiveEntry(TarArchiveEntry(name).also { it.size = data.size.toLong() })
+                        out.write(data)
+                        out.closeArchiveEntry()
+                    }
+                }
+                return bytes.toByteArray()
+            }
+            suspend fun reject(input: ByteArray, reason: String) {
+                val tar = TarProcessor(working, ByteArrayOutputStream(), mutableListOf(), mutableListOf())
+                try {
+                    tar.start(input.inputStream())
+                    fail("Accepted invalid TAR input: $reason")
+                } catch (error: IOException) {
+                    assertEquals(reason, error.message)
+                }
+            }
+            for (part in listOf("boot", "init_boot")) {
+                val entry = "$part.img"
+                for (suffix in listOf("", ".lz4")) {
+                    reject(archive(entry to "first", entry + suffix to "second"), "Multiple $part images in TAR")
+                    assertEquals("first", File(dir, entry).readText())
+                }
+            }
+            reject(archive("boot.img" to ""), "Empty image in TAR")
+            val damaged = archive("boot.img" to "original")
+            // Change only the mode field without updating the header checksum.
+            damaged[104] = if (damaged[104] == 48.toByte()) 49 else 48
+            reject(damaged, "Invalid TAR header checksum")
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun testTarProcessor() = runBlocking(Dispatchers.IO) {
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val dir = File.createTempFile("odin", ".work", cache)
