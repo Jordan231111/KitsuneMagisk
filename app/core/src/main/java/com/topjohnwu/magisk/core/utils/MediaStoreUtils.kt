@@ -89,6 +89,8 @@ object MediaStoreUtils {
         }
     }
 
+    internal class PublicationStateMismatch : IOException("Unexpected download publication state")
+
     @RequiresApi(30)
     private fun readDownload(fileUri: Uri, pending: Boolean): MediaStoreFile {
         val columns = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA,
@@ -98,7 +100,8 @@ object MediaStoreUtils {
                 val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
                 val data = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA))
                 val flag = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.IS_PENDING))
-                if (!data.isNullOrBlank() && flag == (if (pending) 1 else 0)) return MediaStoreFile(id, data)
+                if (flag != (if (pending) 1 else 0)) throw PublicationStateMismatch()
+                if (!data.isNullOrBlank()) return MediaStoreFile(id, data)
             }
         }
         throw IOException("Cannot verify download location and publication state")
@@ -156,12 +159,15 @@ object MediaStoreUtils {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
             return stageLocalImage(downloadsDirectory(), name, downloadDir)
         val pending = createDownload(name, downloadDir, pending = true)
-        return PendingImage(pending) {
+        // A collision can change the final name. Only the row URI survives publication unchanged.
+        val published = object : UriFile by pending {
+            override fun toString() = uri.toString()
+        }
+        return PendingImage(pending, lookup = { readDownload(pending.uri, pending = false) }) {
             val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             if (cr.update(pending.uri, values, null, null) != 1)
                 throw IOException("Cannot publish the completed image")
-            // Publication can rename the pending file, including on collisions.
-            readDownload(pending.uri, pending = false)
+            published
         }
     }
 
@@ -181,12 +187,29 @@ object MediaStoreUtils {
         }
     }
 
-    internal class PendingImage(val staging: UriFile, private val commit: () -> UriFile) {
+    internal class PendingImage(
+        val staging: UriFile,
+        private val lookup: (() -> UriFile)? = null,
+        private val commit: () -> UriFile
+    ) {
         private var closed = false
 
         fun publish(): UriFile {
             check(!closed)
-            return commit().also { closed = true }
+            val published = commit()
+            // Once published, even a cancelled lookup must not let discard() delete the file.
+            closed = true
+            return try {
+                lookup?.invoke() ?: published
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: PublicationStateMismatch) {
+                // Keep reporting a failure if the provider explicitly says the row is still pending.
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Could not read the published image path")
+                published
+            }
         }
 
         fun discard(): Boolean {

@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.utils
 
+import kotlinx.coroutines.CancellationException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,6 +55,47 @@ class DownloadDirectoryTest {
         assertThrows(IOException::class.java) { pending.publish() }
         assertEquals(listOf(previous), downloads.listFiles()!!.toList())
         assertEquals("do not replace", previous.readText())
+    }
+
+    @Test
+    fun publishedImageSurvivesFailedOrCancelledPathLookup() {
+        val image = MediaStoreUtils.createLocalOutput(downloads, "image (1).tar")
+        image.file.writeText("completed")
+        // Both handles refer to the same row. Its original path is no longer usable.
+        val staging = object : MediaStoreUtils.UriFile by image {
+            override fun toString() = ".pending-image.tar"
+        }
+        val mismatch = MediaStoreUtils.PublicationStateMismatch()
+        for (failure in listOf(IOException(), SecurityException(), CancellationException(), mismatch)) {
+            var lookedUp = false
+            val pending = MediaStoreUtils.PendingImage(staging, lookup = {
+                lookedUp = true
+                throw failure
+            }) { image }
+            try {
+                if (failure is CancellationException || failure === mismatch) {
+                    assertEquals(failure, assertThrows(failure.javaClass) { pending.publish() })
+                } else {
+                    assertEquals(image.toString(), pending.publish().toString())
+                }
+            } finally {
+                assertTrue(pending.discard())
+            }
+            assertTrue(lookedUp)
+            assertEquals("completed", image.file.readText())
+            assertThrows(IllegalStateException::class.java) { pending.publish() }
+        }
+    }
+
+    @Test
+    fun rejectedPublicationStillDiscardsStagingWithoutLookingUpThePath() {
+        val staging = MediaStoreUtils.createLocalOutput(downloads, ".pending-image.tar")
+        val pending = MediaStoreUtils.PendingImage(staging, lookup = { throw AssertionError("Not published") }) {
+            throw IOException("Publication failed")
+        }
+        assertThrows(IOException::class.java) { pending.publish() }
+        assertTrue(pending.discard())
+        assertFalse(staging.file.exists())
     }
 
     @Test
