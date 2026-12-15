@@ -95,7 +95,7 @@ class PatchFileClassifier @Throws(IOException::class) constructor(
 
     fun otaMetadata(): String? {
         val archive = zips.lastOrNull() ?: return null
-        val metadata = archive.getEntry("META-INF/com/android/metadata") ?: return null
+        val metadata = archive.unique("OTA metadata") { it.name == "META-INF/com/android/metadata" } ?: return null
         if (metadata.size !in 1L..1024L * 1024) return null
         return archive.openStream(metadata).bufferedReader().use { it.readText() }
     }
@@ -125,11 +125,11 @@ class PatchFileClassifier @Throws(IOException::class) constructor(
             val zip = ZipChannel(channel)
             zips.add(zip)
 
-            zip.getEntry("payload.bin")?.let { return found(it, Type.PayloadBin) }
+            zip.unique("OTA payloads") { it.name == "payload.bin" }?.let { return found(it, Type.PayloadBin) }
             findBootImage(zip)?.let { return found(it, Type.BootZip) }
 
             // Factory images contain the actual images in an inner zip
-            val imageZip = zip.find {
+            val imageZip = zip.unique("factory image archives") {
                 val name = it.name.substringAfterLast('/')
                 name.startsWith("image-") && name.endsWith(".zip")
             }
@@ -139,14 +139,11 @@ class PatchFileClassifier @Throws(IOException::class) constructor(
                 return@repeat
             }
 
-            // Mica uses android-desktop_signed_recovery_image.bin. Do not
-            // select one of several recovery images by archive order.
-            val disks = zip.entries.asSequence().filter {
+            // Mica uses android-desktop_signed_recovery_image.bin.
+            zip.unique("recovery images") {
                 val name = it.name.substringAfterLast('/')
                 name == "recovery_image.bin" || name.endsWith("_recovery_image.bin")
-            }.take(2).toList()
-            if (disks.size > 1) throw IOException("Multiple recovery images in zip")
-            disks.singleOrNull()?.let { return found(it, Type.RecoveryGpt) }
+            }?.let { return found(it, Type.RecoveryGpt) }
 
             throw IOException("No supported files found in zip")
         }
@@ -159,9 +156,20 @@ class PatchFileClassifier @Throws(IOException::class) constructor(
         return type
     }
 
+    // Prefer init_boot over boot, but never choose between peers by archive order.
     private fun findBootImage(zip: ZipChannel): ZipArchiveEntry? =
-        zip.find { it.name.substringAfterLast('/') == "init_boot.img" }
-            ?: zip.find { it.name.substringAfterLast('/') == "boot.img" }
+        zip.unique("init_boot images") { it.name.substringAfterLast('/') == "init_boot.img" }
+            ?: zip.unique("boot images") { it.name.substringAfterLast('/') == "boot.img" }
+
+    private inline fun ZipChannel.unique(kind: String, matches: (ZipArchiveEntry) -> Boolean): ZipArchiveEntry? {
+        var result: ZipArchiveEntry? = null
+        for (candidate in entries) {
+            if (!matches(candidate)) continue
+            if (result != null) throw IOException("Multiple $kind in zip")
+            result = candidate
+        }
+        return result
+    }
 
     private fun ByteArray.matches(offset: Int, magic: ByteArray): Boolean {
         if (offset + magic.size > size) return false
