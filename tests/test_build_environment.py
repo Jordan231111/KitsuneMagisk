@@ -21,6 +21,16 @@ class BuildEnvironmentTest(unittest.TestCase):
         self.addCleanup(args.stop)
         args.start()
 
+    def test_single_manager_build_commands(self):
+        for action, handler in (("app", build.build_app), ("stub", build.build_stub),
+                                ("test", build.build_test), ("all", build.build_all)):
+            with self.subTest(action=action), mock.patch.object(build.sys, "argv", ["build.py", action]):
+                self.assertIs(build.parse_args().func, handler)
+        with mock.patch.object(build.sys, "argv", ["build.py", "app-legacy"]), \
+                mock.patch.object(build.sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as rejected:
+            build.parse_args()
+        self.assertEqual(2, rejected.exception.code)
+
     def test_properties_split_only_on_the_first_equals(self):
         props = self.root / "test.prop"
         props.write_text(" # comment\nkey = a=b== \nempty=\n=value\nbroken\n")

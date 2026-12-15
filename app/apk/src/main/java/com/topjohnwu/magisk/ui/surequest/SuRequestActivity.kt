@@ -44,7 +44,6 @@ class SuRequestActivity : ComponentActivity(), UntrackedActivity {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        extension.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
         window.requestFeature(Window.FEATURE_NO_TITLE)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -87,11 +86,6 @@ class SuRequestActivity : ComponentActivity(), UntrackedActivity {
                 }
             }
         }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        extension.onSaveInstanceState(outState)
     }
 
     override fun finish() {

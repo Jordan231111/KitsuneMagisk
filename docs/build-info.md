@@ -149,8 +149,8 @@ physical-phone qualification.
 
 Debug/release builds cover ARM64, ARM32, x86 and x86_64. The artifact verifier checks exact source
 identity, manifest/app code, native/module epoch, shell fields, all ABI payloads, 16 KiB alignment,
-embedded/standalone stubs and signer-matched test APKs. Native Clippy and Android lint passed;
-the legacy manager still compiles. Host regressions include the production Rust APK parser's
+embedded/standalone stubs and signer-matched test APKs. Native Clippy and Android lint passed.
+The legacy manager also compiled. Host regressions include the production Rust APK parser's
 compatible, old-code and wrong/missing-protocol cases, plus variant, dirty-content and upstream
 identity checks. The normal emulator suite now asserts the running daemon's complete JSON against
 the manager's generated identity. PR9 and PR10 subsequently passed all 33 hosted checks, and

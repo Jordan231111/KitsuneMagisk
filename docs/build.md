@@ -50,8 +50,10 @@ verify its restoration after testing. [System Mode installation](system-mode/pr7
 
 Standalone Gradle, Cargo and toolchain commands must use `scripts/env.py` (for example,
 `../scripts/env.py ./gradlew :apk:lintDebug` from `app/`). `build.py` configures that environment
-itself. Keep `:apk-legacy` buildable when changing shared/core code; active UI work belongs in the
-Compose `:apk` module.
+itself. The Compose manager (`:apk`) uses `:core` for its services, data and preferences.
+The manager and signed installer (`:stub`) both depend on `:shared`. The installer gets its
+localized prompts from `:stub-res`. After changing shared code, build both variants and
+check that the standalone stub matches the one embedded in the manager.
 
 ## Reviewing translations
 

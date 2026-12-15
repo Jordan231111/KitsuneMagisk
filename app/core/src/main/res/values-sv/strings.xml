@@ -18,10 +18,8 @@
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
 
-    <string name="home_notice_content">Ladda endast ned magisk från den officiella GitHub-sidan. Filer från okända källor kan innehålla skadlig kod!</string>
     <string name="home_support_title">Stöd oss</string>
     <string name="home_item_source">Källa</string>
-    <string name="home_support_content">Magisk är och kommer alltid att vara gratis med öppen källkod. Du kan dock visa din uppskattning genom att skicka en donation</string>
     <string name="home_installed_version">Installerad</string>
     <string name="home_latest_version">Senaste</string>
     <string name="invalid_update_channel">Ogiltig uppdateringskanal</string>
@@ -32,22 +30,16 @@
     <string name="keep_force_encryption">Bibehåll tvingad kryptering</string>
     <string name="keep_dm_verity">Bibehåll AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Recovery-läge</string>
-    <string name="install_options_title">Alternativ</string>
-    <string name="install_method_title">Metod</string>
-    <string name="install_next">Nästa</string>
-    <string name="install_start">Nu kör vi!</string>
     <string name="manager_download_install">Tryck för att ladda ned och installera install</string>
     <string name="direct_install">Direkt installation (Rekommenderas)</string>
     <string name="install_inactive_slot">Installera till inaktiv Slot (Efter OTA)</string>
     <string name="install_inactive_slot_msg">Din enhet kommer att bli TVINGAD att starta till den nuvarande inaktiva slot efter omstart!\nAnvänd endast detta alternativ efter att en OTA uppdatering är utförd.\nFortsätt??</string>
-    <string name="setup_title">Ytterligare installation</string>
     <string name="select_patch_file">Välj och patcha en fil</string>
     <string name="patch_file_msg">Välj en rå avbildningsfil (*.img) eller en ODIN tar-fil (*.tar)</string>
     <string name="reboot_delay_toast">Omstart om 5 sekunder…</string>
     <string name="flash_screen_title">Installation</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Superuser-förfrågan</string>
     <string name="touch_filtered_warning">Eftersom en app döljer, eller ritar över en begäran om superuser, så kan inte Magisk verifera ditt svar</string>
     <string name="deny">Neka</string>
     <string name="prompt">Fråga</string>
@@ -92,7 +84,6 @@
     <string name="show_system_app">Visa system-appar</string>
     <string name="show_os_app">Via OS-appar</string>
     <string name="hide_filter_hint">Filtrera med namn</string>
-    <string name="hide_search">Sök</string>
 
     <!--Module-->
     <string name="no_info_provided">(Ingen information tillgänglig)</string>
@@ -108,14 +99,9 @@
     <string name="update_available">Uppdatering tillgänglig</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Temaläge</string>
-    <string name="settings_dark_mode_message">Välj det läge som bäst passar din stil!</string>
-    <string name="settings_dark_mode_light">Alltid ljus</string>
-    <string name="settings_dark_mode_system">Följ systeminställningar</string>
-    <string name="settings_dark_mode_dark">Alltid mörk</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">Följ systeminställningar</string>
+    <string name="color_mode_light">Alltid ljus</string>
+    <string name="color_mode_dark">Alltid mörk</string>
     <string name="settings_download_path_title">Nedladdningsmapp</string>
     <string name="settings_download_path_message">Filer kommer att spara till %1$s</string>
     <string name="settings_hide_app_title">Göm Magisk-appen</string>
@@ -135,8 +121,6 @@
     <string name="settings_hosts_summary">Stöd för Adblock-appar med systemfri hosts-fil</string>
     <string name="settings_hosts_toast">Lagt till modul för systemfri hosts-fil</string>
     <string name="settings_app_name_hint">Nytt namn</string>
-    <string name="settings_app_name_helper">Appen kommer att pacakas om till detta namn</string>
-    <string name="settings_app_name_error">Ogiltigt format</string>
     <string name="settings_su_app_adb">Appar och ADB</string>
     <string name="settings_su_app">Bara Appar</string>
     <string name="settings_su_adb">Bara ADB</string>
@@ -154,7 +138,6 @@
     <string name="settings_su_reauth_title">Återautentisera efter uppdatering</string>
     <string name="settings_su_reauth_summary">Återautentisera superuser-rättigheter efter en applikationsuppdatering</string>
     <string name="settings_su_tapjack_title">Aktivera Tapjacking-skydd</string>
-    <string name="settings_su_tapjack_summary">Superuser-dialogrutan kommer inte att lyssna på någon input om den är dold eller övertäckt utav något annat fönster.</string>
     <string name="settings_customization">Anpassning</string>
     <string name="setting_add_shortcut_summary">Lägg till en snygg genväg på startskärmen om namnet och ikonen är svåra att känna igen efter att appen har döljts</string>
     <string name="settings_doh_title">DNS över HTTPS</string>
@@ -204,7 +187,6 @@
     <string name="setup_fail">Installation misslyckades</string>
     <string name="env_fix_title">Kräver ytterligare installation</string>
     <string name="env_fix_msg">Din enhet behöver ytterligare installation för att Magisk ska fungera korrekt. Vill du fortsätta och starta om enheten?</string>
-    <string name="setup_msg">Inställning av körmiljö…</string>
     <string name="unsupport_magisk_title">Magisk-versionen stöds ej</string>
     <string name="unsupport_magisk_msg">Denna version utav appen stödjer inte Magisk-versioner lägre än %1$s.\n\nAppen kommer att bete sig som att Magisk inte är installerat. Vänligen uppgradera din Magisk-version så snart som möjligt.</string>
     <string name="external_rw_permission_denied">Tillåt tillgång till externt lagrinsmedia för att aktievera denna funktion</string>

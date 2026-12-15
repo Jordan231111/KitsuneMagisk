@@ -13,8 +13,6 @@ import androidx.activity.ComponentActivity
 import androidx.collection.SparseArrayCompat
 import androidx.collection.isNotEmpty
 import androidx.core.content.getSystemService
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.MutableLiveData
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.JobService
@@ -63,20 +61,6 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
 
         private val managerDownloads = ManagerDownloadProgress()
         val managerProgress = managerDownloads.percent
-
-        private val progressBroadcast = MutableLiveData<Pair<Float, Subject>?>()
-
-        private fun broadcast(progress: Float, subject: Subject) {
-            progressBroadcast.postValue(progress to subject)
-        }
-
-        fun observeProgress(owner: LifecycleOwner, callback: (Float, Subject) -> Unit) {
-            progressBroadcast.value = null
-            progressBroadcast.observe(owner) {
-                val (progress, subject) = it ?: return@observe
-                callback(progress, subject)
-            }
-        }
 
         private fun createBroadcastIntent(context: Context, subject: Subject) =
             context.intent<com.topjohnwu.magisk.core.Receiver>()
@@ -172,7 +156,6 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
                         processor.handleApp(subject) { current, total ->
                             coroutine.ensureActive()
                             report(current, total)
-                            broadcast(current.toFloat() / total, subject)
                             notifyUpdate(subject.notifyId) {
                                 it.setContentTitle(subject.title)
                                     .setProgress(1000, (current * 1000 / total).toInt(), false)
@@ -220,14 +203,12 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
     }
 
     private fun notifyFail(subject: Subject) = finalNotify(subject.notifyId) {
-        broadcast(-2f, subject)
         it.setContentText(context.getString(R.string.download_file_error))
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setOngoing(false)
     }
 
     private fun notifyFinish(subject: Subject) = finalNotify(subject.notifyId) {
-        broadcast(1f, subject)
         it.setContentTitle(subject.title)
             .setContentText(context.getString(R.string.download_complete))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
@@ -289,12 +270,10 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
             val progress = it.toFloat() / 1048576
             notifyUpdate(id) { notification ->
                 if (max > 0) {
-                    broadcast(progress / total, subject)
                     notification
                         .setProgress(max.toInt(), it.toInt(), false)
                         .setContentText("%.2f / %.2f MB".format(progress, total))
                 } else {
-                    broadcast(-1f, subject)
                     notification.setContentText("%.2f MB / ??".format(progress))
                 }
             }

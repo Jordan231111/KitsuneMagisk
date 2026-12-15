@@ -8,7 +8,6 @@
     <string name="install">התקנה</string>
     <string name="section_home">בית</string>
     <string name="section_theme">עיצוב</string>
-    <string name="denylist">רשימת דחייה</string>
 
     <!--Home-->
     <string name="no_connection">אין חיבור זמין</string>
@@ -19,11 +18,8 @@
     <string name="hide">הסתרה</string>
     <string name="home_package">חבילה</string>
     <string name="home_app_title">יישום</string>
-    <string name="home_notice_content">יש להוריד את Magisk רק מהדף הרשמי של GitHub. קבצים ממקורות לא ידועים יכולים להיות זדוניים!</string>
     <string name="home_support_title">תמיכה בנו</string>
-    <string name="home_follow_title">עקבו אחרינו</string>
     <string name="home_item_source">מקור</string>
-    <string name="home_support_content">Magisk היה ותמיד יהיה בקוד פתוח. עם זאת באפשרותך להראות לנו שאכפת לך על ידי שליחת תרומה קטנה.</string>
     <string name="home_installed_version">מותקנת</string>
     <string name="home_latest_version">אחרונה</string>
     <string name="invalid_update_channel">ערוץ עדכון לא חוקי</string>
@@ -34,22 +30,16 @@
     <string name="keep_force_encryption">שמירה על הצפנה בכח</string>
     <string name="keep_dm_verity">שמירה על AVB 2.0/dm-verity</string>
     <string name="recovery_mode">מצב Recovery</string>
-    <string name="install_options_title">אפשרויות</string>
-    <string name="install_method_title">שיטה</string>
-    <string name="install_next">הבא</string>
-    <string name="install_start">צא לדרך</string>
     <string name="manager_download_install">לחיצה להורדה והתקנה</string>
     <string name="direct_install">התקנה ישירה (מומלץ)</string>
     <string name="install_inactive_slot">התקנה לסלוט לא פעיל (לאחר OTA)</string>
     <string name="install_inactive_slot_msg">ההתקן שלך ייאלץ אתחול לסלוט הלא פעיל הנוכחי שלך לאחר הפעלה מחדש!\nיש להשתמש באפשרות זו רק לאחר ביצוע OTA בלבד.\nלהמשיך?</string>
-    <string name="setup_title">התקנה נוספת</string>
     <string name="select_patch_file">בחירה והתקנת קובץ</string>
     <string name="patch_file_msg">בחירת קובץ גולמי (*.img) או ODIN tarfile (*.tar) או payload.bin (*.bin)</string>
     <string name="reboot_delay_toast">מאתחל בעוד 5 שניות…</string>
     <string name="flash_screen_title">התקנה</string>
 
     <!--Superuser-->
-    <string name="su_request_title">בקשות משתמש על</string>
     <string name="touch_filtered_warning">מכיוון שיישום מסתיר בקשה של משתמש על, Magisk לא יכול לאמת את תגובתך</string>
     <string name="deny">דחייה</string>
     <string name="prompt">מיידי</string>
@@ -96,7 +86,6 @@
     <string name="show_system_app">הצגת יישומי מערכת</string>
     <string name="show_os_app">הצגת יישומי מערכת הפעלה</string>
     <string name="hide_filter_hint">סינון לפי שם</string>
-    <string name="hide_search">חיפוש</string>
 
     <!--Module-->
     <string name="no_info_provided">(לא סופק מידע)</string>
@@ -113,21 +102,15 @@
     <string name="module_action_install_external">התקנה מהאחסון</string>
     <string name="update_available">עדכונים זמינים</string>
     <string name="suspend_text_riru">מודול מושעה כי %1$s מופעל</string>
-    <string name="suspend_text_zygisk">המודול הושעה כי %1$s אינו מופעל</string>
     <string name="zygisk_module_unloaded">מודול Zygisk לא נטען עקב חוסר תאימות</string>
     <string name="module_empty">לא מותקן מודול</string>
     <string name="confirm_install">להתקין מודול %1$s?</string>
     <string name="confirm_install_title">אישור התקנה</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">מצב עיצוב</string>
-    <string name="settings_dark_mode_message">נא לבחור מצב המתאים ביותר לסגנון שלך!</string>
-    <string name="settings_dark_mode_light">תמיד בהיר</string>
-    <string name="settings_dark_mode_system">בהתאם למערכת</string>
-    <string name="settings_dark_mode_dark">תמיד כהה</string>
-    <string name="color_mode_system">@string/settings_dark_mode_system</string>
-    <string name="color_mode_light">@string/settings_dark_mode_light</string>
-    <string name="color_mode_dark">@string/settings_dark_mode_dark</string>
+    <string name="color_mode_system">בהתאם למערכת</string>
+    <string name="color_mode_light">תמיד בהיר</string>
+    <string name="color_mode_dark">תמיד כהה</string>
     <string name="settings_download_path_title">נתיב הורדה</string>
     <string name="settings_download_path_message">הקבצים ישמרו אל %1$s</string>
     <string name="settings_hide_app_title">הסתרת היישום Magisk</string>
@@ -144,16 +127,10 @@
     <string name="settings_update_custom">מותאם אישית</string>
     <string name="settings_update_custom_msg">הזנת כתובת מותאמת אישית</string>
     <string name="settings_zygisk_summary">הפעל חלקים של Magisk בדמון zygote</string>
-    <string name="settings_denylist_title">אכיפת רשימת דחייה</string>
-    <string name="settings_denylist_summary">כל השינויים של Magisk יוחזרו לתהליכים ברשימת הדחייה</string>
-    <string name="settings_denylist_config_title">הגדרת רשימת הדחייה</string>
-    <string name="settings_denylist_config_summary">בחירת התהליכים שייכללו ברשימת הדחייה</string>
     <string name="settings_hosts_title">hosts חסרי מערכת</string>
     <string name="settings_hosts_summary">hosts חסרי מערכת תומכים ביישומים חוסמי פרסומות</string>
     <string name="settings_hosts_toast">הוספת מודול hosts חסרי מערכת</string>
     <string name="settings_app_name_hint">שם חדש</string>
-    <string name="settings_app_name_helper">היישום יארז מחדש בשם זה</string>
-    <string name="settings_app_name_error">פורמט לא חוקי</string>
     <string name="settings_su_app_adb">יישומים ו-ADB</string>
     <string name="settings_su_app">יישומים בלבד</string>
     <string name="settings_su_adb">ADB בלבד</string>
@@ -171,10 +148,7 @@
     <string name="settings_su_reauth_title">אימות מחדש לאחר שדרוג</string>
     <string name="settings_su_reauth_summary">אימות מחדש הרשאות של משתמש על לאחר שדרוג יישום</string>
     <string name="settings_su_tapjack_title">הגנת Tapjacking</string>
-    <string name="settings_su_tapjack_summary">תיבת הדו שיח של משתמש העל לא תגיב לקלט כשהיא מוסתרת על ידי חלון או שכבת על אחרת</string>
     <string name="settings_su_auth_title">אימות משתמש</string>
-    <string name="settings_su_auth_summary">בקשת אימות משתמש במהלך בקשות משתמש על</string>
-    <string name="settings_su_auth_insecure">לא מוגדרת שיטת אימות בהתקן</string>
     <string name="settings_customization">התאמה אישית</string>
     <string name="setting_add_shortcut_summary">הוספת קיצור דרך יפה במסך הבית למקרה שקשה לזהות את השם ואת הסמל לאחר הסתרת היישום</string>
     <string name="settings_doh_title">DNS על HTTPS</string>
@@ -215,7 +189,6 @@
     <string name="close">סגירה</string>
     <string name="release_notes">הערות שחרור</string>
     <string name="flashing">צורב…</string>    <string name="done">בוצע!</string>
-    <string name="done_action">בוצעה ריצת פעולה של %1$s</string>
     <string name="failure">נכשל!</string>
     <string name="hide_app_title">מסתיר את יישום Magisk…</string>
     <string name="open_link_failed_toast">לא נמצאו יישומים לפתיחת קישור זה</string>
@@ -228,7 +201,6 @@
     <string name="env_fix_title">דורש התקנה נוספת</string>
     <string name="env_fix_msg">ההתקן שלך זקוק להתקנה נוספת כדי ש-Magisk יפעל כראוי. האם ברצונך להמשיך ולהפעיל מחדש?</string>
     <string name="env_full_fix_msg">ההתקן שלך זקוק לצריבה מחדש של Magisk כדי לעבוד כראוי. נא להתקין מחדש את Magisk בתוך היישום, מצב הRecovery אינו יכול לקבל מידע נכון על ההתקן.</string>
-    <string name="setup_msg">הגדרת סביבת ריצה…</string>
     <string name="unsupport_magisk_title">גרסת Magisk אינה נתמכת</string>
     <string name="unsupport_magisk_msg">גרסה זו של היישום אינה תומכת ביישום  Magisk הנמוך מ- %1$s.\n\nהיישום יתנהג כאילו Magisk אינו מותקן,יש לשדרג את Magisk במהירות האפשריות.</string>
     <string name="unsupport_general_title">מצב לא תקין</string>

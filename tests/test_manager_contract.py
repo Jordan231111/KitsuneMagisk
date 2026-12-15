@@ -208,10 +208,13 @@ adb_pm_install fixture.apk fixture.package
                 self.assertTrue(value.strip(), (locale, key))
                 self.assertEqual(re.findall(r'%\d+\$[ds]', default[key]), re.findall(r'%\d+\$[ds]', value), (locale, key))
 
-    def test_appearance_choices_retain_available_legacy_translations(self):
+    def test_every_manager_locale_has_standalone_appearance_choices(self):
         resources = ROOT / 'app/core/src/main/res'
-        for path in resources.glob('values-*/strings.xml'):
+        locales = list(resources.glob('values-*/strings.xml'))
+        self.assertGreaterEqual(len(locales), 51)
+        for path in locales:
             strings = {x.get('name'): x.text for x in ET.parse(path).getroot() if x.tag == 'string'}
             for choice in ('system', 'light', 'dark'):
-                if strings.get(f'settings_dark_mode_{choice}'):
-                    self.assertTrue(strings.get(f'color_mode_{choice}'), (path.parent.name, choice))
+                label = strings.get(f'color_mode_{choice}') or ''
+                self.assertTrue(label.strip(), (path.parent.name, choice))
+                self.assertFalse(label.startswith('@string/settings_dark_mode_'), (path.parent.name, choice))

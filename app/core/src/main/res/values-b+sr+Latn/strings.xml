@@ -9,7 +9,6 @@
     <string name="install">Instalacija</string>
     <string name="section_home">Početno</string>
     <string name="section_theme">Teme</string>
-    <string name="denylist">Lista zabrana</string>
 
     <!--Home-->
     <string name="no_connection">Nedostupna konekcija</string>
@@ -19,11 +18,9 @@
     <string name="not_available">N/A</string>
     <string name="hide">Sakrij</string>    <string name="home_package">Paket</string>
     <string name="home_app_title">Apl.</string>    <string name="reinstall">Ponovo instaliraj</string>
-    <string name="home_notice_content">Preuzmite Magisk SAMO sa zvanične GitHub stranice. Fajlovi iz nepoznatih izvora mogu biti maliciozni!</string>
     <string name="home_support_title">Podržite nas</string>
-    <string name="home_follow_title">Zapratite nas</string>
     <string name="home_item_source">Izvor</string>
-    <string name="home_support_content">Magisk jeste i uvek će biti besplatan i open source. Međutim, možete pokazati da Vam je stalo svojom donacijom.</string>    <string name="home_installed_version">Instalirano</string>
+    <string name="home_installed_version">Instalirano</string>
     <string name="home_latest_version">Najnovije</string>
     <string name="invalid_update_channel">Nevalidan kanal ažuriranja</string>    <string name="uninstall_magisk_title">Deinstaliraj Magisk</string>
     <string name="uninstall_magisk_msg">Svi moduli će biti onemogućeni/uklonjeni!\nKoren će biti uklonjen!\nSvako neenkriptovano interno skladište će upotrebom Magisk-a biti ponovo enkriptovano!</string>
@@ -32,13 +29,8 @@
     <string name="keep_force_encryption">Zadrži forsiranu enkripciju</string>
     <string name="keep_dm_verity">Zadrži AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Režim oporavka</string>
-    <string name="install_options_title">Opcije</string>
-    <string name="install_method_title">Metod</string>
-    <string name="install_next">Naredno</string>
-    <string name="install_start">Počnimo</string>
     <string name="manager_download_install">Pritisni da preuzmeš i instaliraš</string>
     <string name="direct_install">Direktna instalacija (Preporučeno)</string>    <string name="install_inactive_slot">Instalacija na neaktivan slot (Nakon OTA)</string>    <string name="install_inactive_slot_msg">Vaš uređaj će biti FORSIRAN da se pokrene na trenutno neaktivnom slotu nakon ponovnog pokretanja!\nKoristite opciju samo kad se OTA završi.\nNastavi?</string>
-    <string name="setup_title">Dodatne postavke</string>
     <string name="select_patch_file">Izaberi fajl</string>
     <string name="patch_file_msg">Izaberi sliku (*.img) ili ODIN tarfile (*.tar) ili payload.bin (*.bin)</string>
     <string name="download_patch_file">Preuzmi i patch-uj fajl</string>
@@ -48,11 +40,9 @@
     <string name="flash_screen_title">Instalacija</string>
 
     <!--Superuser-->
-    <string name="su_request_title">Ova aplikacija zahteva korensku permisiju. Pruža potpun pristup Vašem uređaju. Zabranite ako niste sigurni!</string>
     <string name="touch_filtered_warning">Magisk ne može da verifikuje Vaš odgovor, jer aplikacija prikriva super-korisnički zahtev.</string>
     <string name="deny">Zabrani</string>
     <string name="prompt">Zahtev</string>
-    <string name="restrict">Ograniči</string>
     <string name="grant">Dozvoli</string>
     <string name="su_warning">Pruža potpun pristup Vašem uređaju.\nZabranite ako niste sigurni!</string>
     <string name="forever">Zauvek</string>
@@ -107,7 +97,6 @@
     <string name="sort_by_update_time">Sortiraj po vremenu ažuriranja</string>
     <string name="sort_reverse">Obrnuti redosled</string>
     <string name="menu_sort">Sortiranje</string>
-    <string name="hide_search">Pretraga</string>
 
     <!--Module-->
     <string name="no_info_provided">(Bez informacija)</string>
@@ -124,18 +113,12 @@
     <string name="module_action_install_external">Instaliraj iz skladišta</string>
     <string name="update_available">Ažuriranje dostupno</string>
     <string name="suspend_text_riru">Modul je suspendovan jer je %1$s omogućeno</string>
-    <string name="suspend_text_zygisk">Modul je suspendovan jer %1$s nije omogućeno</string>
     <string name="zygisk_module_unloaded">Zygisk modul nije učitan zbog nekompatibilnosti</string>
     <string name="module_empty">Nijedan modul nije instaliran</string>
     <string name="confirm_install">Instaliraj modul %1$s?</string>
     <string name="confirm_install_title">Potvrda instalacije</string>
 
     <!--Settings-->
-    <string name="settings_dark_mode_title">Tema</string>
-    <string name="settings_dark_mode_message">Izaberite temu koja Vam najviše odgovara!</string>
-    <string name="settings_dark_mode_light">Uvek svetlo</string>
-    <string name="settings_dark_mode_system">Prati sistem</string>
-    <string name="settings_dark_mode_dark">Uvek tamno</string>
     <string name="settings_download_path_title">Putanja za preuzimanje</string>
     <string name="settings_download_path_message">Fajlovi će biti sačuvani na %1$s</string>
     <string name="settings_hide_app_title">Sakrij Magisk apl.</string>
@@ -153,16 +136,10 @@
     <string name="settings_update_custom">Prilagođeno</string>
     <string name="settings_update_custom_msg">Unesi prilagođeni URL kanala</string>
     <string name="settings_zygisk_summary">Pokreni delove Magisk-a u Zygote daemon-u</string>
-    <string name="settings_denylist_title">Sprovedi listu zabrana</string>
-    <string name="settings_denylist_summary">Procesi na listi zabrana će povratiti sve Magisk izmene</string>
-    <string name="settings_denylist_config_title">Konfiguriši listu zabrana</string>
-    <string name="settings_denylist_config_summary">Izaberi procese koji će biti na listi zabrana</string>
     <string name="settings_hosts_title">Bezsistemski domaćini (hosts)</string>
     <string name="settings_hosts_summary">Podrška bezsistemskih domaćina za aplikacije blokiranja reklama</string>
     <string name="settings_hosts_toast">Modul bezsistemskih domaćina dodat</string>
     <string name="settings_app_name_hint">Novo ime</string>
-    <string name="settings_app_name_helper">Apl. će biti spakovana pod ovim imenom</string>
-    <string name="settings_app_name_error">Nevalidan format</string>
     <string name="settings_su_app_adb">Aplikacije i ADB</string>
     <string name="settings_su_app">Samo aplikacije</string>
     <string name="settings_su_adb">Samo ADB</string>
@@ -180,10 +157,7 @@
     <string name="settings_su_reauth_title">Ponovo odobri nakon ažuriranja</string>
     <string name="settings_su_reauth_summary">Ponovo traži permisije super-korisnika nakon ažuriranja aplikacija</string>
     <string name="settings_su_tapjack_title">Zaštita od tapjacking-a</string>
-    <string name="settings_su_tapjack_summary">Prompt dijalog super-korisnika neće reagovati dok je prikriven drugim prozorom ili overlay-em</string>
     <string name="settings_su_auth_title">Autentifikacija korisnika</string>
-    <string name="settings_su_auth_summary">Traži autentifikaciju korisnika tokom zahteva super-korisnika</string>
-    <string name="settings_su_auth_insecure">Nijedan metod autentifikacije nije podešen na uređaju</string>
     <string name="settings_su_restrict_title">Ograniči korenske sposobnosti</string>
     <string name="settings_su_restrict_summary">Podrazumevano ograničava apl. super-korisnika. Upozorenje: ovo će većinu aplikacija skršiti. Ne omogućavaj, osim ako znaš šta radiš.</string>
     <string name="settings_customization">Prilagođavanje</string>
@@ -233,7 +207,6 @@
     <string name="close">Zatvori</string>
     <string name="release_notes">Release notes</string>
     <string name="flashing">Flešovanje…</string>    <string name="done">Završeno!</string>
-    <string name="done_action">Pokretanje akcije %1$s završeno</string>
     <string name="failure">Neuspešno!</string>
     <string name="hide_app_title">Skrivanje Magisk aplikacije…</string>
     <string name="open_link_failed_toast">Nije pronađena aplikacija za otvaranje linka</string>
@@ -246,7 +219,6 @@
     <string name="env_fix_title">Potrebno dodatno podešavanje</string>
     <string name="env_fix_msg">Vaš uređaj zahteva dodatno podešavanje da bi Magisk radio kako treba. Da li želite nastaviti i pokrenuti ponovo?</string>
     <string name="env_full_fix_msg">Vaš uređaj zahteva ponovno flešovanje da bi Magisk radio kako treba. Reinstalirajte Magisk kroz aplikaciju, režim oporavka ne može dobiti tačne informacije o uređaju.</string>
-    <string name="setup_msg">Pokretanje podešavanja okruženja…</string>
     <string name="unsupport_magisk_title">Nepodržana verzija Magisk-a</string>
     <string name="unsupport_magisk_msg">Ova verzija aplikacije ne podržava Magisk verzije manje od %1$s.\n\nAplikacija će se ponašati kao da Magisk nije instaliran. Molimo ažurirajte Magisk što pre.</string>
     <string name="unsupport_general_title">Nenormalno stanje</string>
