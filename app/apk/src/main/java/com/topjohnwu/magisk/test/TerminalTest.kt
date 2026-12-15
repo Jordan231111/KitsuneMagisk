@@ -5,12 +5,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
+import com.topjohnwu.magisk.ui.module.moduleActionDirectory
+import com.topjohnwu.magisk.ui.terminal.TerminalScroll
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
-import com.topjohnwu.magisk.ui.module.moduleActionDirectory
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,6 +45,32 @@ class TerminalCommandTest : BaseTest {
         for (invalid in listOf("", ".", "..", "../.", "a/b", "a b", "a\nb")) {
             assertNull(moduleActionDirectory(invalid))
         }
+    }
+
+    @Test
+    fun smallScrollEventsAccumulateAndStopAtTheTranscriptBounds() {
+        val scroll = TerminalScroll()
+        repeat(8) { assertEquals(2f, scroll.consume(2f, 16f, 2), 0f) }
+        assertEquals(-1, scroll.topRow)
+        assertEquals(16f, scroll.consume(40f, 16f, 2), 0f)
+        assertEquals(-2, scroll.topRow)
+        assertEquals(0f, scroll.consume(8f, 16f, 2), 0f)
+        scroll.consume(0f, 16f, 1)
+        assertEquals(-1, scroll.topRow)
+        assertEquals(-16f, scroll.consume(-34f, 16f, 1), 0f)
+        assertEquals(0, scroll.topRow)
+        scroll.consume(12f, 16f, 2)
+        scroll.jump(0, 16f)
+        scroll.consume(4f, 16f, 2)
+        assertEquals(0, scroll.topRow)
+    }
+
+    @Test
+    fun terminalSizeTracksBothAxesAcrossResize() {
+        val emulator = TerminalEmulator(80, 24, 8, 16, null)
+        assertEquals(80 to 24, emulator.windowSize())
+        emulator.resize(92, 12, 8, 16)
+        assertEquals(92 to 12, emulator.windowSize())
     }
 
     @Test

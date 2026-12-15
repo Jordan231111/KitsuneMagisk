@@ -65,8 +65,7 @@ fun TerminalEmulator.appendLineOnMain(line: String) {
 fun runSuCommand(emulator: TerminalEmulator, command: String): Boolean {
     var statusFile: File? = null
     return try {
-        val cols = emulator.mColumns
-        val rows = emulator.mRows
+        val (cols, rows) = emulator.windowSize()
         val result = File.createTempFile("terminal-", ".status", AppContext.cacheDir)
         statusFile = result
         // BusyBox script discards its child's status. Keep it outside the PTY,

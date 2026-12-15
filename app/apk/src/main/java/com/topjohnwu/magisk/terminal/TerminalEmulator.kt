@@ -203,6 +203,11 @@ class TerminalEmulator(
             transcriptRows
     }
 
+    // Terminal setup runs off the UI thread. Read one complete size across a rotation.
+    @Synchronized
+    internal fun windowSize() = mColumns to mRows
+
+    @Synchronized
     fun resize(columns: Int, rows: Int, cellWidthPixels: Int, cellHeightPixels: Int) {
         this.mCellWidthPixels = cellWidthPixels
         this.mCellHeightPixels = cellHeightPixels
