@@ -8,6 +8,9 @@
     <string name="install">Telepítés</string>
     <string name="section_home">Kezdőlap</string>
     <string name="section_theme">Témák</string>
+    <string name="theme_system_colors">Rendszerszínek</string>
+    <string name="module_enable_named">%1$s engedélyezése</string>
+    <string name="su_access_named">Superuser-jogok a következőhöz: %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Nincs elérhető kapcsolat</string>
@@ -15,9 +18,11 @@
     <string name="loading">Betöltés…</string>
     <string name="update">Frissít</string>
     <string name="not_available">N/A</string>
+    <string name="not_installed">Nincs telepítve</string>
     <string name="hide">Elrejt</string>
     <string name="home_package">Csomag</string>
     <string name="home_app_title">App</string>
+    <string name="reinstall">Újratelepítés</string>
 
     <string name="kitsune_notice">A KitsuneMagisk alapja a Magisk. A frissítéseket a projekt ellenőrzött kiadásai közül töltsd le.</string>
     <string name="kitsune_upstream_support">A KitsuneMagisk alapja a Magisk. Az ezeken a hivatkozásokon küldött adományok az eredeti Magisk karbantartóit támogatják.</string>
@@ -26,19 +31,31 @@
     <string name="home_installed_version">Telepítve</string>
     <string name="home_latest_version">Legújabb</string>
     <string name="invalid_update_channel">Érvénytelen frissítési csatorna</string>
+    <string name="update_unavailable">Nincs elérhető ellenőrzött frissítés. Ellenőrizd a hálózati kapcsolatot és az eszköz óráját, vagy telepítsd kézzel a megfelelő, aláírt kiadást.</string>
+    <string name="update_feed_hint">A projekt által aláírt HTTPS-frissítési forrást használj. A cím végén a stable.json, a beta.json vagy a canary.json fájlnévnek kell állnia.</string>
     <string name="uninstall_magisk_title">A Magisk eltávolítása</string>
     <string name="uninstall_magisk_msg">Az összes modul le lesz tiltva/eltávolítva!\nA root eltávolításra kerül!\nA Magisk használatával titkosítatlan belső tárhely újra titkosításra kerül!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Fejezd be a jelenlegi műveletet, és lépj vissza, mielőtt másik modult nyitnál meg.</string>
     <string name="keep_force_encryption">Az erőltetett titkosítás megőrzése</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity megőrzése</string>
     <string name="recovery_mode">Recovery mód</string>
     <string name="manager_download_install">Nyomd a letöltéshez és telepítéshez</string>
     <string name="direct_install">Közvetlen telepítés (ajánlott)</string>
+    <string name="direct_install_system_mode">Rendszermód</string>
+    <string name="system_mode_warning">Telepíted a Magisket a rendszerpartícióra? Az alkalmazás automatikusan ellenőrzi a kompatibilitást. A telepítés befejezése után indítsd újra az eszközt.</string>
+    <string name="system_mode_unavailable">A rendszermódhoz a gyártó által rendszerindításkor biztosított rootjog vagy már meglévő rendszermódú telepítés szükséges. Ha a szokásos módon rootoltad az eszközt a Magiskkel, használd a normál Magisk-telepítést.</string>
+    <string name="system_mode_uninstall_msg">A rendszermódban telepített példány eltávolítása. A felhasználói modulok, a roothozzáférési szabályok és a parancsfájlok megmaradnak. A művelet után indítsd újra az eszközt.</string>
+    <string name="system_mode_recovery">Rendszermód helyreállítása</string>
+    <string name="system_mode_recovery_msg">A megszakadt rendszermódú telepítés helyreállítása a mentett tranzakció alapján. A művelet után indítsd újra az eszközt.</string>
     <string name="install_inactive_slot">Telepítés inaktív slot-ba (OTA után)</string>
     <string name="install_inactive_slot_msg">Eszközöd újraindítás után KÉNYSZERÍTVE az aktuális inaktív slot-ból indulásra!\nEzt az opciót csak az OTA befejezése után használd.\nFolytatod?</string>
     <string name="select_patch_file">Fájl kiválasztás és módosítása</string>
     <string name="patch_file_msg">Válassz ki egy raw image-et (*.img) vagy egy ODIN tar fájlt (*.tar)</string>
+    <string name="download_patch_file">Fájl letöltése és módosítása</string>
+    <string name="download_dialog_title">Add meg a lemezképfájl URL-címét</string>
+    <string name="download_dialog_msg">Lemezkép, OTA ZIP, gyári ZIP vagy AP TAR HTTPS-en keresztül</string>
     <string name="reboot_delay_toast">Újraindítás 5 másodpercen belül…</string>
     <string name="flash_screen_title">Telepítés</string>
 
@@ -65,7 +82,9 @@
     <string name="su_revoke_title">Visszavonod?</string>
     <string name="su_revoke_msg">Erősítsd meg %1$s Superuser jogainak visszavonását</string>
     <string name="toast">Felbukkanó</string>
+    <string name="notification">Értesítés</string>
     <string name="none">Egyik sem</string>
+    <string name="back">Vissza</string>
 
     <string name="superuser_toggle_notification">Értesítések</string>
     <string name="superuser_toggle_revoke">Visszavonás</string>
@@ -82,6 +101,11 @@
     <string name="logs_cleared">A napló sikeresen törölve</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Cél UID: %1$d</string>
+    <string name="target_pid">Célfolyamat azonosítója: %s</string>
+    <string name="selinux_context">SELinux-környezet: %s</string>
+    <string name="supp_group">Kiegészítő csoport: %s</string>
+    <string name="granted">Engedélyezve</string>
+    <string name="denied">Elutasítva</string>
 
     <!--SafetyNet-->
 
@@ -89,6 +113,12 @@
     <string name="show_system_app">Rendszerappok megjelenítése</string>
     <string name="show_os_app">OS-appok megjelenítése</string>
     <string name="hide_filter_hint">Szűrés névre</string>
+    <string name="sort_by_name">Rendezés név szerint</string>
+    <string name="sort_by_package_name">Rendezés csomagnév szerint</string>
+    <string name="sort_by_install_time">Rendezés telepítési idő szerint</string>
+    <string name="sort_by_update_time">Rendezés frissítési idő szerint</string>
+    <string name="sort_reverse">Fordított sorrend</string>
+    <string name="menu_sort">Rendezés</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nincs információ)</string>
@@ -97,14 +127,19 @@
     <string name="reboot_bootloader">Újraindítás - Bootloader</string>
     <string name="reboot_download">Újraindítás - Download</string>
     <string name="reboot_edl">Újraindítás - EDL</string>
+    <string name="reboot_safe_mode">Csökkentett mód</string>
     <string name="module_version_author">%1$s / %2$s</string>
     <string name="module_state_remove">Eltávolít</string>
+    <string name="module_action">Művelet</string>
     <string name="module_state_restore">Visszaállít</string>
     <string name="module_action_install_external">Telepítés tárhelyről</string>
     <string name="update_available">Frissítés érhető el</string>
     <string name="suspend_text_riru">A modul felfüggesztve, mert a %1$s engedélyezve van</string>
+    <string name="zygisk_external_notice">A beépített Zygisk ki van kapcsolva. Ehhez a modulhoz külső Zygisk-szolgáltató szükséges.</string>
     <string name="zygisk_module_unloaded">A Zygisk modul nem lett betöltve inkompatibilitás miatt</string>
     <string name="module_empty">Nincs telepített modul</string>
+    <string name="confirm_install">Telepíted a következő modult: %1$s?</string>
+    <string name="confirm_install_title">Telepítés megerősítése</string>
 
     <!--Settings-->
     <string name="color_mode_system">Rendszer követése</string>
@@ -118,6 +153,7 @@
     <string name="settings_restore_app_summary">Oldja fel az app elrejtését, és állítsa vissza az eredeti APK-t</string>
     <string name="language">Nyelv</string>
     <string name="system_default">(Rendszer nyelve)</string>
+    <string name="settings_update_schedule_failed">Az Android nem tudta alkalmazni ezt a beállítást. Az újbóli próbálkozáshoz nyisd meg ismét a Beállításokat.</string>
     <string name="settings_check_update_title">Frissítések ellenőrzése</string>
     <string name="settings_check_update_summary">Rendszeresen ellenőrzi a frissítéseket a háttérben</string>
     <string name="settings_update_channel_title">Frissítési csatorna</string>
@@ -147,10 +183,16 @@
     <string name="settings_su_reauth_title">Frissítés után hitelesítse újra</string>
     <string name="settings_su_reauth_summary">Az appok frissítés után kérjenek ismét Superuser engedélyeket</string>
     <string name="settings_su_tapjack_title">Tapjacking védelem</string>
+    <string name="settings_su_auth_title">Felhasználó hitelesítése</string>
+    <string name="settings_su_restrict_title">Rootjogok korlátozása</string>
+    <string name="settings_su_restrict_summary">Alapértelmezés szerint korlátozza az újonnan Superuser-jogot kapó alkalmazások jogosultságait. Figyelem! A legtöbb alkalmazás így nem fog működni. Csak akkor kapcsold be, ha pontosan tudod, mit csinálsz.</string>
     <string name="settings_customization">Testreszabás</string>
+    <string name="settings_color_mode">Színmód</string>
     <string name="setting_add_shortcut_summary">Adjon hozzá egy szép parancsikont a kezdőképernyőhöz arra az esetre, ha a nevet és az ikont nehéz felismerni az alkalmazás elrejtése után</string>
     <string name="settings_doh_title">DNS HTTPS-en keresztül</string>
     <string name="settings_doh_description">Megoldás DNS-mérgezés esetén egyes országokban</string>
+    <string name="settings_random_name_title">Véletlenszerű kimeneti fájlnév</string>
+    <string name="settings_random_name_description">A módosított lemezképek és TAR-fájlok véletlenszerű nevet kapnak, hogy ne lehessen felismerni őket</string>
 
     <string name="multiuser_mode">Többfelhasználós mód</string>
     <string name="settings_owner_only">Csak az eszköz tulajdonosa</string>
@@ -172,18 +214,24 @@
     <string name="update_channel">Magisk frissítések</string>
     <string name="progress_channel">Folyamat értesítések</string>
     <string name="updated_channel">A frissítés kész</string>
+    <string name="su_notification_channel">Superuser-értesítések</string>
     <string name="download_complete">A letöltés kész</string>
     <string name="download_file_error">Hiba a fájl letöltése közben</string>
     <string name="magisk_update_title">Magisk frissítés érhető el!</string>
     <string name="updated_title">A Magisk frissült</string>
     <string name="updated_text">Érintsd az app megnyitásához</string>
+    <string name="su_notification_granted_title">Superuser-jogok megadva</string>
+    <string name="su_notification_denied_title">Superuser-jogok megtagadva</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Igen</string>
     <string name="no">Nem</string>
+    <string name="enabled">Bekapcsolva</string>
+    <string name="disabled">Kikapcsolva</string>
     <string name="repo_install_title">%1$s %2$s(%3$d) telepítése</string>
     <string name="download">Letöltés</string>
     <string name="reboot">Újraindítás</string>
+    <string name="close">Bezárás</string>
     <string name="release_notes">Kiadási jegyzetek</string>
     <string name="flashing">Flashing…</string>
     <string name="done">Kész!</string>
@@ -198,6 +246,7 @@
     <string name="setup_fail">A beállítás nem sikerült</string>
     <string name="env_fix_title">További beállítást igényel</string>
     <string name="env_fix_msg">A Magisk megfelelő működéséhez az eszközön további beállításokra van szükség. Folytatod és újraindítod?</string>
+    <string name="env_full_fix_msg">A megfelelő működéshez újra fel kell írni a Magisket az eszközre. Telepítsd újra a Magisket az alkalmazásból, mert helyreállítási módban nem olvashatók ki a helyes eszközadatok.</string>
     <string name="unsupport_magisk_title">Nem támogatott Magisk verzió</string>
     <string name="unsupport_magisk_msg">Az alkalmazás ezen verziója nem támogatja a %1$s-nál régebbi Magisk-verziókat.\n\nAz alkalmazás úgy fog viselkedni, mintha nem lenne telepítve a Magisk. A lehető leghamarabb frissítsd a Magisk-et..</string>
     <string name="unsupport_general_title">Rendellenes állapot</string>
@@ -207,6 +256,7 @@
     <string name="unsupport_nonroot_stub_msg">A rejtett Magisk alkalmazás nem tud tovább működni, mert a root elveszett. Kérjük állítsd vissza az eredeti APK-t.</string>
     <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Adj tárhely engedélyt a funkció használatához</string>
+    <string name="post_notifications_denied">A funkció használatához engedélyezd az értesítéseket</string>
     <string name="install_unknown_denied">Engedélyezd az "Ismeretlen alkalmazások telepítése" lehetőséget a funkció használatához</string>
     <string name="add_shortcut_title">Parancsikon hozzáadása a kezdőképernyőhöz</string>
     <string name="add_shortcut_msg">Az alkalmazás elrejtése után nehéz lehet felismerni a nevét és ikonját. Szeretnél egy szép parancsikont hozzáadni a kezdőképernyőhöz?</string>
@@ -214,4 +264,50 @@
     <string name="reboot_apply_change">A változtatások alkalmazásához indítsd újra</string>
     <string name="restore_app_confirmation">Ezzel visszaállítod a rejtett alkalmazást az eredeti alkalmazásra. Tényleg ezt akarod csinálni?</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Kiválasztási mód</string>
+    <string name="hide_summary">A kiválasztott folyamatoknál megszűnnek a Magisk és a modulok csatolásai. A módosítás után indítsd újra az alkalmazásokat.</string>
+    <string name="sulist_summary">Csak a kiválasztott alkalmazások számára marad látható a root és a modulok. A kiválasztás nem ad rootjogot.</string>
+    <string name="hide_restart_required">A mentett mód vagy szolgáltató alkalmazásához indítsd újra az eszközt. Addig a jelenlegi lista csak olvasható.</string>
+    <string name="hide_invalid_name">Érvénytelen a folyamat neve. Frissítsd a listát, és próbáld újra.</string>
+    <string name="hide_namespace_error">A csatolási névtér nem érhető el. Indítsd újra az eszközt, és próbáld újra.</string>
+    <string name="hide_provider_error">A szolgáltató nem tudja érvényesíteni ezt a módot. Kapcsold ki az ütközést okozó szolgáltatókat, vagy használd a kompatibilis adaptert.</string>
+    <string name="hide_operation_error">A Magisk magja nem tudta befejezni a műveletet. Töltsd be újra a nézetet, vagy frissítsd együtt az alkalmazást és a Magisk magját.</string>
+    <string name="hide_provider">Elrejtési szolgáltató</string>
+    <string name="hide_provider_core">Beépített, kódbefecskendezés nélkül</string>
+    <string name="hide_provider_external">Külső adapter</string>
+    <string name="hide_engine">Futó motor: %1$s</string>
+    <string name="hide_configure">A Hide és a SuList beállítása</string>
+    <string name="hide_list_summary">Az aktív módhoz tartozó kiválasztás módosítása. Minden Android-felhasználóra érvényes.</string>
+    <string name="su_auth_summary">Az új engedélyek megadását az Android hitelesítésével erősítsd meg. A meglévő engedélyek visszavonásig érvényben maradnak.</string>
+    <string name="su_auth_unavailable">Állíts be képernyőzárat az eszközön. Amíg nem érhető el a hitelesítés, a rendszer elutasítja az új, hitelesítést igénylő kérelmeket.</string>
+    <string name="system_mode_title">Rendszermód</string>
+    <string name="system_mode_status_summary">Telepítés állapota és helyreállítás</string>
+    <string name="system_mode_running">A rendszermód aktív.</string>
+    <string name="system_mode_ordinary">Ha az eszköz támogatja, használd a szokásos, rendszerindító lemezképen alapuló telepítést.</string>
+    <string name="system_mode_state">Rögzített tranzakció: %1$s</string>
+    <string name="system_mode_status_unauthorized">A rendszermód telepítési bejegyzésének olvasásához rootjog szükséges.</string>
+    <string name="system_mode_install_summary">Nyisd meg a Kezdőlapon a telepítési lehetőségeket, és válaszd a Rendszermód lehetőséget. A kompatibilitás ellenőrzése automatikus.</string>
+    <string name="system_mode_emulator_install">A telepített fájlok frissítéséhez nyisd meg a Kezdőlapon a telepítési lehetőségeket, és válaszd ezt: %1$s.</string>
+    <string name="system_mode_unverified_files">A rendszermód fájljai megvannak, de a kezelőalkalmazásnak rootjog kell a telepítési bejegyzés ellenőrzéséhez. Ha megszakadt egy frissítés, indítsd újra az eszközt egyszer, majd frissítsd ezt a nézetet. Emulátor esetén zárd be teljesen, majd nyisd meg újra. Ha a felhasználói adatokat alaphelyzetbe állították, a rendszermód újratelepítése előtt állítsd vissza az eszközhöz tartozó eredeti rendszerképet.</string>
+    <string name="system_mode_recovery_help">A helyreállítás után indítsd újra az eszközt. Emulátor esetén zárd be teljesen az adott példányt, majd nyisd meg újra.</string>
+    <string name="system_mode_missing_receipt">A rendszermód telepítési helyén maradtak fájlok, de hiányzik a telepítési bejegyzés. Ha a felhasználói adatokat alaphelyzetbe állították, a rendszermód újratelepítése előtt állítsd vissza az eszközhöz tartozó eredeti rendszerképet.</string>
+    <string name="unsupport_package_msg">A telepített Magisk-szolgáltatás másik kezelőalkalmazáshoz tartozik. Használd a szolgáltatással együtt kapott kezelőalkalmazást.</string>
+    <string name="unsupport_protocol_msg">A kezelőalkalmazás és a Magisk-szolgáltatás eltérő protokollverziót használ. Mindkettőt ugyanabból a KitsuneMagisk-kiadásból telepítsd.</string>
+    <string name="manager_refresh">Frissítés</string>
+    <string name="manager_diagnostics">Diagnosztikai adatok exportálása</string>
+    <string name="su_auth_migration">A korábbi kezelőalkalmazás biometrikus ellenőrzése mostantól az Android hitelesítését használja. Hagyd bekapcsolva az eszköz képernyőzárát.</string>
+    <string name="lite_migration">Ha korábban a Lite verziót használtad, frissítés előtt válaszd a SuList módot, hagyd kikapcsolva a Zygisket, és tiltsd le a modulokat.</string>
+    <string name="ota_restart">A telepítés kész. A frissítés befejezéséhez válaszd az Újraindítás lehetőséget az Android rendszerfrissítéseinél.</string>
+    <string name="kitsune_credits">A Kitsune és a Magisk közreműködői</string>
+    <string name="sulist_disable_required">A SuList kikapcsolásához válaszd a MagiskHide módot, és indítsd újra az eszközt.</string>
+    <string name="su_user_label">Android-felhasználó: %1$d</string>
+    <string name="hidden_cleanup">A teljes alkalmazás telepítve van. Ezen a képernyőn távolítsd el a régi, rejtett alkalmazást.</string>
+    <string name="su_prompt_protection_summary">A takart érintések és a rootkérelmek képernyőolvasóval való vezérlésének tiltása. Kapcsold ki ezt a védelmet a megbízható kisegítő szolgáltatásokhoz.</string>
+    <string name="hidden_restore_defaults">A teljes alkalmazás visszaállításakor az alkalmazás beállításai visszaállnak az alapértékekre.</string>
+    <string name="module_update_failed">Nem sikerült minden modulbeállítást frissíteni. Frissítsd a listát, és próbáld újra.</string>
+    <string name="emulator_update_runtime">Az emulátor futtatókörnyezetének frissítése</string>
+    <string name="emulator_update_runtime_summary">A telepített Magisk-fájlok frissítése a jelenlegi rendszerindító lemezkép megtartásával</string>
 </resources>

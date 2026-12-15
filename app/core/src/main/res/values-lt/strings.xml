@@ -8,6 +8,9 @@
     <string name="install">Įdiegti</string>
     <string name="section_home">Pagrindinis</string>
     <string name="section_theme">Temos</string>
+    <string name="theme_system_colors">Sistemos spalvos</string>
+    <string name="module_enable_named">Įjungti „%1$s“</string>
+    <string name="su_access_named">Programėlės „%1$s“ supernaudotojo teisės</string>
 
     <!--Home-->
     <string name="no_connection">Nėra ryšio</string>
@@ -15,9 +18,11 @@
     <string name="loading">Įkeliama…</string>
     <string name="update">Naujinti</string>
     <string name="not_available">Neįdiegta</string>
+    <string name="not_installed">Neįdiegta</string>
     <string name="hide">Slėpti</string>
     <string name="home_package">Paketas</string>
     <string name="home_app_title">Programėlė</string>
+    <string name="reinstall">Įdiegti iš naujo</string>
 
     <string name="kitsune_notice">„KitsuneMagisk“ pagrįsta „Magisk“. Atnaujinimus atsisiųskite iš patvirtintų šio projekto laidų.</string>
     <string name="kitsune_upstream_support">„KitsuneMagisk“ pagrįsta „Magisk“. Aukodami per šias nuorodas remiate pradinio „Magisk“ projekto prižiūrėtojus.</string>
@@ -26,19 +31,31 @@
     <string name="home_installed_version">Įdiegta versija</string>
     <string name="home_latest_version">Naujausia versija</string>
     <string name="invalid_update_channel">Neteisingas naujinimų kanalas</string>
+    <string name="update_unavailable">Patvirtintų naujinimų nėra. Patikrinkite ryšį ir įrenginio laiką arba patys įdiekite tinkamą pasirašytą laidą.</string>
+    <string name="update_feed_hint">Naudokite projekto pasirašytą HTTPS naujinimų šaltinį, kurio adresas baigiasi stable.json, beta.json arba canary.json.</string>
     <string name="uninstall_magisk_title">Pašalinti Magisk</string>
     <string name="uninstall_magisk_msg">Visi moduliai bus išjungti/pašalinti!\nRoot prieiga bus pašalinta!\nVidinė atmintis, iššifruota su Magisk, bus iš naujo užšifruota!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Prieš atverdami kitą modulį, baikite dabartinį veiksmą ir grįžkite atgal.</string>
     <string name="keep_force_encryption">Neišjungti priverstinio šifravimo</string>
     <string name="keep_dm_verity">Neišjungti AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Atkūrimo režimas</string>
     <string name="manager_download_install">Spustelėkite, kad atsisiųstumėte ir įdiegtumėte</string>
     <string name="direct_install">Tiesioginis įdiegimas (rekomenduojama)</string>
+    <string name="direct_install_system_mode">Sistemos režimas</string>
+    <string name="system_mode_warning">Įdiegti „Magisk“ į sistemos skaidinį? Programėlė automatiškai patikrins suderinamumą. Baigę diegti paleiskite įrenginį iš naujo.</string>
+    <string name="system_mode_unavailable">Sistemos režimui reikia gamintojo suteiktų „root“ teisių pradinio paleidimo metu arba jau įdiegto sistemos režimo. Jei „root“ teisės gautos įprastai įdiegus „Magisk“, rinkitės įprastą „Magisk“ diegimą.</string>
+    <string name="system_mode_uninstall_msg">Pašalinti šį sistemos režimo dieginį. Naudotojo moduliai, „root“ prieigos taisyklės ir scenarijai bus išsaugoti. Baigę paleiskite įrenginį iš naujo.</string>
+    <string name="system_mode_recovery">Atkurti sistemos režimą</string>
+    <string name="system_mode_recovery_msg">Atkurti nutrūkusį diegimą sistemos režimu pagal išsaugotą operacijos įrašą. Baigę paleiskite įrenginį iš naujo.</string>
     <string name="install_inactive_slot">Įdiegti į antrąją vietą (po OTA naujinimo)</string>
     <string name="install_inactive_slot_msg">Jūsų įremginys bus PRIVERSTAS pasileisti į dabartinę neaktyvią vietą po paleidimo iš naujo!\nNaudokite šią parinktį, kai OTA naujinimas yra baigtas.\nTęsti?</string>
     <string name="select_patch_file">Pasirinkite ir taisykite failą</string>
     <string name="patch_file_msg">Pasirinkite vaizdo failą (*.img) arba ODIN archyvą (*.tar)</string>
+    <string name="download_patch_file">Atsisiųsti ir pataisyti failą</string>
+    <string name="download_dialog_title">Įveskite atvaizdžio URL</string>
+    <string name="download_dialog_msg">Atvaizdis, OTA ZIP, gamyklinis ZIP arba AP TAR per HTTPS</string>
     <string name="reboot_delay_toast">Paleidžiama iš naujo po 5 sekundžių…</string>
     <string name="flash_screen_title">Įdiegimas</string>
 
@@ -65,7 +82,9 @@
     <string name="su_revoke_title">Atšaukti?</string>
     <string name="su_revoke_msg">Patvirtinkite %1$s supernaudotojo teisių atšaukimą</string>
     <string name="toast">Iššokantys pranešimai</string>
+    <string name="notification">Pranešimas</string>
     <string name="none">Nėra</string>
+    <string name="back">Atgal</string>
 
     <string name="superuser_toggle_notification">Pranešimai</string>
     <string name="superuser_toggle_revoke">Atšaukti</string>
@@ -82,6 +101,11 @@
     <string name="logs_cleared">Žurnalas išvalytas</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Tikslinis UID: %1$d</string>
+    <string name="target_pid">Paskirties proceso ID: %s</string>
+    <string name="selinux_context">„SELinux“ kontekstas: %s</string>
+    <string name="supp_group">Papildoma grupė: %s</string>
+    <string name="granted">Suteikta</string>
+    <string name="denied">Atmesta</string>
 
     <!--SafetyNet-->
 
@@ -89,6 +113,12 @@
     <string name="show_system_app">Rodyti sistemos programėles</string>
     <string name="show_os_app">Rodyti OS programėles</string>
     <string name="hide_filter_hint">Filtruoti pagal pavadinimą</string>
+    <string name="sort_by_name">Rikiuoti pagal pavadinimą</string>
+    <string name="sort_by_package_name">Rikiuoti pagal paketo pavadinimą</string>
+    <string name="sort_by_install_time">Rikiuoti pagal diegimo laiką</string>
+    <string name="sort_by_update_time">Rikiuoti pagal naujinimo laiką</string>
+    <string name="sort_reverse">Atvirkštinė tvarka</string>
+    <string name="menu_sort">Rikiuoti</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nėra informacijos)</string>
@@ -97,12 +127,15 @@
     <string name="reboot_bootloader">Paleidimas į Bootloader</string>
     <string name="reboot_download">Paleidimas į Download</string>
     <string name="reboot_edl">Paleidimas į EDL</string>
+    <string name="reboot_safe_mode">Saugusis režimas</string>
     <string name="module_version_author">%1$s nuo %2$s</string>
     <string name="module_state_remove">Šalinti</string>
+    <string name="module_action">Veiksmas</string>
     <string name="module_state_restore">Atkurti</string>
     <string name="module_action_install_external">Įdiegti iš saugyklos</string>
     <string name="update_available">Prieinamas naujinimas</string>
     <string name="suspend_text_riru">Modulis išjungtas, nes %1$s yra įjungtas</string>
+    <string name="zygisk_external_notice">Įtaisytasis „Zygisk“ išjungtas. Šiam moduliui reikia išorinio „Zygisk“ teikėjo.</string>
     <string name="zygisk_module_unloaded">Zygisk moduis neįkeltas dėl nesuderinamumo</string>
     <string name="module_empty">Modulių nėra</string>
     <string name="confirm_install">Įdiegti modulį %1$s?</string>
@@ -120,6 +153,7 @@
     <string name="settings_restore_app_summary">Atkurti programėlę ir originalų APK</string>
     <string name="language">Kalba</string>
     <string name="system_default">(Sistemos numatytoji)</string>
+    <string name="settings_update_schedule_failed">„Android“ nepavyko pritaikyti šio nustatymo. Norėdami bandyti dar kartą, iš naujo atverkite nustatymus.</string>
     <string name="settings_check_update_title">Naujinimų tikrinimas</string>
     <string name="settings_check_update_summary">Periodiškai fone tikrinti, ar nėra naujinimų</string>
     <string name="settings_update_channel_title">Naujinimų kanalas</string>
@@ -149,10 +183,16 @@
     <string name="settings_su_reauth_title">Pakartotinis autentifikavimas</string>
     <string name="settings_su_reauth_summary">Iš naujo prašyti supernaudotojo teisių po programėlių naujinimo</string>
     <string name="settings_su_tapjack_title">Bakstelėjimų perėmimo apsauga</string>
+    <string name="settings_su_auth_title">Naudotojo tapatybės patvirtinimas</string>
+    <string name="settings_su_restrict_title">Riboti „root“ teises</string>
+    <string name="settings_su_restrict_summary">Naujų supernaudotojo teises gaunančių programėlių galimybės bus ribojamos pagal numatytąsias nuostatas. Dėmesio! Dauguma programėlių nebeveiks. Įjunkite tik jei žinote, ką darote.</string>
     <string name="settings_customization">Tinkinimas</string>
+    <string name="settings_color_mode">Spalvų režimas</string>
     <string name="setting_add_shortcut_summary">Pridėti nuorodą į pagrindinį ekraną, jei po programėlės paslėpimo yra sunku atpažinti jos pavadinimą ir piktogramą</string>
     <string name="settings_doh_title">DNS virš HTTPS</string>
     <string name="settings_doh_description">Aktyvinti DoH (naudokite, jei kyla problemų jungiantis prie tinklo</string>
+    <string name="settings_random_name_title">Atsitiktinis išvesties failo pavadinimas</string>
+    <string name="settings_random_name_description">Pataisytiems atvaizdžiams ir TAR failams suteikti atsitiktinius pavadinimus, kad jų nebūtų galima atpažinti</string>
 
     <string name="multiuser_mode">Daugelio naudotojų režimas</string>
     <string name="settings_owner_only">Tik įrenginio savininkas</string>
@@ -174,18 +214,24 @@
     <string name="update_channel">Magisk naujinimai</string>
     <string name="progress_channel">Progreso pranešimai</string>
     <string name="updated_channel">Naujinimas baigtas</string>
+    <string name="su_notification_channel">Supernaudotojo pranešimai</string>
     <string name="download_complete">Atsisiuntimas baigtas</string>
     <string name="download_file_error">Klaida atsisiunčiant failą</string>
     <string name="magisk_update_title">Prieinamas Magisk naujinimas!</string>
     <string name="updated_title">Magisk atnaujintas</string>
     <string name="updated_text">Bakstelėkite, kad atidarytumėte programėlę</string>
+    <string name="su_notification_granted_title">Supernaudotojo teisės suteiktos</string>
+    <string name="su_notification_denied_title">Supernaudotojo teisės nesuteiktos</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Taip</string>
     <string name="no">Ne</string>
+    <string name="enabled">Įjungta</string>
+    <string name="disabled">Išjungta</string>
     <string name="repo_install_title">Įdiegimas %1$s %2$s(%3$d)</string>
     <string name="download">Atsisiųsti</string>
     <string name="reboot">Paleisti iš naujo</string>
+    <string name="close">Užverti</string>
     <string name="release_notes">Laidos informacija</string>
     <string name="flashing">Diegiama…</string>
     <string name="done">Baigta!</string>
@@ -218,4 +264,50 @@
     <string name="reboot_apply_change">Paleiskite iš naujo, kad pritaikytumėte pakeitimus</string>
     <string name="restore_app_confirmation">Šis veiksmas atkurs paslėptą programėlę į originalią būseną. Tikrai norite tai padaryti?</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Pasirinkimo režimas</string>
+    <string name="hide_summary">Pasirinktiems procesams atjungiamos „Magisk“ ir modulių failų sistemos. Atlikę pakeitimus iš naujo paleiskite programėles.</string>
+    <string name="sulist_summary">Tik pasirinktoms programėlėms lieka matomi „root“ ir moduliai. Pasirinkus programėlę jai nesuteikiamos „root“ teisės.</string>
+    <string name="hide_restart_required">Kad įsigaliotų išsaugotas režimas arba teikėjas, paleiskite įrenginį iš naujo. Iki tol šį sąrašą galima tik skaityti.</string>
+    <string name="hide_invalid_name">Netinkamas proceso pavadinimas. Atnaujinkite sąrašą ir bandykite dar kartą.</string>
+    <string name="hide_namespace_error">Prijungimo vardų sritis nepasiekiama. Paleiskite įrenginį iš naujo ir bandykite dar kartą.</string>
+    <string name="hide_provider_error">Teikėjas negali taikyti šio režimo. Išjunkite nesuderinamus teikėjus arba naudokite suderinamą adapterį.</string>
+    <string name="hide_operation_error">Branduoliui nepavyko užbaigti veiksmo. Įkelkite rodinį iš naujo arba kartu atnaujinkite programėlę ir branduolį.</string>
+    <string name="hide_provider">Slėpimo funkcijos teikėjas</string>
+    <string name="hide_provider_core">Įtaisytasis, be kodo įterpimo</string>
+    <string name="hide_provider_external">Išorinis adapteris</string>
+    <string name="hide_engine">Veikiantis mechanizmas: %1$s</string>
+    <string name="hide_configure">Konfigūruoti „Hide“ / „SuList“</string>
+    <string name="hide_list_summary">Keisti dabartinio režimo pasirinkimą. Taikoma visiems „Android“ naudotojams.</string>
+    <string name="su_auth_summary">Naujus leidimus patvirtinkite naudodami „Android“ tapatybės patvirtinimą. Esami leidimai galioja, kol bus atšaukti.</string>
+    <string name="su_auth_unavailable">Nustatykite įrenginio ekrano užraktą. Kol negalima patvirtinti tapatybės, naujos užklausos, kurioms to reikia, bus atmestos.</string>
+    <string name="system_mode_title">Sistemos režimas</string>
+    <string name="system_mode_status_summary">Diegimo būsena ir atkūrimas</string>
+    <string name="system_mode_running">Sistemos režimas aktyvus.</string>
+    <string name="system_mode_ordinary">Jei įrenginys palaiko, rinkitės įprastą diegimą naudojant paleidimo atvaizdį.</string>
+    <string name="system_mode_state">Įrašyta operacija: %1$s</string>
+    <string name="system_mode_status_unauthorized">Norint perskaityti sistemos režimo diegimo įrašą, reikia „root“ teisių.</string>
+    <string name="system_mode_install_summary">Skiltyje „Pagrindinis“ atverkite diegimo parinktis ir pasirinkite „Sistemos režimas“. Suderinamumas tikrinamas automatiškai.</string>
+    <string name="system_mode_emulator_install">Norėdami atnaujinti įdiegtus failus, skiltyje „Pagrindinis“ atverkite diegimo parinktis ir pasirinkite „%1$s“.</string>
+    <string name="system_mode_unverified_files">Rasta sistemos režimo failų, bet tvarkyklei reikia „root“ teisių diegimo įrašui patikrinti. Jei naujinimas nutrūko, vieną kartą paleiskite įrenginį iš naujo ir atnaujinkite šį rodinį. Jei naudojate emuliatorių, visiškai jį užverkite ir vėl paleiskite. Jei naudotojo duomenys buvo nustatyti iš naujo, prieš vėl diegdami sistemos režimą atkurkite įrenginiui tinkamą pradinį sistemos atvaizdį.</string>
+    <string name="system_mode_recovery_help">Atkūrę paleiskite įrenginį iš naujo. Jei naudojate emuliatorių, visiškai užverkite jo egzempliorių ir vėl jį paleiskite.</string>
+    <string name="system_mode_missing_receipt">Sistemos režimo diegimo vietoje dar yra failų, bet nėra diegimo įrašo. Jei naudotojo duomenys buvo nustatyti iš naujo, prieš vėl diegdami sistemos režimą atkurkite įrenginiui tinkamą pradinį sistemos atvaizdį.</string>
+    <string name="unsupport_package_msg">Įdiegta „Magisk“ tarnyba priklauso kitai tvarkyklei. Naudokite su šia tarnyba pateiktą tvarkyklę.</string>
+    <string name="unsupport_protocol_msg">Tvarkyklė ir „Magisk“ tarnyba naudoja skirtingas protokolo versijas. Įdiekite abi iš tos pačios „KitsuneMagisk“ laidos.</string>
+    <string name="manager_refresh">Atnaujinti</string>
+    <string name="manager_diagnostics">Eksportuoti diagnostikos duomenis</string>
+    <string name="su_auth_migration">Ankstesnės tvarkyklės biometrinė patikra dabar naudoja „Android“ tapatybės patvirtinimą. Palikite įrenginio ekrano užraktą įjungtą.</string>
+    <string name="lite_migration">Jei anksčiau naudojote „Lite“, prieš naujindami pasirinkite „SuList“, palikite „Zygisk“ išjungtą ir išjunkite modulius.</string>
+    <string name="ota_restart">Diegimas baigtas. Kad baigtumėte naujinti, „Android“ sistemos naujinimų skiltyje pasirinkite „Paleisti iš naujo“.</string>
+    <string name="kitsune_credits">„Kitsune“ ir „Magisk“ kūrėjai bei pagalbininkai</string>
+    <string name="sulist_disable_required">Norėdami išjungti „SuList“, pasirinkite „MagiskHide“ ir paleiskite įrenginį iš naujo.</string>
+    <string name="su_user_label">„Android“ naudotojas %1$d</string>
+    <string name="hidden_cleanup">Įdiegta visa programėlė. Šiame ekrane pašalinkite senąją paslėptą programėlę.</string>
+    <string name="su_prompt_protection_summary">Blokuoti uždengtų ekrano sričių lietimus ir neleisti ekrano skaitytuvams valdyti „root“ užklausų. Išjunkite šią apsaugą, jei pasitikite naudojamomis pritaikymo neįgaliesiems paslaugomis.</string>
+    <string name="hidden_restore_defaults">Atkūrus visą programėlę grąžinami numatytieji programėlės nustatymai.</string>
+    <string name="module_update_failed">Nepavyko atnaujinti visų modulio nustatymų. Atnaujinkite sąrašą ir bandykite dar kartą.</string>
+    <string name="emulator_update_runtime">Atnaujinti emuliatoriaus vykdymo aplinkos failus</string>
+    <string name="emulator_update_runtime_summary">Atnaujinti įdiegtus „Magisk“ failus ir palikti dabartinį paleidimo atvaizdį</string>
 </resources>
