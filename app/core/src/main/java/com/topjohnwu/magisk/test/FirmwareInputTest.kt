@@ -10,6 +10,7 @@ import android.system.StructPollfd
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.tasks.FileInputControl
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
@@ -313,7 +314,69 @@ class FirmwareInputTest {
             // Change only the mode field without updating the header checksum.
             damaged[104] = if (damaged[104] == 48.toByte()) 49 else 48
             reject(damaged, "Invalid TAR header checksum")
+            val pair = archive("boot.img" to "original", "other.bin" to "data")
+            // The second header follows a 512-byte header and one padded data record.
+            for (end in listOf(1024, 1025, 1279, 1535, 2048, 2559)) {
+                reject(pair.copyOf(end), "Missing or truncated TAR record")
+            }
+            val tar = TarProcessor(working, ByteArrayOutputStream(), mutableListOf(), mutableListOf())
+            tar.start(pair.inputStream())
+            val empty = working.getChildFile("empty.img")
+            empty.writeBytes(byteArrayOf())
+            try {
+                tar.finish(empty)
+                fail("A zero-byte replacement must not be published")
+            } catch (error: IOException) {
+                assertEquals("Empty output image in TAR", error.message)
+            }
         } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun selectedRecoveryPreservesOtherTarMembersAndAcceptsATrailer() = runBlocking(Dispatchers.IO) {
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val dir = File.createTempFile("odin-recovery", ".work", cache)
+        check(dir.delete() && dir.mkdir())
+        val previous = Config.recovery
+        try {
+            Config.recovery = true
+            val files = linkedMapOf(
+                "init_boot.img" to "original init", "recovery.img" to "old recovery",
+                "boot.img.bak" to "boot notes", "userdata.img.notes" to "unrelated",
+                "vbmeta.img.txt" to "notes", "recovery.img.old" to "backup"
+            )
+            val bytes = ByteArrayOutputStream()
+            TarArchiveOutputStream(bytes).use { output ->
+                for ((name, content) in files) {
+                    val data = content.toByteArray()
+                    output.putArchiveEntry(TarArchiveEntry(name).also { it.size = data.size.toLong() })
+                    output.write(data)
+                    output.closeArchiveEntry()
+                }
+            }
+            val trailer = MessageDigest.getInstance("MD5").digest(bytes.toByteArray())
+                .joinToString("") { "%02x".format(it) } + "  fixture.tar\n"
+            bytes.write(trailer.toByteArray())
+            val working = FileSystemManager.getLocal().getFile(dir.path)
+            val output = ByteArrayOutputStream()
+            val tar = TarProcessor(working, output, mutableListOf(), mutableListOf())
+            val target = tar.start(bytes.toByteArray().inputStream())
+            assertEquals("recovery.img", target.name)
+            val replacement = working.getChildFile("new.img")
+            replacement.writeText("replacement")
+            tar.finish(replacement)
+            files["recovery.img"] = "replacement"
+            TarArchiveInputStream(output.toByteArray().inputStream()).use { reader ->
+                while (true) {
+                    val member = reader.nextEntry ?: break
+                    assertEquals(files.remove(member.name), reader.readBytes().decodeToString())
+                }
+            }
+            assertTrue(files.isEmpty())
+        } finally {
+            Config.recovery = previous
             dir.deleteRecursively()
         }
     }

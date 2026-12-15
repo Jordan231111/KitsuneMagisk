@@ -44,7 +44,15 @@ class TarProcessor(
 
     @Throws(IOException::class)
     suspend fun start(input: InputStream): ExtendedFile {
-        val tarIn = TarArchiveInputStream(input.buffered(1024 * 1024))
+        val tarIn = object : TarArchiveInputStream(input.buffered(1024 * 1024)) {
+            // Commons Compress reports both a short header and end of input
+            // as null. Only accept either after a complete zero end record.
+            override fun readRecord(): ByteArray? {
+                val record = super.readRecord()
+                if (record == null && !isAtEOF) throw IOException("Missing or truncated TAR record")
+                return record
+            }
+        }
         return tarIn.use { processEntries(tarIn) }
     }
 
@@ -65,16 +73,17 @@ class TarProcessor(
 
         while (entry != null) {
             if (!entry.isCheckSumOK) throw IOException("Invalid TAR header checksum")
+            val imageName = entry.name.removeSuffix(".lz4")
             val bootItem: BootItem?
-            if (entry.name.startsWith("boot.img")) {
+            if (imageName == "boot.img") {
                 if (boot != null) throw IOException("Multiple boot images in TAR")
                 bootItem = BootItem(entry)
                 boot = bootItem
-            } else if (entry.name.startsWith("init_boot.img")) {
+            } else if (imageName == "init_boot.img") {
                 if (initBoot != null) throw IOException("Multiple init_boot images in TAR")
                 bootItem = BootItem(entry)
                 initBoot = bootItem
-            } else if (Config.recovery && entry.name.contains("recovery.img")) {
+            } else if (Config.recovery && imageName == "recovery.img") {
                 if (recovery != null) throw IOException("Multiple recovery images in TAR")
                 bootItem = BootItem(entry)
                 recovery = bootItem
@@ -92,9 +101,9 @@ class TarProcessor(
                     if (decompressedStream().copyAll(it, 1024 * 1024) == 0L)
                         throw IOException("Empty image in TAR")
                 }
-            } else if (entry.name.contains("vbmeta.img")) {
+            } else if (imageName == "vbmeta.img") {
                 val rawData = decompressedStream().readBytes()
-                val name = entry.name.replace(".lz4", "")
+                val name = imageName
 
                 // Valid vbmeta.img should be at least 256 bytes
                 if (rawData.size >= 256) {
@@ -122,7 +131,7 @@ class TarProcessor(
                 tarOut.write(rawData)
                 tarOut.closeArchiveEntry()
                 continue
-            } else if (entry.name.contains("userdata.img")) {
+            } else if (imageName == "userdata.img") {
                 console.add("-- Skipping  : ${entry.name}")
             } else {
                 console.add("-- Copying   : ${entry.name}")
@@ -146,6 +155,7 @@ class TarProcessor(
                     if (!repack.isSuccess) throw IOException("Could not repack boot image")
                     boot.write()
                 }
+                initBoot?.write()
                 recovery
             }
             initBoot != null -> {
@@ -171,17 +181,19 @@ class TarProcessor(
     }
 
     private inner class BootItem(private val entry: TarArchiveEntry) {
-        val name = entry.name.replace(".lz4", "")
+        val name = entry.name.removeSuffix(".lz4")
         val file: ExtendedFile = workingDir.getChildFile(name)
 
         // Write the image to the output tar, preserving the original entry's metadata
         suspend fun write(image: ExtendedFile = file) {
+            val size = image.length()
+            if (size <= 0) throw IOException("Empty output image in TAR")
             entry.name = name
-            entry.size = image.length()
+            entry.size = size
             image.newInputStream().use {
                 console.add("-- Writing   : $name")
                 tarOut.putArchiveEntry(entry)
-                it.copyAll(tarOut)
+                if (it.copyAll(tarOut) != size) throw IOException("Short image write in TAR")
                 tarOut.closeArchiveEntry()
             }
         }
