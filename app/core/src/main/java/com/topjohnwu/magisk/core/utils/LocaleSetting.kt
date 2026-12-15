@@ -123,9 +123,13 @@ interface LocaleSetting {
     }
 
     class AppLocaleList(
-        val names: Array<String>,
+        private val languageNames: Array<String>,
         val tags: Array<String>
-    )
+    ) {
+        // Only the system default label changes language when the activity is recreated.
+        val names: Array<String>
+            get() = arrayOf(AppContext.getString(R.string.system_default), *languageNames)
+    }
 
     @SuppressLint("NewApi")
     companion object {
@@ -133,14 +137,13 @@ interface LocaleSetting {
             val names = ArrayList<String>()
             val tags = ArrayList<String>()
 
-            names.add(AppContext.getString(R.string.system_default))
             tags.add("")
 
             if ((Build.VERSION.SDK_INT == 34 && !isRunningAsStub) || Build.VERSION.SDK_INT >= 35) {
                 // Use platform LocaleConfig parser
                 val config = localeConfig
                 val list = config.supportedLocales ?: LocaleList.getEmptyLocaleList()
-                names.ensureCapacity(list.size() + 1)
+                names.ensureCapacity(list.size())
                 tags.ensureCapacity(list.size() + 1)
                 for (i in 0 until list.size()) {
                     val locale = list[i]

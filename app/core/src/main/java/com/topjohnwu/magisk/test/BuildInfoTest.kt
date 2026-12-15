@@ -12,6 +12,7 @@ import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.ktx.browserLink
 import com.topjohnwu.magisk.core.su.canAnswerRequest
+import com.topjohnwu.magisk.core.utils.LocaleSetting
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,7 +47,16 @@ class BuildInfoTest : BaseTest {
         )
         val english = localized("en").getString(R.string.system_mode_unverified_files)
         val name = "org.example.test"
-        for (tag in listOf("ar", "de", "hi", "ml", "pt-PT", "sr", "sr-Latn", "sw", "ta", "zh-TW")) {
+        val choices = LocaleSetting.available
+        val labels = choices.names
+        assertEquals(choices.tags.size, labels.size)
+        assertEquals("", choices.tags.first())
+        assertEquals(appContext.getString(R.string.system_default), labels.first())
+        assertTrue("Serbian scripts resolved to the same translation",
+            localized("sr").getString(R.string.settings) != localized("sr-Latn").getString(R.string.settings))
+        for (tag in listOf("ar", "de", "hi", "ml", "pt-PT", "sr", "sr-Latn", "sw", "ta", "ur", "zh-TW")) {
+            val index = choices.tags.indexOf(tag)
+            assertTrue("Missing language option for $tag", index > 0 && labels[index].isNotBlank())
             val context = localized(tag)
             val warning = context.getString(R.string.system_mode_unverified_files)
             assertTrue("Missing recovery message for $tag", warning.isNotBlank() && warning != english)

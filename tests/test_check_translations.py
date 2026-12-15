@@ -5,11 +5,28 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from tools import check_translations
 
 
 class PackagedTranslationsTest(unittest.TestCase):
+    def test_language_picker_matches_manager_catalogs(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = check_translations.read_catalog(root, "core", None)
+        # Preserve the historical Hinglish (hn) and Arabic-script Kurdish (ku)
+        # resources until their language and script tags have been verified.
+        qualifiers = catalog.keys() - {"", "hn", "ku"}
+        expected = {"en"}
+        for qualifier in qualifiers:
+            if qualifier.startswith("b+"):
+                expected.add(qualifier[2:].replace("+", "-"))
+            else:
+                expected.add(qualifier.replace("-r", "-"))
+        config = ET.parse(root / "app/core/src/main/res/xml/locale_config.xml")
+        name = "{http://schemas.android.com/apk/res/android}name"
+        self.assertCountEqual(expected, [entry.attrib[name] for entry in config.findall("locale")])
+
     def test_manager_and_stub_keep_android_format_arguments(self):
         root = Path(__file__).resolve().parents[1]
         # Indexed placeholders can move to suit the language, but their types
