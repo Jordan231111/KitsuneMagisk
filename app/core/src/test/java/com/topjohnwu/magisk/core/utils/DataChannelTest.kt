@@ -4,6 +4,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -76,6 +77,10 @@ class DataChannelTest {
     fun refusesMissingShiftedTruncatedAndChangedRanges() {
         for (bad in listOf(
             range(0, 16383).code(200),
+            range(0, 16383).addHeader("Content-Range", "bytes 0-16383/40000"),
+            range(0, 16383).addHeader("ETag", "ambiguous"),
+            range(0, 16383).header("Content-Encoding", "gzip").addHeader("Content-Encoding", "identity"),
+            range(0, 16383).header("Content-Type", "multipart/byteranges; boundary=fixture"),
             range(0, 16383).removeHeader("Content-Range"),
             range(0, 16383).header("Content-Range", "bytes bad"),
             range(1, 16384),
@@ -89,6 +94,45 @@ class DataChannelTest {
         }
         DataChannel.Http(changed, url).use {
             assertThrows(IOException::class.java) { it.stream(30000, 10) }
+        }
+    }
+
+    @Test
+    fun requiresTheOriginalStrongValidatorOnLaterRequests() {
+        val missing = client { request ->
+            if (request.header("If-Range") == null) range(0, 16383)
+            else range(30000, 30009).removeHeader("ETag")
+        }
+        DataChannel.Http(missing, url).use { source ->
+            assertThrows(IOException::class.java) { source.stream(30000, 10) }
+        }
+    }
+
+    @Test
+    fun checksTheFinalByteOfUnknownLengthRangesOnReadAndSkip() {
+        fun source(count: Int) = DataChannel.Http(client { request ->
+            if (request.header("Range") == "bytes=0-16383") range(0, 16383).removeHeader("ETag")
+            else {
+                val payload = image.copyOfRange(30000, 30000 + count).toResponseBody()
+                range(30000, 30009).removeHeader("ETag").body(object : ResponseBody() {
+                    override fun contentLength() = -1L
+                    override fun contentType() = null
+                    override fun source() = payload.source()
+                })
+            }
+        }, url)
+        source(10).use { channel ->
+            assertArrayEquals(image.copyOfRange(30000, 30010), channel.stream(30000, 10).use { it.readBytes() })
+        }
+        for (count in listOf(9, 11)) {
+            source(count).use { channel ->
+                assertThrows(IOException::class.java) {
+                    channel.stream(30000, 10).use { it.readBytes() }
+                }
+            }
+        }
+        source(11).use { channel ->
+            assertThrows(IOException::class.java) { channel.stream(30000, 10).use { it.skip(10) } }
         }
     }
 }

@@ -323,6 +323,19 @@ public abstract class DataChannel implements SeekableByteChannel {
                 if (response.code() != 206) {
                     throw new IOException("Expected a byte range, got HTTP " + response.code());
                 }
+                if (response.headers("Content-Range").size() != 1 || response.headers("ETag").size() > 1) {
+                    throw new IOException("Missing or ambiguous range headers");
+                }
+                for (String encoding : response.headers("Content-Encoding")) {
+                    if (!encoding.equalsIgnoreCase("identity")) {
+                        throw new IOException("Encoded HTTP range");
+                    }
+                }
+                for (String type : response.headers("Content-Type")) {
+                    if (type.split(";", 2)[0].trim().equalsIgnoreCase("multipart/byteranges")) {
+                        throw new IOException("Expected a single HTTP range");
+                    }
+                }
                 var contentRange = response.header("Content-Range");
                 var match = RANGE.matcher(contentRange == null ? "" : contentRange);
                 if (!match.matches()) throw new IOException("Invalid Content-Range");
@@ -336,7 +349,7 @@ public abstract class DataChannel implements SeekableByteChannel {
                     throw new IOException("Unexpected HTTP range");
                 }
                 String tag = response.header("ETag");
-                if (etag != null && tag != null && !tag.equals(etag)) {
+                if (etag != null && !etag.equals(tag)) {
                     throw new IOException("Remote image changed");
                 }
                 if (total == 0 && tag != null && !tag.startsWith("W/")) etag = tag;
@@ -371,15 +384,22 @@ public abstract class DataChannel implements SeekableByteChannel {
                     if (remaining == 0) return -1;
                     int n = in.read(b, off, (int) Math.min(remaining, len));
                     if (n <= 0) throw new EOFException("Truncated HTTP range");
-                    remaining -= n;
+                    consume(n);
                     return n;
                 }
 
                 @Override
                 public long skip(long n) throws IOException {
                     long skipped = in.skip(Math.max(0, Math.min(n, remaining)));
-                    remaining -= skipped;
+                    consume(skipped);
                     return skipped;
+                }
+
+                private void consume(long count) throws IOException {
+                    remaining -= count;
+                    // A positional read can close at the exact boundary without
+                    // asking for EOF. Verify even a chunked response right here.
+                    if (remaining == 0 && in.read() != -1) throw new IOException("Oversized HTTP range");
                 }
 
                 @Override
