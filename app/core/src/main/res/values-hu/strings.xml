@@ -236,6 +236,7 @@
     <string name="flashing">Flashing…</string>
     <string name="done">Kész!</string>
     <string name="failure">Nem sikerült!</string>
+    <string name="file_operation_cancelled">Megszakítva</string>
     <string name="hide_app_title">A Magisk app elrejtése…</string>
     <string name="open_link_failed_toast">Nem található alkalmazás a link megnyitásához</string>
     <string name="complete_uninstall">Teljes eltávolítás</string>

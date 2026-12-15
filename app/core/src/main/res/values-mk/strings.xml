@@ -118,6 +118,7 @@
     <string name="disabled">Оневозможено</string>
     <string name="done">Готово!</string>
     <string name="failure">Неуспешно!</string>
+    <string name="file_operation_cancelled">Откажано</string>
     <string name="hide_app_title">Се крие апликацијата Magisk…</string>
     <string name="manager_refresh">Освежи</string>
     <string name="env_fix_msg">На уредот му е потребно дополнително поставување за Magisk да работи правилно. Дали сакате да продолжите и да го рестартирате уредот?</string>

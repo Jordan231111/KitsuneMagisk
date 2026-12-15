@@ -202,6 +202,7 @@
     <string name="release_notes">Shënimet e versionit</string>
     <string name="flashing">Duke u flash-uar…</string>    <string name="done">U krye!</string>
     <string name="failure">Dështoi!</string>
+    <string name="file_operation_cancelled">U anulua</string>
     <string name="hide_app_title">Duke fshehur aplikacionin Magisk…</string>
     <string name="open_link_failed_toast">Nuk u gjet asnjë aplikacion për të hapur lidhjen</string>
     <string name="complete_uninstall">Çinstalim i plotë</string>

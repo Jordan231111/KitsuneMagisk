@@ -234,6 +234,7 @@
     <string name="flashing">ਫਲੈਸ਼ਿੰਗ …</string>
     <string name="done">ਸਫਲ ਹੋਇਆ!</string>
     <string name="failure">ਅਸਫਲ ਹੋਇਆ</string>
+    <string name="file_operation_cancelled">ਰੱਦ ਕੀਤਾ ਗਿਆ</string>
     <string name="hide_app_title">Magisk ਐਪ ਨੂੰ ਲੁਕਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
     <string name="open_link_failed_toast">ਲਿੰਕ ਖੋਲ੍ਹਣ ਲਈ ਕੋਈ ਐਪਲੀਕੇਸ਼ਨ ਨਹੀਂ ਮਿਲੀ</string>
     <string name="complete_uninstall">ਪੂਰੀ ਤਰ੍ਹਾਂ ਅਣਇੰਸਟੌਲ ਕਰੋ</string>

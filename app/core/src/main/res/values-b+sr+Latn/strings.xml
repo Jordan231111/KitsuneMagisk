@@ -208,6 +208,7 @@
     <string name="release_notes">Release notes</string>
     <string name="flashing">Flešovanje…</string>    <string name="done">Završeno!</string>
     <string name="failure">Neuspešno!</string>
+    <string name="file_operation_cancelled">Otkazano</string>
     <string name="hide_app_title">Skrivanje Magisk aplikacije…</string>
     <string name="open_link_failed_toast">Nije pronađena aplikacija za otvaranje linka</string>
     <string name="complete_uninstall">Kompletna deinstalacija</string>

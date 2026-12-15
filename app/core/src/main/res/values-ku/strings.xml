@@ -198,6 +198,7 @@
     <string name="release_notes">نێبینییەکان</string>
     <string name="flashing">فلاش کردن</string>    <string name="done">تەواو!</string>
     <string name="failure">Failed!</string>
+    <string name="file_operation_cancelled">هەڵوەشایەوە</string>
     <string name="hide_app_title">شاردنەوەی ئەپی ماجیسک…</string>
     <string name="open_link_failed_toast">هیچ ئەپێک تییە تا لینکەکەی پێ بکرێتەوە</string>
     <string name="complete_uninstall">سڕینەوەی تەواوی</string>
