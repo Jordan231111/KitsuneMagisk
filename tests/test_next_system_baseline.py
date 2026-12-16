@@ -1006,7 +1006,7 @@ case "$*" in *"activity activities") exit 9;; esac
                 "12-15 16:36:34.266  1839  1839 I SurfaceFlinger: SurfaceFlinger is starting\n"
                 "12-15 16:36:34.400  1839  1839 D libEGL  : loaded /vendor/lib/egl/private-app.so\n")
             env = dict(os.environ, AVD_TEST_LOG="1", AVD_QUALIFICATION_DIR=str(output),
-                       gpu_mode="swiftshader", prior_boot_id=boot, logcat_log=str(log))
+                       gpu_mode="swiftshader", prior_boot_id=boot, logcat_log=str(log), ANDROID_SERIAL="")
 
             def run(api, phase):
                 subprocess.run(["bash", "-euc", helper + '\ncapture_boot_graphics debug "$1"', "test", phase],
@@ -1025,7 +1025,66 @@ case "$*" in *"activity activities") exit 9;; esac
                 "classes_loaded", "EGL_swiftshader", "GLESv2_emulation",
                 "properties_connected", "first_host_connection", "display_start"])
             self.assertEqual(setup["events"][4], ["16:36:34.047", 1814, "first_host_connection"])
-            self.assertEqual(json.loads((output / "graphics-debug-restarted.log").read_text())["events"], [])
+            self.assertEqual(setup["source"], "emulator")
+            self.assertFalse(setup["partial"])
+            empty = json.loads((output / "graphics-debug-restarted.log").read_text())
+            self.assertEqual(empty["events"], [])
+            self.assertEqual(empty["source"], "unavailable")
+            self.assertTrue(empty["partial"])
+
+    def test_avd_guest_graphics_snapshot_requires_an_empty_trace_and_the_same_boot(self):
+        source = Path("scripts/avd.sh").read_text()
+        script = source.split("<<'PYGRAPHICS'\n", 1)[1].split("\nPYGRAPHICS\n", 1)[0]
+        boot = "f1b49763-deb0-4133-982b-a1b9a618b28a"
+        owner = "12-15 16:36:34.047  1814  1814 D HostConnection: New Host Connection established 0xabcdef\n"
+        load = "12-15 16:36:34.054  1774  1774 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so\n"
+        snapshot = owner + owner + load + "12-15 16:36:34.100  1774  1774 I libEGL : private text\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            log = root / "emulator.log"
+            report = root / "graphics-release-restarted.log"
+            args = ["-", str(log), directory, boot, "swiftshader", "release", "restarted"]
+
+            def run(host, responses):
+                log.write_text(host)
+                report.unlink(missing_ok=True)
+                with mock.patch.object(sys, "argv", args), \
+                        mock.patch.dict(os.environ, ANDROID_SERIAL="emulator-5580"), \
+                        mock.patch.object(subprocess, "check_output", side_effect=responses) as adb:
+                    exec(script, {})
+                for call in adb.call_args_list:
+                    self.assertEqual(call.args[0][:3], ["adb", "-s", "emulator-5580"])
+                    self.assertLessEqual(call.kwargs["timeout"], 5)
+                return json.loads(report.read_text()), [call.args[0][3:] for call in adb.call_args_list]
+
+            partial, commands = run(load, [])
+            self.assertEqual(commands, [])
+            self.assertEqual(partial["source"], "emulator")
+            self.assertTrue(partial["partial"])
+            guest, commands = run("truncated", [boot + "\n", snapshot, boot])
+            self.assertEqual(commands[0], ["exec-out", "cat", "/proc/sys/kernel/random/boot_id"])
+            self.assertEqual(commands[2], commands[0])
+            self.assertEqual(commands[1], ["logcat", "-d", "-b", "all", "-v", "threadtime",
+                                           "Zygote:I", "qemu-props:I", "SurfaceFlinger:I",
+                                           "HostConnection:D", "libEGL:D", "*:S"])
+            self.assertEqual(guest["source"], "guest")
+            self.assertTrue(guest["partial"])
+            self.assertEqual(guest["missing_markers"], ["classes_loaded", "display_start", "properties_connected"])
+            self.assertEqual([e[2] for e in guest["events"]], ["first_host_connection", "EGL_emulation"])
+            self.assertNotIn("private text", report.read_text())
+            self.assertNotIn("abcdef", report.read_text())
+            capped, _ = run("", [boot, load * 150, boot])
+            self.assertEqual(len(capped["events"]), 128)
+            self.assertTrue(capped["limit_reached"])
+            for output in ("bad record", subprocess.CalledProcessError(1, "adb"),
+                           subprocess.TimeoutExpired("adb", 5), OSError("missing adb")):
+                empty, _ = run("", [boot, output, boot])
+                self.assertEqual(empty["source"], "unavailable")
+                self.assertEqual(empty["events"], [])
+            for values in (["other"], [boot, snapshot, "other"]):
+                with self.assertRaisesRegex(SystemExit, "Guest changed"):
+                    run("", values)
+                self.assertFalse(report.exists())
 
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
