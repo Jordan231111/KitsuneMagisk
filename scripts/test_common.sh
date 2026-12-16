@@ -285,6 +285,20 @@ run_tests() {
   assert_no_native_crashes
 }
 
+create_transaction_fixture_dir() {
+  local remote="$1" reply status=0
+  # ADB on API 25 has returned 255 after mkdir created the directory.
+  # Require both a successful shell exit and an exact acknowledgement.
+  reply=$(adb shell "umask 077 && mkdir '$remote' && cd '$remote' && pwd -P") || status=$?
+  if [ "${reply%$'\r'}" != "$remote" ]; then
+    print_error "Missing or mismatched transaction directory acknowledgement"
+    [ "$status" != 0 ] || return 1
+  elif [ "$status" != 0 ]; then
+    print_error "ADB returned $status after confirming the transaction directory"
+  fi
+  return "$status"
+}
+
 run_transaction_fixtures() {
   local remote status=0
   local nonce
@@ -293,7 +307,7 @@ run_transaction_fixtures() {
   remote="/data/local/tmp/kitsune-transaction.$nonce"
   # Old SDK images do not consistently provide a working shell mktemp.
   # mkdir still creates the private directory exclusively for this run.
-  if adb shell "umask 077; mkdir '$remote'"; then
+  if create_transaction_fixture_dir "$remote"; then
     :
   else
     status=$?

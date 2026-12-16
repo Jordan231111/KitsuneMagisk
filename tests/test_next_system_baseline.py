@@ -384,6 +384,35 @@ int main() {
             with self.subTest(payload=payload), self.assertRaises(BaselineError):
                 verify_fixture_contract(payload, resident, (resident, unload))
 
+    def test_transaction_directory_requires_both_acknowledgement_and_exit_status(self):
+        probe = r'''
+source scripts/test_common.sh
+adb() {
+    test "$1" = shell || return 99
+    actual=$(bash -c "$2") || return 98
+    case "$PROBE_REPLY" in
+        real) printf '%s\n' "$actual" ;;
+        crlf) printf '%s\r\n' "$actual" ;;
+        extra) printf '%s\nother\n' "$actual" ;;
+        *) printf '%s' "$PROBE_REPLY" ;;
+    esac
+    return "$PROBE_CODE"
+}
+create_transaction_fixture_dir "$1"
+'''
+        for reply, code, expected in (
+            ("real", 0, 0), ("crlf", 0, 0), ("", 0, 1), ("other", 0, 1),
+            ("extra", 0, 1), ("real", 255, 255), ("", 255, 255), ("", 13, 13),
+        ):
+            with self.subTest(reply=reply, code=code), tempfile.TemporaryDirectory() as root:
+                directory = Path(root).resolve() / "fixture"
+                result = subprocess.run(
+                    ["bash", "-c", probe, "test", str(directory)], cwd=baseline.ROOT,
+                    env=dict(os.environ, PROBE_REPLY=reply, PROBE_CODE=str(code)), capture_output=True,
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
+
     def test_instrumentation_variants_use_distinct_output_paths(self):
         for release, variant in ((False, "debug"), (True, "release")):
             with self.subTest(variant=variant):
