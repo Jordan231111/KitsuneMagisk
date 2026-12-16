@@ -337,6 +337,28 @@ class ManagerContractTest : BaseTest {
         runBlocking { assertEquals(SuPolicy.QUERY, ServiceLocator.policyDB.fetch(2000)?.policy) }
     }
 
+    @Test fun testSavedGrantCannotOutliveExpiryInCache() = withConsentPolicy {
+        Config.suAutoResponse = Config.Value.SU_AUTO_DENY
+        val until = System.currentTimeMillis() / 1000 + 2
+        runBlocking {
+            ServiceLocator.policyDB.replace(SuPolicy(2000, SuPolicy.ALLOW, until,
+                logging = false, notification = false))
+        }
+        shellRequest().reader().use {
+            assertTrue("The temporary grant must work before expiry", it.readText().contains("uid=0"))
+        }
+        // A database read here would invalidate the daemon cache and hide stale grants.
+        val remaining = until * 1000 - System.currentTimeMillis()
+        if (remaining > 0) android.os.SystemClock.sleep(remaining)
+        shellRequest().reader().use {
+            assertFalse("A cached grant survived its expiry", it.readText().contains("uid=0"))
+        }
+        runBlocking {
+            assertEquals("The expired request must return to consent",
+                SuPolicy.DENY, ServiceLocator.policyDB.fetch(2000)?.policy)
+        }
+    }
+
     @Test fun testSavedGrantRevocationInvalidatesCache() = withConsentPolicy {
         repeat(5) {
             runBlocking {
