@@ -9,6 +9,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +60,11 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.arch.VMFactory
 import com.topjohnwu.magisk.core.BuildConfig
@@ -74,6 +81,7 @@ import com.topjohnwu.magisk.ui.module.ModuleScreen
 import com.topjohnwu.magisk.ui.module.ModuleViewModel
 import com.topjohnwu.magisk.ui.navigation.CollectNavEvents
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
+import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.settings.SettingsScreen
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.superuser.SuperuserScreen
@@ -92,6 +100,20 @@ enum class Tab(val titleRes: Int, val iconRes: Int) {
 internal fun List<Tab>.pageFor(request: Int?): Int {
     val target = request?.let { Tab.entries.getOrNull(it) } ?: Tab.HOME
     return indexOf(target).takeIf { it >= 0 } ?: indexOf(Tab.HOME).coerceAtLeast(0)
+}
+
+// Adjacent pages may remain composed while swiping or using a trackpad.
+// Only the visible page and its nested log tab can receive Back.
+@Composable
+internal fun PagerPage(
+    isCurrentPage: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val owner = rememberNavigationEventDispatcherOwner(enabled = isCurrentPage)
+    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) {
+        Box(modifier, content = content)
+    }
 }
 
 // Only the medium bar puts both icon and text inside the selected indicator.
@@ -144,6 +166,15 @@ fun MainScreen(
     val moduleContentFocusRequester = remember { FocusRequester() }
     var moduleFabAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val isModulesTab = visibleTabs.getOrNull(pagerState.currentPage) == Tab.MODULES
+
+    val homePage = visibleTabs.indexOf(Tab.HOME)
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = pagerState.currentPage != homePage && navigator.current() == Route.Main,
+        onBackCompleted = {
+            scope.launch { pagerState.animateScrollToPage(homePage) }
+        }
+    )
 
     // The collapsed rail needs 520dp (44dp top space, 96dp FAB header, 5 items, 44dp bottom) to
     // show every item. In shorter windows use the bar, like the library does below 480dp.
@@ -258,7 +289,8 @@ fun MainScreen(
         ) { page ->
             val isCurrentPage = pagerState.currentPage == page
             val tab = visibleTabs[page]
-            Box(
+            PagerPage(
+                isCurrentPage = isCurrentPage,
                 modifier = Modifier
                     .fillMaxSize()
                     .focusProperties {

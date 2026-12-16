@@ -133,6 +133,32 @@ class HomeUpdateTest : BaseTest {
             appContext.runtimeWarning(Info.Env(code = code, identity = newer))?.second)
     }
 
+    @Test fun backReturnsToHomeBeforeLeavingTheManager() {
+        val pkg = appContext.packageName
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
+        val settings = appContext.getString(CoreR.string.settings_customization)
+        try {
+            val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            val result = AutoCloseInputStream(uiAutomation.executeShellCommand(
+                "am start -W -f $flags -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+            )).reader().use { it.readText() }
+            assertTrue("Could not open Settings: $result", uiAutomation.awaitActiveText(pkg, settings, 30000))
+            device.pressBack()
+            assertTrue("Back from Settings did not select Home", device.wait(Until.hasObject(home), 10000))
+            val logs = appContext.getString(CoreR.string.logs)
+            checkNotNull(device.wait(Until.findObject(By.text(logs)), 10000)) { "Missing Logs tab" }.click()
+            assertTrue("Logs did not open", device.wait(Until.hasObject(
+                By.selected(true).hasDescendant(By.text(logs))), 10000))
+            device.pressBack()
+            assertTrue("Back from Logs did not select Home", device.wait(Until.hasObject(home), 10000))
+            device.pressBack()
+            assertTrue("Back from Home did not leave the manager", device.wait(Until.gone(By.pkg(pkg)), 10000))
+        } finally {
+            device.pressHome()
+        }
+    }
+
     @Test fun failedCheckExplainsRecoveryAndOffersRefresh() {
         val prefs = Config.prefs
         val channel = prefs.all[Config.Key.RELEASE_CHANNEL] as Int?
