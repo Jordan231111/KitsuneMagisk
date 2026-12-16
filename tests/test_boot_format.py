@@ -60,6 +60,60 @@ class XzReferenceTest(unittest.TestCase):
 @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
                      "Requires configured ONDK")
 class BootFormatTest(unittest.TestCase):
+    def test_repack_preserves_existing_output_when_mapping_is_unavailable(self):
+        # Use the production open, mapping and publish blocks with a tiny file.
+        # Only the mapping result is supplied by the test. Do not rely on a
+        # machine-specific address space limit to force a failed mapping.
+        source = (ROOT / "native/src/boot/bootimg.cpp").read_text()
+        repack = source[source.index("void repack("):source.index("\nvoid cleanup()")]
+        stage = repack[repack.index("    // Do not truncate"):repack.index("    // Copy non-standard headers")]
+        mapping = repack[repack.index("    // Map output image"):repack.index("    // MTK headers")]
+        publish = repack[repack.index("#ifdef __ANDROID__\n    const bool synced"):]
+        program = r"""
+#include <cerrno>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <fcntl.h>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+using namespace std;
+constexpr int RETURN_ERROR = 1;
+static string mode;
+struct mmap_data {
+    size_t extent;
+    mmap_data(int, size_t bytes, bool) : extent(bytes) {}
+    size_t size() const { return mode == "short" ? extent - 1 : extent; }
+    const void *data() const { return mode == "missing" ? nullptr : this; }
+};
+int main(int argc, char **argv) {
+    mode = argv[1];
+    const string src_img = "input", out_img = "output";
+    struct { string map; } boot{"image"};
+    struct { unsigned eof; } off{5};
+""" + stage + r"""
+    if (mode != "empty" && write(fd, "image", 5) != 5) return 98;
+""" + mapping + r"""
+    if (!out.data() || out.size() != 5) return 99;
+""" + publish
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = root / "repack.cpp"
+            harness.write_text(program)
+            binary = root / "repack"
+            subprocess.run(["c++", "-std=c++17", str(harness), "-o", str(binary)], check=True, timeout=60)
+            original, previous = root / "input", root / "output"
+            original.write_bytes(b"stock")
+            for case in ("empty", "missing", "short", "valid"):
+                with self.subTest(case=case):
+                    previous.write_bytes(b"previous")
+                    result = subprocess.run([str(binary), case], cwd=root, capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, 0 if case == "valid" else 1, result.stderr)
+                    self.assertEqual(original.read_bytes(), b"stock")
+                    self.assertEqual(previous.read_bytes(), b"image" if case == "valid" else b"previous")
+                    self.assertEqual(list(root.glob("output.repack-*")), [])
+
     @classmethod
     def setUpClass(cls):
         cls.directory = tempfile.TemporaryDirectory(prefix="kitsune-boot-format-")
