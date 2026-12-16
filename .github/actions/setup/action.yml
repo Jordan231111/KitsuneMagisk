@@ -62,9 +62,10 @@ runs:
       env:
         SCCACHE_DIRECT: false
         SCCACHE_DIR: ${{ github.workspace }}/.sccache
-        # Native checks build both Android profiles across four ABIs. A clean
-        # replay used 450 MiB locally and evicted every Rust hit at 300 MiB.
-        SCCACHE_CACHE_SIZE: ${{ (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-' || inputs.cache-prefix == 'native-') && '2G' || '300M' }}
+        # Each APK job builds one profile. Fresh four-ABI stores used 653 MiB
+        # for debug and 617 MiB for release. Leave space for the other profile
+        # and Gradle archives. Native checks still build both profiles.
+        SCCACHE_CACHE_SIZE: ${{ inputs.cache-prefix == 'native-' && '2G' || (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') && '1G' || '300M' }}
         SCCACHE_IDLE_TIMEOUT: 0
       run: |
         bash $GITHUB_ACTION_PATH/sccache.sh
