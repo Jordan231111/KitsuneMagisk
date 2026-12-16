@@ -51,11 +51,12 @@
     <string name="system_mode_recovery_msg">Pulihkan pemasangan Mode Sistem yang terhenti menggunakan catatan transaksi yang tersimpan. Mulai ulang perangkat setelah selesai.</string>
     <string name="install_inactive_slot">Pasang ke slot tidak aktif (Setelah OTA)</string>
     <string name="install_inactive_slot_msg">Perangkat Anda akan DIPAKSA untuk boot ke slot tidak aktif saat ini setelah dimulai ulang!\nGunakan opsi ini hanya setelah OTA selesai.\nLanjutkan?</string>
+    <string name="patch_format_outputs">Image boot, payload.bin, ZIP OTA lengkap, dan ZIP image pabrik menghasilkan berkas .img. Arsip AP Samsung menghasilkan berkas .tar.</string>
     <string name="select_patch_file">Pilih dan tambal berkas</string>
     <string name="patch_file_msg">Pilih image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
     <string name="download_patch_file">Unduh dan tambal berkas</string>
     <string name="download_dialog_title">Masukkan URL image</string>
-    <string name="download_dialog_msg">HTTPS untuk image, ZIP OTA, ZIP image pabrik, atau TAR AP</string>
+    <string name="download_dialog_msg">URL HTTPS untuk image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
     <string name="reboot_delay_toast">Memulai ulang dalam 5 detik…</string>
     <string name="flash_screen_title">Pemasangan</string>
 

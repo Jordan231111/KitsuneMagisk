@@ -37,8 +37,9 @@
     <string name="direct_install">Birbaşa Quraşdır (Tövsiyyə olunur)</string>
     <string name="install_inactive_slot">Aktiv olmayan Slot\'a quraşdır (OTA\'dan sonra)</string>
     <string name="install_inactive_slot_msg">Cihazınız yenidən başladıqdan sonra aktiv olmayan slotda başlamağa MƏCBUR ediləcək!\nBu seçimi ancaq OTA bitdikdən sonra tətbiq edin.\nDavam edilsin?</string>
+    <string name="patch_format_outputs">Yükləmə obrazları, payload.bin, tam OTA ZIP və zavod ZIP arxivlərindən .img faylı yaranır. Samsung AP arxivlərindən .tar faylı yaranır.</string>
     <string name="select_patch_file">Fayl seç və yamaqla</string>
-    <string name="patch_file_msg">(*.img) yaxud ODIN (*.tar) seç</string>
+    <string name="patch_file_msg">Obraz, payload.bin, tam OTA ZIP, zavod obrazının ZIP arxivini və ya Samsung AP TAR faylını seçin</string>
     <string name="reboot_delay_toast">5 saniyəyə yenidən başlayacaq…</string>
     <string name="flash_screen_title">Quraşdırılma</string>
 
@@ -238,7 +239,7 @@
     <string name="system_mode_recovery_msg">Yadda saxlanmış əməliyyat qeydi ilə yarımçıq qalmış Sistem rejimi quraşdırmasını bərpa edin. Əməliyyat bitdikdən sonra cihazı yenidən başladın.</string>
     <string name="download_patch_file">Faylı endir və yamaq tətbiq et</string>
     <string name="download_dialog_title">Obrazın URL ünvanını daxil edin</string>
-    <string name="download_dialog_msg">HTTPS ilə obraz, OTA ZIP, zavod obrazının ZIP arxivi və ya AP TAR</string>
+    <string name="download_dialog_msg">Obraz, payload.bin, tam OTA ZIP, zavod obrazının ZIP arxivi və ya Samsung AP TAR faylı üçün HTTPS ünvanı</string>
     <string name="notification">Bildiriş</string>
     <string name="back">Geri</string>
     <string name="target_pid">Hədəf prosesin PID-si: %s</string>

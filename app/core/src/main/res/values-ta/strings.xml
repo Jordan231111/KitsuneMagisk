@@ -61,11 +61,12 @@
     <string name="system_mode_recovery_msg">சேமித்த பரிவர்த்தனைப் பதிவைப் பயன்படுத்தி இடையில் நின்ற சிஸ்டம் பயன்முறை நிறுவலை மீட்டெடுக்கவும். பணி முடிந்ததும் சாதனத்தை மறுதொடக்கம் செய்யவும்.</string>
     <string name="install_inactive_slot">செயலற்ற ஸ்லாட்டுக்கு நிறுவவும் (OTA க்குப் பிறகு)</string>
     <string name="install_inactive_slot_msg">மறுதொடக்கம் செய்தபின் தற்போதைய செயலற்ற ஸ்லாட்டுக்கு துவக்க உங்கள் சாதனம் கட்டாயப்படுத்தப்படும்!\nOTA முடிந்தபின் மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும்.\nதொடரவா?</string>
+    <string name="patch_format_outputs">பூட் இமேஜ், payload.bin, முழு OTA ZIP மற்றும் தொழிற்சாலை ZIP கோப்புகளிலிருந்து .img கோப்பு உருவாகும். Samsung AP காப்பகங்களிலிருந்து .tar கோப்பு உருவாகும்.</string>
     <string name="select_patch_file">ஒரு கோப்பைத் தேர்ந்தெடுத்து ஒட்டவும்</string>
-    <string name="patch_file_msg">மூல படம் (* .img) அல்லது ODIN டார்ஃபைல் (* .tar) ஐத் தேர்ந்தெடுக்கவும்</string>
+    <string name="patch_file_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்பைத் தேர்ந்தெடுக்கவும்</string>
     <string name="download_patch_file">கோப்பைப் பதிவிறக்கிப் பேட்ச் செய்யவும்</string>
     <string name="download_dialog_title">இமேஜின் URL-ஐ உள்ளிடவும்</string>
-    <string name="download_dialog_msg">HTTPS இமேஜ், OTA ZIP, தொழிற்சாலை ZIP அல்லது AP TAR</string>
+    <string name="download_dialog_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்புக்கான HTTPS இணைப்பு</string>
     <string name="reboot_delay_toast">5 வினாடிகளில் மீண்டும் துவக்குகிறது…</string>
     <string name="flash_screen_title">நிறுவல்</string>
 

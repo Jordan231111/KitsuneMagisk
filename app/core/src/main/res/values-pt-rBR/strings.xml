@@ -36,8 +36,9 @@
     <string name="direct_install">Instalação direta (recomendada)</string>
     <string name="install_inactive_slot">Instalar no slot inativo (após o OTA)</string>
     <string name="install_inactive_slot_msg">Seu dispositivo será FORÇADO a inicializar no slot inativo atual após uma reinicialização!\nSó use esta opção após a conclusão do OTA.\nDeseja continuar?</string>
+    <string name="patch_format_outputs">Imagens de inicialização, payload.bin, ZIPs de atualização OTA completa e ZIPs de fábrica geram um arquivo .img. Pacotes AP da Samsung geram um arquivo .tar.</string>
     <string name="select_patch_file">Selecione e corrija um arquivo</string>
-    <string name="patch_file_msg">Selecione um arquivo imagem (*.img) ou um arquivo tar (*.tar) ou um arquivo payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Selecione uma imagem, payload.bin, um ZIP de atualização OTA completa, um ZIP de fábrica ou um TAR AP da Samsung</string>
     <string name="reboot_delay_toast">Reiniciando em 5 segundos…</string>
     <string name="flash_screen_title">Instalação</string>
 
@@ -243,7 +244,7 @@
     <string name="su_notification_denied_title">SuperUsuário negado</string>
     <string name="enabled">Ativado</string>
     <string name="disabled">Desativado</string>
-    <string name="download_dialog_msg">Imagem via HTTPS, ZIP de atualização OTA, ZIP de fábrica ou TAR do AP</string>
+    <string name="download_dialog_msg">URL HTTPS de uma imagem, de payload.bin, de um ZIP de atualização OTA completa, de um ZIP de fábrica ou de um TAR AP da Samsung</string>
 
     <string name="theme_system_colors">Cores do sistema</string>
     <string name="module_enable_named">Ativar %1$s</string>

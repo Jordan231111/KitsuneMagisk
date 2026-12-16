@@ -37,8 +37,9 @@
     <string name="direct_install">داگرتنی ڕاستەوخۆ(پێشنیارکراوە)</string>
     <string name="install_inactive_slot">دایبگرە بۆ خانەی ناچالاک(پاش OTA)</string>
     <string name="install_inactive_slot_msg">ئێستا ئامێرەکەت دەچێتە خانە ناچالاکەکە، ئەمە بەکاربهێنە تەنها دوای ئەپدەیت کردن لە ڕێگەی OTA، بەردەوام دەبیت؟</string>
+    <string name="patch_format_outputs">لە ئیمەیجی بووت، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA و ZIPی کارگە فایلێکی ‎.img دروست دەکرێت. لە ئەرشیفەکانی Samsung AP فایلێکی ‎.tar دروست دەکرێت.</string>
     <string name="select_patch_file">فایلێک هەڵبژێرە و پینەی بکە</string>
-    <string name="patch_file_msg">تکایە فایلێکی Tar یان img یان payload.bin هەڵبژێرە</string>
+    <string name="patch_file_msg">ئیمەیج، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA، فایلی ZIPی کارگە یان فایلی Samsung AP TAR هەڵبژێرە</string>
     <string name="reboot_delay_toast">ڕێستارت کردنەوە لە ماوەی ٥ چرکە…</string>
     <string name="flash_screen_title">ڕێکخستن</string>
 
@@ -245,7 +246,7 @@
     <string name="system_mode_recovery_msg">بە تۆماری هەڵگیراوی کارەکە، دامەزراندنی ناتەواوی دۆخی سیستەم بگەڕێنەوە. لە کۆتاییدا ئامێرەکە ڕێستارت بکە.</string>
     <string name="download_patch_file">داگرتن و پەچەکردنی فایلێک</string>
     <string name="download_dialog_title">ناونیشانی URLی وێنەکە بنووسە</string>
-    <string name="download_dialog_msg">وێنەیەک بە HTTPS، فایلی ZIPی OTA، فایلی ZIPی کارگە یان فایلی TARی AP</string>
+    <string name="download_dialog_msg">بەستەری HTTPS بۆ ئیمەیج، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA، فایلی ZIPی کارگە یان فایلی Samsung AP TAR</string>
     <string name="notification">ئاگادارکردنەوە</string>
     <string name="back">گەڕانەوە</string>
     <string name="granted">ڕێگە درا</string>

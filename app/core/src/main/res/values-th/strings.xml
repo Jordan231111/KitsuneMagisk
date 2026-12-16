@@ -137,7 +137,7 @@
     <string name="target_uid">UID เป้าหมาย: %1$d</string>
 
     <string name="patch_file_msg">เลือกไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
-    <string name="download_dialog_msg">ลิงก์ HTTPS ของอิมเมจ, ZIP ของ OTA, ZIP อิมเมจจากโรงงาน หรือ TAR ของ AP</string>
+    <string name="download_dialog_msg">ลิงก์ HTTPS ของไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
     <string name="kitsune_notice">KitsuneMagisk พัฒนาต่อยอดจาก Magisk โปรดดาวน์โหลดการอัปเดตจากรุ่นที่ผ่านการตรวจสอบแล้วของโครงการนี้</string>
     <string name="kitsune_upstream_support">KitsuneMagisk พัฒนาต่อยอดจาก Magisk การบริจาคผ่านลิงก์เหล่านี้จะช่วยสนับสนุนผู้ดูแลโครงการ Magisk ต้นฉบับ</string>
     <string name="color_mode_system">ตามระบบ</string>
@@ -176,6 +176,7 @@
     <string name="update_review_required">ข้อมูลการอัปเดตมีการเปลี่ยนแปลงหรือหมดอายุแล้ว โปรดตรวจสอบการอัปเดตอีกครั้ง</string>
     <string name="update_feed_hint">ใช้ฟีด HTTPS ที่โครงการลงลายเซ็นไว้ โดย URL ต้องลงท้ายด้วย stable.json, beta.json หรือ canary.json</string>
     <string name="recovery_mode">โหมดกู้คืน</string>
+    <string name="patch_format_outputs">ไฟล์บูตอิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม และ ZIP อิมเมจจากโรงงานจะให้ไฟล์ .img ส่วนไฟล์เก็บถาวร Samsung AP จะให้ไฟล์ .tar</string>
     <string name="select_patch_file">เลือกไฟล์แล้วแพตช์</string>
     <string name="download_patch_file">ดาวน์โหลดไฟล์แล้วแพตช์</string>
     <string name="download_dialog_title">ป้อน URL ของไฟล์อิมเมจ</string>

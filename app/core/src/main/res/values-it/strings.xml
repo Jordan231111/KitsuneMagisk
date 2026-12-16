@@ -32,11 +32,12 @@
     <string name="recovery_mode">Modalità recovery</string>
     <string name="manager_download_install">Apri questa notifica per scaricare e installare</string>
     <string name="direct_install">Installazione diretta (raccomandata)</string>    <string name="install_inactive_slot">Installa nello slot inattivo (dopo un aggiornamento OTA)</string>    <string name="install_inactive_slot_msg">Questo dispositivo verrà FORZATO ad avviarsi usando lo slot inattivo!\nUsa questo metodo solo dopo che un aggiornamento OTA è stato installato.\nVuoi continuare?</string>
+    <string name="patch_format_outputs">Le immagini di avvio, payload.bin, gli ZIP degli aggiornamenti OTA completi e gli ZIP di fabbrica generano un file .img. Gli archivi AP Samsung generano un file .tar.</string>
     <string name="select_patch_file">Seleziona e aggiorna un file</string>
-    <string name="patch_file_msg">Seleziona un\'immagine in formato .img, un file .tar di ODIN o un file payload.bin</string>
+    <string name="patch_file_msg">Seleziona un’immagine, payload.bin, uno ZIP con l’aggiornamento OTA completo, uno ZIP di fabbrica o un TAR AP Samsung</string>
     <string name="download_patch_file">Scarica e applica una patch a un file</string>
     <string name="download_dialog_title">Inserisci l\'URL dell\'immagine</string>
-    <string name="download_dialog_msg">Immagine OTA completa o immagine di fabbrica</string>
+    <string name="download_dialog_msg">URL HTTPS di un’immagine, di payload.bin, di uno ZIP con l’aggiornamento OTA completo, di uno ZIP di fabbrica o di un TAR AP Samsung</string>
     <string name="reboot_delay_toast">Riavvio fra 5 secondi…</string>
     <string name="flash_screen_title">Installazione</string>
 

@@ -58,11 +58,12 @@
     <string name="system_mode_recovery_msg">محفوظ شدہ ٹرانزیکشن کی مدد سے سسٹم موڈ کی ادھوری انسٹالیشن بحال کریں۔ کام مکمل ہونے پر آلہ ری اسٹارٹ کریں۔</string>
     <string name="install_inactive_slot">غیر فعال سلاٹ میں انسٹال کریں (OTA کے بعد)</string>
     <string name="install_inactive_slot_msg">ریبوٹ کے بعد آپ کا آلہ زبردستی موجودہ غیر فعال سلاٹ میں بوٹ ہو جائے گا!\nیہ آپشن صرف OTA مکمل ہونے کے بعد استعمال کریں۔\nجاری رکھیں؟</string>
+    <string name="patch_format_outputs">بوٹ امیج، payload.bin، مکمل OTA ZIP اور فیکٹری ZIP سے ‎.img فائل بنتی ہے۔ Samsung AP آرکائیو سے ‎.tar فائل بنتی ہے۔</string>
     <string name="select_patch_file">پیچ فائل منتخب اور پیچ کریں</string>
-    <string name="patch_file_msg">ایک خام امیج (*.img) یا ایک ODIN ٹار فائل (*.tar) یا ایک payload.bin (*.bin) منتخب کریں</string>
+    <string name="patch_file_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR منتخب کریں</string>
     <string name="download_patch_file">فائل ڈاؤن لوڈ کر کے پیچ کریں</string>
     <string name="download_dialog_title">امیج کا URL درج کریں</string>
-    <string name="download_dialog_msg">HTTPS امیج، OTA ZIP، فیکٹری ZIP یا AP TAR</string>
+    <string name="download_dialog_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR کا HTTPS لنک</string>
     <string name="reboot_delay_toast">5 سیکنڈ میں ریبوٹ ہو رہا ہے…</string>
     <string name="flash_screen_title">انسٹالیشن</string>
 

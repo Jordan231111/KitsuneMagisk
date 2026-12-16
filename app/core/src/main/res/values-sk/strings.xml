@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Obnoviť prerušenú inštaláciu v systémovom režime pomocou uloženej transakcie. Po dokončení reštartujte zariadenie.</string>
     <string name="install_inactive_slot">Inštalovať na neaktívny slot (Po OTA)</string>
     <string name="install_inactive_slot_msg">Vaše zariadenie bude po reštarte PRINÚTENÉ nabootovať do aktuálne neaktívneho slotu!\nTúto voľbu použite iba po skončení OTA.\nPokračovať?</string>
+    <string name="patch_format_outputs">Zo zavádzacích obrazov, súboru payload.bin, úplných OTA ZIP a výrobných ZIP vznikne súbor .img. Z archívov Samsung AP vznikne súbor .tar.</string>
     <string name="select_patch_file">Vybrať a zaplátať súbor</string>
-    <string name="patch_file_msg">Vyberte raw súbor (*.img) alebo tar súbor ODIN (*.tar) alebo payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Vyberte obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
     <string name="download_patch_file">Stiahnuť a zaplátať súbor</string>
     <string name="download_dialog_title">Zadajte adresu URL obrazu</string>
-    <string name="download_dialog_msg">Obraz cez HTTPS, archív ZIP s aktualizáciou OTA alebo výrobným obrazom či súbor AP TAR</string>
+    <string name="download_dialog_msg">Adresa HTTPS pre obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
     <string name="reboot_delay_toast">Reštart o 5 sekúnd…</string>
     <string name="flash_screen_title">Inštalácia</string>
 

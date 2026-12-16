@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Atkurti nutrūkusį diegimą sistemos režimu pagal išsaugotą operacijos įrašą. Baigę paleiskite įrenginį iš naujo.</string>
     <string name="install_inactive_slot">Įdiegti į antrąją vietą (po OTA naujinimo)</string>
     <string name="install_inactive_slot_msg">Jūsų įremginys bus PRIVERSTAS pasileisti į dabartinę neaktyvią vietą po paleidimo iš naujo!\nNaudokite šią parinktį, kai OTA naujinimas yra baigtas.\nTęsti?</string>
+    <string name="patch_format_outputs">Iš paleisties atvaizdų, payload.bin, viso OTA naujinimo ZIP ir gamyklinio atvaizdžio ZIP sukuriamas .img failas. Iš Samsung AP archyvų sukuriamas .tar failas.</string>
     <string name="select_patch_file">Pasirinkite ir taisykite failą</string>
-    <string name="patch_file_msg">Pasirinkite vaizdo failą (*.img) arba ODIN archyvą (*.tar)</string>
+    <string name="patch_file_msg">Pasirinkite atvaizdį, payload.bin, viso OTA naujinimo ZIP, gamyklinio atvaizdžio ZIP arba Samsung AP TAR</string>
     <string name="download_patch_file">Atsisiųsti ir pataisyti failą</string>
     <string name="download_dialog_title">Įveskite atvaizdžio URL</string>
-    <string name="download_dialog_msg">Atvaizdis, OTA ZIP, gamyklinis ZIP arba AP TAR per HTTPS</string>
+    <string name="download_dialog_msg">Atvaizdžio, payload.bin, viso OTA naujinimo ZIP, gamyklinio atvaizdžio ZIP arba Samsung AP TAR failo HTTPS adresas</string>
     <string name="reboot_delay_toast">Paleidžiama iš naujo po 5 sekundžių…</string>
     <string name="flash_screen_title">Įdiegimas</string>
 

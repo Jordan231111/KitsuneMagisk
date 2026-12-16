@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">保存済みの処理記録を使って、中断されたシステムモードのインストールを復旧します。完了後に端末を再起動してください。</string>
     <string name="install_inactive_slot">別のスロットにインストール (OTA 後)</string>
     <string name="install_inactive_slot_msg">お使いのデバイスは再起動後に現在とは別のスロットで強制的に起動されます！\nこのオプションは OTA の完了後にのみ使用してください。\n続行しますか？</string>
+    <string name="patch_format_outputs">ブートイメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP からは .img ファイルが生成されます。Samsung AP アーカイブからは .tar ファイルが生成されます。</string>
     <string name="select_patch_file">パッチするファイルの選択</string>
-    <string name="patch_file_msg">イメージファイル (*.img) または ODIN tar ファイル (*.tar) を選択してください</string>
+    <string name="patch_file_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR を選択してください</string>
     <string name="download_patch_file">ファイルをダウンロードしてパッチを適用</string>
     <string name="download_dialog_title">イメージの URL を入力</string>
-    <string name="download_dialog_msg">HTTPS で取得できるイメージ、OTA ZIP、ファクトリーイメージの ZIP、または AP TAR</string>
+    <string name="download_dialog_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR の HTTPS URL</string>
     <string name="reboot_delay_toast">5秒後に再起動します…</string>
     <string name="flash_screen_title">インストール</string>
 

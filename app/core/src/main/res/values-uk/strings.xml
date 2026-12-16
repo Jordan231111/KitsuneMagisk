@@ -46,11 +46,12 @@
     <string name="system_mode_uninstall_msg">Видалити Magisk, встановлений у системному режимі. Модулі користувача, правила root-доступу та скрипти збережуться. Після завершення перезавантажте пристрій.</string>
     <string name="system_mode_recovery">Відновити системний режим</string>
     <string name="system_mode_recovery_msg">Відновити перерване встановлення в системному режимі за даними збереженої транзакції. Після завершення перезавантажте пристрій.</string>
+    <string name="patch_format_outputs">Із завантажувальних образів, payload.bin, ZIP із повним OTA-оновленням і ZIP із заводським образом створюється файл .img. З архівів Samsung AP створюється файл .tar.</string>
     <string name="select_patch_file">Вибрати і пропатчити файл</string>
-    <string name="patch_file_msg">Виберіть необроблений образ (*.img) або стиснутий файл ODIN (*.tar)</string>
+    <string name="patch_file_msg">Виберіть образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
     <string name="download_patch_file">Завантажити і пропатчити файл</string>
     <string name="download_dialog_title">Введіть URL образу</string>
-    <string name="download_dialog_msg">Повний OTA-образ або заводський образ</string>
+    <string name="download_dialog_msg">HTTPS-посилання на образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
     <string name="reboot_delay_toast">Перезавантаження через 5 секунд…</string>
     <string name="flash_screen_title">Встановлення</string>
 

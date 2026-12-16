@@ -51,11 +51,12 @@
     <string name="system_mode_recovery_msg">Återställ en avbruten installation i systemläge med hjälp av den sparade transaktionen. Starta om enheten när åtgärden är klar.</string>
     <string name="install_inactive_slot">Installera till inaktiv Slot (Efter OTA)</string>
     <string name="install_inactive_slot_msg">Din enhet kommer att bli TVINGAD att starta till den nuvarande inaktiva slot efter omstart!\nAnvänd endast detta alternativ efter att en OTA uppdatering är utförd.\nFortsätt??</string>
+    <string name="patch_format_outputs">Startavbildningar, payload.bin, fullständiga OTA-ZIP-filer och ZIP-filer med fabriksavbildningar ger en .img-fil. Samsung AP-arkiv ger en .tar-fil.</string>
     <string name="select_patch_file">Välj och patcha en fil</string>
-    <string name="patch_file_msg">Välj en rå avbildningsfil (*.img) eller en ODIN tar-fil (*.tar)</string>
+    <string name="patch_file_msg">Välj en avbildning, payload.bin, en fullständig OTA-ZIP, en ZIP med fabriksavbildning eller en Samsung AP TAR-fil</string>
     <string name="download_patch_file">Ladda ned och patcha en fil</string>
     <string name="download_dialog_title">Ange avbildningens webbadress</string>
-    <string name="download_dialog_msg">Avbildning, OTA-ZIP, ZIP med fabriksavbildning eller AP-TAR via HTTPS</string>
+    <string name="download_dialog_msg">HTTPS-adress till en avbildning, payload.bin, en fullständig OTA-ZIP, en ZIP med fabriksavbildning eller en Samsung AP TAR-fil</string>
     <string name="reboot_delay_toast">Omstart om 5 sekunder…</string>
     <string name="flash_screen_title">Installation</string>
 

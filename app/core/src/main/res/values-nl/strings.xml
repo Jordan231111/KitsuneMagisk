@@ -51,11 +51,12 @@
     <string name="system_mode_recovery_msg">Herstel een onderbroken installatie in de systeemmodus met behulp van de opgeslagen transactie. Start je apparaat daarna opnieuw op.</string>
     <string name="install_inactive_slot">Installeren in inactieve sleuf (na OTA)</string>
     <string name="install_inactive_slot_msg">Je apparaat wordt GEDWONGEN opgestart in de huidige inactieve sleuf na het herstarten!\nGebruik deze optie alleen NA het installeren van een OTA-update.\nWil je doorgaan?</string>
+    <string name="patch_format_outputs">Opstartimages, payload.bin, volledige OTA-ZIP’s en ZIP’s met fabrieksimages leveren een .img-bestand op. Samsung AP-archieven leveren een .tar-bestand op.</string>
     <string name="select_patch_file">Kies en patch een bestand</string>
-    <string name="patch_file_msg">Kies een schijfkopie (*.img) of ODIN-tarbestand (*.tar)</string>
+    <string name="patch_file_msg">Kies een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
     <string name="download_patch_file">Een bestand downloaden en patchen</string>
     <string name="download_dialog_title">Voer de URL van de schijfkopie in</string>
-    <string name="download_dialog_msg">Schijfkopie, OTA-zipbestand, fabrieksimage in zipformaat of AP-tarbestand via HTTPS</string>
+    <string name="download_dialog_msg">HTTPS-URL voor een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
     <string name="reboot_delay_toast">Je apparaat wordt over 5 seconden herstart…</string>
     <string name="flash_screen_title">Installatie</string>
 

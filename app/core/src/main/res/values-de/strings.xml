@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Die unterbrochene Installation im Systemmodus anhand der gespeicherten Transaktion wiederherstellen. Starte das Gerät anschließend neu.</string>
     <string name="install_inactive_slot">In inaktiven Slot installieren (nach OTA)</string>
     <string name="install_inactive_slot_msg">Dein Gerät wird gezwungen, nach einem Neustart in den inaktiven Slot zu booten! Diese Option nur verwenden, wenn OTA abgeschlossen ist.\nWeiter?</string>
+    <string name="patch_format_outputs">Aus Boot-Images, payload.bin, vollständigen OTA-ZIPs und ZIPs mit Werks-Images entsteht eine .img-Datei. Aus Samsung AP-Archiven entsteht eine .tar-Datei.</string>
     <string name="select_patch_file">Eine Datei auswählen und patchen</string>
-    <string name="patch_file_msg">Ein Raw Image (*.img), eine ODIN Tar-Datei (*.tar) oder eine Payload.bin (*.bin) auswählen</string>
+    <string name="patch_file_msg">Wähle ein Image, payload.bin, ein vollständiges OTA-ZIP, ein ZIP mit Werks-Image oder ein Samsung AP TAR aus</string>
     <string name="download_patch_file">Datei herunterladen und patchen</string>
     <string name="download_dialog_title">URL des Images eingeben</string>
-    <string name="download_dialog_msg">Image, OTA-ZIP, ZIP mit Werks-Image oder AP-TAR über HTTPS</string>
+    <string name="download_dialog_msg">HTTPS-URL für ein Image, payload.bin, ein vollständiges OTA-ZIP, ein ZIP mit Werks-Image oder ein Samsung AP TAR</string>
     <string name="reboot_delay_toast">Neustart in 5 Sekunden …</string>
     <string name="flash_screen_title">Installieren</string>
 

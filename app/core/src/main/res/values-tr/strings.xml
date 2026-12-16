@@ -30,6 +30,7 @@
     <string name="recovery_mode">Kurtarma (Recovery) modu</string>
     <string name="manager_download_install">İndirmek ve yüklemek için dokunun</string>
     <string name="direct_install">Doğrudan kurulum (Önerilen)</string>    <string name="install_inactive_slot">Etkin olmayan slota kur (OTA\'dan sonra)</string>    <string name="install_inactive_slot_msg">Cihazınız yeniden başlatıldıktan sonra mevcut etkin olmayan slottan başlatılmaya ZORLANACAK!\nBu seçeneği yalnızca OTA işlemi bittikten sonra kullanın.\nDevam edilsin mi?</string>
+    <string name="patch_format_outputs">Önyükleme imajları, payload.bin, tam OTA ZIP ve fabrika imajı ZIP dosyalarından .img dosyası oluşturulur. Samsung AP arşivlerinden .tar dosyası oluşturulur.</string>
     <string name="select_patch_file">Bir dosya seçin ve yamalayın</string>
     <string name="patch_file_msg">İmaj, payload.bin, tam OTA ZIP, fabrika imajı ZIP veya Samsung AP TAR dosyası seçin</string>
     <string name="reboot_delay_toast">5 saniye içinde yeniden başlatılıyor…</string>
@@ -229,7 +230,7 @@
     <string name="reboot_apply_change">Değişiklikleri uygulamak için yeniden başlat</string>
     <string name="restore_app_confirmation">Bu işlem, gizli uygulamayı orijinal uygulamaya dönüştürecektir. Bunu gerçekten yapmak istiyor musunuz?</string>
 
-    <string name="download_dialog_msg">HTTPS imajı, OTA ZIP, fabrika imajı ZIP veya AP TAR</string>
+    <string name="download_dialog_msg">İmaj, payload.bin, tam OTA ZIP, fabrika imajı ZIP veya Samsung AP TAR dosyası için HTTPS adresi</string>
     <string name="not_installed">Yüklü değil</string>
     <string name="update_feed_hint">Proje tarafından imzalanmış bir HTTPS güncelleme kaynağı kullanın. Adres stable.json, beta.json veya canary.json ile bitmelidir.</string>
     <string name="download_patch_file">Bir dosya indirin ve yamalayın</string>

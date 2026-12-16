@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Odzyskaj przerwaną instalację w trybie systemowym na podstawie zapisanej transakcji. Po zakończeniu uruchom urządzenie ponownie.</string>
     <string name="install_inactive_slot">Zainstaluj w nieaktywnym slocie (po OTA)</string>
     <string name="install_inactive_slot_msg">Po ponownym uruchomieniu twoje urządzenie zostanie ZMUSZONE do rozruchu z aktualnie nieaktywnego slotu!\nUżywaj tej opcji tylko po ukończeniu aktualizacji OTA.\nKontynuować?</string>
+    <string name="patch_format_outputs">Z obrazów rozruchowych, pliku payload.bin, archiwów ZIP z pełną aktualizacją OTA i fabrycznych archiwów ZIP powstaje plik .img. Z archiwów Samsung AP powstaje plik .tar.</string>
     <string name="select_patch_file">Wybierz i załataj plik</string>
-    <string name="patch_file_msg">Wybierz obraz raw (*.img) lub plik tar ODIN (*.tar) lub payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Wybierz obraz, payload.bin, ZIP z pełną aktualizacją OTA, ZIP z obrazem fabrycznym lub plik Samsung AP TAR</string>
     <string name="download_patch_file">Pobierz i załataj plik</string>
     <string name="download_dialog_title">Wprowadź adres URL obrazu</string>
-    <string name="download_dialog_msg">Obraz przez HTTPS, archiwum ZIP z aktualizacją OTA lub obrazem fabrycznym albo plik AP TAR</string>
+    <string name="download_dialog_msg">Adres HTTPS obrazu, pliku payload.bin, archiwum ZIP z pełną aktualizacją OTA, archiwum ZIP z obrazem fabrycznym lub pliku Samsung AP TAR</string>
     <string name="reboot_delay_toast">Ponowne uruchomienie za 5 sekund…</string>
     <string name="flash_screen_title">Instalacja</string>
 

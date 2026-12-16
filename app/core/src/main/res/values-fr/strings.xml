@@ -37,8 +37,9 @@
     <string name="direct_install">Installation directe (recommandée)</string>
     <string name="install_inactive_slot">Installer dans l’espace inactif (après mise à jour OTA)</string>
     <string name="install_inactive_slot_msg">Votre appareil sera obligatoirement réamorcé à partir de l’espace (slot) actuellement inactif après son redémarrage !\nN’utilisez uniquement cette option qu’après que la mise à jour OTA a été effectuée.\nVoulez‑vous continuer ?</string>
+    <string name="patch_format_outputs">Les images de démarrage, payload.bin, les ZIP de mise à jour OTA complète et les ZIP d’usine génèrent un fichier .img. Les archives AP Samsung génèrent un fichier .tar.</string>
     <string name="select_patch_file">Sélectionnez le fichier cible du correctif</string>
-    <string name="patch_file_msg">Sélectionnez une image brute (*.img) ou une archive TAR ODIN (*.tar) ou un fichier payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Sélectionnez une image, payload.bin, un ZIP de mise à jour OTA complète, un ZIP d’usine ou un TAR AP Samsung</string>
     <string name="reboot_delay_toast">Redémarrage dans 5 secondes…</string>
     <string name="flash_screen_title">Installation</string>
 
@@ -244,7 +245,7 @@
     <string name="system_mode_recovery_msg">L’installation interrompue en mode système sera restaurée à partir de la transaction enregistrée. Redémarrez ensuite l’appareil.</string>
     <string name="download_patch_file">Télécharger un fichier et lui appliquer un correctif</string>
     <string name="download_dialog_title">Saisir l’URL de l’image</string>
-    <string name="download_dialog_msg">Image via HTTPS, archive ZIP de mise à jour OTA ou d’usine, ou archive TAR AP</string>
+    <string name="download_dialog_msg">URL HTTPS d’une image, de payload.bin, d’un ZIP de mise à jour OTA complète, d’un ZIP d’usine ou d’un TAR AP Samsung</string>
     <string name="notification">Notification</string>
     <string name="back">Retour</string>
     <string name="granted">Autorisé</string>

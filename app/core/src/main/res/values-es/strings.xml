@@ -36,8 +36,9 @@
     <string name="direct_install">Instalación directa (recomendado)</string>
     <string name="install_inactive_slot">Instalar en el slot inactivo (tras una OTA)</string>
     <string name="install_inactive_slot_msg">Tu dispositivo será forzado a bootear en el slot inactivo actual después de un reinicio\nUsa esta opción solo después de que la actualización OTA se complete.\n¿Quieres continuar?</string>
+    <string name="patch_format_outputs">Las imágenes de arranque, payload.bin, los ZIP de actualización OTA completa y los ZIP de fábrica generan un archivo .img. Los archivos AP de Samsung generan un archivo .tar.</string>
     <string name="select_patch_file">Seleccionar y parchar un archivo</string>
-    <string name="patch_file_msg">Selecciona una imagen raw (.img) o un archivo comprimido que la contenga (.tar), en caso de que quieras usar Odin (Samsung)</string>
+    <string name="patch_file_msg">Selecciona una imagen, payload.bin, un ZIP de actualización OTA completa, un ZIP de fábrica o un TAR de AP de Samsung</string>
     <string name="reboot_delay_toast">Reiniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
 
@@ -244,7 +245,7 @@
     <string name="enabled">Habilitado</string>
     <string name="disabled">Deshabilitado</string>
     <string name="close">Cerrar</string>
-    <string name="download_dialog_msg">Imagen por HTTPS, ZIP de actualización OTA, ZIP de fábrica o TAR de AP</string>
+    <string name="download_dialog_msg">URL HTTPS de una imagen, de payload.bin, de un ZIP de actualización OTA completa, de un ZIP de fábrica o de un TAR de AP de Samsung</string>
 
     <string name="theme_system_colors">Colores del sistema</string>
     <string name="module_enable_named">Activar %1$s</string>

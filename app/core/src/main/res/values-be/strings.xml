@@ -49,11 +49,12 @@
     <string name="system_mode_recovery_msg">Аднавіць перапыненую ўсталёўку ў сістэмным рэжыме паводле захаванай транзакцыі. Пасля завяршэння перазапусціце прыладу.</string>
     <string name="install_inactive_slot">Усталяваць у неактыўны слот (пасля OTA)</string>
     <string name="install_inactive_slot_msg">Ваша прылада ПРЫМУСОВА перазапусціцца ў неактыўны слот!\nВыкарыстоўвайце гэты параметр толькі пасля завяршэння OTA.\nПрацягнуць?</string>
+    <string name="patch_format_outputs">З загрузачных вобразаў, payload.bin, ZIP з поўным OTA-абнаўленнем і завадскіх ZIP ствараецца файл .img. З архіваў Samsung AP ствараецца файл .tar.</string>
     <string name="select_patch_file">Абраць файл і ўжыць да яго патч</string>
-    <string name="patch_file_msg">Абярыце файл вобраза (*.img) альбо архіў ODIN (*.tar)</string>
+    <string name="patch_file_msg">Выберыце вобраз, payload.bin, ZIP з поўным OTA-абнаўленнем, ZIP з завадскім вобразам або Samsung AP TAR</string>
     <string name="download_patch_file">Спампаваць файл і ўжыць да яго патч</string>
     <string name="download_dialog_title">Увядзіце URL-адрас вобраза</string>
-    <string name="download_dialog_msg">Вобраз праз HTTPS, ZIP-архіў OTA, ZIP-архіў завадской прашыўкі або AP TAR</string>
+    <string name="download_dialog_msg">HTTPS-спасылка на вобраз, payload.bin, ZIP з поўным OTA-абнаўленнем, ZIP з завадскім вобразам або Samsung AP TAR</string>
     <string name="reboot_delay_toast">Перазапуск праз 5 секунд…</string>
     <string name="flash_screen_title">Усталёўка</string>
     <!--Superuser-->

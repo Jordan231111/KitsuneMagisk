@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Tumia rekodi ya shughuli iliyohifadhiwa kurejesha usakinishaji wa Hali ya Mfumo uliokatizwa. Anzisha kifaa upya ukimaliza.</string>
     <string name="install_inactive_slot">Sakinisha kwenye nafasi isiyotumika (baada ya OTA)</string>
     <string name="install_inactive_slot_msg">Baada ya kuanzishwa upya, kifaa chako KITALAZIMIKA kuwaka kutoka kwenye nafasi ambayo haitumiki kwa sasa!\nTumia chaguo hili tu baada ya sasisho la OTA kukamilika.\nUngependa kuendelea?</string>
+    <string name="patch_format_outputs">Taswira za kuwasha kifaa, payload.bin, ZIP za sasisho kamili la OTA na ZIP za kiwandani hutoa faili ya .img. Kumbukumbu za AP za Samsung hutoa faili ya .tar.</string>
     <string name="select_patch_file">Chagua faili na utie kiraka</string>
     <string name="patch_file_msg">Chagua taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
     <string name="download_patch_file">Pakua faili na utie kiraka</string>
     <string name="download_dialog_title">Weka URL ya faili ya taswira</string>
-    <string name="download_dialog_msg">Taswira inayopatikana kupitia HTTPS, ZIP ya OTA, ZIP ya kiwandani au TAR ya AP</string>
+    <string name="download_dialog_msg">Kiungo cha HTTPS cha taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
     <string name="reboot_delay_toast">Kifaa kitaanza upya baada ya sekunde 5…</string>
     <string name="flash_screen_title">Usakinishaji</string>
 

@@ -60,11 +60,12 @@
     <string name="system_mode_recovery_msg">Adhoori system mode installation ko uske saved transaction ki madad se recover karo. Kaam poora hone par device restart karo.</string>
     <string name="install_inactive_slot">Inactive slot par install karo (OTA ke baad)</string>
     <string name="install_inactive_slot_msg">Reboot ke baad device ko inactive slot se boot karna padega!\nSirf tab use karo jab OTA complete ho chuka ho.\nAage badhna hai?</string>
+    <string name="patch_format_outputs">Boot image, payload.bin, full OTA ZIP aur factory ZIP se .img file banti hai. Samsung AP archive se .tar file banti hai.</string>
     <string name="select_patch_file">File select karke patch karo</string>
-    <string name="patch_file_msg">Raw image (*.img), ODIN tar file (*.tar), ya payload.bin (*.bin) select karo</string>
+    <string name="patch_file_msg">Image, payload.bin, full OTA ZIP, factory ZIP ya Samsung AP TAR select karo</string>
     <string name="download_patch_file">File download karke patch karo</string>
     <string name="download_dialog_title">Image ka URL daalo</string>
-    <string name="download_dialog_msg">HTTPS image, OTA ZIP, factory ZIP ya AP TAR</string>
+    <string name="download_dialog_msg">Image, payload.bin, full OTA ZIP, factory ZIP ya Samsung AP TAR ka HTTPS URL</string>
     <string name="reboot_delay_toast">Phone 5 second mein reboot hoga…</string>
     <string name="flash_screen_title">Installation ho rahi hai</string>
 

@@ -52,11 +52,12 @@
     <string name="system_mode_recovery_msg">Възстановяване на прекъсната инсталация в системен режим чрез запазената транзакция. След приключване рестартирайте устройството.</string>
     <string name="install_inactive_slot">Инсталиране в неактивен дял (след OTA)</string>
     <string name="install_inactive_slot_msg">Устройство ЗАДЪЛЖИТЕЛНО ще зареди от текущия неактивен дял при следващия рестарт.\nИзползвайте само при приключила инсталация на OTA.\nПродължаване?</string>
+    <string name="patch_format_outputs">От образи за зареждане, payload.bin, ZIP с пълна OTA актуализация и фабрични ZIP архиви се създава файл .img. От архиви Samsung AP се създава файл .tar.</string>
     <string name="select_patch_file">Избор и закърпване на файл</string>
-    <string name="patch_file_msg">Изберете образ (*.img) или архив на ODIN (*.tar)</string>
+    <string name="patch_file_msg">Изберете образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
     <string name="download_patch_file">Изтегляне и закърпване на файл</string>
     <string name="download_dialog_title">Въведете URL адреса на образа</string>
-    <string name="download_dialog_msg">Образ през HTTPS, ZIP архив с OTA актуализация, ZIP архив с фабричен образ или файл AP TAR</string>
+    <string name="download_dialog_msg">HTTPS адрес за образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
     <string name="reboot_delay_toast">Рестартиране след 5 секунди…</string>
     <string name="flash_screen_title">Инсталиране</string>
 

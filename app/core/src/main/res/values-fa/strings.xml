@@ -36,8 +36,9 @@
     <string name="direct_install">نصب مستقیم (توصیه می شود)</string>
     <string name="install_inactive_slot">نصب در حافظه غیر فعال (بعد OTA)</string>
     <string name="install_inactive_slot_msg">بعد از راه اندازی مجدد دستگاه شما مجبور به راه اندازی در حافظه غیرفعال فعلی می شود! \nفقط پس از انجام OTA از این گزینه استفاده کنید. \nادامه می دهید؟</string>
+    <string name="patch_format_outputs">از ایمیج‌های بوت، payload.bin، فایل‌های ZIP به‌روزرسانی کامل OTA و ZIP کارخانه، فایل ‎.img ساخته می‌شود. خروجی بایگانی‌های Samsung AP یک فایل ‎.tar است.</string>
     <string name="select_patch_file">یک فایل را انتخاب و پچ کنید</string>
-    <string name="patch_file_msg">یک تصویر خام (*.img) یا یک فایل (ODIN (*.tar انتخاب کنید</string>
+    <string name="patch_file_msg">ایمیج، payload.bin، فایل ZIP به‌روزرسانی کامل OTA، فایل ZIP کارخانه یا فایل Samsung AP TAR را انتخاب کنید</string>
     <string name="reboot_delay_toast">راه اندازی مجدد در 5 ثانیه…</string>
     <string name="flash_screen_title">نصب و راه اندازی</string>
 
@@ -241,7 +242,7 @@
     <string name="system_mode_recovery_msg">نصب ناتمام در حالت سیستم را با استفاده از سابقهٔ تراکنش ذخیره‌شده بازیابی کنید. پس از پایان کار، دستگاه را دوباره راه‌اندازی کنید.</string>
     <string name="download_patch_file">دانلود و وصله کردن فایل</string>
     <string name="download_dialog_title">نشانی اینترنتی ایمیج را وارد کنید</string>
-    <string name="download_dialog_msg">ایمیج از طریق HTTPS، فایل ZIP به‌روزرسانی OTA، فایل ZIP کارخانه یا فایل TAR مربوط به AP</string>
+    <string name="download_dialog_msg">نشانی HTTPS ایمیج، payload.bin، فایل ZIP به‌روزرسانی کامل OTA، فایل ZIP کارخانه یا فایل Samsung AP TAR</string>
     <string name="notification">اعلان</string>
     <string name="back">بازگشت</string>
     <string name="granted">مجاز</string>

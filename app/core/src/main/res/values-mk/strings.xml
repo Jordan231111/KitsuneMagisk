@@ -99,7 +99,7 @@
     <string name="system_mode_recovery_msg">Обновете ја прекинатата инсталација во системски режим со зачуваната трансакција. Потоа рестартирајте го уредот.</string>
     <string name="download_patch_file">Преземи и измени датотека</string>
     <string name="download_dialog_title">Внесете ја URL-адресата на сликата</string>
-    <string name="download_dialog_msg">Слика преку HTTPS, OTA ZIP, фабрички ZIP или AP TAR</string>
+    <string name="download_dialog_msg">HTTPS-адреса за системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR</string>
     <string name="flash_screen_title">Инсталација</string>
     <string name="ota_restart">Инсталацијата заврши. За да го завршите ажурирањето, изберете „Рестартирај“ во поставките за системски ажурирања на Android.</string>
     <string name="emulator_update_runtime">Ажурирај ги извршните датотеки на емулаторот</string>
@@ -108,6 +108,7 @@
     <string name="direct_install">Директна инсталација (Препорачано)</string>
     <string name="install_inactive_slot">Инсталирај во неактивен слот (по ОТА)</string>
     <string name="install_inactive_slot_msg">Вашиот уред ќе биде ПРИНУДЕН да се подигне на тековниот неактивен слот по рестартирањето!\nОваа опција користете ја само откако OTA ажурирање е направено.\nПродолжи?</string>
+    <string name="patch_format_outputs">Од сликите за подигнување, payload.bin, целосните OTA ZIP-архиви и фабричките ZIP-архиви се добива датотека .img. Од архивите Samsung AP се добива датотека .tar.</string>
     <string name="select_patch_file">Избери и измени датотека</string>
     <string name="patch_file_msg">Избери системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR.</string>
     <string name="reboot_delay_toast">Рестартирање за 5 секунди…</string>

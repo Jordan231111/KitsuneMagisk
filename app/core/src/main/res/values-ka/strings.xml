@@ -37,8 +37,9 @@
     <string name="direct_install">აქვე დაინსტალირება (რეკომენდირებულია)</string>
     <string name="install_inactive_slot">არააქტიურ სლოტში დაყენება (სისტემის განახლების შემდეგ)</string>
     <string name="install_inactive_slot_msg">თქვენი მოწყობილობა გადაიტვირთება არააქატიურ სლოტში!\nგამოიყენეთ ეს ოფცია მხოლოდ სისტემის განახლების დროს.\nგავაგრძელოთ?</string>
+    <string name="patch_format_outputs">ჩატვირთვის ასლებიდან, payload.bin ფაილიდან, სრული OTA ZIP-ებიდან და ქარხნული ZIP-ებიდან იქმნება .img ფაილი. Samsung AP არქივებიდან იქმნება .tar ფაილი.</string>
     <string name="select_patch_file">ფაილის დაპატჩვა</string>
-    <string name="patch_file_msg">აირჩიეთ (*.img) ფაილი ან ODIN tarfile-ი (*.tar)</string>
+    <string name="patch_file_msg">აირჩიეთ დისკის ასლი, payload.bin, სრული OTA ZIP, ქარხნული ასლის ZIP ან Samsung AP TAR</string>
     <string name="reboot_delay_toast">გადატვირთვა 5 წამში…</string>
     <string name="flash_screen_title">ინსტალაცია</string>
 
@@ -216,7 +217,7 @@
     <string name="system_mode_recovery_msg">აღადგინეთ სისტემური რეჟიმის შეწყვეტილი ინსტალაცია შენახული ოპერაციის ჩანაწერით. დასრულების შემდეგ გადატვირთეთ მოწყობილობა.</string>
     <string name="download_patch_file">ფაილის ჩამოტვირთვა და პატჩის გამოყენება</string>
     <string name="download_dialog_title">შეიყვანეთ დისკის ასლის URL</string>
-    <string name="download_dialog_msg">ასლი HTTPS-ით, OTA ZIP, ქარხნული ასლის ZIP ან AP TAR</string>
+    <string name="download_dialog_msg">დისკის ასლის, payload.bin ფაილის, სრული OTA ZIP-ის, ქარხნული ასლის ZIP-ის ან Samsung AP TAR-ის HTTPS მისამართი</string>
     <string name="notification">შეტყობინება</string>
     <string name="back">უკან</string>
     <string name="target_pid">სამიზნე პროცესის PID: %s</string>

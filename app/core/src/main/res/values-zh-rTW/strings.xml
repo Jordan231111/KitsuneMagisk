@@ -36,6 +36,7 @@
     <string name="direct_install">直接安裝（建議）</string>
     <string name="install_inactive_slot">安裝到非使用中的槽位（在 OTA 更新後）</string>
     <string name="install_inactive_slot_msg">您的裝置將在下次重新啟動後強制切換到非使用中的槽位！\n這個選項僅在 OTA 更新完畢後使用。\n請問是否繼續？</string>
+    <string name="patch_format_outputs">開機映像檔、payload.bin、完整 OTA ZIP 和原廠映像 ZIP 會產生 .img 檔案。Samsung AP 封存檔會產生 .tar 檔案。</string>
     <string name="select_patch_file">選擇並修補檔案</string>
     <string name="patch_file_msg">選取映像檔、payload.bin、完整 OTA ZIP、原廠映像 ZIP 或 Samsung AP TAR</string>
     <string name="reboot_delay_toast">將在 5 秒後重新啟動……</string>
@@ -251,7 +252,7 @@
     <string name="disabled">已停用</string>
     <string name="close">關閉</string>
     <string name="post_notifications_denied">請授予通知權限以使用此功能</string>
-    <string name="download_dialog_msg">HTTPS 映像檔、OTA ZIP、原廠映像 ZIP 或 AP TAR</string>
+    <string name="download_dialog_msg">映像檔、payload.bin、完整 OTA ZIP、原廠映像 ZIP 或 Samsung AP TAR 的 HTTPS 連結</string>
     <string name="update_feed_hint">請使用由本專案簽署的 HTTPS 更新來源，網址須以 stable.json、beta.json 或 canary.json 結尾。</string>
     <string name="zygisk_external_notice">內建的 Zygisk 已停用。此模組需要外部 Zygisk 提供者。</string>
     <string name="module_update_failed">部分模組設定無法更新。請重新整理清單後再試一次。</string>

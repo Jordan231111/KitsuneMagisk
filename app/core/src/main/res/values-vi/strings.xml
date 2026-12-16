@@ -36,6 +36,7 @@
     <string name="direct_install">Cài đặt trực tiếp (Khuyến nghị)</string>
     <string name="install_inactive_slot">Cài đặt vào vùng không hoạt động (Sau OTA)</string>
     <string name="install_inactive_slot_msg">Thiết bị của bạn sẽ bị BUỘC khởi động vào vị trí không hoạt động hiện tại sau khi khởi động lại!\nChỉ sử dụng tùy chọn này sau khi hoàn tất OTA.\nTiếp tục chứ?</string>
+    <string name="patch_format_outputs">Ảnh khởi động, payload.bin, ZIP OTA đầy đủ và ZIP ảnh gốc tạo ra tệp .img. Gói AP Samsung tạo ra tệp .tar.</string>
     <string name="select_patch_file">Chọn và vá tệp</string>
     <string name="patch_file_msg">Chọn tệp ảnh, payload.bin, ZIP OTA đầy đủ, ZIP ảnh gốc hoặc TAR AP Samsung</string>
     <string name="reboot_delay_toast">Khởi động lại sau 5 giây…</string>
@@ -218,7 +219,7 @@
     <string name="reboot_apply_change">Khởi động lại để áp dụng các thay đổi</string>
     <string name="restore_app_confirmation">Điều này sẽ khôi phục ứng dụng ẩn về nguyên bản. Bạn chắc chắn muốn làm điều này chứ?</string>
 
-    <string name="download_dialog_msg">Liên kết HTTPS đến ảnh, ZIP OTA, ZIP ảnh gốc hoặc TAR AP</string>
+    <string name="download_dialog_msg">Liên kết HTTPS đến tệp ảnh, payload.bin, ZIP OTA đầy đủ, ZIP ảnh gốc hoặc TAR AP Samsung</string>
     <string name="not_installed">Chưa cài đặt</string>
     <string name="reinstall">Cài đặt lại</string>
     <string name="update_feed_hint">Hãy dùng nguồn cập nhật HTTPS do dự án ký. Địa chỉ phải kết thúc bằng stable.json, beta.json hoặc canary.json.</string>

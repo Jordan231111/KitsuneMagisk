@@ -61,11 +61,12 @@
     <string name="system_mode_recovery_msg">সংরক্ষিত ট্রানজ্যাকশন ব্যবহার করে সিস্টেম মোডের অসমাপ্ত ইনস্টলেশন পুনরুদ্ধার করুন। কাজ শেষ হলে ডিভাইস রিস্টার্ট করুন।</string>
     <string name="install_inactive_slot">নিষ্ক্রিয় স্লটে ইনস্টল করুন (OTA এর পরে)</string>
     <string name="install_inactive_slot_msg">রিবুট করার পরে আপনার ডিভাইসটিকে বর্তমান নিষ্ক্রিয় স্লটে বুট করতে বাধ্য করা হবে!\It হয়ে গেলেই এই বিকল্পটি ব্যবহার করুন।\চালিয়ে রাখবেন?</string>
+    <string name="patch_format_outputs">বুট ইমেজ, payload.bin, সম্পূর্ণ OTA ZIP ও ফ্যাক্টরি ZIP থেকে .img ফাইল তৈরি হয়। Samsung AP আর্কাইভ থেকে .tar ফাইল তৈরি হয়।</string>
     <string name="select_patch_file">একটি ফাইল নির্বাচন করুন এবং প্যাচ করুন</string>
-    <string name="patch_file_msg">একটি কাঁচা চিত্র (*.img) বা একটি ODIN টারফাইল (*.tar) নির্বাচন করুন</string>
+    <string name="patch_file_msg">ইমেজ, payload.bin, সম্পূর্ণ OTA ZIP, ফ্যাক্টরি ZIP বা Samsung AP TAR বেছে নিন</string>
     <string name="download_patch_file">ফাইল ডাউনলোড করে প্যাচ করুন</string>
     <string name="download_dialog_title">ইমেজের URL লিখুন</string>
-    <string name="download_dialog_msg">HTTPS ইমেজ, OTA ZIP, ফ্যাক্টরি ZIP বা AP TAR</string>
+    <string name="download_dialog_msg">ইমেজ, payload.bin, সম্পূর্ণ OTA ZIP, ফ্যাক্টরি ZIP বা Samsung AP TAR-এর HTTPS লিংক</string>
     <string name="reboot_delay_toast">৫ সেকেন্ডের মধ্যে রিবুট হচ্ছে...</string>
     <string name="flash_screen_title">স্থাপন</string>
 
