@@ -25,8 +25,13 @@ object Info {
     private val updateCache = UpdateCache()
     val update get() = updateCache.current ?: EMPTY_UPDATE
 
-    suspend fun fetchUpdate(svc: NetworkService, refresh: Boolean = false): UpdateInfo? =
-        updateCache.fetch(refresh) { svc.fetchUpdate() }
+    val updateRevision get() = updateCache.revision
+
+    suspend fun fetchUpdate(
+        svc: NetworkService,
+        refresh: Boolean = false,
+        expectedRevision: Long? = null
+    ): UpdateInfo? = updateCache.fetch(refresh, expectedRevision) { svc.fetchUpdate() }
 
     fun resetUpdate() {
         updateCache.clear()

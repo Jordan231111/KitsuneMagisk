@@ -78,6 +78,26 @@ class HomeUpdateTest : BaseTest {
         assertTrue(!stackCoreAction(640f, 2f))
     }
 
+    @Test fun homeRefreshKeepsRotationAndTabReturnSeparateFromChannelChanges() {
+        val actions = mutableListOf<String>()
+        val refresh = com.topjohnwu.magisk.ui.home.HomeRefresh(
+            start = { actions.add("start") }, replace = { actions.add("replace") }
+        )
+        refresh.visible(1)
+        refresh.visible(1)
+        refresh.hidden(recreating = true)
+        refresh.visible(1)
+        assertEquals(listOf("replace"), actions)
+        refresh.hidden(recreating = false)
+        refresh.visible(1)
+        assertEquals(listOf("replace", "start"), actions)
+        // A changed selection must replace the slow old check even after rotation.
+        refresh.hidden(recreating = true)
+        refresh.visible(2)
+        refresh.visible(3)
+        assertEquals(listOf("replace", "start", "replace", "replace"), actions)
+    }
+
     @Test fun safeModeRequiresConfirmedStateAndRecoversAfterWriteFailure() = runBlocking {
         var writes = 0
         var failures = 0
@@ -188,18 +208,25 @@ class HomeUpdateTest : BaseTest {
             }
             assertTrue("Home has no App list item", anchored)
             assertHomeLabel(device, uiAutomation, appContext.packageName, unavailable)
-            // A distinct validation failure proves that Refresh checked the newly selected URL.
+            // Selecting a new source triggers its own lookup. Require a second
+            // independent failure after Refresh, so the first cannot satisfy it.
             val retryUrl = "https://home-update.invalid/unknown.json"
             val retryError = assertThrows(IOException::class.java) { UpdateClient.channelForUrl(retryUrl) }
+            val changed = CountDownLatch(1)
             val failed = CountDownLatch(1)
             val observer = object : Timber.Tree() {
                 override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-                    if (t is IOException && t.message == retryError.message) failed.countDown()
+                    if (t is IOException && t.message == retryError.message) {
+                        if (changed.count > 0) changed.countDown() else failed.countDown()
+                    }
                 }
             }
             Timber.plant(observer)
             try {
                 Config.customChannelUrl = retryUrl
+                assertTrue("Home ignored the channel change", changed.await(10, TimeUnit.SECONDS))
+                assertHomeLabel(device, uiAutomation, appContext.packageName, unavailable)
+                assertEquals("Home retried the rejection before Refresh", 1L, failed.count)
                 assertHomeLabel(device, uiAutomation, appContext.packageName, refresh, click = true)
                 assertTrue("Refresh did not recheck the selected URL", failed.await(10, TimeUnit.SECONDS))
             } finally {

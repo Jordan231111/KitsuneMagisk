@@ -59,6 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -320,8 +321,15 @@ fun MainScreen(
                     Tab.HOME -> {
                         val vm: HomeViewModel = viewModel(factory = VMFactory)
                         val installVm: InstallViewModel = viewModel(factory = VMFactory)
-                        LaunchedEffect(vm, isCurrentPage) {
-                            if (isCurrentPage) vm.loadWhileVisible()
+                        if (isCurrentPage) {
+                            val activity = LocalActivity.current
+                            LifecycleStartEffect(vm) {
+                                val observer = scope.launch { vm.loadWhileVisible() }
+                                onStopOrDispose {
+                                    observer.cancel()
+                                    vm.refresh.hidden(activity?.isChangingConfigurations == true)
+                                }
+                            }
                         }
                         CollectNavEvents(vm, navigator)
                         CollectNavEvents(installVm, navigator)
