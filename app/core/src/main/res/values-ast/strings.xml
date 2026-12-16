@@ -219,6 +219,7 @@
     <string name="not_installed">Nun ta instaláu</string>
     <string name="reinstall">Volver instalar</string>
     <string name="update_unavailable">Nun hai nengún anovamientu verificáu disponible. Comprueba la conexón y la hora del preséu o instala a mano la versión roblada que correspuenda.</string>
+    <string name="update_review_required">Los datos del anovamientu cambiaron o caducaron. Vuelve comprobar si hai anovamientos.</string>
     <string name="update_feed_hint">Usa una canal HTTPS roblada pol proyeutu con una URL que fine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acaba la operación actual y vuelve atrás enantes d’abrir otru módulu.</string>
     <string name="direct_install_system_mode">Mou de sistema</string>

@@ -32,6 +32,7 @@
     <string name="home_latest_version">Posledná</string>
     <string name="invalid_update_channel">Neplatný aktualizačný kanál</string>
     <string name="update_unavailable">Nie je k dispozícii žiadna overená aktualizácia. Skontrolujte pripojenie a čas na zariadení alebo ručne nainštalujte zodpovedajúce podpísané vydanie.</string>
+    <string name="update_review_required">Údaje o aktualizácii sa zmenili alebo už neplatia. Znova vyhľadajte aktualizácie.</string>
     <string name="update_feed_hint">Použite zdroj aktualizácií podpísaný projektom. Jeho adresa HTTPS sa musí končiť na stable.json, beta.json alebo canary.json.</string>
     <string name="uninstall_magisk_title">Odinštalovať Magisk</string>
     <string name="uninstall_magisk_msg">Všetky moduly budú zakázané/odstránené!\nRoot bude odstránený!\nAkékoľvek interné úložisko nešifrované pomocou Magisku bude znovu zašifrované!</string>

@@ -230,6 +230,7 @@
     <string name="not_installed">Não instalado</string>
     <string name="reinstall">Reinstalar</string>
     <string name="update_unavailable">Não há atualizações verificadas disponíveis. Verifique a ligação e a hora do dispositivo ou instale manualmente a versão assinada correspondente.</string>
+    <string name="update_review_required">Os dados da atualização foram alterados ou perderam a validade. Volte a procurar atualizações.</string>
     <string name="update_feed_hint">Utilize um feed HTTPS assinado pelo projeto cujo endereço termine em stable.json, beta.json ou canary.json.</string>
     <string name="finish_current_operation">Conclua a operação em curso e volte atrás antes de abrir outro módulo.</string>
     <string name="direct_install_system_mode">Modo de sistema</string>

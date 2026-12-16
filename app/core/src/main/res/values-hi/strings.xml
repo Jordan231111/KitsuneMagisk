@@ -41,6 +41,7 @@
     <string name="home_latest_version">नवीनतम</string>
     <string name="invalid_update_channel">अमान्य अपडेट चैनल</string>
     <string name="update_unavailable">कोई सत्यापित अपडेट उपलब्ध नहीं है। इंटरनेट कनेक्शन और डिवाइस का समय जाँचें या अपने डिवाइस के लिए सही हस्ताक्षरित रिलीज़ खुद इंस्टॉल करें।</string>
+    <string name="update_review_required">अपडेट की जानकारी बदल गई है या अब मान्य नहीं है। अपडेट के लिए फिर से जाँचें।</string>
     <string name="update_feed_hint">प्रोजेक्ट की हस्ताक्षरित HTTPS फ़ीड इस्तेमाल करें जिसका यूआरएल stable.json, beta.json या canary.json पर खत्म होता हो।</string>
     <string name="uninstall_magisk_title">मैजिस्क को अनइंस्टॉल करें</string>
     <string name="uninstall_magisk_msg">सभी मॉड्यूल्स को निष्क्रिय/हटा दिया जाएगा!\n रूट को हटा दिया जाएगा!\n आपका डेटा संभावित रूप से एन्क्रिप्ट किया गया है यदि पहले से नहीं है!</string>

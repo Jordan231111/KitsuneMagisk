@@ -41,6 +41,7 @@
     <string name="home_latest_version">সর্বশেষ</string>
     <string name="invalid_update_channel">অবৈধ আপডেট চ্যানেল</string>
     <string name="update_unavailable">কোনো যাচাইকৃত আপডেট পাওয়া যায়নি। ইন্টারনেট সংযোগ ও ডিভাইসের সময় পরীক্ষা করুন অথবা উপযুক্ত স্বাক্ষরিত রিলিজটি নিজে ইনস্টল করুন।</string>
+    <string name="update_review_required">আপডেটের তথ্য বদলে গেছে বা এর মেয়াদ শেষ হয়েছে। আবার আপডেট আছে কি না দেখুন।</string>
     <string name="update_feed_hint">প্রকল্পের স্বাক্ষরযুক্ত এমন একটি HTTPS ফিড ব্যবহার করুন যার URL-এর শেষে stable.json, beta.json বা canary.json আছে।</string>
     <string name="uninstall_magisk_title">ম্যাজিস্ক আনইনস্টল করুন</string>
     <string name="uninstall_magisk_msg">সমস্ত মডিউল নিষ্ক্রিয়/মুছে ফেলা হবে!\nরুট সরানো হবে!\nম্যাজিস্ক ব্যবহারের মাধ্যমে এনক্রিপ্ট করা যে কোনও অভ্যন্তরীণ স্টোরেজ পুনরায় এনক্রিপ্ট করা হবে!</string>

@@ -231,6 +231,7 @@
     <string name="not_installed">Орнатылмаған</string>
     <string name="reinstall">Қайта орнату</string>
     <string name="update_unavailable">Расталған жаңарту жоқ. Желі байланысын және құрылғыдағы уақытты тексеріңіз немесе қолтаңбасы бар сәйкес нұсқаны қолмен орнатыңыз.</string>
+    <string name="update_review_required">Жаңарту туралы мәліметтер өзгерді немесе олардың жарамдылық мерзімі аяқталды. Жаңартуларды қайта тексеріңіз.</string>
     <string name="update_feed_hint">Жоба қол қойған, мекенжайы stable.json, beta.json немесе canary.json деп аяқталатын HTTPS жаңарту көзін пайдаланыңыз.</string>
     <string name="finish_current_operation">Басқа модульді ашпас бұрын ағымдағы әрекетті аяқтап, артқа қайтыңыз.</string>
     <string name="direct_install_system_mode">Жүйелік режим</string>

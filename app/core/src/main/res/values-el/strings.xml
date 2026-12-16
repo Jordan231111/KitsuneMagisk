@@ -32,6 +32,7 @@
     <string name="home_latest_version">Διαθέσιμη έκδοση</string>
     <string name="invalid_update_channel">Λανθασμένο κανάλι ενημέρωσης</string>
     <string name="update_unavailable">Δεν υπάρχει διαθέσιμη επαληθευμένη ενημέρωση. Ελέγξτε τη σύνδεση και την ώρα της συσκευής ή εγκαταστήστε χειροκίνητα την κατάλληλη υπογεγραμμένη έκδοση.</string>
+    <string name="update_review_required">Τα στοιχεία της ενημέρωσης άλλαξαν ή έπαψαν να ισχύουν. Ελέγξτε ξανά για ενημερώσεις.</string>
     <string name="update_feed_hint">Χρησιμοποιήστε ροή HTTPS υπογεγραμμένη από το έργο, με διεύθυνση που τελειώνει σε stable.json, beta.json ή canary.json.</string>
     <string name="uninstall_magisk_title">Απεγκατάσταση Magisk</string>
     <string name="uninstall_magisk_msg">Όλα τα modules θα απενεργοποιηθούν/αφαιρεθούν. Το root θα αφαιρεθεί και ενδέχεται να κρυπτογραφηθούν τα δεδομένα σας, εάν δεν είναι κρυπτογραφημένα!</string>

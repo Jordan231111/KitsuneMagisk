@@ -41,6 +41,7 @@
     <string name="home_latest_version">அண்மை</string>
     <string name="invalid_update_channel">புதுப்பிப்பு சேனல் தவறானது</string>
     <string name="update_unavailable">சரிபார்க்கப்பட்ட புதுப்பிப்பு எதுவும் கிடைக்கவில்லை. இணைய இணைப்பையும் சாதனத்தின் நேரத்தையும் சரிபார்க்கவும். அல்லது பொருத்தமான, டிஜிட்டல் கையொப்பமிட்ட வெளியீட்டை நீங்களே நிறுவவும்.</string>
+    <string name="update_review_required">புதுப்பிப்பு விவரங்கள் மாறிவிட்டன அல்லது காலாவதியாகிவிட்டன. புதுப்பிப்புகள் உள்ளனவா என மீண்டும் சரிபார்க்கவும்.</string>
     <string name="update_feed_hint">திட்டத்தின் டிஜிட்டல் கையொப்பமிட்ட HTTPS ஊட்டத்தைப் பயன்படுத்தவும். அதன் URL, stable.json, beta.json அல்லது canary.json என முடிவடைய வேண்டும்.</string>
     <string name="uninstall_magisk_title">மேஜிஸ்க் நிறுவலை நீக்கு</string>
     <string name="uninstall_magisk_msg">அனைத்து தொகுதிகள் முடக்கப்படும்/அகற்றப்படும்!\nரூட் அகற்றப்படும்!\nஏற்கனவே இல்லையென்றால் உங்கள் தரவு குறியாக்கம் செய்யப்படலாம்!</string>

@@ -32,6 +32,7 @@
     <string name="home_latest_version">Ostatni</string>
     <string name="invalid_update_channel">Nieprawidłowy kanał aktualizacji</string>
     <string name="update_unavailable">Brak zweryfikowanej aktualizacji. Sprawdź połączenie i godzinę na urządzeniu lub ręcznie zainstaluj odpowiednie podpisane wydanie.</string>
+    <string name="update_review_required">Dane aktualizacji zmieniły się lub straciły ważność. Ponownie sprawdź dostępność aktualizacji.</string>
     <string name="update_feed_hint">Użyj podpisanego przez projekt kanału aktualizacji HTTPS, którego adres kończy się na stable.json, beta.json lub canary.json.</string>
     <string name="uninstall_magisk_title">Odinstalowywanie Magisk</string>
     <string name="uninstall_magisk_msg">Wszystkie moduły zostaną wyłączone/usunięte!\nRoot zostanie usunięty!\nWszelka wewnętrzna pamięć niezaszyfrowana w związku z użytkowaniem Magisk zostanie ponownie zaszyfrowana!</string>

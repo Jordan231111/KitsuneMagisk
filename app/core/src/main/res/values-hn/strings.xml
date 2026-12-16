@@ -40,6 +40,7 @@
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Galat update channel</string>
     <string name="update_unavailable">Koi verified update nahi mila. Internet connection aur device ka time check karo ya sahi signed release khud install karo.</string>
+    <string name="update_review_required">Update ki details badal gayi hain ya expire ho gayi hain. Updates dobara check karo.</string>
     <string name="update_feed_hint">Project ki digitally signed HTTPS feed use karo jiska URL stable.json, beta.json ya canary.json par khatam hota ho.</string>
     <string name="uninstall_magisk_title">Magisk uninstall karo</string>
     <string name="uninstall_magisk_msg">Saare modules disable ya remove ho jayenge!\nRoot khatam ho jayega!\nAgar Magisk ne storage ko decrypt kiya tha toh wo phir se encrypt ho jayega!</string>

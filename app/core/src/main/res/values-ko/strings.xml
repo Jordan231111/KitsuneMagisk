@@ -32,6 +32,7 @@
     <string name="home_latest_version">최신</string>
     <string name="invalid_update_channel">잘못된 업데이트 채널</string>
     <string name="update_unavailable">확인된 업데이트가 없습니다. 네트워크 연결과 기기 시간을 확인하거나 서명이 된 해당 버전을 직접 설치하세요.</string>
+    <string name="update_review_required">업데이트 정보가 변경되었거나 만료되었습니다. 업데이트를 다시 확인하세요.</string>
     <string name="update_feed_hint">프로젝트에서 서명한 HTTPS 업데이트 피드를 사용하세요. 주소는 stable.json, beta.json 또는 canary.json으로 끝나야 합니다.</string>
     <string name="uninstall_magisk_title">Magisk 제거</string>
     <string name="uninstall_magisk_msg">모든 모듈이 비활성화/제거됩니다. 루트도 제거될 것이며, 데이터도 암호화 되어있지 않으면 암호화될 수도 있습니다.</string>

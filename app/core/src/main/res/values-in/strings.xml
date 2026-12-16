@@ -31,6 +31,7 @@
     <string name="home_latest_version">Terbaru</string>
     <string name="invalid_update_channel">Saluran pembaruan tidak valid</string>
     <string name="update_unavailable">Tidak ada pembaruan terverifikasi yang tersedia. Periksa koneksi dan waktu perangkat, atau pasang secara manual rilis bertanda tangan yang sesuai.</string>
+    <string name="update_review_required">Informasi pembaruan telah berubah atau kedaluwarsa. Periksa pembaruan lagi.</string>
     <string name="update_feed_hint">Gunakan sumber pembaruan HTTPS yang ditandatangani oleh pengelola proyek. Alamatnya harus diakhiri dengan stable.json, beta.json, atau canary.json.</string>
     <string name="uninstall_magisk_title">Copot Magisk</string>
     <string name="uninstall_magisk_msg">Semua modul akan dinonaktifkan/dihapus!\nRoot akan dihapus!\nSemua data internal yang tidak dienkripsi melalui penggunaan Magisk akan dienkripsi ulang!</string>

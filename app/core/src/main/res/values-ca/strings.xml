@@ -206,6 +206,7 @@
     <string name="not_installed">No instal·lat</string>
     <string name="reinstall">Torna a instal·lar</string>
     <string name="update_unavailable">No hi ha cap actualització verificada disponible. Comproveu la connexió i l’hora del dispositiu o instal·leu manualment la versió signada corresponent.</string>
+    <string name="update_review_required">Les dades de l’actualització han canviat o han caducat. Torneu a cercar actualitzacions.</string>
     <string name="update_feed_hint">Feu servir un canal HTTPS signat pel projecte amb un URL que acabi en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acabeu l’operació actual i torneu enrere abans d’obrir un altre mòdul.</string>
     <string name="direct_install_system_mode">Mode de sistema</string>

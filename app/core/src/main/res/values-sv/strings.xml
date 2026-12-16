@@ -31,6 +31,7 @@
     <string name="home_latest_version">Senaste</string>
     <string name="invalid_update_channel">Ogiltig uppdateringskanal</string>
     <string name="update_unavailable">Ingen verifierad uppdatering är tillgänglig. Kontrollera anslutningen och enhetens klocka eller installera rätt signerad version manuellt.</string>
+    <string name="update_review_required">Uppgifterna om uppdateringen har ändrats eller är inte längre giltiga. Sök efter uppdateringar igen.</string>
     <string name="update_feed_hint">Använd ett HTTPS-flöde som har signerats av projektet. Adressen ska sluta med stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstallera Magisk</string>
     <string name="uninstall_magisk_msg">Alla moduler kommer att bli inaktiverade/borttagna!\nRoot kommer också att avinstalleras!\nDin data kan komma att krypteras om den inte är det redan!</string>

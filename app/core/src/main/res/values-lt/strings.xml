@@ -32,6 +32,7 @@
     <string name="home_latest_version">Naujausia versija</string>
     <string name="invalid_update_channel">Neteisingas naujinimų kanalas</string>
     <string name="update_unavailable">Patvirtintų naujinimų nėra. Patikrinkite ryšį ir įrenginio laiką arba patys įdiekite tinkamą pasirašytą laidą.</string>
+    <string name="update_review_required">Naujinimo duomenys pasikeitė arba nebegalioja. Dar kartą patikrinkite, ar yra naujinimų.</string>
     <string name="update_feed_hint">Naudokite projekto pasirašytą HTTPS naujinimų šaltinį, kurio adresas baigiasi stable.json, beta.json arba canary.json.</string>
     <string name="uninstall_magisk_title">Pašalinti Magisk</string>
     <string name="uninstall_magisk_msg">Visi moduliai bus išjungti/pašalinti!\nRoot prieiga bus pašalinta!\nVidinė atmintis, iššifruota su Magisk, bus iš naujo užšifruota!</string>

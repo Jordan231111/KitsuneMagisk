@@ -237,6 +237,7 @@
     <string name="su_access_named">Qasje si superpërdorues për %1$s</string>
     <string name="not_installed">I painstaluar</string>
     <string name="update_unavailable">Nuk ka përditësim të verifikuar. Kontrolloni lidhjen dhe orën e pajisjes ose instaloni manualisht versionin përkatës të nënshkruar.</string>
+    <string name="update_review_required">Të dhënat e përditësimit kanë ndryshuar ose kanë skaduar. Kontrolloni përsëri për përditësime.</string>
     <string name="update_feed_hint">Përdorni një burim HTTPS të nënshkruar nga projekti që mbaron me stable.json, beta.json ose canary.json.</string>
     <string name="finish_current_operation">Përfundoni veprimin aktual dhe kthehuni pas para se të hapni një modul tjetër.</string>
     <string name="direct_install_system_mode">Mënyra e sistemit</string>

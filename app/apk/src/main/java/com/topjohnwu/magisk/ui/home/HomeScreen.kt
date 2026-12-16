@@ -61,6 +61,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.window.core.layout.WindowSizeClass
 import com.topjohnwu.magisk.R
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.reboot
@@ -99,8 +101,17 @@ import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
+import kotlinx.coroutines.flow.first
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
+
+// A permission result belongs to the exact offer the user saw. PendingDownload
+// strips the display text before saving it, but retains the signed envelope.
+internal fun UpdateInfo.matchesOffer(
+    current: UpdateInfo?,
+    now: Long = System.currentTimeMillis() / 1000
+): Boolean = signedMetadata.isNotBlank() && expiresAt > now &&
+    current != null && (this == current || (note.isEmpty() && this == current.copy(note = "")))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,17 +180,39 @@ fun HomeScreen(
     }
 
     managerUpdate?.let { update ->
-        ManagerInstallComposableDialog(
-            update = update,
-            cacheDir = context.cacheDir,
-            onDismiss = { managerUpdate = null },
-            onInstall = rememberExternalStoragePermissionLauncher(installManager = true) {
-                if (managerUpdate == update) {
+        key(update) {
+            var granted by rememberSaveable { mutableStateOf(false) }
+            fun reviewAgain() {
+                managerUpdate = null
+                if (viewModel.uiState.value.appState != HomeViewModel.State.INVALID) viewModel.startLoading()
+                viewModel.showSnackbar(CoreR.string.update_review_required)
+            }
+            // The result registry can call back before a restored Home has
+            // finished loading. Never switch a confirmation to a newer offer.
+            LaunchedEffect(uiState.appState, uiState.managerUpdate, granted) {
+                val latest = viewModel.uiState.first { it.appState != HomeViewModel.State.LOADING }
+                if (managerUpdate != update) return@LaunchedEffect
+                if (!update.matchesOffer(latest.managerUpdate) || (granted && !update.matchesOffer(Info.update))) {
+                    reviewAgain()
+                } else if (granted) {
                     managerUpdate = null
                     onInstallManager(update)
                 }
             }
-        )
+            val requestPermission = rememberExternalStoragePermissionLauncher(installManager = true) {
+                if (managerUpdate == update) granted = true
+            }
+            ManagerInstallComposableDialog(
+                update = update,
+                cacheDir = context.cacheDir,
+                enabled = !granted && uiState.appState != HomeViewModel.State.LOADING,
+                onDismiss = { managerUpdate = null },
+                onInstall = {
+                    if (managerUpdate == update && update.matchesOffer(Info.update)) requestPermission()
+                    else reviewAgain()
+                }
+            )
+        }
     }
 
     if (showEnvFixDialog) {
@@ -926,6 +959,7 @@ private fun UninstallComposableDialog(
 private fun ManagerInstallComposableDialog(
     update: UpdateInfo,
     cacheDir: File,
+    enabled: Boolean,
     onDismiss: () -> Unit,
     onInstall: () -> Unit,
     modifier: Modifier = Modifier
@@ -935,13 +969,18 @@ private fun ManagerInstallComposableDialog(
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.install),
         confirmText = stringResource(CoreR.string.install),
+        confirmEnabled = enabled,
         onConfirm = onInstall,
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
         scrollable = true,
     ) {
         MarkdownTextAsync {
-            cacheReleaseNotes(File(cacheDir, "${update.versionCode}.md"), update.note)
+            // Home is the sole writer for the installed version. A restored
+            // dialog must never replace its cache with a superseded response.
+            if (update.versionCode != BuildConfig.APP_VERSION_CODE && update.matchesOffer(Info.update)) {
+                cacheReleaseNotes(File(cacheDir, "${update.versionCode}.md"), update.note)
+            } else update.note
         }
     }
 }

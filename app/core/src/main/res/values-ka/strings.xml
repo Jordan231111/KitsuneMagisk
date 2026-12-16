@@ -205,6 +205,7 @@
     <string name="not_installed">არ არის დაყენებული</string>
     <string name="reinstall">ხელახლა დაყენება</string>
     <string name="update_unavailable">დადასტურებული განახლება ხელმისაწვდომი არ არის. შეამოწმეთ კავშირი და მოწყობილობის დრო ან ხელით დააინსტალირეთ შესაბამისი ხელმოწერილი ვერსია.</string>
+    <string name="update_review_required">განახლების მონაცემები შეიცვალა ან მათი მოქმედების ვადა ამოიწურა. ხელახლა შეამოწმეთ განახლებები.</string>
     <string name="update_feed_hint">გამოიყენეთ პროექტის მიერ ხელმოწერილი განახლებების HTTPS წყარო, რომლის მისამართიც მთავრდება stable.json-ით, beta.json-ით ან canary.json-ით.</string>
     <string name="finish_current_operation">სხვა მოდულის გახსნამდე დაასრულეთ მიმდინარე მოქმედება და დაბრუნდით წინა ეკრანზე.</string>
     <string name="direct_install_system_mode">სისტემური რეჟიმი</string>

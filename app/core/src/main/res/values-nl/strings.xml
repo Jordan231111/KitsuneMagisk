@@ -30,6 +30,7 @@
     <string name="home_latest_version">Actueel</string>
     <string name="invalid_update_channel">Ongeldig updatekanaal</string>
     <string name="update_unavailable">Er is geen geverifieerde update beschikbaar. Controleer je verbinding en de tijd op je apparaat of installeer handmatig de juiste ondertekende versie.</string>
+    <string name="update_review_required">De updategegevens zijn gewijzigd of verlopen. Controleer opnieuw op updates.</string>
     <string name="update_feed_hint">Gebruik een door het project ondertekende HTTPS-feed met een adres dat eindigt op stable.json, beta.json of canary.json.</string>
     <string name="uninstall_magisk_title">Magisk deïnstalleren</string>
     <string name="uninstall_magisk_msg">Alle modules worden uitgeschakeld/verwijderd!\nRoot wordt verwijderd!\nJe gegevens worden, als ze dat nog niet waren, mogelijk versleuteld!</string>

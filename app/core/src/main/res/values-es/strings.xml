@@ -250,6 +250,7 @@
     <string name="module_enable_named">Activar %1$s</string>
     <string name="su_access_named">Acceso de superusuario para %1$s</string>
     <string name="update_unavailable">No hay ninguna actualización verificada disponible. Comprueba la conexión y la hora del dispositivo o instala manualmente la versión firmada correspondiente.</string>
+    <string name="update_review_required">Los datos de la actualización han cambiado o han caducado. Vuelve a buscar actualizaciones.</string>
     <string name="update_feed_hint">Usa una fuente de actualizaciones HTTPS firmada por el proyecto cuya URL termine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Finaliza la operación actual y vuelve atrás antes de abrir otro módulo.</string>
     <string name="direct_install_system_mode">Modo de sistema</string>

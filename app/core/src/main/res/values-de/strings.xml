@@ -32,6 +32,7 @@
     <string name="home_latest_version">Neueste</string>
     <string name="invalid_update_channel">Ungültiger Update-Kanal</string>
     <string name="update_unavailable">Kein verifiziertes Update verfügbar. Prüfe deine Verbindung und die Uhrzeit des Geräts oder installiere die passende signierte Version manuell.</string>
+    <string name="update_review_required">Die Angaben zum Update haben sich geändert oder sind nicht mehr gültig. Suche erneut nach Updates.</string>
     <string name="update_feed_hint">Verwende einen vom Projekt signierten HTTPS-Feed, dessen Adresse auf stable.json, beta.json oder canary.json endet.</string>
     <string name="uninstall_magisk_title">Magisk deinstallieren</string>
     <string name="uninstall_magisk_msg">Alle Module werden deaktiviert/entfernt!\nRoot wird entfernt!\nDeine Daten werden potentiell verschlüsselt, wenn sie nicht bereits verschlüsselt sind!</string>

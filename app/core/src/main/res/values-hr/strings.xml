@@ -31,6 +31,7 @@
     <string name="home_latest_version">Najnovija</string>
     <string name="invalid_update_channel">Nevažeći kanal ažuriranja</string>
     <string name="update_unavailable">Nema dostupnog provjerenog ažuriranja. Provjerite vezu i vrijeme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_review_required">Podaci o ažuriranju su se promijenili ili više ne vrijede. Ponovno provjerite ima li ažuriranja.</string>
     <string name="update_feed_hint">Upotrijebite izvor ažuriranja s potpisom projekta čija HTTPS adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="uninstall_magisk_title">Deinstaliraj Magisk</string>
     <string name="uninstall_magisk_msg">Svi će moduli biti onemogućeni/uklonjeni!\nRoot će biti uklonjen!\nVaši su podaci potencijalno šifrirani, ako već nisu!</string>

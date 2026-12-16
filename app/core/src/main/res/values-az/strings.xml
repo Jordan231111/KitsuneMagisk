@@ -227,6 +227,7 @@
     <string name="not_installed">Quraşdırılmayıb</string>
     <string name="reinstall">Yenidən quraşdır</string>
     <string name="update_unavailable">Təsdiqlənmiş yeniləmə yoxdur. Bağlantını və cihazın saatını yoxlayın və ya uyğun imzalı buraxılışı əl ilə quraşdırın.</string>
+    <string name="update_review_required">Yeniləmə məlumatları dəyişib və ya onların etibarlılıq müddəti bitib. Yeniləmələri yenidən yoxlayın.</string>
     <string name="update_feed_hint">Layihənin imzaladığı, ünvanı stable.json, beta.json və ya canary.json ilə bitən HTTPS yeniləmə mənbəyindən istifadə edin.</string>
     <string name="finish_current_operation">Başqa modul açmazdan əvvəl cari əməliyyatı bitirin və geri qayıdın.</string>
     <string name="direct_install_system_mode">Sistem rejimi</string>

@@ -242,6 +242,7 @@
     <string name="su_access_named">Pristup superkorisnika za %1$s</string>
     <string name="not_installed">Nije instalirano</string>
     <string name="update_unavailable">Nema proverenog ažuriranja. Proverite vezu i vreme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_review_required">Podaci o ažuriranju su se promenili ili više ne važe. Ponovo proverite da li ima ažuriranja.</string>
     <string name="update_feed_hint">Koristite HTTPS izvor ažuriranja koji je potpisao projekat i čija se adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="finish_current_operation">Završite tekuću radnju i vratite se pre nego što otvorite drugi modul.</string>
     <string name="direct_install_system_mode">Sistemski režim</string>

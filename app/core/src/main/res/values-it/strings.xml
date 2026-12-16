@@ -244,6 +244,7 @@
     <string name="su_access_named">Accesso root per %1$s</string>
     <string name="not_installed">Non installato</string>
     <string name="update_unavailable">Non sono disponibili aggiornamenti verificati. Controlla la connessione e l’ora del dispositivo oppure installa manualmente la versione firmata corrispondente.</string>
+    <string name="update_review_required">I dati dell’aggiornamento sono cambiati o scaduti. Cerca di nuovo gli aggiornamenti.</string>
     <string name="update_feed_hint">Usa un feed HTTPS firmato dal progetto con un URL che termini con stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Completa l’operazione in corso e torna indietro prima di aprire un altro modulo.</string>
     <string name="direct_install_system_mode">Modalità di sistema</string>

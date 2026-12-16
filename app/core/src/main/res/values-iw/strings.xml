@@ -251,6 +251,7 @@
     <string name="module_enable_named">הפעלת %1$s</string>
     <string name="su_access_named">הרשאת משתמש על עבור %1$s</string>
     <string name="update_unavailable">אין עדכון מאומת זמין. יש לבדוק את החיבור לרשת ואת השעה במכשיר, או להתקין ידנית את הגרסה החתומה המתאימה.</string>
+    <string name="update_review_required">פרטי העדכון השתנו או שתוקפם פג. יש לבדוק שוב אם יש עדכונים.</string>
     <string name="update_feed_hint">יש להשתמש בהזנת עדכונים ב־HTTPS החתומה על ידי המיזם, שכתובתה מסתיימת ב־stable.json, ב־beta.json או ב־canary.json.</string>
     <string name="finish_current_operation">יש לסיים את הפעולה הנוכחית ולחזור למסך הקודם לפני פתיחת מודול נוסף.</string>
     <string name="direct_install_system_mode">מצב מערכת</string>

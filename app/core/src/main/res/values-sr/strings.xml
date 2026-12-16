@@ -242,6 +242,7 @@
     <string name="su_access_named">Приступ суперкорисника за %1$s</string>
     <string name="not_installed">Није инсталирано</string>
     <string name="update_unavailable">Нема провереног ажурирања. Проверите везу и време на уређају или ручно инсталирајте одговарајуће потписано издање.</string>
+    <string name="update_review_required">Подаци о ажурирању су се променили или више не важе. Поново проверите да ли има ажурирања.</string>
     <string name="update_feed_hint">Користите HTTPS извор ажурирања који је потписао пројекат и чија се адреса завршава на stable.json, beta.json или canary.json.</string>
     <string name="finish_current_operation">Завршите текућу радњу и вратите се пре него што отворите други модул.</string>
     <string name="direct_install_system_mode">Системски режим</string>

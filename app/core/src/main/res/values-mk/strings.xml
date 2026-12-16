@@ -27,6 +27,7 @@
     <string name="home_item_source">Изворен код</string>
     <string name="home_latest_version">Најнова верзија</string>
     <string name="update_unavailable">Нема достапно потврдено ажурирање. Проверете ги врската и времето на уредот или рачно инсталирајте го соодветното потпишано издание.</string>
+    <string name="update_review_required">Податоците за ажурирањето се променети или повеќе не важат. Проверете повторно дали има ажурирања.</string>
     <string name="update_feed_hint">Користете извор на ажурирања потпишан од проектот. HTTPS-адресата треба да завршува на stable.json, beta.json или canary.json.</string>
     <string name="invalid_update_channel">Невалиден канал за ажурирања</string>
     <string name="keep_force_encryption">Задржи ја присилната енкрипција</string>

@@ -39,6 +39,7 @@
     <string name="home_latest_version">تازہ ترین</string>
     <string name="invalid_update_channel">غلط اپ ڈیٹ چینل</string>
     <string name="update_unavailable">کوئی تصدیق شدہ اپ ڈیٹ دستیاب نہیں ہے۔ انٹرنیٹ کنکشن اور آلے کا وقت چیک کریں یا اپنے آلے سے مطابقت رکھنے والی دستخط شدہ ریلیز خود انسٹال کریں۔</string>
+    <string name="update_review_required">اپ ڈیٹ کی تفصیلات بدل گئی ہیں یا ان کی میعاد ختم ہو گئی ہے۔ اپ ڈیٹس کے لیے دوبارہ چیک کریں۔</string>
     <string name="update_feed_hint">پروجیکٹ کی دستخط شدہ HTTPS فیڈ استعمال کریں جس کے URL کے آخر میں stable.json، beta.json یا canary.json ہو۔</string>
     <string name="uninstall_magisk_title">Magisk اَن انسٹال کریں</string>
     <string name="uninstall_magisk_msg">تمام ماڈیولز غیر فعال/ہٹا دیے جائیں گے!\nروٹ ہٹا دیا جائے گا!\nMagisk کے استعمال کے ذریعے غیر اینکرپٹ کی گئی کوئی بھی اندرونی اسٹوریج دوبارہ اینکرپٹ ہو جائے گی!</string>

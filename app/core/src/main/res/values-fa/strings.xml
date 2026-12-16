@@ -230,6 +230,7 @@
     <string name="not_installed">نصب نشده</string>
     <string name="reinstall">نصب مجدد</string>
     <string name="update_unavailable">به‌روزرسانی تأییدشده‌ای در دسترس نیست. اتصال شبکه و ساعت دستگاه را بررسی کنید یا نسخهٔ امضاشدهٔ سازگار را دستی نصب کنید.</string>
+    <string name="update_review_required">اطلاعات به‌روزرسانی تغییر کرده یا اعتبار آن به پایان رسیده است. دوباره وجود به‌روزرسانی را بررسی کنید.</string>
     <string name="update_feed_hint">از خوراک به‌روزرسانی HTTPS با امضای پروژه استفاده کنید که نشانی آن به stable.json، beta.json یا canary.json ختم شود.</string>
     <string name="finish_current_operation">پیش از باز کردن ماژولی دیگر، عملیات فعلی را تمام کنید و به صفحهٔ قبل برگردید.</string>
     <string name="direct_install_system_mode">حالت سیستم</string>

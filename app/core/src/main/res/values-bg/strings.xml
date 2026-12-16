@@ -32,6 +32,7 @@
     <string name="home_latest_version">Последно</string>
     <string name="invalid_update_channel">Каналът за обновяване е недействителен</string>
     <string name="update_unavailable">Няма налична проверена актуализация. Проверете връзката и часа на устройството или инсталирайте ръчно съответното подписано издание.</string>
+    <string name="update_review_required">Данните за актуализацията са променени или вече не са валидни. Проверете отново за актуализации.</string>
     <string name="update_feed_hint">Използвайте подписан от проекта канал за актуализации с HTTPS адрес, завършващ на stable.json, beta.json или canary.json.</string>
     <string name="uninstall_magisk_title">Премахване на Magisk</string>
     <string name="uninstall_magisk_msg">Всички модули ще бъдат изключени/премахнати. Достъпът до правата на суперпотребителя ще бъде премахнат!\nАко вътрешното хранилище е разшифровано с Magisk, то ще бъде шифровано отново!</string>

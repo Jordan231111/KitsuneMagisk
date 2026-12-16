@@ -29,6 +29,7 @@
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Invalid update channel</string>
     <string name="update_unavailable">No verified update is available. Check your connection and device time, or install the matching signed release manually.</string>
+    <string name="update_review_required">The update details changed or expired. Check for updates again.</string>
     <string name="update_feed_hint">Use a project-signed HTTPS feed ending in stable.json, beta.json or canary.json.</string>
     <string name="uninstall_magisk_title">Uninstall Magisk</string>
     <string name="uninstall_magisk_msg">All modules will be disabled/removed!\nRoot will be removed!\nAny internal storage unencrypted through the use of Magisk will be re-encrypted!</string>

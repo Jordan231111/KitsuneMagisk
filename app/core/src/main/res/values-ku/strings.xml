@@ -234,6 +234,7 @@
     <string name="not_installed">دانەمەزراوە</string>
     <string name="reinstall">دامەزراندنەوە</string>
     <string name="update_unavailable">هیچ نوێکردنەوەیەکی پشتڕاستکراو بەردەست نییە. پەیوەندیی ئینتەرنێت و کاتی ئامێرەکەت بپشکنە، یان وەشانی گونجاوی واژۆکراو بە دەستی دابمەزرێنە.</string>
+    <string name="update_review_required">زانیارییەکانی نوێکردنەوە گۆڕاون یان ماوەی کارپێکردنیان بەسەرچووە. دووبارە بۆ نوێکردنەوە بپشکنە.</string>
     <string name="update_feed_hint">سەرچاوەیەکی نوێکردنەوەی HTTPS بەکاربهێنە کە پڕۆژەکە واژۆی کردبێت و ناونیشانەکەی بە stable.json یان beta.json یان canary.json کۆتایی بێت.</string>
     <string name="finish_current_operation">پێش کردنەوەی زیادکراوێکی تر، کارەکەی ئێستا تەواو بکە و بگەڕێوە.</string>
     <string name="direct_install_system_mode">دۆخی سیستەم</string>

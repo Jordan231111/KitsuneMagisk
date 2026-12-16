@@ -20,8 +20,10 @@ import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.cmp
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.home.SafeModeSelection
+import com.topjohnwu.magisk.ui.home.matchesOffer
 import com.topjohnwu.magisk.ui.home.stackCoreAction
 import com.topjohnwu.magisk.ui.runtimeWarning
 import com.topjohnwu.magisk.update.UpdateClient
@@ -47,6 +49,24 @@ class HomeUpdateTest : BaseTest {
         val index = config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("app") ?: -1
         if (index >= 0) return config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index) == true
         return children.any { it.scrollToAppCard() }
+    }
+
+    @Test fun latePermissionCannotSubstituteAnotherManagerOffer() {
+        val approved = UpdateInfo(versionCode = 31030, link = "https://example.org/app.apk",
+            signedMetadata = "old fixture", channel = "beta", expiresAt = 101, note = "Release notes")
+        val pending = approved.copy(note = "")
+        for (selection in listOf(approved, pending)) {
+            assertTrue(selection.matchesOffer(approved.copy(), now = 100))
+            assertTrue(!selection.matchesOffer(approved, now = 101))
+            assertTrue(!selection.matchesOffer(null, now = 100))
+            for (newer in listOf(approved.copy(signedMetadata = "new fixture"),
+                approved.copy(channel = "stable"), approved.copy(versionCode = 31031),
+                approved.copy(link = "https://example.org/other.apk"))) {
+                assertTrue(!selection.matchesOffer(newer, now = 100))
+            }
+        }
+        val missing = approved.copy(signedMetadata = "")
+        assertTrue(!missing.matchesOffer(missing, now = 100))
     }
 
     @Test fun homeReservesRoomForTheTitleAndAction() {

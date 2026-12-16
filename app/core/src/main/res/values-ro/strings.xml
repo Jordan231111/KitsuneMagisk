@@ -233,6 +233,7 @@
     <string name="not_installed">Neinstalat</string>
     <string name="reinstall">Reinstalează</string>
     <string name="update_unavailable">Nu există actualizări verificate disponibile. Verifică conexiunea și ora dispozitivului sau instalează manual versiunea semnată corespunzătoare.</string>
+    <string name="update_review_required">Informațiile despre actualizare s-au schimbat sau au expirat. Caută din nou actualizări.</string>
     <string name="update_feed_hint">Folosește un flux HTTPS semnat de echipa proiectului, cu o adresă care se termină în stable.json, beta.json sau canary.json.</string>
     <string name="finish_current_operation">Finalizează operația în curs și revino la ecranul anterior înainte de a deschide alt modul.</string>
     <string name="direct_install_system_mode">Mod sistem</string>

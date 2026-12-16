@@ -29,6 +29,7 @@
     <string name="home_latest_version">Найновіша</string>
     <string name="invalid_update_channel">Невірний канал оновлення</string>    <string name="uninstall_magisk_title">Видалити Magisk</string>
     <string name="update_unavailable">Немає перевіреного оновлення. Перевірте підключення до мережі й час на пристрої або вручну встановіть відповідний підписаний випуск.</string>
+    <string name="update_review_required">Дані про оновлення змінилися або втратили чинність. Перевірте наявність оновлень ще раз.</string>
     <string name="update_feed_hint">Використовуйте підписаний проєктом канал оновлень HTTPS, адреса якого закінчується на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_msg">Ця дія призведе до вимкнення/видалення всіх модулів! Рут буде повністю видалено!\nВаші дані можуть зашифруватися, якщо вони не зашифровані!\nВпевнені, що бажаєте продовжити?</string>
     <string name="finish_current_operation">Перш ніж відкрити інший модуль, завершіть поточну операцію та поверніться назад.</string>

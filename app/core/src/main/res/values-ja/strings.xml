@@ -32,6 +32,7 @@
     <string name="home_latest_version">最新版</string>
     <string name="invalid_update_channel">不正な更新チャンネルです</string>
     <string name="update_unavailable">検証済みの更新はありません。ネットワーク接続と端末の時刻を確認するか、対応する署名済みリリースを手動でインストールしてください。</string>
+    <string name="update_review_required">更新情報が変更されたか、有効期限が切れました。もう一度更新を確認してください。</string>
     <string name="update_feed_hint">プロジェクトが署名した HTTPS 更新フィードを指定してください。URL の末尾は stable.json、beta.json、canary.json のいずれかにしてください。</string>
     <string name="uninstall_magisk_title">Magisk のアンインストール</string>
     <string name="uninstall_magisk_msg">すべてのモジュールが無効化/削除されます。\nアンインストール後は root が削除され､ストレージが暗号化されていない場合は暗号化される場合があります。</string>

@@ -66,6 +66,7 @@ import com.topjohnwu.magisk.ui.deny.DenyListViewModel
 import com.topjohnwu.magisk.ui.flash.FlashScreen
 import com.topjohnwu.magisk.ui.flash.FlashUtils
 import com.topjohnwu.magisk.ui.flash.FlashViewModel
+import com.topjohnwu.magisk.ui.home.matchesOffer
 import com.topjohnwu.magisk.ui.module.ActionScreen
 import com.topjohnwu.magisk.ui.module.ActionViewModel
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
@@ -167,7 +168,19 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     override val extension = ActivityExtension(this)
     override val splashController = SplashController(this)
 
-    private val pendingDownload = PendingDownload { DownloadEngine.start(applicationContext, it) }
+    private val pendingDownload = PendingDownload { subject ->
+        // Notification permission can outlive the original Home dialog. After
+        // process death the cache may be empty. The downloader always verifies
+        // the original signed envelope against the selected channel again.
+        if (subject is Subject.App) {
+            val known = Info.update.takeIf { it.signedMetadata.isNotBlank() }
+            if (!subject.json.matchesOffer(known ?: subject.json)) {
+                toast(CoreR.string.update_review_required, Toast.LENGTH_LONG)
+                return@PendingDownload
+            }
+        }
+        DownloadEngine.start(applicationContext, subject)
+    }
     private var freshLaunch = false
     private val updateNotifications = registerForActivityResult(RequestPermission()) { granted ->
         if (!granted) Config.checkUpdate = false

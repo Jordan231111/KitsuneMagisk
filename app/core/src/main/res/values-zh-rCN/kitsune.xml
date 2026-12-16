@@ -49,6 +49,7 @@
     <string name="system_mode_unverified_files">检测到系统模式文件，管理器需要 root 权限才能检查安装记录。如果更新曾中断，请重启设备一次，然后刷新此页面。如果使用模拟器，请将其完全关闭后重新打开。如果用户数据已重置，请先恢复与设备匹配的原始系统镜像，再重新安装系统模式。</string>
     <string name="system_mode_missing_receipt">系统模式的文件仍然存在，但缺少安装记录。如果用户数据已重置，请先恢复与设备匹配的原始系统镜像，再重新安装系统模式。</string>
     <string name="update_unavailable">没有可用的已验证更新。请检查网络连接和设备时间，或手动安装匹配的已签名版本。</string>
+    <string name="update_review_required">更新信息已更改或过期。请重新检查更新。</string>
     <string name="system_mode_recovery_help">恢复后请重启。模拟器请完全关闭实例后重新打开。</string>
     <string name="theme_system_colors">系统颜色</string>
     <string name="module_enable_named">启用 %1$s</string>

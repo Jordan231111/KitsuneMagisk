@@ -32,6 +32,7 @@
     <string name="home_latest_version">Seneste</string>
     <string name="invalid_update_channel">Ugyldig installasjonskanal</string>
     <string name="update_unavailable">Ingen bekreftet oppdatering er tilgjengelig. Sjekk tilkoblingen og klokken på enheten, eller installer den riktige signerte utgaven manuelt.</string>
+    <string name="update_review_required">Opplysningene om oppdateringen er endret eller ikke lenger gyldige. Se etter oppdateringer på nytt.</string>
     <string name="update_feed_hint">Bruk en HTTPS-kilde signert av prosjektet. Adressen må slutte på stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstaller Magisk</string>
     <string name="uninstall_magisk_msg">Alle moduler vil bli avskrudd/fjernet.\nRot-tigang vil bli fjernet!\nKrypter din data hvis den ikke er det allerede.</string>

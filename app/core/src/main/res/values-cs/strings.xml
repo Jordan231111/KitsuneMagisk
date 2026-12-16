@@ -29,6 +29,7 @@
     <string name="home_latest_version">Nejnovější</string>
     <string name="invalid_update_channel">Neplatný kanál aktualizace</string>    <string name="uninstall_magisk_title">Odinstalovat Magisk</string>
     <string name="update_unavailable">Není k dispozici žádná ověřená aktualizace. Zkontrolujte připojení a čas na zařízení nebo ručně nainstalujte odpovídající podepsané vydání.</string>
+    <string name="update_review_required">Údaje o aktualizaci se změnily nebo už neplatí. Znovu vyhledejte aktualizace.</string>
     <string name="update_feed_hint">Použijte zdroj aktualizací podepsaný projektem. Jeho adresa HTTPS musí končit na stable.json, beta.json nebo canary.json.</string>
     <string name="uninstall_magisk_msg">Všechny moduly budou deaktivovány/odstraněny!\nOprávnění root budou odebrána!\nVeškeré interní úložiště, které nebylo zašifrováno pomocí Magisku, bude znovu zašifrováno!</string>
     <string name="finish_current_operation">Před otevřením dalšího modulu dokončete probíhající operaci a vraťte se zpět.</string>

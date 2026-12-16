@@ -32,6 +32,7 @@
     <string name="home_latest_version">Toleo la hivi karibuni</string>
     <string name="invalid_update_channel">Njia ya masasisho si sahihi</string>
     <string name="update_unavailable">Hakuna sasisho lililothibitishwa. Kagua muunganisho wako na saa ya kifaa, au usakinishe mwenyewe toleo linalolingana lenye sahihi ya kidijitali.</string>
+    <string name="update_review_required">Maelezo ya sasisho yamebadilika au muda wake wa matumizi umeisha. Angalia tena kama kuna masasisho.</string>
     <string name="update_feed_hint">Tumia chanzo cha masasisho cha HTTPS kilichotiwa sahihi na mradi. Anwani yake iishie kwa stable.json, beta.json au canary.json.</string>
     <string name="uninstall_magisk_title">Ondoa Magisk</string>
     <string name="uninstall_magisk_msg">Moduli zote zitazimwa au kuondolewa!\nRuhusa za root zitaondolewa!\nHifadhi yoyote ya ndani ambayo haikuwa na usimbaji fiche kwa sababu ya Magisk itasimbwa kwa njia fiche tena!</string>

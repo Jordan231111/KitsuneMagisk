@@ -32,6 +32,7 @@
     <string name="home_latest_version">Legújabb</string>
     <string name="invalid_update_channel">Érvénytelen frissítési csatorna</string>
     <string name="update_unavailable">Nincs elérhető ellenőrzött frissítés. Ellenőrizd a hálózati kapcsolatot és az eszköz óráját, vagy telepítsd kézzel a megfelelő, aláírt kiadást.</string>
+    <string name="update_review_required">A frissítés adatai megváltoztak vagy érvényüket vesztették. Keress újra frissítéseket.</string>
     <string name="update_feed_hint">A projekt által aláírt HTTPS-frissítési forrást használj. A cím végén a stable.json, a beta.json vagy a canary.json fájlnévnek kell állnia.</string>
     <string name="uninstall_magisk_title">A Magisk eltávolítása</string>
     <string name="uninstall_magisk_msg">Az összes modul le lesz tiltva/eltávolítva!\nA root eltávolításra kerül!\nA Magisk használatával titkosítatlan belső tárhely újra titkosításra kerül!</string>

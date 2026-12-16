@@ -30,6 +30,7 @@
     <string name="home_latest_version">Апошні</string>
     <string name="invalid_update_channel">Хібны канал абнаўлення</string>
     <string name="update_unavailable">Няма даступных правераных абнаўленняў. Праверце падключэнне да сеткі і час на прыладзе або ўсталюйце адпаведны падпісаны выпуск уручную.</string>
+    <string name="update_review_required">Звесткі пра абнаўленне змяніліся або тэрмін іх дзеяння скончыўся. Праверце наяўнасць абнаўленняў яшчэ раз.</string>
     <string name="update_feed_hint">Выкарыстоўвайце падпісаны праектам канал абнаўленняў HTTPS, адрас якога заканчваецца на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_title">Выдаліць Magisk</string>
     <string name="uninstall_magisk_msg">Усе модулі будуць адключаныя/выдаленыя!\nRoot будзе выдалены!\nВашыя даныя будуць зашыфраваныя!</string>
