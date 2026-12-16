@@ -9,9 +9,52 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 import zlib
 
+from tools.boot_qualification import Runner
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class XzReferenceTest(unittest.TestCase):
+    def test_each_filter_selects_its_decoder_before_reading_candidate_data(self):
+        expected = {10: b"Kitsune XZ ARM64\n", 11: b"Kitsune XZ RISC-V\n"}
+        runner = Runner("unused", "unused", ROOT, ROOT)
+        for unsupported in (set(), {10}, {11}, {10, 11}):
+            def system(data):
+                if data[14] in unsupported:
+                    raise lzma.LZMAError("unsupported filter")
+                return expected[data[14]]
+
+            def reference(data):
+                return expected[data[14]]
+
+            with self.subTest(unsupported=unsupported), \
+                    mock.patch.object(lzma, "decompress", system), \
+                    mock.patch.object(runner, "embedded_xz_decoder", return_value=reference) as build:
+                selected = runner.xz_decoders()
+                self.assertEqual(set(selected), set(expected))
+                self.assertEqual(build.call_count, int(bool(unsupported)))
+                for code in expected:
+                    self.assertIs(selected[code], reference if code in unsupported else system)
+
+    def test_incorrect_control_or_damaged_candidate_fails(self):
+        runner = Runner("unused", "unused", ROOT, ROOT)
+        with mock.patch.object(runner, "embedded_xz_decoder") as build:
+            with mock.patch.object(lzma, "decompress", return_value=b"wrong"):
+                with self.assertRaisesRegex(RuntimeError, "ARM64"):
+                    runner.xz_decoders()
+            with mock.patch.object(lzma, "decompress", side_effect=[
+                    b"Kitsune XZ ARM64\n", b"Kitsune XZ RISC-V\n", lzma.LZMAError("truncated")]):
+                selected = runner.xz_decoders()
+                with self.assertRaises(lzma.LZMAError):
+                    selected[10](b"damaged")
+            build.assert_not_called()
+            build.return_value = lambda data: b"broken"
+            with mock.patch.object(lzma, "decompress", side_effect=lzma.LZMAError("unsupported")):
+                with self.assertRaisesRegex(RuntimeError, "ARM64"):
+                    runner.xz_decoders()
 
 
 @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
