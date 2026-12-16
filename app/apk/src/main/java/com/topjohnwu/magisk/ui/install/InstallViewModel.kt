@@ -11,6 +11,7 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.tasks.SystemModeConsent
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.navigation.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,7 @@ internal val allowSystemMode get() = Info.isRooted && Build.VERSION.SDK_INT >= 2
 // Keep the local picker distinct from an explicit HTTPS request. A picker URI
 // also enters the saved navigation stack, just like the bounded URL draft.
 internal fun Uri.isLocalPatchInput(): Boolean {
-    if (toString().length > MAX_FIRMWARE_URL_LENGTH) return false
+    if (toString().length > MAX_URL_LENGTH) return false
     return when (scheme) {
         "content" -> !authority.isNullOrBlank()
         "file" -> authority.isNullOrEmpty() && path?.startsWith('/') == true

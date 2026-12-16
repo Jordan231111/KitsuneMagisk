@@ -60,11 +60,13 @@ import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.AdaptiveColumns
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsDropdown
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.SmallTitle
+import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
@@ -739,6 +741,10 @@ private fun SuperuserSection(
 
 // --- Dialogs ---
 
+internal fun UrlDraft.updateFeedUrl(): String? = acceptedText?.takeIf {
+    runCatching { com.topjohnwu.magisk.update.UpdateClient.channelForUrl(it) }.isSuccess
+}
+
 @Composable
 private fun UpdateChannelUrlDialog(
     initial: String,
@@ -746,20 +752,20 @@ private fun UpdateChannelUrlDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var url by rememberSaveable { mutableStateOf(initial) }
-    val valid = remember(url) {
-        runCatching { com.topjohnwu.magisk.update.UpdateClient.channelForUrl(url.trim()) }.isSuccess
-    }
+    var draft by rememberSaveable { mutableStateOf(UrlDraft().edit(initial)) }
+    val url = remember(draft) { draft.updateFeedUrl() }
 
     MagiskDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.settings_update_custom_msg),
         confirmText = stringResource(android.R.string.ok),
-        confirmEnabled = valid,
+        confirmEnabled = url != null,
         onConfirm = {
-            onSave(url)
-            onDismiss()
+            draft.updateFeedUrl()?.let {
+                onSave(it)
+                onDismiss()
+            }
         },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
@@ -767,10 +773,13 @@ private fun UpdateChannelUrlDialog(
     ) {
         Column(modifier = Modifier.padding(top = 8.dp)) {
             OutlinedTextField(
-                value = url,
-                onValueChange = { url = it },
-                isError = url.isNotBlank() && !valid,
-                supportingText = { Text(stringResource(CoreR.string.update_feed_hint)) },
+                value = draft.text,
+                onValueChange = { draft = draft.edit(it) },
+                isError = draft.overflow || (draft.text.isNotBlank() && url == null),
+                supportingText = {
+                    val limit = if (draft.overflow) " (≤ $MAX_URL_LENGTH)" else ""
+                    Text(stringResource(CoreR.string.update_feed_hint) + limit)
+                },
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             )

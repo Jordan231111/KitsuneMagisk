@@ -66,10 +66,12 @@ import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.repository.FirmwareCrawler
 import com.topjohnwu.magisk.ui.component.ConfirmResult
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownText
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
+import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.rememberFilePicker
@@ -359,25 +361,11 @@ private fun InstallOptionsSection(
     }
 }
 
-// Keep saved text within the transfer handoff budget. Reject the whole edit,
-// including a long signed URL whose prefix would itself be a valid URL.
-internal const val MAX_FIRMWARE_URL_LENGTH = 65_536
-
-@Parcelize
-internal data class FirmwareUrlDraft(val text: String = "", val overflow: Boolean = false) : Parcelable {
-    fun edit(value: String) = if (value.length > MAX_FIRMWARE_URL_LENGTH) {
-        copy(overflow = true)
-    } else {
-        FirmwareUrlDraft(value)
-    }
-
-    fun parse(): Uri? {
-        if (overflow || text.length > MAX_FIRMWARE_URL_LENGTH) return null
-        val uri = text.trim().toUri()
-        if (!uri.scheme.equals("https", ignoreCase = true)) return null
-        if (uri.host.isNullOrEmpty() || uri.path.isNullOrEmpty()) return null
-        return uri
-    }
+internal fun UrlDraft.firmwareUri(): Uri? {
+    val uri = acceptedText?.toUri() ?: return null
+    if (!uri.scheme.equals("https", ignoreCase = true)) return null
+    if (uri.host.isNullOrEmpty() || uri.path.isNullOrEmpty()) return null
+    return uri
 }
 
 @Composable
@@ -394,7 +382,7 @@ fun DownloadComposableDialog(
             candidate = withContext(Dispatchers.IO) { FirmwareCrawler(ServiceLocator.networkService).crawl() }
         }
     }
-    var draft by rememberSaveable { mutableStateOf(FirmwareUrlDraft()) }
+    var draft by rememberSaveable { mutableStateOf(UrlDraft()) }
     var isError by rememberSaveable { mutableStateOf(false) }
 
     fun editUrl(value: String) {
@@ -403,7 +391,7 @@ fun DownloadComposableDialog(
     }
 
     val submit = {
-        draft.parse()?.let(onConfirm) ?: run { isError = true }
+        draft.firmwareUri()?.let(onConfirm) ?: run { isError = true }
     }
 
     MagiskDialog(
@@ -451,7 +439,7 @@ fun DownloadComposableDialog(
                 )
             )
             if (isError || draft.overflow) {
-                val limit = if (draft.overflow) " (≤ $MAX_FIRMWARE_URL_LENGTH)" else ""
+                val limit = if (draft.overflow) " (≤ $MAX_URL_LENGTH)" else ""
                 Text(
                     text = stringResource(CoreR.string.download_dialog_title) + limit,
                     color = MaterialTheme.colorScheme.error,

@@ -47,11 +47,12 @@ import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
-import com.topjohnwu.magisk.ui.install.FirmwareUrlDraft
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
+import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.install.InstallChoices
 import com.topjohnwu.magisk.ui.install.InstallViewModel
-import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
+import com.topjohnwu.magisk.ui.install.firmwareUri
 import com.topjohnwu.magisk.ui.install.isLocalPatchInput
 import com.topjohnwu.magisk.ui.install.loadInstallNotes
 import com.topjohnwu.magisk.ui.log.LogViewModel
@@ -59,6 +60,7 @@ import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
+import com.topjohnwu.magisk.ui.settings.updateFeedUrl
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
 import java.io.File
@@ -497,33 +499,57 @@ class ManagerPreferencesTest {
         assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
     }
 
-    @Test
-    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
-        val original = "https://example.org/image?signature=abc"
-        val valid = FirmwareUrlDraft().edit(original)
-        assertEquals(original, valid.parse().toString())
-        val limit = original.padEnd(MAX_FIRMWARE_URL_LENGTH, 'x')
-        assertEquals(limit, valid.edit(limit).parse().toString())
-        val rejected = valid.edit(limit + "y")
-        assertTrue(rejected.overflow)
-        assertEquals(original, rejected.text)
-        assertNull(rejected.parse())
+    private fun recreateDraft(draft: UrlDraft): UrlDraft {
         val parcel = Parcel.obtain()
-        val restored = try {
-            parcel.writeBundle(Bundle().apply { putParcelable("draft", rejected) })
+        return try {
+            parcel.writeBundle(Bundle().apply { putParcelable("draft", draft) })
             parcel.setDataPosition(0)
-            val state = checkNotNull(parcel.readBundle(FirmwareUrlDraft::class.java.classLoader))
+            val state = checkNotNull(parcel.readBundle(UrlDraft::class.java.classLoader))
             @Suppress("DEPRECATION")
-            checkNotNull(state.getParcelable<FirmwareUrlDraft>("draft"))
+            checkNotNull(state.getParcelable<UrlDraft>("draft"))
         } finally {
             parcel.recycle()
         }
+    }
+
+    @Test
+    fun testOversizedUpdateFeedCannotSubmitAPreviousChoiceOrATruncatedPrefix() {
+        val original = "https://example.org/beta.json"
+        val valid = UrlDraft().edit(original)
+        assertEquals(original, valid.updateFeedUrl())
+        val limit = "https://example.org/".padEnd(MAX_URL_LENGTH - "/stable.json".length, 'a') + "/stable.json"
+        assertEquals(limit, valid.edit(limit).updateFeedUrl())
+        val rejected = valid.edit(limit + "x")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.updateFeedUrl())
+        val restored = recreateDraft(rejected)
+        assertEquals(rejected, restored)
+        assertNull(restored.updateFeedUrl())
+        assertNull(UrlDraft().edit(limit + "x").updateFeedUrl())
+        assertNull(rejected.edit("http://example.org/beta.json").updateFeedUrl())
+        assertNull(rejected.edit("https://example.org/unknown.json").updateFeedUrl())
+        assertEquals(original, rejected.edit(" $original ").updateFeedUrl())
+    }
+
+    @Test
+    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
+        val original = "https://example.org/image?signature=abc"
+        val valid = UrlDraft().edit(original)
+        assertEquals(original, valid.firmwareUri().toString())
+        val limit = original.padEnd(MAX_URL_LENGTH, 'x')
+        assertEquals(limit, valid.edit(limit).firmwareUri().toString())
+        val rejected = valid.edit(limit + "y")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.firmwareUri())
+        val restored = recreateDraft(rejected)
         assertTrue(restored.overflow)
-        assertNull(restored.parse())
-        assertNull(restored.edit("http://example.org/image").parse())
-        assertNull(restored.edit("https://example.org").parse())
+        assertNull(restored.firmwareUri())
+        assertNull(restored.edit("http://example.org/image").firmwareUri())
+        assertNull(restored.edit("https://example.org").firmwareUri())
         val retry = "https://example.org/other"
-        assertEquals(retry, restored.edit(" $retry ").parse().toString())
+        assertEquals(retry, restored.edit(" $retry ").firmwareUri().toString())
     }
 
     @Test
@@ -592,7 +618,7 @@ class ManagerPreferencesTest {
             "file://host/image", "file:relative", "image")) {
             assertFalse(value, Uri.parse(value).isLocalPatchInput())
         }
-        val limit = "content://picker/".padEnd(MAX_FIRMWARE_URL_LENGTH, 'a')
+        val limit = "content://picker/".padEnd(MAX_URL_LENGTH, 'a')
         assertTrue(Uri.parse(limit).isLocalPatchInput())
         assertFalse(Uri.parse(limit + "b").isLocalPatchInput())
     }
