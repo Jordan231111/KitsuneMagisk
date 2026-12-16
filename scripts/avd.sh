@@ -120,6 +120,26 @@ try:
 except (OSError, subprocess.TimeoutExpired):
     pass
 
+# Capture launcher and manager state before shutting down the failed guest.
+# A stalled transition may not produce an ANR trace. A failed dumpsys must
+# neither suppress the other diagnostics nor replace the original exit code.
+try:
+    with Path(sys.argv[2]).with_name("window-failure.log").open("w") as log:
+        # A System UI startup ANR can leave both the crash buffer and lastanr empty.
+        for args in (("logcat", "-d", "-b", "events", "-s", "am_anr", "am_crash"),
+                     ("shell", "dumpsys", "activity", "activities"),
+                     ("shell", "dumpsys", "window", "windows"),
+                     ("shell", "dumpsys", "activity", "processes"),
+                     ("shell", "cat", "/proc/loadavg")):
+            print(*args, file=log, flush=True)
+            try:
+                subprocess.run(["adb", "-s", sys.argv[1], *args],
+                               stdout=log, stderr=subprocess.STDOUT, timeout=5, check=True)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(e, file=log, flush=True)
+except OSError as e:
+    print(e, file=sys.stderr)
+
 # These are disposable SDK guests. Preserve Android's own ANR stacks when
 # a system dialog obscures a test, without changing or dismissing that dialog.
 try:
@@ -540,6 +560,7 @@ test_emu() {
 
   # Each signer/variant gets clean userdata; reboot coverage happens inside the lane.
   launch_emulator "-wipe-data -ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" setup
   run_setup "$variant"
   if [ -n "${AVD_QUALIFICATION_DIR:-}" ]; then
     python3 tools/device_qualification.py capture --serial "$ANDROID_SERIAL" \
@@ -556,6 +577,7 @@ test_emu() {
   assert_no_native_crashes
   stop_emulator
   launch_emulator "-ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" restarted
   run_tests
   if [ "${AVD_BOOT_FIXTURES:-0}" = 1 ]; then
     python3 tools/property_qualification.py --serial "$ANDROID_SERIAL" \
@@ -569,6 +591,55 @@ test_emu() {
       --output "$AVD_QUALIFICATION_DIR/$avd_name-$variant.json"
   fi
   stop_emulator
+}
+
+# launch_emulator replaces the continuous log on every boot. Save comparable
+# startup events for successful and failed API 29 boots before instrumentation.
+capture_boot_graphics() {
+  [ "${api_major:-}" = 29 ] && [ -n "${AVD_TEST_LOG:-}" ] &&
+    [ -n "${AVD_QUALIFICATION_DIR:-}" ] || return 0
+  python3 - "$logcat_log" "$AVD_QUALIFICATION_DIR" "$prior_boot_id" "$gpu_mode" "$1" "$2" <<'PYGRAPHICS'
+import json
+from pathlib import Path
+import re
+import sys
+import uuid
+
+source, directory, boot, renderer, variant, phase = sys.argv[1:]
+if variant not in ("debug", "release") or phase not in ("setup", "restarted"):
+    raise SystemExit("Invalid graphics capture phase")
+header = re.compile(r"^\d\d-\d\d (\d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+\d+\s+[DIW] (\S+?)\s*: (.*)$")
+library = re.compile(r"loaded /vendor/lib(?:64)?/egl/lib(EGL|GLESv1_CM|GLESv2)_(emulation|swiftshader)\.so$")
+events = []
+first_connection = False
+with Path(source).open(errors="replace") as stream:
+    for line in stream:
+        match = header.match(line)
+        if not match:
+            continue
+        at, pid, tag, message = match.groups()
+        if tag == "Zygote" and message.startswith("...preloaded ") and " classes in " in message:
+            event = "classes_loaded"
+        elif tag == "qemu-props" and message.startswith("connected to 'boot-properties'"):
+            event = "properties_connected"
+        elif tag == "SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            event = "display_start"
+        elif tag == "HostConnection" and "New Host Connection established" in message and not first_connection:
+            first_connection = True
+            event = "first_host_connection"
+        elif tag == "libEGL" and (driver := library.fullmatch(message)):
+            event = "_".join(driver.groups())
+        else:
+            continue
+        # Never copy full log lines, addresses or package names into the report.
+        events.append([at, int(pid), event])
+        if len(events) == 128:
+            break
+path = Path(directory) / f"graphics-{variant}-{phase}.log"
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text(json.dumps(dict(boot=str(uuid.UUID(boot)), renderer=renderer, events=events,
+                                limit_reached=len(events) == 128), indent=2) + "\n")
+PYGRAPHICS
 }
 
 capture_stock_controls() {
@@ -691,7 +762,8 @@ import time
 
 
 def graphics_events(log):
-    return re.findall(r"^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}\s+(\d+)\s+(\d+) ([DIW] \w+)\s*: (.*)$",
+    return re.findall(r"^((?:\d{4}-)?\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}(?:\d{3})?)"
+                      r"\s+(\d+)\s+(\d+) ([DIW] \w+)\s*: (.*)$",
                       log, re.M)
 
 
@@ -699,7 +771,7 @@ def graphics_identity(cold_log):
     # Registration can rotate out on the first boot. EmuHWC2 is emitted
     # by the same HAL. Require one owner in the pre-stop capture.
     sf, hal = [], set()
-    for pid, _, tag, message in graphics_events(cold_log):
+    for _, pid, _, tag, message in graphics_events(cold_log):
         if tag == "I SurfaceFlinger" and message.startswith("Boot is finished ("):
             sf.append(pid)
         if (tag == "I ServiceManagement" and message.startswith(
@@ -712,32 +784,40 @@ def graphics_identity(cold_log):
 
 
 def client_removed(log, sf, hal):
-    # Each stock boot has one controlled stop. The release can precede
-    # init's exit acknowledgement, so anchor it at the signal to the old PID.
-    requested = stopped = removed = False
+    # Logcat can interleave kernel and userspace messages out of order.
+    # Keep each producer's order and compare their original timestamps.
+    request = signal = destroy = removed = None
+    display_starts = []
     worker = None
-    for pid, tid, tag, message in graphics_events(log):
+    for stamp, pid, tid, tag, message in graphics_events(log):
         if tag == "I init" and message.startswith("Received control message 'stop' for 'surfaceflinger' "):
-            if requested:
+            if request or signal:
                 raise SystemExit("Repeated stock SurfaceFlinger stop")
-            requested = True
+            request = stamp
         elif tag == "I init" and message.startswith("Sending signal 9 to service 'surfaceflinger' "):
             expected = f"Sending signal 9 to service 'surfaceflinger' (pid {sf}) process group..."
-            if not requested or stopped or message != expected:
+            if signal or message != expected:
                 raise SystemExit("Unexpected stock SurfaceFlinger stop")
-            stopped = True
+            signal = stamp
         elif tag == "D ComposerHal" and message in ("destroying composer client", "removed composer client"):
-            if not stopped or removed or pid != hal:
+            if removed or pid != hal:
                 raise SystemExit("Unexpected stock composer teardown")
             if message == "destroying composer client" and worker is None:
+                destroy = stamp
                 worker = tid
             elif message == "removed composer client" and worker == tid:
-                removed = True
+                removed = stamp
             else:
                 raise SystemExit("Ambiguous stock composer teardown")
-        elif requested and tag == "I SurfaceFlinger" and message == "SurfaceFlinger is starting":
-            raise SystemExit("SurfaceFlinger restarted during stock teardown")
-    return removed
+        elif tag == "I SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            display_starts.append(stamp)
+    if request and any(start >= request for start in display_starts):
+        raise SystemExit("SurfaceFlinger restarted during stock teardown")
+    if not all((request, signal, destroy, removed)):
+        return False
+    if not request <= signal < destroy <= removed:
+        raise SystemExit("Stock composer lifetime does not match the requested stop")
+    return True
 
 
 serial, api, boot, cold_log = sys.argv[1:]
@@ -762,7 +842,7 @@ while time.monotonic() < deadline:
             and all(state in ("", "stopped") for state in states[1:]):
         if not graphics:
             break
-        log = probe("logcat", "-d", "-b", "all", "-v", "threadtime",
+        log = probe("logcat", "-d", "-b", "all", "-v", "threadtime", "-v", "year", "-v", "usec",
                     "init:I", "SurfaceFlinger:I", "ComposerHal:D", "*:S")
         if log.returncode == 0 and client_removed(log.stdout, *graphics):
             current = probe("shell", "cat", "/proc/sys/kernel/random/boot_id")
