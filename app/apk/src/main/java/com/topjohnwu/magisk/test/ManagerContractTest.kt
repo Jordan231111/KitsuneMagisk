@@ -226,7 +226,9 @@ class ManagerContractTest : BaseTest {
             val caller = AutoCloseInputStream(uiAutomation.executeShellCommand("id -u")).reader().use { it.readText().trim() }
             val command = if (caller == "0") "$binary -s $binary 2000 -c id" else "$binary -c id"
             AutoCloseInputStream(uiAutomation.executeShellCommand(command)).reader().use {
-                assertTrue("Authenticated auto-allow must show consent", device.wait(Until.hasObject(By.text(appContext.getString(CoreR.string.su_warning))), 30000))
+                assertTrue("Authenticated auto-allow must show consent", uiAutomation.awaitActiveText(
+                    appContext.packageName, appContext.getString(CoreR.string.su_warning), 30000
+                ))
                 assertFalse("Timed-out request granted root", it.readText().contains("uid=0"))
             }
             assertEquals("Timeout cannot create a remembered grant", SuPolicy.QUERY, ServiceLocator.policyDB.fetch(2000)?.policy)
@@ -393,7 +395,9 @@ class ManagerContractTest : BaseTest {
 
     @Test fun testAccessChangeRejectsPendingGrant() = withConsentPolicy {
         shellRequest().reader().use {
-            assertTrue(device.wait(Until.hasObject(By.text(appContext.getString(CoreR.string.su_warning))), 15000))
+            assertTrue(uiAutomation.awaitActiveText(
+                appContext.packageName, appContext.getString(CoreR.string.su_warning), 15000
+            ))
             runBlocking { ServiceLocator.settingsDB.put(Config.Key.ROOT_ACCESS, Config.Value.ROOT_ACCESS_DISABLED) }
             grantVisibleRequest()
             assertFalse(it.readText().contains("uid=0"))
