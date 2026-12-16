@@ -71,7 +71,6 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import com.topjohnwu.magisk.R
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.di.ServiceLocator
-import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.model.module.OnlineModule
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.ui.MainActivity
@@ -133,7 +132,7 @@ fun ModuleScreen(
         var autoLaunch by rememberSaveable { mutableStateOf(false) }
         val download = rememberExternalStoragePermissionLauncher {
             if (context is MainActivity && viewModel.pendingOnlineModule.compareAndSet(module, null)) {
-                DownloadEngine.startWithActivity(context, OnlineModuleSubject(module, autoLaunch))
+                context.startDownload(OnlineModuleSubject(module, autoLaunch))
             }
         }
         OnlineModuleDialog(

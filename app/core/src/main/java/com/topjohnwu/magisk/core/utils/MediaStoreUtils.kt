@@ -56,18 +56,25 @@ object MediaStoreUtils {
         val fileUri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: throw IOException("Can't insert $displayName.")
 
-        val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA)
-        cr.query(fileUri, projection, null, null, null)?.use { cursor ->
-            val idIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-            val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
-            if (cursor.moveToFirst()) {
-                val id = cursor.getLong(idIndex)
-                val data = cursor.getString(dataColumn)
-                return MediaStoreFile(id, data)
+        try {
+            val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA)
+            cr.query(fileUri, projection, null, null, null)?.use { cursor ->
+                val idIndex = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+                val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(idIndex)
+                    val data = cursor.getString(dataColumn)
+                    return MediaStoreFile(id, data)
+                }
             }
+            throw IOException("Can't query $displayName.")
+        } catch (failure: Throwable) {
+            // The caller cannot remove an unfinished row until it receives a UriFile.
+            runCatching {
+                if (cr.delete(fileUri, null, null) != 1) throw IOException("Could not remove empty download")
+            }.onFailure { failure.addSuppressed(it) }
+            throw failure
         }
-
-        throw IOException("Can't insert $displayName.")
     }
 
     @RequiresApi(api = 29)
@@ -104,6 +111,25 @@ object MediaStoreUtils {
         } else {
             queryFile(displayName) ?: insertFile(displayName)
         }
+    }
+
+    // A failed patch may delete its own output. Never reuse an existing file,
+    // including an input already named magisk_patched.img in Downloads.
+    fun createOutput(name: String): UriFile {
+        val stem = name.substringBeforeLast('.')
+        val extension = name.substringAfterLast('.')
+        for (i in 0..999) {
+            val candidate = if (i == 0) name else "$stem ($i).$extension"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (queryFile(candidate) == null) return insertFile(candidate)
+            } else {
+                val parent = File(Environment.getExternalStorageDirectory(), downloadPath)
+                parent.mkdirs()
+                val file = File(parent, candidate)
+                if (file.createNewFile()) return LegacyUriFile(file)
+            }
+        }
+        throw IOException("No unused output filename available")
     }
 
     suspend fun saveLogFile(name: String, write: suspend (BufferedWriter) -> Unit): String =

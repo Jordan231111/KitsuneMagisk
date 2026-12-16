@@ -1,12 +1,17 @@
 package com.topjohnwu.magisk.test
 
+import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.os.Build
 import androidx.annotation.Keep
+import androidx.annotation.RequiresApi
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.JobService
+import com.topjohnwu.magisk.core.download.DownloadEngine
+import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.UpdateCache
 import com.topjohnwu.magisk.core.repository.VerifiedUpdates
@@ -45,11 +50,38 @@ class VerifiedUpdatesTest {
             Config.checkUpdate = true
             JobService.schedule(AppContext)
             assertEquals(true, scheduled()?.isPersisted)
+            if (Build.VERSION.SDK_INT >= 34) checkTransferJobs()
             Config.checkUpdate = false
             assertNull(scheduled())
         } finally {
             Config.checkUpdate = original
         }
+    }
+
+    @RequiresApi(34)
+    private fun checkTransferJobs() {
+        // Build real Android jobs without submitting synthetic downloads to the OS.
+        val jobs = mutableMapOf<Int, JobInfo>()
+        for (code in 101..102) {
+            // A process-local notification counter can repeat after process death.
+            val subject = Subject.App(UpdateInfo(versionCode = code), Const.ID.CHECK_UPDATE_JOB_ID)
+            assertEquals(true, DownloadEngine.scheduleJob(AppContext, subject, jobs::containsKey) { info ->
+                assertEquals(true, info.isUserInitiated)
+                assertEquals(false, info.isPersisted)
+                assertEquals(false, info.id == Const.ID.CHECK_UPDATE_JOB_ID)
+                assertNull(jobs.put(info.id, info))
+                JobScheduler.RESULT_SUCCESS
+            })
+        }
+        assertEquals(listOf(101, 102), jobs.values.map {
+            it.transientExtras.getParcelable(DownloadEngine.SUBJECT_KEY, Subject.App::class.java)
+                ?.json?.versionCode
+        })
+        val rejected = Subject.App(UpdateInfo(versionCode = 103))
+        assertEquals(false, DownloadEngine.scheduleJob(AppContext, rejected, jobs::containsKey) {
+            JobScheduler.RESULT_FAILURE
+        })
+        assertEquals(2, jobs.size)
     }
 
     @Test fun channelSwitchDuringLookupKeepsTheNewSelection() = runBlocking {

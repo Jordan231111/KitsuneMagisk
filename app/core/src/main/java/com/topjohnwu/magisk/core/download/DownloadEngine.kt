@@ -1,6 +1,5 @@
 package com.topjohnwu.magisk.core.download
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
@@ -9,19 +8,19 @@ import android.app.job.JobScheduler
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.collection.SparseArrayCompat
 import androidx.collection.isNotEmpty
 import androidx.core.content.getSystemService
 import com.topjohnwu.magisk.core.AppContext
-import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.JobService
 import com.topjohnwu.magisk.core.R
-import com.topjohnwu.magisk.core.base.IActivityExtension
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.intent
 import com.topjohnwu.magisk.core.ktx.set
+import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.utils.ProgressInputStream
 import com.topjohnwu.magisk.view.Notifications
 import kotlinx.coroutines.CoroutineScope
@@ -36,29 +35,21 @@ import timber.log.Timber
 import java.io.InputStream
 
 /**
- * This class drives the execution of file downloads and notification management.
- *
- * Each download engine instance has to be paired with a "session" that is managed by the operating
- * system. A session is an Android component that allows executing long lasting operations and
- * have its state tied to a notification to show progress.
- *
- * A session can only have one single notification representing its state, and the operating system
- * also uses the notification to manage the lifecycle of a session. One goal of this class is
- * to support concurrent download tasks using only one single session, so internally it manages
- * all active tasks and notifications and properly re-assign notifications to be attached to
- * the session to make sure all download operations can be completed without the operating system
- * killing the session.
- *
- * For API 23 - 33, we use a foreground service as a session.
- * For API 34 and higher, we use user-initiated job services as a session.
+ * API 23–33 share a foreground service. Keep one progress notification attached
+ * until its last download finishes. API 34+ uses a separate user-initiated job
+ * and notification per request so stopping one transfer leaves the others running.
  */
-class DownloadEngine(session: DownloadSession) : DownloadSession by session, DownloadNotifier {
+class DownloadEngine(
+    session: DownloadSession,
+    private val jobNotificationId: Int? = null
+) : DownloadSession by session, DownloadNotifier {
 
     companion object {
         const val ACTION = "com.topjohnwu.magisk.DOWNLOAD"
         const val SUBJECT_KEY = "subject"
         private const val REQUEST_CODE = 1
 
+        private val jobIds = DownloadJobIds()
         private val managerDownloads = ManagerDownloadProgress()
         val managerProgress = managerDownloads.percent
 
@@ -94,38 +85,41 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
             }
         }
 
-        @SuppressLint("InlinedApi")
-        fun <T> startWithActivity(
-            activity: T,
-            subject: Subject
-        ) where T : ComponentActivity, T : IActivityExtension {
-            activity.withPermission(Manifest.permission.POST_NOTIFICATIONS) {
-                // Always download regardless of notification permission status
-                start(activity.applicationContext, subject)
-            }
+        @RequiresApi(34)
+        @SuppressLint("MissingPermission")
+        internal fun scheduleJob(
+            context: Context, subject: Subject, inUse: (Int) -> Boolean, submit: (JobInfo) -> Int
+        ) = jobIds.schedule(inUse) { id ->
+            val cmp = JobService::class.java.cmp(context.packageName)
+            val extras = Bundle().apply { putParcelable(SUBJECT_KEY, subject) }
+            val info = JobInfo.Builder(id, cmp)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setUserInitiated(true)
+                .setTransientExtras(extras)
+                .build()
+            submit(info) == JobScheduler.RESULT_SUCCESS
         }
 
-        @SuppressLint("MissingPermission")
-        fun start(context: Context, subject: Subject) {
-            if (Build.VERSION.SDK_INT >= 34) {
-                val scheduler = context.getSystemService<JobScheduler>()!!
-                val cmp = JobService::class.java.cmp(context.packageName)
-                val extras = Bundle()
-                extras.putParcelable(SUBJECT_KEY, subject)
-                val info = JobInfo.Builder(Const.ID.DOWNLOAD_JOB_ID, cmp)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setUserInitiated(true)
-                    .setTransientExtras(extras)
-                    .build()
-                scheduler.schedule(info)
-            } else {
-                val intent = createServiceIntent(context, subject)
-                if (Build.VERSION.SDK_INT >= 26) {
-                    context.startForegroundService(intent)
+        fun start(context: Context, subject: Subject): Boolean {
+            val started = try {
+                if (Build.VERSION.SDK_INT >= 34) {
+                    val scheduler = context.getSystemService<JobScheduler>()
+                    scheduler != null && scheduleJob(context, subject,
+                        { scheduler.getPendingJob(it) != null }, scheduler::schedule)
                 } else {
-                    context.startService(intent)
+                    val intent = createServiceIntent(context, subject)
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        context.startForegroundService(intent) != null
+                    } else {
+                        context.startService(intent) != null
+                    }
                 }
+            } catch (e: RuntimeException) {
+                Timber.e(e, "Could not schedule download")
+                false
             }
+            if (!started) context.toast(R.string.download_file_error, Toast.LENGTH_LONG)
+            return started
         }
     }
 
@@ -147,7 +141,7 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
 
     fun download(subject: Subject) {
         if (!job.isActive) return
-        notifyUpdate(subject.notifyId)
+        notifyUpdate(subject.notifyId) { it.setContentTitle(subject.title) }
         CoroutineScope(job + Dispatchers.IO).launch {
             try {
                 if (subject is Subject.App) {
@@ -178,15 +172,13 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
                 notifyRemove(subject.notifyId)
             } catch (e: Exception) {
                 Timber.e(e)
-                notifyFail(subject)
+                if (job.isActive) {
+                    if (AppContext.foregroundActivity != null)
+                        context.toast(R.string.download_file_error, Toast.LENGTH_LONG)
+                    notifyFail(subject)
+                }
             }
         }
-    }
-
-    @Synchronized
-    fun reattach() {
-        val builder = notifications[attachedId] ?: return
-        attachNotification(attachedId, builder)
     }
 
     private fun attach(id: Int, notification: Notification.Builder) {
@@ -221,25 +213,26 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
     @Synchronized
     override fun notifyUpdate(id: Int, editor: (Notification.Builder) -> Unit) {
         if (!job.isActive) return
-        val notification = (notifications[id] ?: Notifications.startProgress("").also {
-            notifications[id] = it
+        val key = jobNotificationId ?: id
+        val notification = (notifications[key] ?: Notifications.startProgress("").also {
+            notifications[key] = it
         }).apply(editor)
 
         if (attachedId < 0)
-            attach(id, notification)
+            attach(key, notification)
         else
-            Notifications.mgr.notify(id, notification.build())
+            Notifications.mgr.notify(key, notification.build())
     }
 
     @Synchronized
-    private fun notifyRemove(id: Int): Notification.Builder? {
+    private fun notifyRemove(subjectId: Int): Notification.Builder? {
+        val id = jobNotificationId ?: subjectId
         val idx = notifications.indexOfKey(id)
         var n: Notification.Builder? = null
 
         if (idx >= 0) {
             n = notifications.valueAt(idx)
             notifications.removeAt(idx)
-
             // The cancelled notification is the one attached to the session, need special handling
             if (attachedId == id) {
                 if (notifications.isNotEmpty()) {
@@ -253,9 +246,9 @@ class DownloadEngine(session: DownloadSession) : DownloadSession by session, Dow
                     onDownloadComplete()
                 }
             }
+            Notifications.mgr.cancel(id)
         }
 
-        Notifications.mgr.cancel(id)
         return n
     }
 

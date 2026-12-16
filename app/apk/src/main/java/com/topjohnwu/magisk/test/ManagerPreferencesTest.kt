@@ -5,8 +5,13 @@ import android.Manifest.permission.WRITE_EXTERNAL_STORAGE
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
+import android.os.Parcel
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -16,6 +21,9 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.download.Subject
+import com.topjohnwu.magisk.core.model.UpdateInfo
+import com.topjohnwu.magisk.core.model.module.OnlineModule
 import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
@@ -25,6 +33,8 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.PendingDownload
+import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
@@ -43,6 +53,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,6 +89,80 @@ class ManagerPreferencesTest {
         for (grant in listOf(restricted, granted)) {
             assertEquals(SuPolicy.DENY, grant.changedAccess(true))
             assertEquals(SuPolicy.DENY, grant.changedAccess(false))
+        }
+    }
+
+    @Test
+    fun testNotificationResultSurvivesRecreationAndCanOnlyStartOneDownload() {
+        fun recreate(old: PendingDownload): PendingDownload {
+            val parcel = Parcel.obtain()
+            return try {
+                parcel.writeBundle(Bundle().also(old::save))
+                parcel.setDataPosition(0)
+                val state = checkNotNull(parcel.readBundle(Subject::class.java.classLoader))
+                PendingDownload { error("Not resumed") }.apply { restore(state) }
+            } finally {
+                parcel.recycle()
+            }
+        }
+        val json = UpdateInfo("Next", 123, "https://example.org/manager.apk",
+            note = "description", signedMetadata = "signed", channel = "beta")
+        val module = OnlineModule("test", "First", "1", 1, "https://example.org/m.zip", "long notes")
+        val first = PendingDownload { error("Not resumed") }
+        assertTrue(first.offer(Subject.App(json, 42)))
+        assertFalse(first.offer(OnlineModuleSubject(module, false, 43)))
+        val waiting = recreate(first)
+        assertNull(waiting.takeReady())
+        waiting.onPermissionResult()
+        val ready = recreate(waiting)
+        val app = ready.takeReady() as Subject.App
+        assertEquals(json.copy(note = ""), app.json)
+        assertEquals(42, app.notifyId)
+        ready.onPermissionResult()
+        assertNull(ready.takeReady())
+        assertFalse(ready.offer(OnlineModuleSubject(module.copy(name = "a".repeat(65537)), true, 44)))
+        assertTrue(ready.offer(OnlineModuleSubject(module, false, 45)))
+        val restored = recreate(ready)
+        restored.onPermissionResult()
+        val request = restored.takeReady() as OnlineModuleSubject
+        assertEquals(module.copy(changelog = ""), request.module)
+        assertFalse(request.autoLaunch)
+        assertEquals(45, request.notifyId)
+        assertNull(recreate(restored).takeReady())
+    }
+
+    @Test
+    fun downloadWaitsForBothThePermissionResultAndAResumedManager() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val owner = object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry(this)
+            }
+            val sent = mutableListOf<Int>()
+            val pending = PendingDownload { sent.add(it.notifyId) }
+            owner.lifecycle.addObserver(pending)
+            fun move(event: Lifecycle.Event) = owner.lifecycle.handleLifecycleEvent(event)
+            move(Lifecycle.Event.ON_CREATE)
+            move(Lifecycle.Event.ON_START)
+            assertTrue(pending.offer(Subject.App(UpdateInfo(), 50)))
+            pending.onPermissionResult()
+            move(Lifecycle.Event.ON_RESUME)
+            assertTrue(sent.isEmpty())
+            pending.onUiReady()
+            assertEquals(listOf(50), sent)
+            val module = OnlineModule("test", "Test", "1", 1, "https://example.org/m.zip", "")
+            assertTrue(pending.offer(OnlineModuleSubject(module, false, 51)))
+            move(Lifecycle.Event.ON_PAUSE)
+            pending.onPermissionResult()
+            assertEquals(listOf(50), sent)
+            move(Lifecycle.Event.ON_RESUME)
+            assertEquals(listOf(50, 51), sent)
+            move(Lifecycle.Event.ON_PAUSE)
+            move(Lifecycle.Event.ON_RESUME)
+            assertEquals(listOf(50, 51), sent)
+            assertTrue(pending.offer(Subject.App(UpdateInfo(), 52)))
+            pending.onPermissionResult()
+            assertEquals(listOf(50, 51, 52), sent)
+            move(Lifecycle.Event.ON_DESTROY)
         }
     }
 

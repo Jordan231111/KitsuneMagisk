@@ -4,14 +4,17 @@ import android.Manifest
 import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Surface
@@ -28,6 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
+import androidx.core.os.BundleCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,6 +51,8 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.base.ActivityExtension
 import com.topjohnwu.magisk.core.base.SplashController
 import com.topjohnwu.magisk.core.base.SplashScreenHost
+import com.topjohnwu.magisk.core.download.DownloadEngine
+import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.tasks.AppMigration
@@ -58,6 +67,7 @@ import com.topjohnwu.magisk.ui.flash.FlashUtils
 import com.topjohnwu.magisk.ui.flash.FlashViewModel
 import com.topjohnwu.magisk.ui.module.ActionScreen
 import com.topjohnwu.magisk.ui.module.ActionViewModel
+import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
@@ -70,10 +80,82 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
 
+// Keep only the transfer, never a dialog callback or the downloaded release notes.
+// The result registry can return before a cold process has finished initialization.
+internal class PendingDownload(private val start: (Subject) -> Unit) : LifecycleEventObserver {
+    private var uiReady = false
+    private var resumed = false
+    private var request: Subject? = null
+    private var ready = false
+
+    fun offer(subject: Subject): Boolean {
+        if (request != null) return false
+        request = when (subject) {
+            is Subject.App -> Subject.App(subject.json.copy(note = ""), subject.notifyId)
+            is OnlineModuleSubject -> {
+                val module = subject.module
+                // Third-party metadata also has to fit the job scheduler's Binder transaction.
+                if (listOf(module.id, module.name, module.version, module.zipUrl).sumOf {
+                        it.length.toLong()
+                    } > 65536) return false
+                OnlineModuleSubject(module.copy(changelog = ""), subject.autoLaunch, subject.notifyId)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        // Android 10+ dispatches ON_RESUME after Activity.onPostResume returns.
+        resumed = event == Lifecycle.Event.ON_RESUME
+        if (resumed) dispatch()
+    }
+
+    fun onUiReady() {
+        uiReady = true
+        dispatch()
+    }
+
+    fun onPermissionResult() {
+        if (request != null) ready = true
+        dispatch()
+    }
+
+    private fun dispatch() {
+        if (uiReady && resumed) takeReady()?.let(start)
+    }
+
+    fun takeReady(): Subject? {
+        if (!ready) return null
+        ready = false
+        return request.also { request = null }
+    }
+
+    fun save(state: Bundle) {
+        state.putParcelable("pending_download", request)
+        state.putBoolean("download_ready", ready)
+    }
+
+    fun restore(state: Bundle) {
+        request = BundleCompat.getParcelable(state, "pending_download", Subject::class.java)
+        ready = request != null && state.getBoolean("download_ready")
+    }
+}
+
 class MainActivity : ComponentActivity(), SplashScreenHost {
 
     override val extension = ActivityExtension(this)
     override val splashController = SplashController(this)
+
+    private val pendingDownload = PendingDownload { DownloadEngine.start(applicationContext, it) }
+    private var freshLaunch = false
+    private val updateNotifications = registerForActivityResult(RequestPermission()) { granted ->
+        if (!granted) Config.checkUpdate = false
+    }
+    private val downloadNotifications = registerForActivityResult(RequestPermission()) {
+        // A user-initiated transfer can proceed even when notifications are denied.
+        pendingDownload.onPermissionResult()
+    }
 
     private val intentState = MutableStateFlow<Intent?>(null)
     private val requestedTab = MutableStateFlow<Int?>(null)
@@ -87,12 +169,15 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        freshLaunch = savedInstanceState == null
+        savedInstanceState?.let(pendingDownload::restore)
         intentState.value = if (savedInstanceState?.getBoolean("intent_consumed") == true) null else intent
         requestedTab.value = savedInstanceState?.getInt("pending_tab", -1)?.takeIf { it >= 0 }
         showInstall.value = savedInstanceState?.getBoolean("pending_install") == true
         splashController.preOnCreate()
         theme.applyStyle(R.style.Main, true)
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(pendingDownload)
         splashController.onCreate(savedInstanceState)
     }
 
@@ -101,11 +186,34 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         splashController.onResume()
     }
 
+    private fun needsNotificationPermission() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("InlinedApi")
+    internal fun startDownload(subject: Subject) {
+        if (!pendingDownload.offer(subject)) {
+            toast(CoreR.string.download_file_error, Toast.LENGTH_LONG)
+            return
+        }
+        if (needsNotificationPermission()) {
+            try {
+                downloadNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // A missing system dialog has the same effect as denying notifications.
+            } catch (_: SecurityException) {
+                // A managed profile may prohibit the permission prompt.
+            }
+        }
+        pendingDownload.onPermissionResult()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("intent_consumed", intentState.value == null)
         outState.putInt("pending_tab", requestedTab.value ?: -1)
         outState.putBoolean("pending_install", showInstall.value)
+        pendingDownload.save(outState)
     }
 
     @SuppressLint("InlinedApi")
@@ -113,11 +221,17 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
         showUnsupportedMessage()
         askForHomeShortcut()
 
-        if (savedInstanceState == null && Config.checkUpdate) {
-            extension.withPermission(Manifest.permission.POST_NOTIFICATIONS) {
-                Config.checkUpdate = it
+        if (freshLaunch && Config.checkUpdate && needsNotificationPermission()) {
+            try {
+                updateNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } catch (_: ActivityNotFoundException) {
+                Config.checkUpdate = false
+            } catch (_: SecurityException) {
+                Config.checkUpdate = false
             }
         }
+        freshLaunch = false
+        pendingDownload.onUiReady()
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
@@ -159,8 +273,7 @@ class MainActivity : ComponentActivity(), SplashScreenHost {
                                         openInstall = showInstall.collectAsStateWithLifecycle().value,
                                         onInstallHandled = { showInstall.value = false },
                                         onInstallManager = { update ->
-                                            com.topjohnwu.magisk.core.download.DownloadEngine.startWithActivity(
-                                                this@MainActivity, com.topjohnwu.magisk.core.download.Subject.App(update))
+                                            startDownload(Subject.App(update))
                                         },
                                         superuserViewModel = superuserVm,
                                         onAuthenticate = { action ->
