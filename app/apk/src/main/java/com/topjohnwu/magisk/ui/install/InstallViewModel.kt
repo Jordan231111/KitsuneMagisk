@@ -62,11 +62,16 @@ internal fun cacheReleaseNotes(file: File, notes: String): String {
     return notes
 }
 
-internal suspend fun loadInstallNotes(file: File, fetch: suspend () -> String?): String? {
+internal suspend fun loadInstallNotes(
+    file: File,
+    refresh: Boolean = false,
+    fetch: suspend () -> String?
+): String? {
     val cached = withNotesCache { if (file.isFile) file.readText() else null }
-    if (!cached.isNullOrEmpty()) return cached
-    val notes = fetch()
-    return if (notes.isNullOrEmpty()) null else cacheReleaseNotes(file, notes)
+        ?.takeIf { it.isNotEmpty() }
+    if (!refresh && cached != null) return cached
+    val notes = fetch()?.takeIf { it.isNotEmpty() } ?: return cached
+    return if (notes == cached) cached else cacheReleaseNotes(file, notes)
 }
 
 class InstallViewModel(
@@ -95,14 +100,15 @@ class InstallViewModel(
     // Home owns the verified lookup. Notes can also be read offline without
     // starting another request after Home has already rejected the envelope.
     suspend fun loadNotes(update: UpdateInfo?) {
-        if (_uiState.value.notes.isNotEmpty()) return
+        // A new signed envelope may correct the text for the same APK.
+        val current = update?.takeIf {
+            it.versionCode == APP_VERSION_CODE && it.signedMetadata.isNotBlank() &&
+                it.expiresAt > System.currentTimeMillis() / 1000 && it.note.isNotEmpty()
+        }?.note
+        val shown = _uiState.value.notes
+        if (shown.isNotEmpty() && (current == null || shown == current)) return
         val notes = withContext(Dispatchers.IO) {
-            loadInstallNotes(notesFile()) {
-                update?.takeIf {
-                    it.versionCode == APP_VERSION_CODE && it.signedMetadata.isNotBlank() &&
-                        it.expiresAt > System.currentTimeMillis() / 1000
-                }?.note
-            }
+            loadInstallNotes(notesFile(), refresh = current != null) { current }
         }
         if (notes != null) _uiState.update { it.copy(notes = notes) }
     }

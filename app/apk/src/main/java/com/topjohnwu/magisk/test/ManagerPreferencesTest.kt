@@ -611,6 +611,25 @@ class ManagerPreferencesTest {
             val offline = InstallViewModel { cache }
             offline.loadNotes(null)
             assertEquals(verified.note, offline.uiState.value.notes)
+            val corrected = verified.copy(note = "Corrected notes", signedMetadata = "new fixture")
+            for (invalid in listOf(corrected.copy(versionCode = verified.versionCode + 1),
+                corrected.copy(signedMetadata = ""), corrected.copy(expiresAt = 1))) {
+                offline.loadNotes(invalid)
+                assertEquals(verified.note, offline.uiState.value.notes)
+                assertEquals(verified.note, cache.readText())
+            }
+            offline.loadNotes(corrected)
+            assertEquals(corrected.note, offline.uiState.value.notes)
+            assertEquals(corrected.note, cache.readText())
+            val restored = InstallViewModel { cache }
+            restored.loadNotes(null)
+            assertEquals(corrected.note, restored.uiState.value.notes)
+            // A cold start with an old disk entry must prefer the live response too.
+            cache.writeText(verified.note)
+            val fresh = InstallViewModel { cache }
+            fresh.loadNotes(corrected)
+            assertEquals(corrected.note, fresh.uiState.value.notes)
+            assertEquals(corrected.note, cache.readText())
         } finally {
             cache.delete()
         }
