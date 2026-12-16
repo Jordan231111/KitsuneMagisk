@@ -1,3 +1,7 @@
+#ifdef __ANDROID__
+#include <sys/syscall.h>
+#endif
+
 #include <bit>
 #include <functional>
 #include <memory>
@@ -647,15 +651,31 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
      * Write blocks
      ***************/
 
-    // Check for an alias before truncating a destination backed by the input.
-    int fd = open(out_img.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    // Do not truncate a previous output or an alias of the source. The CLI
+    // exits directly on some write errors, so keep cleanup alive until exit.
     struct stat original{}, output{};
-    if (fd < 0 || stat(src_img.c_str(), &original) || fstat(fd, &output) ||
-        (original.st_dev == output.st_dev && original.st_ino == output.st_ino) ||
-        ftruncate(fd, 0)) {
+    const bool exists = lstat(out_img.c_str(), &output) == 0;
+    if ((!exists && errno != ENOENT) || stat(src_img.c_str(), &original) ||
+        (exists && (!S_ISREG(output.st_mode) ||
+         (original.st_dev == output.st_dev && original.st_ino == output.st_ino)))) {
         fprintf(stderr, "Cannot create separate repack output\n");
         exit(RETURN_ERROR);
     }
+    struct RepackOutput {
+        string path;
+        ~RepackOutput() {
+            if (!path.empty()) unlink(path.c_str());
+        }
+    };
+    static RepackOutput pending;
+    auto temporary = string(out_img.c_str()) + ".repack-" + to_string(getpid());
+    int fd = open(temporary.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC,
+                  exists ? output.st_mode & 0777 : 0644);
+    if (fd < 0) {
+        fprintf(stderr, "Cannot stage repack output\n");
+        exit(RETURN_ERROR);
+    }
+    pending.path = std::move(temporary);
 
     // Copy non-standard headers
     if (boot.flags[CHROMEOS_FLAG]) {
@@ -877,8 +897,22 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
     uint32_t aosp_img_size = off.tail - off.header;
     uint32_t orig_img_size = off.eof - off.header;
 
-    // Map output image as rw
-    mmap_data out(fd, lseek(fd, 0, SEEK_END), true);
+    // Map output image only after validating the staged file's actual extent.
+    // A failed mapping is an empty view. Do not update headers or publish it.
+    struct stat staged{};
+    if (fstat(fd, &staged) || staged.st_size <= 0 ||
+        static_cast<uint64_t>(staged.st_size) > PTRDIFF_MAX ||
+        static_cast<uint64_t>(staged.st_size) < boot.map.size() ||
+        static_cast<uint64_t>(staged.st_size) < off.eof) {
+        fprintf(stderr, "Invalid staged image size\n");
+        exit(RETURN_ERROR);
+    }
+    const auto output_size = static_cast<size_t>(staged.st_size);
+    mmap_data out(fd, output_size, true);
+    if (!out.data() || out.size() != output_size) {
+        fprintf(stderr, "Cannot map staged image (%zu bytes)\n", output_size);
+        exit(RETURN_ERROR);
+    }
 
     // MTK headers
     if (boot.flags[MTK_KERNEL]) {
@@ -989,7 +1023,16 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         memcpy(out.data(), vblock.data(), vblock.size());
     }
 
-    close(fd);
+#ifdef __ANDROID__
+    const bool synced = syscall(SYS_fsync, fd) == 0;
+#else
+    const bool synced = fsync(fd) == 0;
+#endif
+    if (close(fd) || !synced || rename(pending.path.c_str(), out_img.c_str())) {
+        fprintf(stderr, "Cannot publish repacked image\n");
+        exit(RETURN_ERROR);
+    }
+    pending.path.clear();
 }
 
 void cleanup() {
