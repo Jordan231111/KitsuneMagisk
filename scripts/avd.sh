@@ -751,8 +751,8 @@ PYAM
       python3 tools/adb_root.py --serial "$ANDROID_SERIAL" root > "$directory/boot-$index-framework.txt"
       adb shell setprop sys.boot_completed 0
       adb shell stop
-      # The stock API 29 composer can keep its old client after init reports
-      # SurfaceFlinger stopped. Its replacement aborts if the client is still busy.
+      # Android 10 can retain both the old composer client and stale Binder
+      # services after init reports that the framework has stopped.
       python3 - "$ANDROID_SERIAL" "$api_major" "$prior_boot_id" "$directory/boot-$index.log" <<'PYSTOP'
 from pathlib import Path
 import re
@@ -820,6 +820,40 @@ def client_removed(log, sf, hal):
     return True
 
 
+def framework_removed(log):
+    # Restarting while the old activity service is still registered can
+    # strand the new system_server with a dead Binder. Require the same
+    # ServiceManager that retired SurfaceFlinger to release the core services.
+    required = {"activity", "activity_task", "package", "display", "window",
+                "power", "permission", "input", "SurfaceFlinger"}
+    stops, deaths = {}, {}
+    owner = None
+    for stamp, pid, tid, tag, message in graphics_events(log):
+        if tag == "I init":
+            control = re.match(r"Received control message '(stop|start)' for '(zygote|surfaceflinger)' ", message)
+            if not control:
+                continue
+            action, service = control.groups()
+            if service in stops:
+                raise SystemExit("Repeated stock framework stop or premature restart")
+            if action == "stop":
+                stops[service] = stamp
+        elif tag == "I ServiceManager":
+            match = re.fullmatch(r"service '([^']+)' died", message)
+            if not match or match[1] not in required:
+                continue
+            if pid != tid or (owner is not None and owner != pid) or match[1] in deaths:
+                raise SystemExit("Ambiguous stock framework service removal")
+            owner = pid
+            deaths[match[1]] = stamp
+    if len(stops) != 2 or deaths.keys() != required:
+        return False
+    if (stops["zygote"] > min(deaths.values()) or
+            stops["surfaceflinger"] > deaths["SurfaceFlinger"]):
+        raise SystemExit("Stale stock framework service removal")
+    return True
+
+
 serial, api, boot, cold_log = sys.argv[1:]
 adb = ["adb", "-s", serial]
 deadline = time.monotonic() + 30
@@ -843,15 +877,15 @@ while time.monotonic() < deadline:
         if not graphics:
             break
         log = probe("logcat", "-d", "-b", "all", "-v", "threadtime", "-v", "year", "-v", "usec",
-                    "init:I", "SurfaceFlinger:I", "ComposerHal:D", "*:S")
-        if log.returncode == 0 and client_removed(log.stdout, *graphics):
+                    "init:I", "SurfaceFlinger:I", "ComposerHal:D", "ServiceManager:I", "*:S")
+        if log.returncode == 0 and client_removed(log.stdout, *graphics) and framework_removed(log.stdout):
             current = probe("shell", "cat", "/proc/sys/kernel/random/boot_id")
             if current.returncode or current.stdout.strip() != boot:
                 raise SystemExit("Stock boot changed during composer teardown")
             break
     time.sleep(min(0.2, max(0, deadline - time.monotonic())))
 else:
-    raise SystemExit("Stock framework services or composer client did not stop")
+    raise SystemExit("Stock framework services, Binder registrations or composer client did not stop")
 PYSTOP
       adb shell start
       wait_emu

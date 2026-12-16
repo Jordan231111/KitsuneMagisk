@@ -543,7 +543,16 @@ int main() {
         stop = request + signal
         full = stop + begin + done
 
-        def run(logs, *, api="29", cold=hal + sf, boot="first"):
+        zygote = request.replace("surfaceflinger", "zygote").replace("08.085", "08.080")
+        services = ("activity", "activity_task", "package", "display", "window",
+                    "power", "permission", "input", "SurfaceFlinger")
+        notices = [
+            f"12-15 16:35:09.775  1635  1635 I ServiceManager: service '{service}' died\n"
+            for service in services
+        ]
+        retired = zygote + "".join(notices)
+
+        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired):
             elapsed = 0
             calls = []
             previous = iter(logs)
@@ -559,7 +568,8 @@ int main() {
                 if command[3] == "logcat":
                     self.assertEqual(command[4:9], ["-d", "-b", "all", "-v", "threadtime"])
                     self.assertEqual(command[9:13], ["-v", "year", "-v", "usec"])
-                    output = next(previous, "")
+                    self.assertIn("ServiceManager:I", command)
+                    output = binder + next(previous, "")
                 elif command[3:] == ["shell", "cat", "/proc/sys/kernel/random/boot_id"]:
                     output = boot
                 else:
@@ -595,7 +605,24 @@ int main() {
             begin.replace("12-15 16:35:09.759", "2027-01-01 00:00:00.000052") +
             done.replace("12-15 16:35:09.760", "2027-01-01 00:00:00.000053")
         )
-        self.assertEqual(run([year_boundary]).count("logcat"), 1)
+        year_retired = retired.replace("12-15 16:35:08.080", "2026-12-31 23:59:59.000001").replace(
+            "12-15 16:35:09.775", "2027-01-01 00:00:00.000060")
+        self.assertEqual(run([year_boundary], binder=year_retired).count("logcat"), 1)
+        # Composer removal can precede ServiceManager by over a second. Log
+        # delivery order across producers is irrelevant, but ownership is not.
+        self.assertEqual(run([full, zygote + full + "".join(notices[1:]), retired + full],
+                             binder="").count("logcat"), 3)
+        for absent in [zygote, *notices]:
+            with self.subTest(absent=absent), self.assertRaises(SystemExit):
+                run([full], binder=retired.replace(absent, ""))
+        for wrong in (retired + zygote, retired + notices[0],
+                      retired.replace("1635  1635", "1636  1636", 1),
+                      retired.replace("1635  1635", "1635  1636", 1),
+                      retired.replace("09.775", "08.079", 1),
+                      retired.replace(notices[-1], notices[-1].replace("09.775", "08.081")),
+                      retired + zygote.replace("'stop'", "'start'")):
+            with self.subTest(wrong=wrong), self.assertRaises(SystemExit):
+                run([full], binder=wrong)
         for api in ("23", "28"):
             self.assertEqual(run([], api=api, cold=""), ["shell", "shell"])
         for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
