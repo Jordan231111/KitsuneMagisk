@@ -23,6 +23,19 @@ class BuildEnvironmentTest(unittest.TestCase):
         self.addCleanup(args.stop)
         args.start()
 
+    def test_riscv_static_tools_remain_opt_in(self):
+        self.assertEqual(build.support_abis["riscv64"], "riscv64-linux-android")
+        self.assertEqual(build.default_abis, {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"})
+        for release in (False, True):
+            cmd = ["build.py", *(["-r"] if release else []), "-c", "riscv.prop",
+                   "native", "magiskboot", "magiskinit"]
+            with self.subTest(release=release), mock.patch.object(build.sys, "argv", cmd):
+                args = build.parse_args()
+                self.assertIs(args.func, build.build_native)
+                self.assertEqual(args.release, release)
+                self.assertEqual(args.config, "riscv.prop")
+                self.assertEqual(args.targets, ["magiskboot", "magiskinit"])
+
     def test_single_manager_build_commands(self):
         for action, handler in (("app", build.build_app), ("stub", build.build_stub),
                                 ("test", build.build_test), ("all", build.build_all)):

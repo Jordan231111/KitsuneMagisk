@@ -46,6 +46,12 @@ include $(BUILD_SHARED_LIBRARY)
 
 endif
 
+static_link_flags := -static
+ifeq ($(TARGET_ARCH_ABI),riscv64)
+# Cross-language LTO needs the D extension for Android's LP64D calling convention.
+static_link_flags += -Wl,-plugin-opt=-mattr=+d
+endif
+
 ifdef B_INIT
 
 include $(CLEAR_VARS)
@@ -62,7 +68,7 @@ LOCAL_SRC_FILES := \
     init/getinfo.cpp \
     init/init-rs.cpp
 
-LOCAL_LDFLAGS := -static
+LOCAL_LDFLAGS := $(static_link_flags)
 
 ifdef B_CRT0
 LOCAL_STATIC_LIBRARIES += crt0
@@ -86,11 +92,14 @@ LOCAL_SRC_FILES := \
     boot/bootimg.cpp \
     boot/boot-rs.cpp
 
-LOCAL_LDFLAGS := -static
+LOCAL_LDFLAGS := $(static_link_flags)
 
 ifdef B_CRT0
 LOCAL_STATIC_LIBRARIES += crt0
-# getrandom probes bionic with dlsym and falls back to /dev/urandom in a static binary.
+ifeq ($(TARGET_ARCH_ABI),riscv64)
+# Rust targets newer Android on RISC-V and calls getrandom directly.
+LOCAL_SRC_FILES += base/crt0_riscv64.c
+endif
 LOCAL_LDFLAGS += -ldl -lm -Wl,--defsym=vfprintf=musl_vfprintf
 endif
 

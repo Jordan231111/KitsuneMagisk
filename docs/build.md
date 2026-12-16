@@ -61,6 +61,22 @@ The manager and signed installer (`:stub`) both depend on `:shared`. The install
 localized prompts from `:stub-res`. After changing shared code, build both variants and
 check that the standalone stub matches the one embedded in the manager.
 
+## Optional RISC-V static tools
+
+RISC-V stays outside the four packaged ABIs. To check the static tools with
+the project ONDK, put `abiList=riscv64` in a separate configuration file.
+Build from the repository root with
+`./build.py -c /path/to/riscv.prop native magiskboot magiskinit`.
+Repeat with `-r` before `-c` for release. Preserve each pair of outputs from
+`native/out/riscv64/` before switching variants.
+
+On a disposable RISC-V Linux guest with the required CPU extensions, run
+`sh tests/riscv64_smoke.sh /path/to/binaries` as a regular user. The check
+needs a writable temporary directory and standard tools including `sha1sum`,
+`cmp` and `gzip`. It verifies the non-init exit status, a digest and four
+compression round trips. Android startup and installation need separate
+device evidence.
+
 ## Reviewing translations
 
 Run `python3 tools/check_translations.py --base HEAD` to review working-tree changes to
