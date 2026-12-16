@@ -99,6 +99,46 @@ class VerifiedUpdatesTest {
         assertSame(stable, cache.current)
     }
 
+    @Test fun simultaneousReadersShareSuccessAndRejectionButAllowRetry() = runBlocking {
+        val valid = UpdateInfo(versionCode = 31026, expiresAt = Long.MAX_VALUE)
+        for (response in listOf(valid, null)) {
+            val cache = UpdateCache()
+            val pending = CompletableDeferred<UpdateInfo?>()
+            var calls = 0
+            val readers = List(3) {
+                async(start = CoroutineStart.UNDISPATCHED) {
+                    cache.fetch(false) {
+                        calls++
+                        pending.await()
+                    }
+                }
+            }
+            pending.complete(response)
+            for (reader in readers) assertSame(response, reader.await())
+            assertEquals(1, calls)
+            assertSame(response, cache.current)
+            assertSame(valid, cache.fetch(false) {
+                calls++
+                valid
+            })
+            assertEquals(if (response == null) 2 else 1, calls)
+        }
+    }
+
+    @Test fun cancelledLookupReleasesReadersAndForcedChecksStillFetch() = runBlocking {
+        val cache = UpdateCache()
+        val pending = CompletableDeferred<UpdateInfo?>()
+        val owner = async(start = CoroutineStart.UNDISPATCHED) { cache.fetch(false) { pending.await() } }
+        val next = UpdateInfo(versionCode = 31026, expiresAt = Long.MAX_VALUE)
+        val reader = async(start = CoroutineStart.UNDISPATCHED) { cache.fetch(false) { next } }
+        owner.cancel()
+        owner.join()
+        assertSame(next, reader.await())
+        val newer = next.copy(versionCode = 31027)
+        assertSame(newer, cache.fetch(true) { newer })
+        assertSame(newer, cache.current)
+    }
+
     @Test fun freshChecksSeeANewerReleaseAndDoNotNotifyFromCacheOnFailure() = runBlocking {
         val cache = UpdateCache()
         val previous = UpdateInfo(versionCode = 31024, expiresAt = Long.MAX_VALUE)

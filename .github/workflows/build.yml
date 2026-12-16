@@ -19,6 +19,7 @@ on:
       - "kitsune-build.json"
       - "updates/**"
       - ".gitmodules"
+      - ".github/actions/setup/**"
       - ".github/workflows/build.yml"
   pull_request:
     branches: [next-system]
@@ -391,6 +392,7 @@ jobs:
             logcat.log
             logcat-failure.log
             anr-failure.log
+            window-failure.log
 
   avd-test-32:
     name: Test API ${{ matrix.version }} (x86)
@@ -460,6 +462,7 @@ jobs:
             logcat.log
             logcat-failure.log
             anr-failure.log
+            window-failure.log
 
   cf-test:
     name: Test aosp_cf_x86_64_only_phone
