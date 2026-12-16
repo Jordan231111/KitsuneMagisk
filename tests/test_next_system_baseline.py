@@ -873,6 +873,11 @@ while True:
 
     def test_compiler_archive_tracks_native_files_and_gitlinks(self):
         action = Path(".github/actions/setup/action.yml").read_text()
+        # The two-profile native checks need their own budget. A single APK
+        # profile must never fall through to the single-ABI limit.
+        self.assertIn("SCCACHE_CACHE_SIZE: ${{ inputs.cache-prefix == 'native-' && '2G' || "
+                      "(inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') "
+                      "&& '1G' || '300M' }}", action)
         begin = action.index("      run: |", action.index("id: compiler-inputs"))
         end = action.index("    - name: Cache sccache", begin)
         script = action[begin:end].split("\n", 1)[1]
