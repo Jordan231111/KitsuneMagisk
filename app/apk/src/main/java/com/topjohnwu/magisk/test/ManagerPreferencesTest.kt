@@ -29,6 +29,7 @@ import com.topjohnwu.magisk.core.model.module.OnlineModule
 import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
@@ -53,6 +54,7 @@ import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
 import com.topjohnwu.magisk.ui.install.isLocalPatchInput
 import com.topjohnwu.magisk.ui.install.loadInstallNotes
+import com.topjohnwu.magisk.ui.log.LogViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
@@ -64,9 +66,11 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -656,6 +660,73 @@ class ManagerPreferencesTest {
         assertEquals("test.zip (missing.example)", missing.moduleLabel())
         assertEquals("module.zip (missing.example)", Uri.parse("content://missing.example/").moduleLabel())
         assertEquals("a (2).zip", Uri.parse("file:///Download/a%20(2).zip").moduleLabel())
+    }
+
+    @Test
+    fun testClearSupersedesAnOlderLogRefresh() = runBlocking {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        val history = listOf(SuLog(0, 0, 0, "", "", "", 0, 0, "", "", 0))
+        for (file in listOf(true, false)) {
+            val reading = CompletableDeferred<Job>()
+            val releaseOld = CompletableDeferred<Unit>()
+            val refreshing = CompletableDeferred<Unit>()
+            val releaseNew = CompletableDeferred<Unit>()
+            var reads = 0
+            var canClear = false
+            val vm = LogViewModel(
+                readLogs = {
+                    when (++reads) {
+                        1 -> "visible" to history
+                        2 -> {
+                            reading.complete(checkNotNull(currentCoroutineContext()[Job]))
+                            // Simulate blocking work that finishes even after cancellation.
+                            withContext(NonCancellable) { releaseOld.await() }
+                            "stale" to history
+                        }
+                        else -> {
+                            refreshing.complete(Unit)
+                            releaseNew.await()
+                            "fresh" to if (file) history else emptyList()
+                        }
+                    }
+                },
+                clearFile = { done -> done(canClear) },
+                clearHistory = { check(canClear) },
+            )
+            fun clear() {
+                if (file) vm.clearMagiskLog() else vm.clearLog()
+            }
+            try {
+                withTimeout(5000) {
+                    runner.runOnMainSync { vm.startLoading() }
+                    val shown = vm.uiState.first { !it.loading }
+                    runner.runOnMainSync { vm.startLoading() }
+                    val old = reading.await()
+                    runner.runOnMainSync { clear() }
+                    assertEquals(shown, vm.uiState.value)
+                    assertTrue(old.isActive)
+                    runner.runOnMainSync {
+                        canClear = true
+                        clear()
+                    }
+                    refreshing.await()
+                    val cleared = if (file) shown.copy(magiskLog = "", magiskLogEntries = emptyList())
+                        else shown.copy(suLogs = emptyList())
+                    assertEquals(cleared, vm.uiState.value)
+                    releaseNew.complete(Unit)
+                    val latest = vm.uiState.first { it.magiskLog == "fresh" }
+                    releaseOld.complete(Unit)
+                    old.join()
+                    assertTrue(old.isCancelled)
+                    assertEquals(latest, vm.uiState.value)
+                    assertEquals(listOf("fresh"), latest.magiskLogEntries.map { it.message })
+                    assertEquals(cleared.suLogs, latest.suLogs)
+                }
+            } finally {
+                releaseNew.complete(Unit)
+                releaseOld.complete(Unit)
+            }
+        }
     }
 
     @Test

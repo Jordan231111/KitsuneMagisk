@@ -10,6 +10,7 @@ import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.core.repository.LogRepository
 import com.topjohnwu.magisk.core.su.SuEvents
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,11 +20,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class LogViewModel(
-    private val repo: LogRepository
+class LogViewModel internal constructor(
+    private val readLogs: suspend () -> Pair<String, List<SuLog>>,
+    private val clearFile: ((Boolean) -> Unit) -> Unit,
+    private val clearHistory: suspend () -> Unit,
 ) : AsyncLoadViewModel() {
 
-    init {
+    constructor(repo: LogRepository) : this(
+        readLogs = {
+            val raw = repo.fetchMagiskLogs()
+            val history = if (Info.env.isActive) repo.fetchSuLogs() else emptyList()
+            raw to history
+        },
+        clearFile = { done -> repo.clearMagiskLogs { done(it.isSuccess) } },
+        clearHistory = repo::clearLogs,
+    ) {
         @OptIn(kotlinx.coroutines.FlowPreview::class)
         viewModelScope.launch {
             SuEvents.logUpdated.debounce(500).collect { reload() }
@@ -41,17 +52,18 @@ class LogViewModel(
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     override suspend fun doLoadWork() {
-        withContext(Dispatchers.Default) {
-            val magiskLogRaw = repo.fetchMagiskLogs()
-            val suLogs = if (Info.env.isActive) repo.fetchSuLogs() else emptyList()
-            val entries = MagiskLogParser.parse(magiskLogRaw)
-            _uiState.update { it.copy(
+        val snapshot = withContext(Dispatchers.Default) {
+            val (raw, history) = readLogs()
+            UiState(
                 loading = false,
-                magiskLog = magiskLogRaw,
-                magiskLogEntries = entries,
-                suLogs = suLogs,
-            ) }
+                magiskLog = raw,
+                magiskLogEntries = MagiskLogParser.parse(raw),
+                suLogs = history,
+            )
         }
+        // A cancelled parse can still finish. Publish only after returning
+        // to the main dispatcher, which also handles clear completions.
+        _uiState.value = snapshot
     }
 
     fun saveDiagnostics() {
@@ -77,14 +89,34 @@ class LogViewModel(
         }
     }
 
-    fun clearMagiskLog() = repo.clearMagiskLogs { result ->
-        showSnackbar(if (result.isSuccess) R.string.logs_cleared else R.string.failure)
-        startLoading()
+    private fun cleared(removeRows: (UiState) -> UiState) {
+        // Export reads the same raw text. Drop it with its rows before a
+        // replacement read can suspend, and supersede any pre-clear read.
+        _uiState.update(removeRows)
+        reload()
+        showSnackbar(R.string.logs_cleared)
+    }
+
+    fun clearMagiskLog() = clearFile { success ->
+        viewModelScope.launch {
+            if (success) {
+                cleared { it.copy(magiskLog = "", magiskLogEntries = emptyList()) }
+            } else {
+                showSnackbar(R.string.failure)
+                startLoading()
+            }
+        }
     }
 
     fun clearLog() = viewModelScope.launch {
-        repo.clearLogs()
-        showSnackbar(R.string.logs_cleared)
-        startLoading()
+        try {
+            clearHistory()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            showSnackbar(R.string.failure)
+            return@launch
+        }
+        cleared { it.copy(suLogs = emptyList()) }
     }
 }
