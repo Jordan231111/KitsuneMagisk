@@ -840,6 +840,7 @@
     "native/src/include/codegen.rs",
     "native/src/include/consts.hpp",
     "native/src/include/consts.rs",
+    "native/src/include/protobuf.rs",
     "native/src/init/Cargo.toml",
     "native/src/init/early.rs",
     "native/src/init/early_contract.rs",
