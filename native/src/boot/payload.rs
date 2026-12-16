@@ -45,10 +45,11 @@ pub fn extract_boot_from_payload(
         return Err(bad_payload!("unsupported version: {}", version));
     }
 
-    let manifest_len = reader.read_u64::<BigEndian>()? as usize;
-    if manifest_len == 0 {
-        return Err(bad_payload!("manifest length is zero"));
+    let manifest_len = reader.read_u64::<BigEndian>()?;
+    if !(1..=64 * 1024 * 1024).contains(&manifest_len) {
+        return Err(bad_payload!("invalid manifest length"));
     }
+    let manifest_len = manifest_len as usize;
 
     let manifest_sig_len = reader.read_u32::<BigEndian>()?;
     if manifest_sig_len == 0 {
@@ -70,6 +71,9 @@ pub fn extract_boot_from_payload(
     }
 
     let block_size = manifest.get_block_size() as u64;
+    if block_size == 0 {
+        return Err(bad_payload!("invalid block size"));
+    }
 
     let partition = match partition_name {
         None => {
@@ -115,6 +119,26 @@ pub fn extract_boot_from_payload(
     let mut curr_data_offset: u64 = 0;
 
     for operation in operations.iter() {
+        if matches!(operation.type_pb, Type::ZERO) {
+            if operation.dst_extents.is_empty() {
+                return Err(bad_payload!("dst extents not found"));
+            }
+            for ext in &operation.dst_extents {
+                let out_seek = ext
+                    .start_block
+                    .and_then(|block| block.checked_mul(block_size))
+                    .ok_or_else(|| bad_payload!("invalid start block"))?;
+                let length = ext
+                    .num_blocks
+                    .and_then(|blocks| blocks.checked_mul(block_size))
+                    .filter(|&len| len > 0 && out_seek.checked_add(len).is_some())
+                    .ok_or_else(|| bad_payload!("invalid zero extent"))?;
+                out_file.seek(SeekFrom::Start(out_seek))?;
+                out_file.write_zeros(usize::try_from(length)?)?;
+            }
+            continue;
+        }
+
         let data_len = operation
             .data_length
             .ok_or_else(|| bad_payload!("data length not found"))? as usize;
@@ -129,10 +153,14 @@ pub fn extract_boot_from_payload(
         let data = &mut buf[..data_len];
 
         // Skip to the next offset and read data
-        let skip = data_offset - curr_data_offset;
-        reader.skip(skip as usize)?;
+        let skip = data_offset
+            .checked_sub(curr_data_offset)
+            .ok_or_else(|| bad_payload!("overlapping data offsets"))?;
+        reader.skip(usize::try_from(skip)?)?;
         reader.read_exact(data)?;
-        curr_data_offset = data_offset + data_len as u64;
+        curr_data_offset = data_offset
+            .checked_add(data_len as u64)
+            .ok_or_else(|| bad_payload!("invalid data offset"))?;
 
         let out_offset = operation
             .dst_extents
@@ -146,19 +174,6 @@ pub fn extract_boot_from_payload(
             Type::REPLACE => {
                 out_file.seek(SeekFrom::Start(out_offset))?;
                 out_file.write_all(data)?;
-            }
-            Type::ZERO => {
-                for ext in operation.dst_extents.iter() {
-                    let out_seek = ext
-                        .start_block
-                        .ok_or_else(|| bad_payload!("start block not found"))?
-                        * block_size;
-                    let num_blocks = ext
-                        .num_blocks
-                        .ok_or_else(|| bad_payload!("num blocks not found"))?;
-                    out_file.seek(SeekFrom::Start(out_seek))?;
-                    out_file.write_zeros(num_blocks as usize)?;
-                }
             }
             Type::REPLACE_BZ | Type::REPLACE_XZ => {
                 out_file.seek(SeekFrom::Start(out_offset))?;

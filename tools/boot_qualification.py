@@ -590,8 +590,39 @@ class Runner:
         self.check("avb2:hash-descriptor-preserved", result[offset:offset + size] == vbmeta)
         self.check("avb2:source-preserved", self.get("avb2.img") == partition)
 
+    def zero_payload(self) -> None:
+        # Minimal v2 update_engine protobuf with no blob offsets for the ZERO
+        # operation. The extent starts at block one and spans two blocks.
+        extent = b"\x08\x01\x10\x02"
+        operation = b"\x08\x06\x32" + bytes([len(extent)]) + extent
+        partition = b"\x0a\x04boot\x42" + bytes([len(operation)]) + operation
+        manifest = b"\x18\x80\x20\x6a" + bytes([len(partition)]) + partition
+        payload = b"CrAU" + struct.pack(">QQI", 2, len(manifest), 1) + manifest + b"\x00"
+        self.put("payload.bin", payload)
+        self.boot("extract", "payload.bin", "boot", "zero.img")
+        self.check("payload:zero-block-count", self.get("zero.img") == bytes(3 * 4096))
+        self.check("payload:zero-unchanged", self.get("payload.bin") == payload)
+
     def zimage_payloads(self) -> None:
         payload = b"ARM32 compressed kernel fixture" * 100
+        self.boot("cleanup")
+        piggy = lzma.compress(payload) + struct.pack("<I", len(payload))
+        head = bytearray(256)
+        end = len(head) + len(piggy)
+        struct.pack_into("<III", head, 0x24, 0x016F2818, 0, end + 64)
+        struct.pack_into("<II", head, 0x34, 0x45454545, 128)
+        struct.pack_into("<III", head, 128, 3, 0x5A534C4B, end - 4)
+        struct.pack_into("<I", head, 192, end - 192 - 4)
+        image = boot_image(0, bytes(head) + piggy + bytes(64), cpio({"init": b"fixture"}))
+        self.put("xz-zimage.img", image)
+        self.boot("unpack", "-n", "xz-zimage.img")
+        self.check("zimage:xz:size-append", self.get("kernel") == piggy)
+        self.boot("repack", "xz-zimage.img", "xz-repack.img")
+        self.boot("cleanup")
+        self.boot("unpack", "xz-repack.img")
+        self.check("zimage:xz:repack", self.get("kernel") == payload)
+        self.check("zimage:xz:unchanged", self.get("xz-zimage.img") == image)
+
         compressed = gzip.compress(payload, mtime=0)
         for start in (256, 257):
             self.boot("cleanup")
@@ -672,6 +703,7 @@ def main() -> None:
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
+            runner.zero_payload()
             runner.zimage_payloads()
             report = {"schema": 1, "kind": "host-boot-fixtures",
                       "binary_sha256": digest(args.host.read_bytes()),
@@ -692,6 +724,7 @@ def main() -> None:
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
+            runner.zero_payload()
             runner.zimage_payloads()
             report = {"schema": 1, "kind": "synthetic-boot-fixtures", "apk_sha256": digest(args.apk.read_bytes()),
                       "fingerprint": runner.shell("getprop ro.build.fingerprint").decode().strip(),

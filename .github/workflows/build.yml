@@ -295,7 +295,7 @@ jobs:
       - name: Test Linux MagiskBoot
         if: runner.os == 'Linux'
         run: |
-          ./build.py -r host
+          ./build.py -vr host --test
           scripts/env.py python3 tools/boot_qualification.py --host out/magiskboot --output out/host-boot.json
 
       - name: Test build

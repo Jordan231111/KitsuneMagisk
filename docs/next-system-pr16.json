@@ -781,6 +781,7 @@
     "native/src/boot/magiskboot.hpp",
     "native/src/boot/main.rs",
     "native/src/boot/module_zip.rs",
+    "native/src/boot/payload.rs",
     "native/src/boot/sign.rs",
     "native/src/boot/zimage.rs",
     "native/src/core/applets.cpp",

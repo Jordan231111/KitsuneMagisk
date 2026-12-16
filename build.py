@@ -531,6 +531,7 @@ def cleanup():
     if "rust" in targets:
         header("* Cleaning Rust")
         rm_rf(Path("native", "out", "rust"))
+        rm_rf(Path("native", "out", "host-tests"))
         rm(Path("native", "src", "boot", "proto", "mod.rs"))
         rm(Path("native", "src", "boot", "proto", "update_metadata.rs"))
         for rs_gen in glob.glob("native/**/*-rs.*pp", recursive=True):
@@ -638,6 +639,11 @@ def build_host():
     dump_flags_native()
     target = subprocess.check_output(["rustc", "-vV"], text=True)
     host = next(line.removeprefix("host: ") for line in target.splitlines() if line.startswith("host: "))
+    if os_name == "darwin":
+        # GNU ar can emit unaligned Mach-O members that Apple's linker rejects.
+        variable = f"AR_{host.replace('-', '_')}"
+        if not os.environ.get(variable) and not os.environ.get("AR"):
+            os.environ[variable] = subprocess.check_output(["xcrun", "--find", "ar"], text=True).strip()
     profile = "release" if args.release else "debug"
     header(f"* Building MagiskBoot for {host} ({profile})")
     command = [
@@ -649,6 +655,10 @@ def build_host():
     try:
         os.chdir(Path("native", "src"))
         execv(command)
+        if args.test:
+            # The test harness and shipped binary use different build-std profiles.
+            execv(["cargo", "test", "--locked", "--lib", "-p", "magiskboot", "--target", host,
+                   "--target-dir", "../out/host-tests", "-Zpanic-abort-tests"])
     finally:
         os.chdir(repo_root)
     result = config["outdir"] / "magiskboot"
@@ -1022,7 +1032,9 @@ def parse_args():
 
     # Set callbacks
     all_parser.set_defaults(func=build_all)
-    subparsers.add_parser("host", help="build MagiskBoot for the local machine").set_defaults(func=build_host)
+    host_parser = subparsers.add_parser("host", help="build MagiskBoot for the local machine")
+    host_parser.add_argument("--test", action="store_true", help="run the host Rust unit tests")
+    host_parser.set_defaults(func=build_host)
     native_parser.set_defaults(func=build_native)
     cargo_parser.set_defaults(func=cargo_cli)
     clippy_parser.set_defaults(func=clippy_cli)

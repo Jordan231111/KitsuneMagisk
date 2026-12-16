@@ -79,7 +79,8 @@ maintained Kitsune translations. [Manager contract](manager-contract.md)
   `./build.py host` or `./build.py -r host`. Both write `out/magiskboot`. The command uses
   the ONDK Rust compiler for the local machine, the host C++23 compiler, and the pinned
   LZ4 and CXX sources. Install the Xcode command line tools on macOS or a C++23 toolchain
-  on Linux. The ARM64 and RISC-V fixtures probe the system decoder separately
+  on Linux. Use `./build.py -v host --test` to include the Rust unit tests.
+  The ARM64 and RISC-V fixtures probe the system decoder separately
   with fixed streams. If either filter is unsupported, the test builds the
   independent `xzminidec` utility once in a temporary directory. A decode
   error on candidate data always fails the check. Initialize the pinned
