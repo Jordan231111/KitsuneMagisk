@@ -18,6 +18,7 @@ import lzma
 import platform
 from pathlib import Path
 import shlex
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -316,6 +317,95 @@ class Runner:
         self.boot("split", "combined")
         self.check("split:kernel-decompressed", self.get("kernel") == kernel)
 
+    def embedded_xz_decoder(self):
+        # Build an isolated C reference decoder independent of the Rust codec.
+        source = Path(__file__).resolve().parents[1] / "native/src/external/xz-embedded"
+        work = self.work / "xz-reference"
+        for folder in ("linux", "userspace"):
+            shutil.copytree(source / folder, work / folder,
+                            ignore=shutil.ignore_patterns("*.o", "xzminidec"))
+        self.run(["make", "-C", str(work / "userspace"), "xzminidec"])
+        decoder = work / "userspace/xzminidec"
+
+        def decode(blob: bytes) -> bytes:
+            return subprocess.run([str(decoder)], input=blob, stdout=subprocess.PIPE,
+                                  check=True, timeout=30).stdout
+
+        return decode
+
+    def xz_decoders(self):
+        # XZ Utils 5.8.4, one stream per architecture:
+        # printf 'Kitsune XZ ARM64\n' | xz -T1 -Ccrc32 --arm64 --lzma2=dict=64KiB
+        # printf 'Kitsune XZ RISC-V\n' | xz -T1 -Ccrc32 --riscv --lzma2=dict=64KiB
+        controls = (
+            (10, "ARM64", bytes.fromhex(
+                "fd377a585a0000016922de3602010a0021010800a2d87ef10100104b69747375"
+                "6e6520585a2041524d36340a00000000c5103081000125113e45c5a29042990d"
+                "010000000001595a")),
+            (11, "RISC-V", bytes.fromhex(
+                "fd377a585a0000016922de3602010b0021010800070b223a0100114b69747375"
+                "6e6520585a20524953432d560a0000005d87b760000126124747e1109042990d"
+                "010000000001595a")),
+        )
+        # Select once, before any candidate bytes are read. A corrupt candidate
+        # must fail with the selected decoder and never trigger a fallback.
+        decoders = {}
+        embedded = None
+        for filter_id, name, probe in controls:
+            decode = lzma.decompress
+            try:
+                decoded = decode(probe)
+            except lzma.LZMAError:
+                if embedded is None:
+                    embedded = self.embedded_xz_decoder()
+                decode = embedded
+                decoded = decode(probe)
+            if decoded != f"Kitsune XZ {name}\n".encode():
+                raise RuntimeError(f"{name} reference decoder failed its control")
+            print(f"{name} reference: {'XZ Embedded xzminidec' if decode is embedded else 'system liblzma'}")
+            decoders[filter_id] = decode
+        return decoders
+
+    def xz_filters(self) -> None:
+        decoders = self.xz_decoders()
+
+        def elf(machine: int, byte_order: int) -> bytes:
+            header = bytearray(64)
+            header[:6] = b"\x7fELF\x02" + bytes([byte_order])
+            header[18:20] = machine.to_bytes(2, "little" if byte_order == 1 else "big")
+            return bytes(header)
+
+        # XZ filter IDs are encoded as single-byte VLIs in these block headers.
+        cases = {
+            "x86": (elf(3, 1), 4),
+            "x86_64": (elf(62, 1), 4),
+            "thumb": (elf(40, 1), 8),
+            "arm64-big-endian": (elf(183, 2), 10),
+            "riscv": (elf(243, 1), 11),
+            "arm64-kernel": (bytes(56) + b"ARM\x64", 10),
+            "riscv-kernel": (bytes(48) + b"RSC\x05", 11),
+            "arm-kernel": (b"\x00\x00\x00\xea" * 64, 7),
+            "unknown-elf": (elf(0xffff, 1), 0x21),
+            "data": (b"ordinary data", 0x21),
+        }
+        for label, (prefix, expected) in cases.items():
+            data = prefix + bytes(range(256)) * 2048
+            self.put("sample", data)
+            self.boot("compress=xz", "sample", "sample.xz")
+            encoded = self.get("sample.xz")
+            flags = encoded[13]
+            offset = 14
+            for mask in (0x40, 0x80):
+                if flags & mask:
+                    while encoded[offset] & 0x80:
+                        offset += 1
+                    offset += 1
+            self.check(f"xz:{label}:filter", encoded[offset] == expected)
+            decode = decoders.get(expected, lzma.decompress)
+            self.check(f"xz:{label}:independent-decode", decode(encoded) == data)
+            self.boot("decompress", "sample.xz", "decoded")
+            self.check(f"xz:{label}:round-trip", self.get("decoded") == self.get("sample") == data)
+
     def damaged_compression(self) -> None:
         ramdisk = cpio({"init": b"compression-fixture" * 100})
         formats = {"gzip": gzip.compress(ramdisk, mtime=0), "xz": lzma.compress(ramdisk),
@@ -472,6 +562,7 @@ def main() -> None:
             runner = HostRunner(args.host, Path(temp))
             runner.module_archives()
             runner.signatures()
+            runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
             runner.zimage_payloads()
@@ -490,6 +581,7 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
+            runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
             runner.zimage_payloads()

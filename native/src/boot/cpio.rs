@@ -700,7 +700,7 @@ impl CpioEntry {
             return false;
         }
         let Ok(data) = || -> std::io::Result<Vec<u8>> {
-            let mut encoder = get_encoder(FileFormat::XZ, Vec::new())?;
+            let mut encoder = get_encoder(FileFormat::XZ, Vec::new(), &self.data)?;
             encoder.write_all(&self.data)?;
             encoder.finish()
         }() else {
