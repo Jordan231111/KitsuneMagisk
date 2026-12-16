@@ -317,6 +317,112 @@ class Runner:
         self.boot("split", "combined")
         self.check("split:kernel-decompressed", self.get("kernel") == kernel)
 
+    def chromeos(self, *, packaged: bool = False) -> None:
+        # The developer keyblock contains a little-endian RSA modulus following
+        # the word count and n0inv. Verify both signatures with OpenSSL.
+        block = (Path(__file__).resolve().parents[1] / "tools/keys/kernel.keyblock").read_bytes()
+        offset, size, algorithm, _ = struct.unpack_from("<QQQQ", block, 80)
+        key = block[80 + offset:80 + offset + size]
+        self.check("chromeos:public-key", algorithm == 4 and struct.unpack_from("<I", key)[0] == 64)
+        rsa = der(0x30, der(2, b"\0" + key[8:264][::-1]) + der(2, b"\x01\0\x01"))
+        spki = der(0x30, bytes.fromhex("300d06092a864886f70d0101010500") + der(3, b"\0" + rsa))
+        public = self.work / "developer.pem"
+        public.write_bytes(b"-----BEGIN PUBLIC KEY-----\n" + base64.encodebytes(spki) +
+                           b"-----END PUBLIC KEY-----\n")
+
+        def verify(label: str, signed: bytes) -> None:
+            self.check(f"chromeos:{label}:keyblock", signed.startswith(block))
+            header = signed[len(block):65536]
+            self.check(f"chromeos:{label}:header", struct.unpack_from("<Q", header)[0] == len(header)
+                       and struct.unpack_from("<III", header, 32) == (2, 2, 1))
+            for field, part, data in ((8, "preamble", header), (72, "body", signed[65536:])):
+                relative, length, count = struct.unpack_from("<QQQ", header, field)
+                signature = header[field + relative:field + relative + length]
+                self.check(f"chromeos:{label}:{part}-size",
+                           length == len(signature) == 256 and 0 < count <= len(data))
+                payload = self.work / "signed-part"
+                payload.write_bytes(data[:count])
+                sig = self.work / "signature"
+                sig.write_bytes(signature)
+                self.run(["openssl", "dgst", "-sha256", "-verify", str(public),
+                          "-signature", str(sig), str(payload)])
+                self.check(f"chromeos:{label}:{part}-signature", True)
+
+        self.boot("cleanup")
+        image = boot_image(0, b"kernel-data", cpio({"init": b"original"}))
+        self.put("unsigned.img", image)
+        self.boot("sign-chromeos", "unsigned.img", "chrome.img")
+        signed = self.get("chrome.img")
+        verify("standalone", signed)
+        self.check("chromeos:preserve-source", self.get("unsigned.img") == image)
+        self.check("chromeos:blob-layout",
+                   signed[65536:] == pad(image, 4096) + bytes(8192) + b"\n" + bytes(4095))
+        self.boot("unpack", "chrome.img")
+        self.boot("repack", "chrome.img", "chrome.img", ok=(1,))
+        self.check("chromeos:same-output-unchanged", self.get("chrome.img") == signed)
+        self.put("kernel", b"changed" * 1024)
+        self.boot("repack", "chrome.img", "repacked.img")
+        verify("repack", self.get("repacked.img"))
+        self.boot("cleanup")
+        self.boot("unpack", "repacked.img")
+        self.check("chromeos:changed-kernel", self.get("kernel") == b"changed" * 1024)
+        self.check("chromeos:preserve-signed-input", self.get("chrome.img") == signed)
+        if packaged:
+            self.boot("cleanup")
+            # No standalone signer in the fixture. Run the shipped scripts on files only.
+            helpers = """
+                SOURCEDMODE=1
+                BOOTMODE=false
+                . ./util_functions.sh
+                ui_print() { echo "$*"; }
+                abort() { echo "$*" >&2; exit 1; }
+                sign_chromeos() { abort "Unexpected second signing pass"; }
+            """
+            self.shell(f"cd {self.guest} || exit 1; " + helpers + ". ./boot_patch.sh chrome.img")
+            patched = self.get("new-boot.img")
+            verify("installer", patched)
+            self.check("chromeos:installer-source", self.get("chrome.img") == signed)
+            self.put("installed.img", patched)
+            self.boot("cleanup")
+            with zipfile.ZipFile(self.apk) as archive:
+                script = archive.read("assets/uninstaller.sh").decode()
+            start = script.index("BOOT_TARGET=$BOOTIMAGE")
+            end = script.index("if $BOOTMODE; then", start)
+            # Stop before system cleanup. The only accepted destination is the guest fixture.
+            restore = """
+                BOOTIMAGE=installed.img
+                CHROMEOS=false
+                find_stock_backup() { return 1; }
+                flash_image() {
+                    [ "$1" = new-boot.img ] && [ "$2" = installed.img ] || exit 1
+                    cp "$1" restored.img
+                }
+            """
+            self.shell(f"cd {self.guest} || exit 1; " + helpers + restore + script[start:end])
+            verify("uninstall", self.get("restored.img"))
+            self.check("chromeos:uninstall-source", self.get("installed.img") == patched)
+            self.boot("cleanup")
+            self.boot("unpack", "restored.img")
+            self.boot("cpio", "ramdisk.cpio", "test")
+            self.boot("cpio", "ramdisk.cpio", "extract init saved-init")
+            self.check("chromeos:restored-init", self.get("saved-init") == b"original")
+            self.check("chromeos:restored-kernel", self.get("kernel") == b"kernel-data")
+            self.boot("cleanup")
+        self.put("unsigned.img.tmp", b"existing")
+        self.boot("sign-chromeos", "unsigned.img", ok=(1,))
+        self.check("chromeos:staging-conflict", self.get("unsigned.img.tmp") == b"existing"
+                   and self.get("unsigned.img") == image)
+        self.put("short.img", b"CHROMEOS" + bytes(100))
+        self.boot("unpack", "short.img", ok=(1,))
+        self.check("chromeos:truncated-header", True)
+        self.put("short-android.img", image[:4096 + 8])
+        self.boot("unpack", "short-android.img", ok=(1,))
+        self.check("android:declared-component-truncated", True)
+        self.put("signed-avb.img", image)
+        self.boot("sign-avb1", "signed-avb.img")
+        self.boot("verify", "signed-avb.img")
+        self.check("avb1:explicit-alias", True)
+
     def embedded_xz_decoder(self):
         # Build an isolated C reference decoder independent of the Rust codec.
         source = Path(__file__).resolve().parents[1] / "native/src/external/xz-embedded"
@@ -562,6 +668,7 @@ def main() -> None:
             runner = HostRunner(args.host, Path(temp))
             runner.module_archives()
             runner.signatures()
+            runner.chromeos()
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()
@@ -581,6 +688,7 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
+            runner.chromeos(packaged=True)
             runner.xz_filters()
             runner.damaged_compression()
             runner.vendor_footers()

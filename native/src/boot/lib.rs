@@ -5,6 +5,7 @@ pub use base;
 use compress::{compress_bytes, decompress_bytes};
 use dtb::find_dtb_offset_for_cxx;
 use format::{check_fmt, fmt_compressed, fmt_compressed_any, fmt2name};
+use futility::{chromeos_blob_trailer, chromeos_vblock_size, sign_chromeos_for_cxx};
 use sign::{SHA, get_sha, sha256_hash, sign_payload_for_cxx};
 use std::env;
 
@@ -14,6 +15,7 @@ mod compress;
 mod cpio;
 mod dtb;
 mod format;
+mod futility;
 mod module_zip;
 mod patch;
 mod payload;
@@ -89,6 +91,11 @@ pub mod ffi {
 
         #[cxx_name = "sign_payload"]
         fn sign_payload_for_cxx(payload: &[u8]) -> Vec<u8>;
+
+        fn chromeos_vblock_size() -> usize;
+        fn chromeos_blob_trailer() -> Vec<u8>;
+        #[cxx_name = "sign_chromeos"]
+        fn sign_chromeos_for_cxx(kernel: &[u8]) -> Vec<u8>;
 
         #[cxx_name = "find_dtb_offset"]
         fn find_dtb_offset_for_cxx(buf: &[u8]) -> i32;

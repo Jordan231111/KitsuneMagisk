@@ -1,3 +1,7 @@
+#ifdef __ANDROID__
+#include <sys/syscall.h>
+#endif
+
 #include <bit>
 #include <functional>
 #include <memory>
@@ -17,7 +21,6 @@ using namespace std;
 
 #define RETURN_OK       0
 #define RETURN_ERROR    1
-#define RETURN_CHROMEOS 2
 #define RETURN_VENDOR   3
 
 static FileFormat check_fmt(const void *buf, size_t len) {
@@ -165,21 +168,25 @@ void dyn_img_hdr::load_hdr_file() {
 boot_img::boot_img(const char *image) :
 map(image), k_fmt(FileFormat::UNKNOWN), r_fmt(FileFormat::UNKNOWN), e_fmt(FileFormat::UNKNOWN) {
     fprintf(stderr, "Parsing boot image: [%s]\n", image);
-    for (const uint8_t *addr = map.data(); addr < map.data() + map.size(); ++addr) {
-        FileFormat fmt = check_fmt(addr, map.size());
+    const uint8_t *eof = map.data() + map.size();
+    for (const uint8_t *addr = map.data(); addr < eof; ++addr) {
+        FileFormat fmt = check_fmt(addr, eof - addr);
         switch (fmt) {
         case FileFormat::CHROMEOS:
-            // chromeos require external signing
+            if (static_cast<size_t>(eof - addr) < chromeos_vblock_size()) exit(RETURN_ERROR);
             flags[CHROMEOS_FLAG] = true;
-            addr += 65535;
+            fprintf(stderr, "CHROMEOS\n");
+            addr += chromeos_vblock_size() - 1;
             break;
         case FileFormat::DHTB:
+            if (static_cast<size_t>(eof - addr) < sizeof(dhtb_hdr)) exit(RETURN_ERROR);
             flags[DHTB_FLAG] = true;
             flags[SEANDROID_FLAG] = true;
             fprintf(stderr, "DHTB_HDR\n");
             addr += sizeof(dhtb_hdr) - 1;
             break;
         case FileFormat::BLOB:
+            if (static_cast<size_t>(eof - addr) < sizeof(blob_hdr)) exit(RETURN_ERROR);
             flags[BLOB_FLAG] = true;
             fprintf(stderr, "TEGRA_BLOB\n");
             addr += sizeof(blob_hdr) - 1;
@@ -271,6 +278,8 @@ const uint8_t *boot_img::parse_hdr(const uint8_t *addr, FileFormat type) {
 
         // The real header is shifted
         h = reinterpret_cast<const boot_img_hdr_v0*>(addr + AMONET_MICROLOADER_SZ);
+        if (h->page_size <= AMONET_MICROLOADER_SZ ||
+            h->page_size > map.size() - (addr - map.data())) exit(RETURN_ERROR);
         auto real_hdr_sz = h->page_size - AMONET_MICROLOADER_SZ;
         hdr = make_aosp_hdr(addr + AMONET_MICROLOADER_SZ, real_hdr_sz);
         return addr;
@@ -283,10 +292,14 @@ const uint8_t *boot_img::parse_hdr(const uint8_t *addr, FileFormat type) {
         CMD_MATCH(NOOKHD_ER_MAGIC)) {
         flags[NOOKHD_FLAG] = true;
         fprintf(stderr, "NOOKHD_LOADER\n");
+        if (map.size() - (addr - map.data()) < NOOKHD_PRE_HEADER_SZ + sizeof(boot_img_hdr_v2))
+            exit(RETURN_ERROR);
         addr += NOOKHD_PRE_HEADER_SZ;
     } else if (BUFFER_MATCH(h->name, ACCLAIM_MAGIC)) {
         flags[ACCLAIM_FLAG] = true;
         fprintf(stderr, "ACCLAIM_LOADER\n");
+        if (map.size() - (addr - map.data()) < ACCLAIM_PRE_HEADER_SZ + sizeof(boot_img_hdr_v2))
+            exit(RETURN_ERROR);
         addr += ACCLAIM_PRE_HEADER_SZ;
     }
 
@@ -315,7 +328,8 @@ std::span<const vendor_ramdisk_table_entry_v4> boot_img::vendor_ramdisk_tbl() co
 
     // v4 vendor boot contains multiple ramdisks
     using table_entry = const vendor_ramdisk_table_entry_v4;
-    if (hdr->vendor_ramdisk_table_entry_size() != sizeof(table_entry)) {
+    if (hdr->vendor_ramdisk_table_entry_size() != sizeof(table_entry) ||
+        hdr->vendor_ramdisk_table_entry_num() > hdr->vendor_ramdisk_table_size() / sizeof(table_entry)) {
         fprintf(stderr,
                 "! Invalid vendor image: vendor_ramdisk_table_entry_size != %zu\n",
                 sizeof(table_entry));
@@ -324,21 +338,28 @@ std::span<const vendor_ramdisk_table_entry_v4> boot_img::vendor_ramdisk_tbl() co
     return span(reinterpret_cast<table_entry *>(vendor_ramdisk_table), hdr->vendor_ramdisk_table_entry_num());
 }
 
-#define assert_off() \
-if ((addr + off) > (map.data() + map_end)) {      \
-    fprintf(stderr, "Corrupted boot image!\n");   \
-    return false;                                 \
-}
-
-#define get_block(name)                 \
-name = addr + off;                      \
-off += hdr->name##_size();              \
-off = align_to(off, hdr->page_size());  \
-assert_off()
+// A mapped page can extend beyond the file. Only the final alignment
+// padding may be implicit, never a byte of a declared component.
+#define get_block(name) do {                                              \
+    size_t length = hdr->name##_size();                                    \
+    if (off > available || length > available - off) return false;          \
+    name = addr + off;                                                     \
+    off += length;                                                         \
+    const size_t remainder = off % hdr->page_size();                       \
+    if (remainder) off += std::min(available - off,                         \
+                                  hdr->page_size() - remainder);           \
+} while (false)
 
 bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
+    size_t minimum = type == FileFormat::AOSP_VENDOR
+        ? sizeof(boot_img_hdr_vnd_v4) : sizeof(boot_img_hdr_v2);
+    if (map.size() - (addr - map.data()) < minimum) return false;
+    delete hdr;
+    hdr = nullptr;
     addr = parse_hdr(addr, type);
-    if (hdr == nullptr) {
+    const size_t available = map.size() - (addr - map.data());
+    if (hdr == nullptr || hdr->page_size() == 0 || hdr->page_size() > available ||
+        hdr->hdr_space() > available) {
         fprintf(stderr, "Invalid boot image header!\n");
         return false;
     }
@@ -354,7 +375,6 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
 
     hdr->print();
 
-    size_t map_end = align_to(map.size(), getpagesize());
     size_t off = hdr->hdr_space();
     get_block(kernel);
     get_block(ramdisk);
@@ -368,7 +388,7 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
 
     payload = byte_view(addr, off);
     auto tail_addr = addr + off;
-    tail = byte_view(tail_addr, map.data() + map_end - tail_addr);
+    tail = byte_view(tail_addr, available - off);
 
     if (auto size = hdr->kernel_size()) {
         if (int dtb_off = find_dtb_offset(kernel, size); dtb_off > 0) {
@@ -379,6 +399,7 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
 
         k_fmt = check_fmt_lg(kernel, hdr->kernel_size());
         if (k_fmt == FileFormat::MTK) {
+            if (hdr->kernel_size() < sizeof(mtk_hdr)) return false;
             fprintf(stderr, "MTK_KERNEL_HDR\n");
             flags[MTK_KERNEL] = true;
             k_hdr = reinterpret_cast<const mtk_hdr *>(kernel);
@@ -407,6 +428,8 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
     if (auto size = hdr->ramdisk_size()) {
         if (hdr->vendor_ramdisk_table_size()) {
             for (auto &it : vendor_ramdisk_tbl()) {
+                if (it.ramdisk_offset > size || it.ramdisk_size > size - it.ramdisk_offset)
+                    return false;
                 FileFormat fmt = check_fmt_lg(ramdisk + it.ramdisk_offset, it.ramdisk_size);
                 fprintf(stderr,
                         "%-*s name=[%s] type=[%s] size=[%u] fmt=[%s]\n", PADDING, "VND_RAMDISK",
@@ -416,6 +439,7 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
         } else {
             r_fmt = check_fmt_lg(ramdisk, size);
             if (r_fmt == FileFormat::MTK) {
+                if (size < sizeof(mtk_hdr)) return false;
                 fprintf(stderr, "MTK_RAMDISK_HDR\n");
                 flags[MTK_RAMDISK] = true;
                 r_hdr = reinterpret_cast<const mtk_hdr *>(ramdisk);
@@ -452,11 +476,19 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
         }
 
         // Find AVB footer
-        const void *footer = tail.data() + tail.size() - sizeof(AvbFooter);
-        if (BUFFER_MATCH(footer, AVB_FOOTER_MAGIC)) {
+        const void *footer = tail.size() >= sizeof(AvbFooter)
+                ? tail.data() + tail.size() - sizeof(AvbFooter) : nullptr;
+        if (footer && BUFFER_MATCH(footer, AVB_FOOTER_MAGIC)) {
             avb_footer = static_cast<const AvbFooter*>(footer);
             // Double check if meta header exists
-            const void *meta = payload.data() + __builtin_bswap64(avb_footer->vbmeta_offset);
+            auto offset = __builtin_bswap64(avb_footer->vbmeta_offset);
+            auto length = __builtin_bswap64(avb_footer->vbmeta_size);
+            size_t available = static_cast<const uint8_t *>(footer) - addr;
+            if (offset > available || length > available - offset || length < sizeof(AvbVBMetaImageHeader)) {
+                fprintf(stderr, "Invalid AVB metadata bounds\n");
+                exit(RETURN_ERROR);
+            }
+            const void *meta = addr + offset;
             if (BUFFER_MATCH(meta, AVB_MAGIC)) {
                 fprintf(stderr, "VBMETA\n");
                 flags[AVB_FLAG] = true;
@@ -579,7 +611,6 @@ int unpack(Utf8CStr image, bool skip_decomp, bool hdr) {
     // Dump bootconfig
     dump(boot.bootconfig, boot.hdr->bootconfig_size(), BOOTCONFIG_FILE);
 
-    if (boot.flags[CHROMEOS_FLAG]) return RETURN_CHROMEOS;
     if (boot.hdr->is_vendor()) return RETURN_VENDOR;
     return RETURN_OK;
 }
@@ -601,6 +632,7 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         uint32_t extra;
         uint32_t dtb;
         uint32_t tail;
+        uint32_t eof;
         uint32_t vbmeta;
     } off{};
 
@@ -619,11 +651,37 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
      * Write blocks
      ***************/
 
-    // Create new image
-    int fd = open(out_img.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
+    // Do not truncate a previous output or an alias of the source. The CLI
+    // exits directly on some write errors, so keep cleanup alive until exit.
+    struct stat original{}, output{};
+    const bool exists = lstat(out_img.c_str(), &output) == 0;
+    if ((!exists && errno != ENOENT) || stat(src_img.c_str(), &original) ||
+        (exists && (!S_ISREG(output.st_mode) ||
+         (original.st_dev == output.st_dev && original.st_ino == output.st_ino)))) {
+        fprintf(stderr, "Cannot create separate repack output\n");
+        exit(RETURN_ERROR);
+    }
+    struct RepackOutput {
+        string path;
+        ~RepackOutput() {
+            if (!path.empty()) unlink(path.c_str());
+        }
+    };
+    static RepackOutput pending;
+    auto temporary = string(out_img.c_str()) + ".repack-" + to_string(getpid());
+    int fd = open(temporary.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC,
+                  exists ? output.st_mode & 0777 : 0644);
+    if (fd < 0) {
+        fprintf(stderr, "Cannot stage repack output\n");
+        exit(RETURN_ERROR);
+    }
+    pending.path = std::move(temporary);
 
     // Copy non-standard headers
-    if (boot.flags[DHTB_FLAG]) {
+    if (boot.flags[CHROMEOS_FLAG]) {
+        // Preallocate the vblock, which is generated after the image is fully patched
+        write_zero(fd, chromeos_vblock_size());
+    } else if (boot.flags[DHTB_FLAG]) {
         xwrite(fd, boot.map.data(), sizeof(dhtb_hdr));
     } else if (boot.flags[BLOB_FLAG]) {
         xwrite(fd, boot.map.data(), sizeof(blob_hdr));
@@ -792,6 +850,9 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         file_align();
     }
 
+    // This tail offset matches the tail byte_view
+    off.tail = lseek(fd, 0, SEEK_CUR);
+
     // Proprietary stuffs
     if (boot.flags[SEANDROID_FLAG]) {
         xwrite(fd, SEANDROID_MAGIC, 16);
@@ -805,8 +866,7 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         xwrite(fd, LG_BUMP_MAGIC, 16);
     }
 
-    off.tail = lseek(fd, 0, SEEK_CUR);
-    file_align();
+    off.eof = lseek(fd, 0, SEEK_CUR);
 
     // vbmeta
     if (boot.flags[AVB_FLAG]) {
@@ -818,12 +878,16 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         xwrite(fd, boot.vbmeta, vbmeta_size);
     }
 
-    // Pad image to original size if not chromeos (as it requires post processing)
-    if (!boot.flags[CHROMEOS_FLAG]) {
-        off_t current = lseek(fd, 0, SEEK_CUR);
-        if (current < boot.map.size()) {
-            write_zero(fd, boot.map.size() - current);
-        }
+    // chromeos blob trailer
+    if (boot.flags[CHROMEOS_FLAG]) {
+        file_align_with(4096);
+        auto trailer = chromeos_blob_trailer();
+        xwrite(fd, trailer.data(), trailer.size());
+    }
+
+    // Pad image to original size
+    if (off_t current = lseek(fd, 0, SEEK_CUR); current < boot.map.size()) {
+        write_zero(fd, boot.map.size() - current);
     }
 
     /******************
@@ -831,9 +895,24 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
      ******************/
 
     uint32_t aosp_img_size = off.tail - off.header;
+    uint32_t orig_img_size = off.eof - off.header;
 
-    // Map output image as rw
-    mmap_data out(fd, lseek(fd, 0, SEEK_END), true);
+    // Map output image only after validating the staged file's actual extent.
+    // A failed mapping is an empty view. Do not update headers or publish it.
+    struct stat staged{};
+    if (fstat(fd, &staged) || staged.st_size <= 0 ||
+        static_cast<uint64_t>(staged.st_size) > PTRDIFF_MAX ||
+        static_cast<uint64_t>(staged.st_size) < boot.map.size() ||
+        static_cast<uint64_t>(staged.st_size) < off.eof) {
+        fprintf(stderr, "Invalid staged image size\n");
+        exit(RETURN_ERROR);
+    }
+    const auto output_size = static_cast<size_t>(staged.st_size);
+    mmap_data out(fd, output_size, true);
+    if (!out.data() || out.size() != output_size) {
+        fprintf(stderr, "Cannot map staged image (%zu bytes)\n", output_size);
+        exit(RETURN_ERROR);
+    }
 
     // MTK headers
     if (boot.flags[MTK_KERNEL]) {
@@ -904,7 +983,7 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         // Copy and patch AVB structures
         auto footer = reinterpret_cast<AvbFooter*>(out.data() + out.size() - sizeof(AvbFooter));
         memcpy(footer, boot.avb_footer, sizeof(AvbFooter));
-        footer->original_image_size = __builtin_bswap64(aosp_img_size);
+        footer->original_image_size = __builtin_bswap64(orig_img_size);
         footer->vbmeta_offset = __builtin_bswap64(off.vbmeta);
         if (check_env("PATCHVBMETAFLAG")) {
             auto vbmeta = reinterpret_cast<AvbVBMetaImageHeader*>(out.data() + off.vbmeta);
@@ -915,8 +994,8 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
     if (boot.flags[DHTB_FLAG]) {
         // DHTB header
         auto d_hdr = reinterpret_cast<dhtb_hdr *>(out.data());
-        d_hdr->size = aosp_img_size + 16 /* SEANDROID_MAGIC */ + 4 /* DHTB trailer */;
-        sha256_hash(byte_view(out.data() + sizeof(dhtb_hdr), d_hdr->size),
+        d_hdr->size = orig_img_size;
+        sha256_hash(byte_view(out.data() + off.header, orig_img_size),
                     byte_data(d_hdr->checksum, SHA256_DIGEST_SIZE));
     } else if (boot.flags[BLOB_FLAG]) {
         // Blob header
@@ -934,7 +1013,26 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         }
     }
 
-    close(fd);
+    if (boot.flags[CHROMEOS_FLAG]) {
+        byte_view payload(out.data() + off.header, aosp_img_size);
+        auto vblock = sign_chromeos(payload);
+        if (vblock.empty()) {
+            fprintf(stderr, "Failed to sign ChromeOS boot image\n");
+            exit(1);
+        }
+        memcpy(out.data(), vblock.data(), vblock.size());
+    }
+
+#ifdef __ANDROID__
+    const bool synced = syscall(SYS_fsync, fd) == 0;
+#else
+    const bool synced = fsync(fd) == 0;
+#endif
+    if (close(fd) || !synced || rename(pending.path.c_str(), out_img.c_str())) {
+        fprintf(stderr, "Cannot publish repacked image\n");
+        exit(RETURN_ERROR);
+    }
+    pending.path.clear();
 }
 
 void cleanup() {

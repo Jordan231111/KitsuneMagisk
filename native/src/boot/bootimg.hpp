@@ -432,7 +432,7 @@ protected: name() = default;            \
 public:                                 \
 explicit                                \
 name(const void *p, ssize_t sz = -1) {  \
-    if (sz < 0) sz = sizeof(hdr);       \
+    if (sz < 0 || static_cast<size_t>(sz) > sizeof(hdr)) sz = sizeof(hdr);       \
     raw = calloc(sizeof(hdr), 1);       \
     memcpy(raw, p, sz);                 \
 }                                       \
