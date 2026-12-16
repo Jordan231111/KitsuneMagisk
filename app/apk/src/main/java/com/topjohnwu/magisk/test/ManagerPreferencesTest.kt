@@ -239,6 +239,11 @@ class ManagerPreferencesTest {
                 CoreR.string.color_mode_light else CoreR.string.color_mode_dark)
             val button = automation.activeDialogButton(pkg, option, dismiss,
                 android.os.SystemClock.uptimeMillis() + 10000)
+            assertTrue("Active option is not visible", automation.awaitActiveText(pkg, option, 0))
+            assertFalse("Another package matched the active option",
+                automation.awaitActiveText("android", option, 0))
+            assertFalse("Background text matched through the active dialog",
+                automation.awaitActiveText(pkg, appContext.getString(CoreR.string.settings_customization), 0))
             assertTrue("Cancel touch was rejected at $button", device.click(button.centerX(), button.centerY()))
             assertTrue("Cancel remained visible after one touch at $button",
                 device.wait(Until.gone(By.text(dismiss)), 5000))

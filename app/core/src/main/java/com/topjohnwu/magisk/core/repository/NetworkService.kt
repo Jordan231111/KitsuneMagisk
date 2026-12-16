@@ -6,6 +6,7 @@ import com.topjohnwu.magisk.core.Config.Value.CUSTOM_CHANNEL
 import com.topjohnwu.magisk.core.Config.Value.DEBUG_CHANNEL
 import com.topjohnwu.magisk.core.Config.Value.DEFAULT_CHANNEL
 import com.topjohnwu.magisk.core.Config.Value.STABLE_CHANNEL
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.data.RawUrl
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.update.UpdateClient
@@ -48,8 +49,10 @@ class NetworkService(
         null
     }
 
-    // Release notes are part of the authenticated envelope, not another unchecked URL.
-    suspend fun fetchUpdate(version: Int): UpdateInfo? = fetchUpdate()?.takeIf { it.versionCode == version }
+    // Home and the install dialog start together. Both need the same signed
+    // envelope, even when the installed signer makes that envelope ineligible.
+    suspend fun fetchUpdate(version: Int): UpdateInfo? =
+        Info.fetchUpdate(this)?.takeIf { it.versionCode == version }
 
     private inline fun <T> wrap(factory: () -> T): T {
         return try {

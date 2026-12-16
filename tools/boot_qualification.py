@@ -423,42 +423,58 @@ class Runner:
         self.boot("verify", "signed-avb.img")
         self.check("avb1:explicit-alias", True)
 
-    def riscv_decoder(self):
-        # Probe a fixed known-good stream before reading any candidate output.
-        # XZ Utils 5.8.4: printf 'Kitsune XZ RISC-V\n' | xz -T1 -Ccrc32 --riscv --lzma2=dict=64KiB
-        probe = bytes.fromhex(
-            "fd377a585a0000016922de3602010b0021010800070b223a0100114b69747375"
-            "6e6520585a20524953432d560a0000005d87b760000126124747e1109042990d"
-            "010000000001595a"
-        )
-        try:
-            decoded = lzma.decompress(probe)
-        except lzma.LZMAError:
-            # Ubuntu 24.04 ships liblzma 5.4.5. Build a separate C reference
-            # decoder from the pinned submodule, independent of the Rust codec.
-            source = Path(__file__).resolve().parents[1] / "native/src/external/xz-embedded"
-            work = self.work / "xz-reference"
-            for folder in ("linux", "userspace"):
-                shutil.copytree(source / folder, work / folder,
-                                ignore=shutil.ignore_patterns("*.o", "xzminidec"))
-            self.run(["make", "-C", str(work / "userspace"), "xzminidec"])
-            decoder = work / "userspace/xzminidec"
+    def embedded_xz_decoder(self):
+        # Build an isolated C reference decoder independent of the Rust codec.
+        source = Path(__file__).resolve().parents[1] / "native/src/external/xz-embedded"
+        work = self.work / "xz-reference"
+        for folder in ("linux", "userspace"):
+            shutil.copytree(source / folder, work / folder,
+                            ignore=shutil.ignore_patterns("*.o", "xzminidec"))
+        self.run(["make", "-C", str(work / "userspace"), "xzminidec"])
+        decoder = work / "userspace/xzminidec"
 
-            def decode(blob: bytes) -> bytes:
-                return subprocess.run([str(decoder)], input=blob, stdout=subprocess.PIPE,
-                                      check=True, timeout=30).stdout
+        def decode(blob: bytes) -> bytes:
+            return subprocess.run([str(decoder)], input=blob, stdout=subprocess.PIPE,
+                                  check=True, timeout=30).stdout
 
-            print("RISC-V reference: XZ Embedded xzminidec")
-            decoded = decode(probe)
-        else:
-            print("RISC-V reference: system liblzma")
-            decode = lzma.decompress
-        if decoded != b"Kitsune XZ RISC-V\n":
-            raise RuntimeError("RISC-V reference decoder failed its control")
         return decode
 
+    def xz_decoders(self):
+        # XZ Utils 5.8.4, one stream per architecture:
+        # printf 'Kitsune XZ ARM64\n' | xz -T1 -Ccrc32 --arm64 --lzma2=dict=64KiB
+        # printf 'Kitsune XZ RISC-V\n' | xz -T1 -Ccrc32 --riscv --lzma2=dict=64KiB
+        controls = (
+            (10, "ARM64", bytes.fromhex(
+                "fd377a585a0000016922de3602010a0021010800a2d87ef10100104b69747375"
+                "6e6520585a2041524d36340a00000000c5103081000125113e45c5a29042990d"
+                "010000000001595a")),
+            (11, "RISC-V", bytes.fromhex(
+                "fd377a585a0000016922de3602010b0021010800070b223a0100114b69747375"
+                "6e6520585a20524953432d560a0000005d87b760000126124747e1109042990d"
+                "010000000001595a")),
+        )
+        # Select once, before any candidate bytes are read. A corrupt candidate
+        # must fail with the selected decoder and never trigger a fallback.
+        decoders = {}
+        embedded = None
+        for filter_id, name, probe in controls:
+            decode = lzma.decompress
+            try:
+                decoded = decode(probe)
+            except lzma.LZMAError:
+                if embedded is None:
+                    embedded = self.embedded_xz_decoder()
+                decode = embedded
+                decoded = decode(probe)
+            if decoded != f"Kitsune XZ {name}\n".encode():
+                raise RuntimeError(f"{name} reference decoder failed its control")
+            print(f"{name} reference: {'XZ Embedded xzminidec' if decode is embedded else 'system liblzma'}")
+            decoders[filter_id] = decode
+        return decoders
+
     def xz_filters(self) -> None:
-        decode_riscv = self.riscv_decoder()
+        decoders = self.xz_decoders()
+
         def elf(machine: int, byte_order: int) -> bytes:
             header = bytearray(64)
             header[:6] = b"\x7fELF\x02" + bytes([byte_order])
@@ -491,7 +507,7 @@ class Runner:
                         offset += 1
                     offset += 1
             self.check(f"xz:{label}:filter", encoded[offset] == expected)
-            decode = decode_riscv if expected == 11 else lzma.decompress
+            decode = decoders.get(expected, lzma.decompress)
             self.check(f"xz:{label}:independent-decode", decode(encoded) == data)
             self.boot("decompress", "sample.xz", "decoded")
             self.check(f"xz:{label}:round-trip", self.get("decoded") == self.get("sample") == data)
