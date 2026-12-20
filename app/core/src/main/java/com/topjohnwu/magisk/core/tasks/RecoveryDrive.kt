@@ -77,7 +77,8 @@ class RecoveryDrive private constructor(
 
         override fun write(offset: Long, buffer: ByteArray, length: Int): Int {
             if (!rechecked) {
-                if (storage.probe() != blocks || !attached()) throw IOException("USB medium changed")
+                storage.recheckMedium()
+                if (!attached()) throw IOException("USB drive removed")
                 rechecked = true
             }
             return storage.transfer(false, offset, buffer, length)

@@ -101,6 +101,24 @@ class RecoveryStorageTest {
         }
     }
 
+    @Test fun changedCardsInvalidateThePreviewEvenWithoutUsbDetach() {
+        for (change in listOf("mbr", "gpt", "capacity")) {
+            val drive = Drive()
+            val storage = RecoveryStorage(drive)
+            assertThrows(IOException::class.java) { storage.recheckMedium() }
+            storage.probe()
+            storage.recheckMedium()
+            when (change) {
+                "mbr" -> drive.image[440] = 1
+                "gpt" -> drive.image[512 + 56] = 1
+                "capacity" -> drive.large = true
+            }
+            assertThrows(IOException::class.java) { storage.recheckMedium() }
+            assertThrows(IOException::class.java) { storage.transfer(false, 0, ByteArray(512), 512) }
+            assertEquals(0, drive.writes)
+        }
+    }
+
     @Test fun invalidTransfersNeverStart() {
         val drive = Drive()
         val storage = RecoveryStorage(drive)

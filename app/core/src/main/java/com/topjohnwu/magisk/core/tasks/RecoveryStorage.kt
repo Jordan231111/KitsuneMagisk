@@ -3,6 +3,7 @@ package com.topjohnwu.magisk.core.tasks
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
+import java.security.MessageDigest
 
 /** One claimed, single-LUN mass-storage interface. Never retry a failed write. */
 internal class RecoveryStorage(private val bulk: Bulk) {
@@ -15,6 +16,7 @@ internal class RecoveryStorage(private val bulk: Bulk) {
     private val command = ByteBuffer.allocate(31).order(LITTLE_ENDIAN)
     private val response = ByteBuffer.allocate(13).order(LITTLE_ENDIAN)
     private var capacity = 0L
+    private var preview: ByteArray? = null
     private var failed = false
 
     private fun verify(valid: Boolean, reason: String) {
@@ -52,6 +54,7 @@ internal class RecoveryStorage(private val bulk: Bulk) {
     /** Return capacity only when the medium is ready, readable and write-enabled. */
     fun probe(): Long {
         capacity = 0
+        preview = null
         val inquiry = ByteArray(36)
         exchange(byteArrayOf(0x12, 0, 0, 0, 36, 0), true, inquiry)
         verify(inquiry[0].toInt() == 0, "Unsupported USB storage device")
@@ -75,10 +78,25 @@ internal class RecoveryStorage(private val bulk: Bulk) {
             end + 1
         }
         verify(blocks >= 68, "USB storage is too small")
-        val first = ByteArray(512)
-        exchange(ByteBuffer.allocate(10).put(0, 0x28).putShort(7, 1).array(), true, first)
+        // A card reader can stay attached while its medium changes. Include both
+        // the MBR and primary GPT header without retaining user disk contents.
+        val first = ByteArray(1024)
+        exchange(ByteBuffer.allocate(10).put(0, 0x28).putShort(7, 2).array(), true, first)
+        preview = MessageDigest.getInstance("SHA-256").apply { update(inquiry) }.digest(first)
         capacity = blocks * 512
         return blocks
+    }
+
+    fun recheckMedium() {
+        val before = preview ?: throw IOException("USB medium was not reviewed")
+        val size = capacity
+        probe()
+        if (size != capacity || !before.contentEquals(preview)) {
+            failed = true
+            capacity = 0
+            preview = null
+            throw IOException("USB medium changed")
+        }
     }
 
     fun flush() = exchange(ByteArray(10).also { it[0] = 0x35 })
