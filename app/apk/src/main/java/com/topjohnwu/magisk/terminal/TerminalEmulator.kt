@@ -133,6 +133,7 @@ class TerminalEmulator(
 
     var onCopyToClipboard: ((String) -> Unit)? = null
     var onScreenUpdate: (() -> Unit)? = null
+    internal var inPlaceNewlines = 0
 
     private var mArgIndex = 0
     private val mArgs = IntArray(MAX_ESCAPE_PARAMETERS)
@@ -202,6 +203,11 @@ class TerminalEmulator(
             transcriptRows
     }
 
+    // Terminal setup runs off the UI thread. Read one complete size across a rotation.
+    @Synchronized
+    internal fun windowSize() = mColumns to mRows
+
+    @Synchronized
     fun resize(columns: Int, rows: Int, cellWidthPixels: Int, cellHeightPixels: Int) {
         this.mCellWidthPixels = cellWidthPixels
         this.mCellHeightPixels = cellHeightPixels
@@ -1559,6 +1565,7 @@ class TerminalEmulator(
 
         mUtf8Index = 0
         mUtf8ToFollow = 0
+        inPlaceNewlines = 0
 
         mColors.reset()
     }

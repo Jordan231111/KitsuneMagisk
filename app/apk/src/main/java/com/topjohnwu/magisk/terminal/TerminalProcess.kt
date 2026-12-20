@@ -13,6 +13,19 @@ private val busyboxPath: String by lazy {
         ?: "/data/adb/magisk/busybox"
 }
 
+private fun String.shellQuoted() = "'" + replace("'", "'\\''") + "'"
+
+internal fun terminalCommand(
+    busybox: String, cols: Int, rows: Int, command: String, statusPath: String
+): String {
+    val script = "export TERM=xterm-256color; stty cols $cols rows $rows 2>/dev/null; " +
+        "(\n$command\n); result=\$?; printf '%s' \"\$result\" > ${statusPath.shellQuoted()}"
+    // script launches the platform shell. Match ShellInit before ash starts.
+    val bb = busybox.shellQuoted()
+    val child = "ASH_STANDALONE=1 $bb sh -c ${script.shellQuoted()}"
+    return "SHELL=/system/bin/sh $bb script -q -c ${child.shellQuoted()} /dev/null"
+}
+
 private val mainHandler = Handler(Looper.getMainLooper())
 
 fun TerminalEmulator.appendOnMain(bytes: ByteArray, len: Int) {
@@ -23,8 +36,24 @@ fun TerminalEmulator.appendOnMain(bytes: ByteArray, len: Int) {
 }
 
 fun TerminalEmulator.appendLineOnMain(line: String) {
-    val bytes = "$line\r\n".toByteArray(Charsets.UTF_8)
-    appendOnMain(bytes, bytes.size)
+    mainHandler.post {
+        val clear = if (inPlaceNewlines > 0) {
+            "\r\u001b[${inPlaceNewlines}A\u001b[J"
+        } else {
+            "\r\u001b[2K"
+        }
+        val text = if (line.startsWith('\r')) {
+            val content = line.substring(1)
+            inPlaceNewlines = content.count { it == '\n' }
+            "$clear${content.replace("\n", "\r\n")}"
+        } else {
+            inPlaceNewlines = 0
+            "$clear$line\r\n"
+        }
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        append(bytes, bytes.size)
+        onScreenUpdate?.invoke()
+    }
 }
 
 /**
@@ -36,21 +65,14 @@ fun TerminalEmulator.appendLineOnMain(line: String) {
 fun runSuCommand(emulator: TerminalEmulator, command: String): Boolean {
     var statusFile: File? = null
     return try {
-        val cols = emulator.mColumns
-        val rows = emulator.mRows
+        val (cols, rows) = emulator.windowSize()
         val result = File.createTempFile("terminal-", ".status", AppContext.cacheDir)
         statusFile = result
         // BusyBox script discards its child's status. Keep it outside the PTY,
         // using the caller's mount namespace even when su uses a global view.
-        val statusPath = ("/proc/" + Process.myPid() + "/root" + result.absolutePath)
-            .replace("'", "'\\''")
-        val wrappedCmd = "export TERM=xterm-256color; stty cols $cols rows $rows 2>/dev/null; " +
-            "(\n$command\n); result=\$?; printf '%s' \"\$result\" > '$statusPath'"
-        val escapedCmd = wrappedCmd.replace("'", "'\\''")
-
+        val statusPath = "/proc/" + Process.myPid() + "/root" + result.absolutePath
         val process = ProcessBuilder(
-            "su", "-c",
-            "$busyboxPath script -q -c '$escapedCmd' /dev/null"
+            "su", "-c", terminalCommand(busyboxPath, cols, rows, command, statusPath)
         ).redirectErrorStream(true).start()
 
         process.outputStream.close()

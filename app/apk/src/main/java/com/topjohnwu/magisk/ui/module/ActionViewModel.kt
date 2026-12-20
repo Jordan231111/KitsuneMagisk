@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun moduleActionCommand(id: String): String? {
+    if (!id.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9._-]*"))) return null
+    return "cd /data/adb/modules/$id && sh ./action.sh"
+}
+
 class ActionViewModel : BaseViewModel() {
 
     enum class State {
@@ -48,15 +53,13 @@ class ActionViewModel : BaseViewModel() {
     fun startRunAction() {
         viewModelScope.launch {
             val emu = emulatorReady.await()
-            if (!actionId.matches(Regex("[a-zA-Z0-9_-][a-zA-Z0-9._-]*"))) {
+            val command = moduleActionCommand(actionId)
+            if (command == null) {
                 _actionState.value = State.FAILED
                 return@launch
             }
             val success = withContext(Dispatchers.IO) {
-                runSuCommand(
-                    emu,
-                    "cd /data/adb/modules/$actionId && sh ./action.sh"
-                )
+                runSuCommand(emu, command)
             }
 
             _actionState.value = if (success) State.SUCCESS else State.FAILED

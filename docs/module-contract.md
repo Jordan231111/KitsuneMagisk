@@ -50,6 +50,11 @@ runtime module mount is not a writable hosts API. Stored symlinks remain symlink
 0:0 deletion nodes remain whiteouts. The historical symlink bug was mount-tree
 classification, so valid stored symlinks need no on-disk conversion during upgrade.
 
+The manager runs a selected module's `action.sh` in its own directory with BusyBox
+standalone ash. Use absolute paths for Android tools when the corresponding BusyBox
+applet is unsuitable. A missing directory, interrupted command or nonzero exit is
+a failure. The manager does not repeat an interrupted action automatically.
+
 ## Early mounting
 
 Check both `magisk --features` for `kitsune.early-mount.v2` and `magisk

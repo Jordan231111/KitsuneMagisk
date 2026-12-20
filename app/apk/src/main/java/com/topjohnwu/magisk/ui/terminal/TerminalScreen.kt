@@ -32,6 +32,25 @@ import kotlin.math.max
 
 private const val MIN_TERMINAL_COLUMNS = 256
 
+// A wheel or trackpad event can be much smaller than a terminal row.
+internal class TerminalScroll {
+    private var pixels = 0f
+    var topRow by mutableIntStateOf(0)
+        private set
+
+    fun jump(row: Int, lineHeight: Float) {
+        topRow = row
+        pixels = -row * lineHeight
+    }
+
+    fun consume(delta: Float, lineHeight: Float, available: Int): Float {
+        val old = pixels
+        pixels = (old + delta).coerceIn(0f, available * lineHeight)
+        topRow = -(pixels / lineHeight).toInt()
+        return pixels - old
+    }
+}
+
 @Composable
 fun TerminalScreen(
     modifier: Modifier = Modifier,
@@ -39,16 +58,15 @@ fun TerminalScreen(
     retainedEmulator: TerminalEmulator? = null,
 ) {
     val density = LocalDensity.current
-    val renderer = remember {
+    val renderer = remember(density) {
         val textSizePx = with(density) { 12.sp.toPx().toInt() }
         TerminalRenderer(textSizePx, Typeface.MONOSPACE)
     }
 
     var emulator by remember { mutableStateOf(retainedEmulator) }
     var updateTick by remember { mutableIntStateOf(0) }
-    var topRow by remember { mutableIntStateOf(0) }
+    val scroll = remember { TerminalScroll() }
     var scrollX by remember { mutableFloatStateOf(0f) }
-    var scrolledToBottom by remember { mutableStateOf(true) }
 
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -64,10 +82,11 @@ fun TerminalScreen(
         val contentWidthPx = maxOf(widthPx, (maxUsedCol + 2) * renderer.fontWidth)
         val maxScrollX = maxOf(0f, contentWidthPx - widthPx)
 
-        LaunchedEffect(cols, rows) {
+        LaunchedEffect(cols, rows, renderer) {
+            scroll.jump(scroll.topRow, lineHeight)
             val emu = emulator ?: TerminalEmulator(cols, rows, renderer.fontWidth.toInt(), renderer.fontLineSpacing, null)
             fun refresh() {
-                topRow = if (scrolledToBottom) 0 else topRow.coerceAtLeast(-emu.screen.activeTranscriptRows)
+                scroll.consume(0f, lineHeight, emu.screen.activeTranscriptRows)
                 updateTick++
             }
             emu.onScreenUpdate = { refresh() }
@@ -89,14 +108,7 @@ fun TerminalScreen(
         val activeTranscriptRows = emulator?.screen?.activeTranscriptRows ?: 0
         val verticalScrollableState = rememberScrollableState { delta ->
             val emu = emulator ?: return@rememberScrollableState 0f
-            val minTop = -emu.screen.activeTranscriptRows
-            val rowDelta = -(delta / lineHeight).toInt()
-            if (rowDelta != 0) {
-                val newTopRow = (topRow + rowDelta).coerceIn(minTop, 0)
-                topRow = newTopRow
-                scrolledToBottom = newTopRow >= 0
-            }
-            delta
+            scroll.consume(delta, lineHeight, emu.screen.activeTranscriptRows)
         }
 
         val horizontalScrollableState = rememberScrollableState { delta ->
@@ -113,11 +125,10 @@ fun TerminalScreen(
                 .background(Color.Black)
                 .terminalScrollbar(
                     activeTranscriptRows = activeTranscriptRows,
-                    topRow = topRow,
+                    topRow = scroll.topRow,
                     visibleRows = rows,
                     onScrollToRow = { newRow ->
-                        topRow = newRow
-                        scrolledToBottom = newRow >= 0
+                        scroll.jump(newRow, lineHeight)
                     },
                     isScrollInProgress = verticalScrollableState.isScrollInProgress,
                 )
@@ -142,7 +153,7 @@ fun TerminalScreen(
                     val emu = emulator ?: return@drawBehind
                     drawIntoCanvas { canvas ->
                         canvas.nativeCanvas.withTranslation(-scrollX, 0f) {
-                            renderer.render(emu, this, topRow, -1, -1, -1, -1)
+                            renderer.render(emu, this, scroll.topRow, -1, -1, -1, -1)
                         }
                     }
                 }

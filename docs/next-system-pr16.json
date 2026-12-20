@@ -285,6 +285,7 @@
     "app/apk/build.gradle.kts",
     "app/apk/src/main/AndroidManifest.xml",
     "app/apk/src/main/java/com/topjohnwu/magisk/arch/BaseViewModel.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/terminal/TerminalEmulator.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/terminal/TerminalProcess.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/FlashIntentTest.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/test/HomeUpdateTest.kt",
