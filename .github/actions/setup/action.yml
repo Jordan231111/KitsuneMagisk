@@ -29,12 +29,24 @@ runs:
         brew install make
         echo 'GNUMAKE=gmake' >> "$GITHUB_ENV"
 
+    # Keep one archive per native input set, including the submodule revisions.
+    # sccache still checks every compile, including generated build identity.
+    - name: Identify native compiler inputs
+      id: compiler-inputs
+      shell: bash
+      run: |
+        set -eo pipefail
+        digest=$(git ls-tree -r HEAD -- native .gitmodules build.py kitsune-build.json \
+          scripts/env.py tools/build_info.py tools/elf-cleaner tools/rustup-wrapper \
+          .github/actions/setup .github/workflows/build.yml | git hash-object --stdin)
+        echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
     - name: Cache sccache
       uses: actions/cache@v5
       if: ${{ github.event_name != 'pull_request' }}
       with:
         path: .sccache
-        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.compiler-inputs.outputs.digest }}
         restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Restore sccache
@@ -42,7 +54,7 @@ runs:
       if: ${{ github.event_name == 'pull_request' }}
       with:
         path: .sccache
-        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ github.sha }}
+        key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-${{ steps.compiler-inputs.outputs.digest }}
         restore-keys: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-
 
     - name: Set up sccache
@@ -50,9 +62,10 @@ runs:
       env:
         SCCACHE_DIRECT: false
         SCCACHE_DIR: ${{ github.workspace }}/.sccache
-        # Native checks build both Android profiles across four ABIs. A clean
-        # replay used 450 MiB locally and evicted every Rust hit at 300 MiB.
-        SCCACHE_CACHE_SIZE: ${{ (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-' || inputs.cache-prefix == 'native-') && '2G' || '300M' }}
+        # Each APK job builds one profile. Fresh four-ABI stores used 653 MiB
+        # for debug and 617 MiB for release. Leave space for the other profile
+        # and Gradle archives. Native checks still build both profiles.
+        SCCACHE_CACHE_SIZE: ${{ inputs.cache-prefix == 'native-' && '2G' || (inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') && '1G' || '300M' }}
         SCCACHE_IDLE_TIMEOUT: 0
       run: |
         bash $GITHUB_ACTION_PATH/sccache.sh
