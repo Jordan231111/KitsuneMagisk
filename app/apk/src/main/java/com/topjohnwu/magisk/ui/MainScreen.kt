@@ -7,22 +7,32 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,8 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -101,112 +117,197 @@ fun MainScreen(
             onTabHandled(it)
         }
     }
+    val fabFocusRequester = remember { FocusRequester() }
+    val navModulesFocusRequester = remember { FocusRequester() }
+    val moduleContentFocusRequester = remember { FocusRequester() }
     var moduleFabAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val isModulesTab = visibleTabs.getOrNull(pagerState.currentPage) == Tab.MODULES
 
-    Scaffold(
+    // The collapsed rail needs 520dp (44dp top space, 96dp FAB header, 5 items, 44dp bottom) to
+    // show every item. In shorter windows use the bar, like the library does below 480dp.
+    val systemBars = WindowInsets.systemBars
+    val railHeight = LocalWindowInfo.current.containerDpSize.height -
+        with(LocalDensity.current) { (systemBars.getTop(this) + systemBars.getBottom(this)).toDp() }
+    val navType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo()).let {
+        if (it == NavigationSuiteType.WideNavigationRailCollapsed && railHeight < 520.dp) {
+            NavigationSuiteType.ShortNavigationBarMedium
+        } else it
+    }
+    val isBar = navType == NavigationSuiteType.ShortNavigationBarCompact ||
+        navType == NavigationSuiteType.ShortNavigationBarMedium
+    val showFab = isModulesTab && moduleFabAction != null
+    val hasFabTab = Tab.MODULES in visibleTabs
+
+    // The explicit focus wiring below assumes the FAB sits above a bottom bar, so only apply
+    // it in bar mode. With a rail, the default 2D focus search works as is.
+    NavigationSuiteScaffold(
         modifier = modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            ShortNavigationBar {
-                visibleTabs.forEachIndexed { index, tab ->
-                    ShortNavigationBarItem(
-                        selected = pagerState.currentPage == index,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                        icon = {
-                            Icon(
-                                imageVector = ImageVector.vectorResource(tab.iconRes),
-                                contentDescription = null,
-                            )
+        navigationSuiteType = navType,
+        navigationItems = {
+            visibleTabs.forEachIndexed { index, tab ->
+                val isModulesItem = tab == Tab.MODULES
+                NavigationSuiteItem(
+                    navigationSuiteType = navType,
+                    selected = pagerState.currentPage == index,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                    modifier = Modifier
+                        .then(
+                            if (isModulesItem) Modifier.focusRequester(navModulesFocusRequester)
+                            else Modifier
+                        )
+                        .focusProperties {
+                            if (isBar && showFab && isModulesItem) {
+                                up = fabFocusRequester
+                            }
                         },
-                        label = { Text(stringResource(tab.titleRes)) },
-                    )
+                    icon = {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(tab.iconRes),
+                            contentDescription = null,
+                        )
+                    },
+                    label = { Text(stringResource(tab.titleRes)) },
+                )
+            }
+        },
+        primaryActionContent = {
+            // In the rail header, keep the FAB slot even when the FAB is hidden so the rail
+            // items don't jump on tab switches, and center the FAB in the collapsed rail.
+            // In bar mode the scaffold's fixed end margin ignores side bars and cutouts.
+            Box(
+                when {
+                    !hasFabTab -> Modifier
+                    isBar -> Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                    else -> Modifier.padding(start = 20.dp).heightIn(min = 56.dp)
+                }
+            ) {
+                AnimatedVisibility(
+                    visible = showFab,
+                    enter = scaleIn() + fadeIn(),
+                    exit = scaleOut() + fadeOut(),
+                ) {
+                    FloatingActionButton(
+                        onClick = { moduleFabAction?.invoke() },
+                        // In rail mode this slot is also composed (unplaced) by the scaffold,
+                        // so don't attach the focus requester there.
+                        modifier = if (isBar) {
+                            Modifier
+                                .focusRequester(fabFocusRequester)
+                                .focusProperties {
+                                    up = moduleContentFocusRequester
+                                    down = navModulesFocusRequester
+                                    right = FocusRequester.Cancel
+                                }
+                        } else Modifier,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        // M3: a FAB nested in the navigation rail has no elevation
+                        elevation = if (isBar) FloatingActionButtonDefaults.elevation()
+                            else FloatingActionButtonDefaults.bottomAppBarFabElevation(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(
+                                CoreR.string.module_action_install_external
+                            ),
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
                 }
             }
         },
-        floatingActionButton = {
-            AnimatedVisibility(
-                visible = isModulesTab && moduleFabAction != null,
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut(),
-            ) {
-                FloatingActionButton(
-                    onClick = { moduleFabAction?.invoke() },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(CoreR.string.module_action_install_external),
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-            }
-        }
-    ) { innerPadding ->
+    ) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
-            userScrollEnabled = true,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 0,
+            // With a rail, switch tabs only through the rail, not with trackpad swipes
+            userScrollEnabled = isBar,
         ) { page ->
             val isCurrentPage = pagerState.currentPage == page
-            when (visibleTabs[page]) {
-                Tab.HOME -> {
-                    val vm: HomeViewModel = viewModel(factory = VMFactory)
-                    val installVm: InstallViewModel = viewModel(factory = VMFactory)
-                    LaunchedEffect(isCurrentPage) {
-                        if (isCurrentPage) vm.startLoading()
-                    }
-                    CollectNavEvents(vm, navigator)
-                    CollectNavEvents(installVm, navigator)
-                    HomeScreen(vm, installVm, isHidden, onAppMigration,
-                        openInstall = openInstall && isCurrentPage,
-                        onInstallHandled = onInstallHandled,
-                        onInstallManager = onInstallManager)
-                }
-                Tab.SUPERUSER -> {
-                    val activity = LocalActivity.current as? ComponentActivity
-                    val vm: SuperuserViewModel = superuserViewModel
-                        ?: if (activity != null) {
-                            viewModel(viewModelStoreOwner = activity, factory = VMFactory)
-                        } else {
-                            viewModel(factory = VMFactory)
+            val tab = visibleTabs[page]
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusProperties {
+                        onEnter = {
+                            if (!isCurrentPage) {
+                                cancelFocusChange()
+                            }
                         }
-                    LaunchedEffect(onAuthenticate) {
-                        if (onAuthenticate != null) {
-                            vm.authenticate = onAuthenticate
+                        onExit = {
+                            // With a rail, nothing is below the page, so don't let DPAD_DOWN
+                            // jump into the rail; leaving to the rail is done with DPAD_LEFT.
+                            val dir = requestedFocusDirection
+                            if (dir == FocusDirection.Up ||
+                                (!isBar && dir == FocusDirection.Down) ||
+                                (isBar && (dir == FocusDirection.Left || dir == FocusDirection.Right))
+                            ) {
+                                cancelFocusChange()
+                            }
+                        }
+                        if (isBar && tab == Tab.MODULES && showFab) {
+                            down = fabFocusRequester
                         }
                     }
-                    LaunchedEffect(isCurrentPage) {
-                        if (isCurrentPage) vm.startLoading()
+                    .focusGroup()
+            ) {
+                when (visibleTabs[page]) {
+                    Tab.HOME -> {
+                        val vm: HomeViewModel = viewModel(factory = VMFactory)
+                        val installVm: InstallViewModel = viewModel(factory = VMFactory)
+                        LaunchedEffect(isCurrentPage) {
+                            if (isCurrentPage) vm.startLoading()
+                        }
+                        CollectNavEvents(vm, navigator)
+                        CollectNavEvents(installVm, navigator)
+                        HomeScreen(vm, installVm, isHidden, onAppMigration,
+                            openInstall = openInstall && isCurrentPage,
+                            onInstallHandled = onInstallHandled,
+                            onInstallManager = onInstallManager)
                     }
-                    SuperuserScreen(vm)
-                }
-                Tab.LOG -> {
-                    val vm: LogViewModel = viewModel(factory = VMFactory)
-                    LaunchedEffect(isCurrentPage) {
-                        if (isCurrentPage) vm.startLoading()
+                    Tab.SUPERUSER -> {
+                        val activity = LocalActivity.current as? ComponentActivity
+                        val vm: SuperuserViewModel = superuserViewModel
+                            ?: if (activity != null) {
+                                viewModel(viewModelStoreOwner = activity, factory = VMFactory)
+                            } else {
+                                viewModel(factory = VMFactory)
+                            }
+                        LaunchedEffect(onAuthenticate) {
+                            if (onAuthenticate != null) {
+                                vm.authenticate = onAuthenticate
+                            }
+                        }
+                        LaunchedEffect(isCurrentPage) {
+                            if (isCurrentPage) vm.startLoading()
+                        }
+                        SuperuserScreen(vm)
                     }
-                    LogScreen(vm)
-                }
-                Tab.MODULES -> {
-                    val vm: ModuleViewModel = viewModel(factory = VMFactory)
-                    LaunchedEffect(isCurrentPage) {
-                        if (isCurrentPage) vm.startLoading()
+                    Tab.LOG -> {
+                        val vm: LogViewModel = viewModel(factory = VMFactory)
+                        LaunchedEffect(isCurrentPage) {
+                            if (isCurrentPage) vm.startLoading()
+                        }
+                        LogScreen(vm)
                     }
-                    CollectNavEvents(vm, navigator)
-                    ModuleScreen(
-                        viewModel = vm,
-                        onRegisterFab = { moduleFabAction = it },
-                    )
-                }
-                Tab.SETTINGS -> {
-                    val vm: SettingsViewModel = viewModel(factory = VMFactory)
-                    CollectNavEvents(vm, navigator)
-                    SettingsScreen(vm, isHidden, onAppMigration, isCurrentPage, onAuthenticate)
+                    Tab.MODULES -> {
+                        val vm: ModuleViewModel = viewModel(factory = VMFactory)
+                        LaunchedEffect(isCurrentPage) {
+                            if (isCurrentPage) vm.startLoading()
+                        }
+                        CollectNavEvents(vm, navigator)
+                        ModuleScreen(
+                            viewModel = vm,
+                            onRegisterFab = { moduleFabAction = it },
+                            contentFocusRequester = moduleContentFocusRequester,
+                        )
+                    }
+                    Tab.SETTINGS -> {
+                        val vm: SettingsViewModel = viewModel(factory = VMFactory)
+                        CollectNavEvents(vm, navigator)
+                        SettingsScreen(vm, isHidden, onAppMigration, isCurrentPage, onAuthenticate)
+                    }
                 }
             }
         }
