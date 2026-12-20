@@ -19,6 +19,7 @@ on:
       - "kitsune-build.json"
       - "updates/**"
       - ".gitmodules"
+      - ".github/actions/setup/**"
       - ".github/workflows/build.yml"
   pull_request:
     branches: [next-system]
@@ -202,6 +203,33 @@ jobs:
       - name: Build debug
         if: matrix.variant == 'debug'
         run: ./build.py -v all
+
+      - name: Verify isolated protobuf output for each ABI
+        env:
+          PROFILE: ${{ matrix.variant }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from build import default_abis, support_abis
+
+          for crate, source, message in (
+              ("magiskboot", "boot/proto", "update_metadata.rs"),
+              ("magisk", "core/resetprop/proto", "persistent_properties.rs"),
+          ):
+              shared = Path("native/src") / source
+              if (shared / "mod.rs").exists() or (shared / message).exists():
+                  raise SystemExit(f"{crate} wrote generated Rust into {shared}")
+              files = set()
+              for abi in default_abis:
+                  root = Path("native/out/rust") / support_abis[abi] / os.environ["PROFILE"] / "build"
+                  outputs = list(root.glob(f"{crate}-*/out/{message}"))
+                  if len(outputs) != 1 or not outputs[0].stat().st_size:
+                      raise SystemExit(f"Expected one {message} for {abi}, got {outputs}")
+                  files.add(outputs[0].resolve())
+              if len(files) != len(default_abis):
+                  raise SystemExit(f"{crate} targets share a generated file")
+          PY
 
       - name: Prepare signed update fault fixtures
         if: matrix.variant == 'release'
@@ -395,6 +423,7 @@ jobs:
             logcat.log
             logcat-failure.log
             anr-failure.log
+            window-failure.log
 
   avd-test-32:
     name: Test API ${{ matrix.version }} (x86)
@@ -468,6 +497,7 @@ jobs:
             logcat.log
             logcat-failure.log
             anr-failure.log
+            window-failure.log
 
   cf-test:
     name: Test aosp_cf_x86_64_only_phone

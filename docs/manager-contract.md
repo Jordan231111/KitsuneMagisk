@@ -41,6 +41,15 @@ adapter; provider absence, conflicts, namespace failures, invalid names, reboot
 requirements and database/connection errors are actionable failures, not checked
 boxes. An engine label is not an external injection-health claim.
 
+## Manager startup
+
+The manager allows up to ten seconds for the initial shell handshake. A ready
+provider can answer immediately. An external provider such as MuMu may display
+its own permission prompt, and an unresponsive provider may delay startup.
+This setting does not grant access, change the timer on Kitsune’s request dialog
+or extend existing permissions. If the provider responds too late, close and
+reopen the manager and check the available installation choices.
+
 ## SU consent and authentication
 
 The `kitsune.su-consent.v1` capability identifies a paired manager/core protocol.
@@ -60,9 +69,11 @@ eligibility. Policy persistence happens in the daemon before acknowledgement;
 the manager never persists a grant from an untrusted intent. Persistence uses an
 atomic replacement with preserved notification/logging fields, compatible with
 Android 6 SQLite; [UPSERT requires SQLite 3.24](https://www.sqlite.org/lang_upsert.html#history)
-and failed on the older runtime lane. A one-time grant
-is not reused through the three-second policy cache. CLI policy changes invalidate
-that cache. Manager policy edits and database settings confirm the persisted value
+and failed on the older runtime lane. Only known integer decisions with a valid
+integer expiry qualify. A one-time grant cannot be reused. The daemon checks timed
+policies in SQLite on each request, so repeated use cannot extend their lifetime.
+Only permanent decisions can be reused through the three-second cache. CLI
+policy changes invalidate that cache. Manager policy edits and database settings confirm the persisted value
 before reporting success; failed writes reload policy or reset the settings view.
 Legacy fingerprint migration retains its requirement if persistence fails. Root and the verified manager retain their existing recovery paths.
 
