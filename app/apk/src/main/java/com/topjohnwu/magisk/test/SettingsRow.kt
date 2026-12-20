@@ -67,6 +67,29 @@ internal fun UiAutomation.refreshWindow() {
     if (Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo = serviceInfo
 }
 
+// During a short consent window, a single unrelated system root can block
+// UiDevice's all-window lookup for longer than the prompt is on screen.
+@Suppress("DEPRECATION")
+internal fun UiAutomation.awaitActiveText(pkg: String, text: String, timeoutMs: Long): Boolean {
+    val deadline = SystemClock.uptimeMillis() + timeoutMs
+    do {
+        refreshWindow()
+        val root = rootInActiveWindow
+        if (root != null) {
+            try {
+                if (root.visit(pkg) { node, _ ->
+                        node.text?.toString() == text && !node.bounds().isEmpty
+                    }) return true
+            } finally {
+                root.recycle()
+            }
+        }
+        if (SystemClock.uptimeMillis() >= deadline) return false
+        SystemClock.sleep(50)
+    } while (SystemClock.uptimeMillis() < deadline)
+    return false
+}
+
 // A system window with no accessibility root can take seconds to query on
 // Cuttlefish. Never search background windows for time-limited dialog controls.
 @Suppress("DEPRECATION")
