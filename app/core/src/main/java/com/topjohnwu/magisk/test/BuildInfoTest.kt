@@ -54,7 +54,7 @@ class BuildInfoTest : BaseTest {
         assertEquals(appContext.getString(R.string.system_default), labels.first())
         assertTrue("Serbian scripts resolved to the same translation",
             localized("sr").getString(R.string.settings) != localized("sr-Latn").getString(R.string.settings))
-        for (tag in listOf("ar", "de", "hi", "ml", "pt-PT", "sr", "sr-Latn", "sw", "ta", "ur", "zh-TW")) {
+        fun checkLabels(tag: String) {
             val index = choices.tags.indexOf(tag)
             assertTrue("Missing language option for $tag", index > 0 && labels[index].isNotBlank())
             val context = localized(tag)
@@ -63,6 +63,18 @@ class BuildInfoTest : BaseTest {
             assertTrue("Unnamed access switch for $tag", name in context.getString(R.string.su_access_named, name))
             assertTrue("Unnamed denial for $tag", name in context.getString(R.string.su_snack_deny, name))
         }
+        // Avoid the optimized vararg array that failed before the first check on API 23.
+        checkLabels("ar")
+        checkLabels("de")
+        checkLabels("hi")
+        checkLabels("ml")
+        checkLabels("pt-PT")
+        checkLabels("sr")
+        checkLabels("sr-Latn")
+        checkLabels("sw")
+        checkLabels("ta")
+        checkLabels("ur")
+        checkLabels("zh-TW")
     }
 
     @Test

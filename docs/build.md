@@ -69,6 +69,7 @@ from that run’s symbols artifact. CI checks each map against the corresponding
 test APK. Local builds reuse `app/test/build/outputs/mapping/release/mapping.txt`
 for both variants, so save it with each APK. Compare the `r8-map-id` in the
 trace with `pg_map_id` before using [Retrace](https://developer.android.com/tools/retrace).
+The separate `pg_map_hash` verifies the mapping contents and may differ from that ID.
 Set `MAPPING` to the matching file and `TRACE` to a text file containing the stack trace.
 
 ```sh
