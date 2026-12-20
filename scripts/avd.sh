@@ -794,7 +794,8 @@ PYAM
       adb shell stop
       # Android 10 can retain both the old composer client and stale Binder
       # services after init reports that the framework has stopped.
-      python3 - "$ANDROID_SERIAL" "$api_major" "$prior_boot_id" "$directory/boot-$index.log" <<'PYSTOP'
+      python3 - "$ANDROID_SERIAL" "$api_major" "$prior_boot_id" "$directory/boot-$index.log" \
+        "${AVD_TEST_LOG:+$logcat_log}" <<'PYSTOP'
 from pathlib import Path
 import re
 import subprocess
@@ -808,20 +809,58 @@ def graphics_events(log):
                       log, re.M)
 
 
-def graphics_identity(cold_log):
+def registration(tag, message):
+    return tag == "I ServiceManagement" and message.startswith(
+        "Registered android.hardware.graphics.composer@2.1::IComposer/default ")
+
+
+def display_owners(events):
     # Registration can rotate out on the first boot. EmuHWC2 is emitted
     # by the same HAL. Require one owner in the pre-stop capture.
     sf, hal = [], set()
-    for _, pid, _, tag, message in graphics_events(cold_log):
+    for event in events:
+        stamp, pid, tid, tag, message = event
         if tag == "I SurfaceFlinger" and message.startswith("Boot is finished ("):
-            sf.append(pid)
-        if (tag == "I ServiceManagement" and message.startswith(
-                "Registered android.hardware.graphics.composer@2.1::IComposer/default ")
+            sf.append(event)
+        if (registration(tag, message)
                 or tag == "W EmuHWC2" and message.startswith("No layers, exit,")):
             hal.add(pid)
-    if len(sf) != 1 or len(hal) != 1 or sf[0] in hal:
+    return sf, hal
+
+
+def startup(events):
+    return [e for e in events if e[3:] == ("I SurfaceFlinger", "SurfaceFlinger is starting")]
+
+
+def graphics_identity(cold_log, continuous, boot):
+    cold = graphics_events(cold_log.read_text(errors="replace"))
+    sf, hal = display_owners(cold)
+    if continuous and ((len(sf) == 1 and not hal) or (not sf and len(hal) == 1)):
+        # launch_emulator starts a fresh stream per boot. Match the complete
+        # event retained by both sources before recovering the missing one.
+        if cold_log.with_suffix(".id").read_text().strip() != boot:
+            raise SystemExit("Stock boot changed before composer capture")
+        events = graphics_events(Path(continuous).read_text(errors="replace"))
+        recorded, owners = display_owners(events)
+        registrations = [event for event in events if registration(event[3], event[4])]
+        if (len(recorded) != 1 or len(owners) != 1 or recorded[0][1] in owners or len(registrations) != 1 or
+                registrations[0][0] >= recorded[0][0] or registrations[0][1] != registrations[0][2]):
+            raise SystemExit("Unmatched stock composer registration")
+        if sf:
+            if recorded != sf:
+                raise SystemExit("Unmatched SurfaceFlinger boot completion")
+        else:
+            starts = startup(cold)
+            if (owners != hal or registrations != [e for e in cold if registration(e[3], e[4])] or
+                    len(starts) != 1 or starts != startup(events) or starts[0][1] != recorded[0][1] or
+                    starts[0][0] >= recorded[0][0]):
+                raise SystemExit("Unmatched SurfaceFlinger startup")
+        sf, hal = recorded, owners
+        print(f"Stock boot {boot} matched SurfaceFlinger {sf[0][1]} at {sf[0][0]} "
+              f"to composer {registrations[0][1]} at {registrations[0][0]} in the emulator log")
+    if len(sf) != 1 or len(hal) != 1 or sf[0][1] in hal:
         raise SystemExit("Cannot identify the stock SurfaceFlinger and composer")
-    return sf[0], hal.pop()
+    return sf[0][1], hal.pop()
 
 
 def client_removed(log, sf, hal):
@@ -895,10 +934,10 @@ def framework_removed(log):
     return True
 
 
-serial, api, boot, cold_log = sys.argv[1:]
+serial, api, boot, cold_log, continuous = sys.argv[1:]
 adb = ["adb", "-s", serial]
 deadline = time.monotonic() + 30
-graphics = graphics_identity(Path(cold_log).read_text(errors="replace")) if api == "29" else None
+graphics = graphics_identity(Path(cold_log), continuous, boot) if api == "29" else None
 
 
 def probe(*args):
