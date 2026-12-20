@@ -19,9 +19,21 @@ mod futility;
 mod module_zip;
 mod patch;
 mod payload;
-// Suppress warnings in generated code
-#[allow(warnings)]
-mod proto;
+mod proto {
+    // pb-rs emits the full schema, including unused getters and parameters.
+    #[allow(
+        dead_code,
+        non_snake_case,
+        non_upper_case_globals,
+        non_camel_case_types,
+        unused_imports,
+        unused_variables,
+        clippy::all
+    )]
+    pub mod update_metadata {
+        include!(concat!(env!("OUT_DIR"), "/update_metadata.rs"));
+    }
+}
 mod sign;
 mod zimage;
 

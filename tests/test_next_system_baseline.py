@@ -384,6 +384,35 @@ int main() {
             with self.subTest(payload=payload), self.assertRaises(BaselineError):
                 verify_fixture_contract(payload, resident, (resident, unload))
 
+    def test_transaction_directory_requires_both_acknowledgement_and_exit_status(self):
+        probe = r'''
+source scripts/test_common.sh
+adb() {
+    test "$1" = shell || return 99
+    actual=$(bash -c "$2") || return 98
+    case "$PROBE_REPLY" in
+        real) printf '%s\n' "$actual" ;;
+        crlf) printf '%s\r\n' "$actual" ;;
+        extra) printf '%s\nother\n' "$actual" ;;
+        *) printf '%s' "$PROBE_REPLY" ;;
+    esac
+    return "$PROBE_CODE"
+}
+create_transaction_fixture_dir "$1"
+'''
+        for reply, code, expected in (
+            ("real", 0, 0), ("crlf", 0, 0), ("", 0, 1), ("other", 0, 1),
+            ("extra", 0, 1), ("real", 255, 255), ("", 255, 255), ("", 13, 13),
+        ):
+            with self.subTest(reply=reply, code=code), tempfile.TemporaryDirectory() as root:
+                directory = Path(root).resolve() / "fixture"
+                result = subprocess.run(
+                    ["bash", "-c", probe, "test", str(directory)], cwd=baseline.ROOT,
+                    env=dict(os.environ, PROBE_REPLY=reply, PROBE_CODE=str(code)), capture_output=True,
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
+
     def test_instrumentation_variants_use_distinct_output_paths(self):
         for release, variant in ((False, "debug"), (True, "release")):
             with self.subTest(variant=variant):
@@ -526,6 +555,153 @@ int main() {
         self.assertIn('["shell", "pm", "path", "android"]', waiter)
         self.assertNotIn("adb wait-for-device", waiter)
 
+    def test_avd_android_10_waits_for_the_prior_composer_client(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("<<'PYSTOP'\n", 1)[1].split("\nPYSTOP\n", 1)[0]
+        sf = "12-15 16:34:59.069  1750  2042 I SurfaceFlinger: Boot is finished (5727 ms)\n"
+        hal = ("12-15 16:34:53.047  1736  1736 I ServiceManagement: Registered "
+               "android.hardware.graphics.composer@2.1::IComposer/default (start delay of 208ms)\n")
+        fallback = "12-15 16:34:56.100  1736  1782 W EmuHWC2 : No layers, exit, buffer 0x0\n"
+        request = ("12-15 16:35:08.085     0     0 I init    : Received control message "
+                   "'stop' for 'surfaceflinger' from pid: 3257 (stop)\n")
+        signal = ("12-15 16:35:08.088     0     0 I init    : Sending signal 9 to service "
+                  "'surfaceflinger' (pid 1750) process group...\n")
+        begin = "12-15 16:35:09.759  1736  1906 D ComposerHal: destroying composer client\n"
+        done = "12-15 16:35:09.760  1736  1906 D ComposerHal: removed composer client\n"
+        restart = "12-15 16:35:08.326  3269  3269 I SurfaceFlinger: SurfaceFlinger is starting\n"
+        stop = request + signal
+        full = stop + begin + done
+
+        zygote = request.replace("surfaceflinger", "zygote").replace("08.085", "08.080")
+        services = ("activity", "activity_task", "package", "display", "window",
+                    "power", "permission", "input", "SurfaceFlinger")
+        notices = [
+            f"12-15 16:35:09.775  1635  1635 I ServiceManager: service '{service}' died\n"
+            for service in services
+        ]
+        retired = zygote + "".join(notices)
+
+        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired, stream=None, captured="first"):
+            elapsed = 0
+            calls = []
+            previous = iter(logs)
+
+            def sleep(seconds):
+                nonlocal elapsed
+                elapsed += seconds
+
+            def query(command, **options):
+                self.assertEqual(command[:3], ["adb", "-s", "fixture"])
+                self.assertLessEqual(options["timeout"], min(5, 30 - elapsed))
+                calls.append(command[3])
+                if command[3] == "logcat":
+                    self.assertEqual(command[4:9], ["-d", "-b", "all", "-v", "threadtime"])
+                    self.assertEqual(command[9:13], ["-v", "year", "-v", "usec"])
+                    self.assertIn("ServiceManager:I", command)
+                    output = binder + next(previous, "")
+                elif command[3:] == ["shell", "cat", "/proc/sys/kernel/random/boot_id"]:
+                    output = boot
+                else:
+                    self.assertIn("getprop init.svc.surfaceflinger", command[4])
+                    output = "stopped\n\nstopped\n" + ("running\n" if len(calls) == 1 else "stopped\n")
+                return subprocess.CompletedProcess(command, 0, output)
+
+            paths = {"cold.log": cold, "cold.id": captured, "emulator.log": stream}
+            args = ["-", "fixture", api, "first", "cold.log", "emulator.log" if stream is not None else ""]
+            with mock.patch.object(sys, "argv", args), \
+                    mock.patch.object(Path, "read_text", lambda path, **kwargs: paths[str(path)]), \
+                    mock.patch.object(time, "monotonic", side_effect=lambda: elapsed), \
+                    mock.patch.object(time, "sleep", side_effect=sleep), \
+                    mock.patch.object(subprocess, "run", side_effect=query):
+                exec(waiter, {})
+            return calls
+
+        # Stopped services alone are insufficient. Keep polling through a partial pair.
+        for baseline in (hal + sf, fallback + sf):
+            self.assertEqual(run([stop, stop + begin, full], cold=baseline),
+                             ["shell", "shell", "logcat", "shell", "logcat", "shell", "logcat", "shell"])
+        # API 29 x86 delivered destroy, request, removal, signal on #84.
+        # Exercise every interleaving that preserves each producer's order.
+        released = done.replace("09.760", "09.759")
+        for first in range(3):
+            for second in range(first + 1, 4):
+                lines = [begin, released]
+                lines.insert(first, request)
+                lines.insert(second, signal)
+                with self.subTest(first=first, second=second):
+                    self.assertEqual(run([begin + released, "".join(lines)]).count("logcat"), 2)
+        year_boundary = (
+            request.replace("12-15 16:35:08.085", "2026-12-31 23:59:59.999990") +
+            signal.replace("12-15 16:35:08.088", "2026-12-31 23:59:59.999991") +
+            begin.replace("12-15 16:35:09.759", "2027-01-01 00:00:00.000052") +
+            done.replace("12-15 16:35:09.760", "2027-01-01 00:00:00.000053")
+        )
+        year_retired = retired.replace("12-15 16:35:08.080", "2026-12-31 23:59:59.000001").replace(
+            "12-15 16:35:09.775", "2027-01-01 00:00:00.000060")
+        self.assertEqual(run([year_boundary], binder=year_retired).count("logcat"), 1)
+        # Composer removal can precede ServiceManager by over a second. Log
+        # delivery order across producers is irrelevant, but ownership is not.
+        self.assertEqual(run([full, zygote + full + "".join(notices[1:]), retired + full],
+                             binder="").count("logcat"), 3)
+        for absent in [zygote, *notices]:
+            with self.subTest(absent=absent), self.assertRaises(SystemExit):
+                run([full], binder=retired.replace(absent, ""))
+        for wrong in (retired + zygote, retired + notices[0],
+                      retired.replace("1635  1635", "1636  1636", 1),
+                      retired.replace("1635  1635", "1635  1636", 1),
+                      retired.replace("09.775", "08.079", 1),
+                      retired.replace(notices[-1], notices[-1].replace("09.775", "08.081")),
+                      retired + zygote.replace("'stop'", "'start'")):
+            with self.subTest(wrong=wrong), self.assertRaises(SystemExit):
+                run([full], binder=wrong)
+        for api in ("23", "28"):
+            self.assertEqual(run([], api=api, cold=""), ["shell", "shell"])
+        for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
+            with self.subTest(cold=baseline), self.assertRaises(SystemExit):
+                run([full], cold=baseline)
+        # On #96 the guest retained the boot marker but lost all HAL messages.
+        self.assertEqual(run([full], cold=sf, stream=hal + sf).count("logcat"), 1)
+        self.assertEqual(run([full], cold=hal + sf, stream="").count("logcat"), 1)
+        for stream in ("", hal, sf, hal + sf + sf, hal + hal + sf, fallback + sf,
+                       hal + sf.replace("5727", "5728"), hal + sf.replace("2042", "2043"),
+                       hal + sf.replace("59.069", "59.070"), hal + sf.replace("1750", "1751"),
+                       hal.replace("53.047", "59.070") + sf, hal.replace("1736", "1750") + sf,
+                       hal.replace("1736", "1751", 1) + sf, hal + fallback.replace("1736", "1777") + sf):
+            with self.subTest(stream=stream), self.assertRaises(SystemExit):
+                run([full], cold=sf, stream=stream)
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=sf, stream=hal + sf, captured="different")
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=sf, stream=hal + sf, boot="different")
+        with self.assertRaisesRegex(SystemExit, "composer teardown"):
+            run([full.replace("1736", "1740")], cold=sf, stream=hal + sf)
+        with self.assertRaises(SystemExit):
+            run([full], cold=sf + hal + fallback.replace("1736", "1777"), stream=hal + sf)
+        # The retry kept registration and startup, but lost the boot finish line.
+        start = "12-15 16:34:53.105  1750  1750 I SurfaceFlinger: SurfaceFlinger is starting\n"
+        stream = hal + start + sf
+        self.assertEqual(run([full], cold=hal + start, stream=stream).count("logcat"), 1)
+        for cold in (hal, start, hal + start + start, hal + start.replace("1750", "1751"),
+                     hal + start.replace("53.105", "53.106"), fallback + start,
+                     hal.replace("53.047", "53.046") + start):
+            with self.subTest(cold=cold), self.assertRaises(SystemExit):
+                run([full], cold=cold, stream=stream)
+        for bad_stream in (hal + sf, stream + start, stream + sf, hal + start,
+                           hal + start + sf.replace("1750", "1752"), hal + start + sf.replace("59.069", "53.102")):
+            with self.subTest(stream=bad_stream), self.assertRaises(SystemExit):
+                run([full], cold=hal + start, stream=bad_stream)
+        for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
+                    signal + begin + done, request + begin + done, request + full,
+                    full.replace("1750", "1751"), full.replace("1736", "1740"),
+                    stop + begin + done.replace("1906", "1910"), stop + restart + begin + done,
+                    stop + done + begin, signal + request + begin + done,
+                    full.replace("09.759", "08.087"), full.replace("09.760", "09.758"),
+                    full.replace("08.085", "08.090"), full.replace("09.759", "08.088")):
+            with self.subTest(log=bad), self.assertRaises(SystemExit):
+                run([bad])
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], boot="different")
+
     def test_avd_waiter_connects_the_owned_transport_and_checks_the_framework_package(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
         waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1].split("\nPY\n", 1)[0]
@@ -549,8 +725,22 @@ elif args == ['shell', 'pm', 'path', 'android']:
     if os.environ['TEST_API'] != '23':
         raise SystemExit(1)
     print('package:/system/framework/framework-res.apk')
+elif args == ['shell', 'dumpsys', 'package', 'android']:
+    if os.environ['TEST_API'] not in ('24', '25', '26', '27'):
+        raise SystemExit(1)
+    partial = marker.with_suffix('.partial')
+    print('Packages:')
+    print('  Package [android] (a123):')
+    print('    codePath=/system/framework/framework-res.apk')
+    print('    User 10: ceDataInode=5 installed=true hidden=false')
+    if partial.exists():
+        print('    User 0: ceDataInode=42 installed=true hidden=false suspended=false')
+        marker.with_suffix('.exact').touch()
+    print('  Package [android.overlay] (a124):')
+    print('    User 0: ceDataInode=6 installed=true hidden=false')
+    partial.touch()
 elif args == ['shell', 'cmd', 'package', 'list', 'packages', '-f', '--user', '0', 'android']:
-    if os.environ['TEST_API'] == '23':
+    if int(os.environ['TEST_API']) < 28:
         raise SystemExit(1)
     partial = marker.with_suffix('.partial')
     print('package:/system/app/Settings.apk=com.android.settings')
@@ -567,7 +757,7 @@ else:
             fake_adb.chmod(0o700)
             env = dict(os.environ, ANDROID_SERIAL="127.0.0.1:5557",
                        PATH=str(root) + os.pathsep + os.environ["PATH"])
-            for api in ("23", "24"):
+            for api in ("23", "24", "28"):
                 with self.subTest(api=api):
                     marker = root / f"connected-{api}"
                     result = subprocess.run([sys.executable, "-c", waiter, api],
@@ -575,7 +765,34 @@ else:
                                             capture_output=True, text=True, timeout=15)
                     self.assertEqual(0, result.returncode, result.stderr)
                     self.assertTrue(marker.exists())
-                    self.assertEqual(marker.with_suffix(".exact").exists(), api == "24")
+                    self.assertEqual(marker.with_suffix(".exact").exists(), api != "23")
+
+    def test_android_7_and_8_framework_dump_requires_one_active_installed_system_user_record(self):
+        source = Path("scripts/avd.sh").read_text(encoding="utf-8")
+        waiter = source.split("start_boot_waiter() {", 1)[1].split("<<'PY' &\n", 1)[1]
+        setup = waiter.split("\nactive = None", 1)[0]
+        valid = ("Packages:\n  Package [android] (e5246b1):\n"
+                 "    codePath=/system/framework/framework-res.apk\n"
+                 "    User 0: ceDataInode=98628 installed=true hidden=false suspended=false\n")
+        for api in (24, 25, 26, 27):
+            with mock.patch.dict(os.environ, ANDROID_SERIAL="emulator-5556"), \
+                    mock.patch.object(sys, "argv", ["-", str(api)]):
+                namespace = {}
+                exec(setup, namespace)
+            self.assertEqual(["shell", "dumpsys", "package", "android"], namespace["package_query"])
+            ready = namespace["framework_ready"]
+            self.assertTrue(ready(valid))
+            self.assertTrue(ready(valid.replace("\n", "\r\n")))
+            for original, replacement in [
+                ("Packages:", "Hidden system packages:"), ("[android]", "[android.overlay]"),
+                ("User 0:", "User 10:"), ("installed=true", "installed=false"),
+                ("hidden=false", "hidden=true"), ("/system/framework/framework-res.apk", "/"),
+                ("    User 0:", "Shared users:\n    User 0:"),
+                ("    User 0:", "  Package [other] (fff):\n    User 0:"),
+            ]:
+                with self.subTest(api=api, replacement=replacement):
+                    self.assertFalse(ready(valid.replace(original, replacement)))
+            self.assertFalse(ready(valid.split("User 0:")[0]))
 
     def test_avd_boot_waiter_reaps_a_hung_adb_process_group(self):
         source = Path("scripts/avd.sh").read_text(encoding="utf-8")
@@ -715,6 +932,192 @@ while True:
                     except ProcessLookupError:
                         pass
                     process.communicate(timeout=2)
+
+    def test_compiler_archive_tracks_native_files_and_gitlinks(self):
+        action = Path(".github/actions/setup/action.yml").read_text()
+        # The two-profile native checks need their own budget. A single APK
+        # profile must never fall through to the single-ABI limit.
+        self.assertIn("SCCACHE_CACHE_SIZE: ${{ inputs.cache-prefix == 'native-' && '2G' || "
+                      "(inputs.is-asset-build == 'true' || inputs.cache-prefix == 'debug-') "
+                      "&& '1G' || '300M' }}", action)
+        begin = action.index("      run: |", action.index("id: compiler-inputs"))
+        end = action.index("    - name: Cache sccache", begin)
+        script = action[begin:end].split("\n", 1)[1]
+        key = "key: ${{ inputs.cache-prefix }}sccache-${{ runner.os }}-${{ runner.arch }}-"
+        self.assertEqual(2, action.count(key + "${{ steps.compiler-inputs.outputs.digest }}"))
+        self.assertIn('".github/actions/setup/**"', Path(".github/workflows/build.yml").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "cache-key"
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            def fingerprint():
+                git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+                    "commit", "-qm", "cache fixture")
+                output.write_text("")
+                subprocess.run(["bash", "-c", script], cwd=root, check=True,
+                               env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+                value = output.read_text().strip()
+                self.assertRegex(value, r"^digest=[0-9a-f]{40,64}$")
+                return value
+
+            git("init", "-q")
+            for name in ["native/src/core.rs", "app/manager.kt", "build.py"]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("first")
+                git("add", name)
+            initial = fingerprint()
+            ref = git("rev-parse", "HEAD")
+            (root / "app/manager.kt").write_text("second")
+            git("add", "app/manager.kt")
+            self.assertEqual(initial, fingerprint())
+            for name in ["native/src/core.rs", "build.py"]:
+                (root / name).write_text("second")
+                git("add", name)
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+            for revision in [ref, git("rev-parse", "HEAD")]:
+                git("update-index", "--add", "--cacheinfo", "160000", revision, "native/external/lib")
+                updated = fingerprint()
+                self.assertNotEqual(initial, updated)
+                initial = updated
+
+    def test_avd_snapshots_failed_guest_without_replacing_result(self):
+        source = Path("scripts/avd.sh").read_text()
+        reader = source[source.index("test_error()"):source.index("start_boot_waiter()")]
+        script = reader + """
+print_error() { :; }
+cleanup() { echo cleanup; }
+test_dir="$1"
+trap test_error EXIT
+exit 124
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adb = root / "adb"
+            adb.write_text("""#!/bin/sh
+echo "$@"
+case "$*" in *"activity activities") exit 9;; esac
+""")
+            adb.chmod(0o700)
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
+                       ANDROID_SERIAL="emulator-5558", AVD_TEST_LOG="1")
+            run = subprocess.run(["bash", "-c", script, "fixture", directory], env=env,
+                                 text=True, capture_output=True, timeout=10)
+            self.assertEqual(124, run.returncode)
+            self.assertIn("cleanup", run.stdout)
+            for name in ("logcat", "anr", "window"):
+                content = (root / f"{name}-failure.log").read_text()
+                self.assertIn("-s emulator-5558", content)
+            self.assertIn("exit status 9", content)
+            self.assertIn("-s emulator-5558 shell dumpsys window windows", content)
+            self.assertIn("-s emulator-5558 shell dumpsys activity processes", content)
+            self.assertIn("-s emulator-5558 logcat -d -b events -s am_anr am_crash", content)
+            self.assertIn("-s emulator-5558 shell cat /proc/loadavg", content)
+            workflow = Path(".github/workflows/build.yml").read_text()
+            self.assertEqual(2, workflow.count("window-failure.log"))
+
+    def test_avd_keeps_separate_graphics_ordering_without_raw_messages(self):
+        source = Path("scripts/avd.sh").read_text()
+        helper = source[source.index("capture_boot_graphics() {"):source.index("capture_stock_controls() {")]
+        boot = "f1b49763-deb0-4133-982b-a1b9a618b28a"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "reports"
+            log = root / "logcat.log"
+            log.write_text(
+                "12-15 16:36:33.802  1774  1774 I Zygote  : ...preloaded 7590 classes in 128ms.\n"
+                "12-15 16:36:33.935  1774  1774 D libEGL  : loaded /vendor/lib/egl/libEGL_swiftshader.so\n"
+                "12-15 16:36:34.024  1774  1774 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so\n"
+                "12-15 16:36:34.031  1828  1828 I qemu-props: connected to 'boot-properties' qemud service.\n"
+                "12-15 16:36:34.047  1814  1814 D HostConnection: New Host Connection established 0xabcdef\n"
+                "12-15 16:36:34.054  1813  1813 D HostConnection: New Host Connection established 0xaaaaaa\n"
+                "12-15 16:36:34.266  1839  1839 I SurfaceFlinger: SurfaceFlinger is starting\n"
+                "12-15 16:36:34.400  1839  1839 D libEGL  : loaded /vendor/lib/egl/private-app.so\n")
+            env = dict(os.environ, AVD_TEST_LOG="1", AVD_QUALIFICATION_DIR=str(output),
+                       gpu_mode="swiftshader", prior_boot_id=boot, logcat_log=str(log), ANDROID_SERIAL="")
+
+            def run(api, phase):
+                subprocess.run(["bash", "-euc", helper + '\ncapture_boot_graphics debug "$1"', "test", phase],
+                               env=dict(env, api_major=api), check=True)
+
+            run("28", "setup")
+            self.assertFalse(output.exists())
+            run("29", "setup")
+            log.write_text("")
+            run("29", "restarted")
+            setup = json.loads((output / "graphics-debug-setup.log").read_text())
+            self.assertEqual(setup["boot"], boot)
+            self.assertEqual(setup["renderer"], "swiftshader")
+            self.assertFalse(setup["limit_reached"])
+            self.assertEqual([event[2] for event in setup["events"]], [
+                "classes_loaded", "EGL_swiftshader", "GLESv2_emulation",
+                "properties_connected", "first_host_connection", "display_start"])
+            self.assertEqual(setup["events"][4], ["16:36:34.047", 1814, "first_host_connection"])
+            self.assertEqual(setup["source"], "emulator")
+            self.assertFalse(setup["partial"])
+            empty = json.loads((output / "graphics-debug-restarted.log").read_text())
+            self.assertEqual(empty["events"], [])
+            self.assertEqual(empty["source"], "unavailable")
+            self.assertTrue(empty["partial"])
+
+    def test_avd_guest_graphics_snapshot_requires_an_empty_trace_and_the_same_boot(self):
+        source = Path("scripts/avd.sh").read_text()
+        script = source.split("<<'PYGRAPHICS'\n", 1)[1].split("\nPYGRAPHICS\n", 1)[0]
+        boot = "f1b49763-deb0-4133-982b-a1b9a618b28a"
+        owner = "12-15 16:36:34.047  1814  1814 D HostConnection: New Host Connection established 0xabcdef\n"
+        load = "12-15 16:36:34.054  1774  1774 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so\n"
+        snapshot = owner + owner + load + "12-15 16:36:34.100  1774  1774 I libEGL : private text\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            log = root / "emulator.log"
+            report = root / "graphics-release-restarted.log"
+            args = ["-", str(log), directory, boot, "swiftshader", "release", "restarted"]
+
+            def run(host, responses):
+                log.write_text(host)
+                report.unlink(missing_ok=True)
+                with mock.patch.object(sys, "argv", args), \
+                        mock.patch.dict(os.environ, ANDROID_SERIAL="emulator-5580"), \
+                        mock.patch.object(subprocess, "check_output", side_effect=responses) as adb:
+                    exec(script, {})
+                for call in adb.call_args_list:
+                    self.assertEqual(call.args[0][:3], ["adb", "-s", "emulator-5580"])
+                    self.assertLessEqual(call.kwargs["timeout"], 5)
+                return json.loads(report.read_text()), [call.args[0][3:] for call in adb.call_args_list]
+
+            partial, commands = run(load, [])
+            self.assertEqual(commands, [])
+            self.assertEqual(partial["source"], "emulator")
+            self.assertTrue(partial["partial"])
+            guest, commands = run("truncated", [boot + "\n", snapshot, boot])
+            self.assertEqual(commands[0], ["exec-out", "cat", "/proc/sys/kernel/random/boot_id"])
+            self.assertEqual(commands[2], commands[0])
+            self.assertEqual(commands[1], ["logcat", "-d", "-b", "all", "-v", "threadtime",
+                                           "Zygote:I", "qemu-props:I", "SurfaceFlinger:I",
+                                           "HostConnection:D", "libEGL:D", "*:S"])
+            self.assertEqual(guest["source"], "guest")
+            self.assertTrue(guest["partial"])
+            self.assertEqual(guest["missing_markers"], ["classes_loaded", "display_start", "properties_connected"])
+            self.assertEqual([e[2] for e in guest["events"]], ["first_host_connection", "EGL_emulation"])
+            self.assertNotIn("private text", report.read_text())
+            self.assertNotIn("abcdef", report.read_text())
+            capped, _ = run("", [boot, load * 150, boot])
+            self.assertEqual(len(capped["events"]), 128)
+            self.assertTrue(capped["limit_reached"])
+            for output in ("bad record", subprocess.CalledProcessError(1, "adb"),
+                           subprocess.TimeoutExpired("adb", 5), OSError("missing adb")):
+                empty, _ = run("", [boot, output, boot])
+                self.assertEqual(empty["source"], "unavailable")
+                self.assertEqual(empty["events"], [])
+            for values in (["other"], [boot, snapshot, "other"]):
+                with self.assertRaisesRegex(SystemExit, "Guest changed"):
+                    run("", values)
+                self.assertFalse(report.exists())
 
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
