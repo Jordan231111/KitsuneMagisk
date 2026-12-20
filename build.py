@@ -6,6 +6,7 @@ import json
 import lzma
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -145,10 +146,10 @@ def remove_test_native_cache(path: Path):
         return
 
 
-def execv(cmds: list, env=None):
+def execv(cmds: list, env=None, *, direct=False):
     out = None if force_out or args.verbose > 0 else subprocess.DEVNULL
-    # Use shell on Windows to support PATHEXT
-    proc = subprocess.run(cmds, stdout=out, env=env, shell=is_windows)
+    # Windows build wrappers need PATHEXT. ADB accepts literal argument lists.
+    proc = subprocess.run(cmds, stdout=out, env=env, shell=is_windows and not direct)
     if cmds[0] == "cargo" and proc.returncode:
         raise SystemExit(128 - proc.returncode if proc.returncode < 0 else proc.returncode)
     return proc
@@ -806,13 +807,13 @@ def push_files(script: Path):
                 bb.write(libbb.read())
 
     try:
-        proc = execv([adb_path(), "push", busybox, script, "/data/local/tmp"])
+        proc = execv([adb_path(), "push", busybox, script, "/data/local/tmp"], direct=True)
         if proc.returncode != 0:
             error("adb push failed!")
     finally:
         rm_rf(busybox)
 
-    proc = execv([adb_path(), "push", apk, "/data/local/tmp/magisk.apk"])
+    proc = execv([adb_path(), "push", apk, "/data/local/tmp/magisk.apk"], direct=True)
     if proc.returncode != 0:
         error("adb push failed!")
 
@@ -835,18 +836,21 @@ def patch_avd_file():
 
     push_files(Path("scripts", "host_patch.sh"))
 
-    proc = execv([adb_path(), "push", input_file, "/data/local/tmp"])
+    proc = execv([adb_path(), "push", input_file, "/data/local/tmp"], direct=True)
     if proc.returncode != 0:
         error("adb push failed!")
 
     src_file = f"/data/local/tmp/{input_file.name}"
     out_file = f"{src_file}.magisk"
 
-    proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/host_patch.sh", src_file])
+    # Only the guest shell interprets this argument. ADB push and pull use
+    # literal paths, including spaces, apostrophes and non-ASCII characters.
+    proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/host_patch.sh", shlex.quote(src_file)],
+                 direct=True)
     if proc.returncode != 0:
         error("host_patch.sh failed!")
 
-    proc = execv([adb_path(), "pull", out_file, output])
+    proc = execv([adb_path(), "pull", out_file, output], direct=True)
     if proc.returncode != 0:
         error("adb pull failed!")
 

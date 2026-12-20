@@ -36,6 +36,28 @@ class BuildEnvironmentTest(unittest.TestCase):
                 self.assertEqual(args.config, "riscv.prop")
                 self.assertEqual(args.targets, ["magiskboot", "magiskinit"])
 
+    def test_avd_image_name_stays_one_argument_on_the_guest(self):
+        for windows in (False, True):
+            for name in ("ramdisk.img", "Sam's boot (2).img", "試験版 & update.img", "OTA $5.img"):
+                with self.subTest(windows=windows, name=name):
+                    source, output = self.root / name, self.root / "updated image.img"
+                    adb = Path("adb.exe" if windows else "adb")
+                    args = SimpleNamespace(image=source, output=output, verbose=0)
+                    with mock.patch.object(build, "args", args), mock.patch.object(build, "is_windows", windows), \
+                            mock.patch.object(build, "adb_path", return_value=adb), \
+                            mock.patch.object(build, "push_files"), mock.patch.object(build, "header"), \
+                            mock.patch.object(subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run:
+                        build.patch_avd_file()
+                    push, invoke, pull = run.call_args_list
+                    remote = f"/data/local/tmp/{name}"
+                    self.assertEqual(push.args[0], [adb, "push", source, "/data/local/tmp"])
+                    self.assertEqual(invoke.args[0][:2], [adb, "shell"])
+                    self.assertEqual(shlex.split(" ".join(invoke.args[0][2:])),
+                                     ["sh", "/data/local/tmp/host_patch.sh", remote])
+                    self.assertEqual(pull.args[0], [adb, "pull", remote + ".magisk", output])
+                    for call in run.call_args_list:
+                        self.assertFalse(call.kwargs.get("shell", False))
+
     def test_single_manager_build_commands(self):
         for action, handler in (("app", build.build_app), ("stub", build.build_stub),
                                 ("test", build.build_test), ("all", build.build_all)):
