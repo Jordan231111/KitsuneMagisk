@@ -61,6 +61,21 @@ The manager and signed installer (`:stub`) both depend on `:shared`. The install
 localized prompts from `:stub-res`. After changing shared code, build both variants and
 check that the standalone stub matches the one embedded in the manager.
 
+### Decode an instrumentation failure
+
+Both test APKs use R8, including the one paired with the debug manager.
+Use `mapping/test-debug/mapping.txt` or `mapping/test-release/mapping.txt`
+from that run’s symbols artifact. CI checks each map against the corresponding
+test APK. Local builds reuse `app/test/build/outputs/mapping/release/mapping.txt`
+for both variants, so save it with each APK. Compare the `r8-map-id` in the
+trace with `pg_map_id` before using [Retrace](https://developer.android.com/tools/retrace).
+Set `MAPPING` to the matching file and `TRACE` to a text file containing the stack trace.
+
+```sh
+scripts/env.py retrace --verify-mapping-file-hash "$MAPPING"
+scripts/env.py retrace "$MAPPING" "$TRACE"
+```
+
 ## Optional RISC-V static tools
 
 RISC-V stays outside the four packaged ABIs. To check the static tools with

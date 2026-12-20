@@ -26,6 +26,34 @@ from tools.next_system_baseline import (
 
 
 class NextSystemManifestTest(unittest.TestCase):
+    def test_r8_test_symbols_match_dex_and_mapping_body(self):
+        with tempfile.TemporaryDirectory() as directory:
+            apk, mapping = Path(directory, "test-debug.apk"), Path(directory, "mapping.txt")
+            body = b"example.Fixture -> a:\n"
+            identity = hashlib.sha256(body).hexdigest()
+            other = "0" * 64
+            header = f"# pg_map_id: {identity}\n# pg_map_hash: SHA-256 {identity}\n".encode()
+            mapping.write_bytes(header + body)
+
+            def package(*ids):
+                with zipfile.ZipFile(apk, "w") as archive:
+                    archive.writestr("assets/other.dex", "r8-map-id-" + identity)
+                    for index, value in enumerate(ids):
+                        archive.writestr("classes" + (str(index + 1) if index else "") + ".dex",
+                                         "r8-map-id-" + value)
+
+            for ids in ((), (other,), (identity, other)):
+                package(*ids)
+                with self.assertRaisesRegex(BaselineError, "test APK"):
+                    baseline.verify_test_mapping(apk, mapping)
+            package(identity)
+            self.assertEqual(identity, baseline.verify_test_mapping(apk, mapping))
+            for invalid in (body, header + header + body, header + b"changed", header.replace(
+                    identity.encode(), other.encode(), 1) + body):
+                mapping.write_bytes(invalid)
+                with self.assertRaisesRegex(BaselineError, "mapping"):
+                    baseline.verify_test_mapping(apk, mapping)
+
     def test_release_requires_the_same_features_and_install_scripts_as_debug(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
