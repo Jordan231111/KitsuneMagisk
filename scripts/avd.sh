@@ -600,8 +600,10 @@ capture_boot_graphics() {
     [ -n "${AVD_QUALIFICATION_DIR:-}" ] || return 0
   python3 - "$logcat_log" "$AVD_QUALIFICATION_DIR" "$prior_boot_id" "$gpu_mode" "$1" "$2" <<'PYGRAPHICS'
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import uuid
 
@@ -610,9 +612,11 @@ if variant not in ("debug", "release") or phase not in ("setup", "restarted"):
     raise SystemExit("Invalid graphics capture phase")
 header = re.compile(r"^\d\d-\d\d (\d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+\d+\s+[DIW] (\S+?)\s*: (.*)$")
 library = re.compile(r"loaded /vendor/lib(?:64)?/egl/lib(EGL|GLESv1_CM|GLESv2)_(emulation|swiftshader)\.so$")
-events = []
-first_connection = False
-with Path(source).open(errors="replace") as stream:
+
+
+def read_events(stream):
+    events = []
+    first_connection = False
     for line in stream:
         match = header.match(line)
         if not match:
@@ -635,9 +639,46 @@ with Path(source).open(errors="replace") as stream:
         events.append([at, int(pid), event])
         if len(events) == 128:
             break
+    return events
+
+
+def guest_events(serial):
+    # launch_emulator verified this boot before capture. Check both sides of
+    # the dump as the transport may be re-used for the next cold boot.
+    def query(*args):
+        return subprocess.check_output(["adb", "-s", serial, *args], text=True,
+                                       errors="replace", stderr=subprocess.DEVNULL, timeout=5)
+
+    def check_boot():
+        if query("exec-out", "cat", "/proc/sys/kernel/random/boot_id").strip() != boot:
+            raise SystemExit("Guest changed during graphics capture")
+
+    try:
+        check_boot()
+        log = query("logcat", "-d", "-b", "all", "-v", "threadtime", "Zygote:I", "qemu-props:I",
+                    "SurfaceFlinger:I", "HostConnection:D", "libEGL:D", "*:S")
+        check_boot()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return read_events(log.splitlines())
+
+
+with Path(source).open(errors="replace") as stream:
+    events = read_events(stream)
+origin = "emulator"
+if not events:
+    # The circular guest buffer can miss the earliest records. Never let
+    # later guest messages replace or reorder even a partial emulator trace.
+    serial = os.environ.get("ANDROID_SERIAL")
+    events = guest_events(serial) if serial else []
+    origin = "guest" if events else "unavailable"
+markers = {"classes_loaded", "properties_connected", "display_start", "first_host_connection"}
+missing = sorted(markers.difference(event[2] for event in events))
 path = Path(directory) / f"graphics-{variant}-{phase}.log"
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps(dict(boot=str(uuid.UUID(boot)), renderer=renderer, events=events,
+                                source=origin, missing_markers=missing,
+                                partial=origin != "emulator" or bool(missing) or len(events) == 128,
                                 limit_reached=len(events) == 128), indent=2) + "\n")
 PYGRAPHICS
 }
