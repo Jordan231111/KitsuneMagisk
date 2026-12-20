@@ -10,6 +10,31 @@
       "ORD-004"
     ]
   },
+  "single_guest_milestone": {
+    "identity": {
+      "application_id": "io.github.jordan231111.magisk",
+      "product_version": "0.1.0",
+      "app_version_code": 31031,
+      "upstream_version": "31.1",
+      "upstream_commit": "0972f67d97f9b6302b67c5171283330c74114b4a",
+      "compat_version_code": 31100
+    },
+    "runtime": {
+      "mumu-debug": "mumu-device-1-debug",
+      "mumu-release": "mumu-device-1-release"
+    },
+    "upgrade_from": {
+      "app_version_code": 31026,
+      "sha256": "5c2d185fd5cbe68bb22bcc504db634efdf9feb24c2a30843b8c513a6116c2448"
+    },
+    "physical_validation_issue": "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
+    "unverified_physical_features": [
+      "ZYG-003-device",
+      "BOOT-006",
+      "ORD-003",
+      "ORD-004"
+    ]
+  },
   "production_blockers": [],
   "required_ci_jobs": [
     "Audit historical Kitsune inventory",
