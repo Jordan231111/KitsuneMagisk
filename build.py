@@ -208,11 +208,7 @@ def verify_source_state(expected, source, target):
 
 
 def llvm_tool(name: str) -> Path:
-    llvm_prebuilt = paths().ndk / "toolchains" / "llvm" / "prebuilt"
-    llvm_hosts = sorted(path for path in llvm_prebuilt.iterdir() if path.is_dir())
-    if len(llvm_hosts) != 1:
-        error(f"Expected one ONDK LLVM host toolchain, found {len(llvm_hosts)}")
-    llvm_bin = llvm_hosts[0] / "bin"
+    llvm_bin = llvm_bin_dir(paths().ndk)
     for suffix in (EXE_EXT, ".cmd", ""):
         candidate = llvm_bin / f"{name}{suffix}"
         if candidate.is_file():
@@ -577,20 +573,14 @@ def gen_ide():
     dump_flags_native()
     dump_flags_app()
 
-    if not args.abi:
-        # Find the first 64-bit abi in build_abis
-        for abi in build_abis.keys():
-            if "64" in abi:
-                args.abi = abi
-                break
-        # If no 64-bit abi is found, use the first abi
-        args.abi = next(iter(build_abis.keys()))
-
-    set_build_abis({args.abi})
+    # Prefer the first configured 64-bit ABI unless the caller selected a target.
+    abi = args.abi or next((name for name in build_abis if "64" in name), None)
+    set_build_abis({abi or next(iter(build_abis))})
+    (target,) = build_abis.values()
 
     # Run build.rs to generate Rust/C++ FFI bindings
     os.chdir(Path("native", "src"))
-    execv(["cargo", "check", "--locked", "--target", build_abis[args.abi]])
+    execv(["cargo", "check", "--locked", "--target", target])
     os.chdir(Path("..", ".."))
 
     # Generate compilation database

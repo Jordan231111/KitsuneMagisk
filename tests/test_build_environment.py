@@ -87,6 +87,24 @@ class BuildEnvironmentTest(unittest.TestCase):
         props.write_text(" # comment\nkey = a=b== \nempty=\n=value\nbroken\n")
         self.assertEqual({"key": "a=b=="}, build.parse_props(props))
 
+    def test_ide_generation_prefers_64_bit_and_resolves_explicit_aliases(self):
+        for requested, configured, selected in (
+            (None, {"arm32", "x64"}, "x86_64"),
+            (None, {"arm32", "x86"}, "armeabi-v7a"),
+            ("arm", build.default_abis, "armeabi-v7a"),
+            ("x64", build.default_abis, "x86_64"),
+        ):
+            with self.subTest(abi=requested, configured=configured), mock.patch.dict(os.environ), \
+                    mock.patch.object(build, "build_abis", create=True), mock.patch.object(build, "ensure_cargo"), \
+                    mock.patch.object(build, "dump_flags_native"), mock.patch.object(build, "dump_flags_app"), \
+                    mock.patch.object(build.os, "chdir"), mock.patch.object(build, "rm_rf"), \
+                    mock.patch.object(build, "run_ndk_build"), mock.patch.object(build, "execv") as run:
+                build.set_build_abis(configured)
+                build.args.abi = requested
+                build.gen_ide()
+                self.assertEqual(list(build.build_abis), [selected])
+                run.assert_called_once_with(["cargo", "check", "--locked", "--target", build.support_abis[selected]])
+
     def test_failed_file_operations_stop_the_build(self):
         target = self.root / "stale"
         target.write_bytes(b"old")
@@ -141,6 +159,43 @@ class BuildEnvironmentTest(unittest.TestCase):
                 else:
                     with self.assertRaises(SystemExit):
                         env.ensure_jdk.__wrapped__()
+
+    def test_ondk_discovery_ignores_files_and_rejects_ambiguous_hosts(self):
+        prebuilt = self.root / "toolchains/llvm/prebuilt"
+        prebuilt.mkdir(parents=True)
+        (prebuilt / ".DS_Store").touch()
+        (self.root / "ONDK_VERSION").write_text(env.ondk_version)
+        paths = SimpleNamespace(ndk=self.root)
+        with mock.patch.object(env, "paths", return_value=paths), mock.patch.object(build, "paths", return_value=paths), \
+                mock.patch.dict(os.environ), mock.patch.object(env.shutil, "which", return_value=None):
+            with self.assertRaises(SystemExit):
+                env.ensure_toolchain.__wrapped__()
+            tools = prebuilt / "host" / "bin"
+            tools.parent.mkdir()
+            with self.assertRaises(SystemExit):
+                env.ensure_toolchain.__wrapped__()
+            tools.mkdir()
+            ar = tools / f"llvm-ar{env.EXE_EXT}"
+            ar.touch()
+            env.ensure_toolchain.__wrapped__()
+            self.assertEqual(os.environ["AR_aarch64_linux_android"], str(ar))
+            self.assertEqual(build.llvm_tool("llvm-ar"), ar)
+            (prebuilt / "other" / "bin").mkdir(parents=True)
+            with self.assertRaises(SystemExit):
+                env.ensure_toolchain.__wrapped__()
+            with self.assertRaises(SystemExit):
+                build.llvm_tool("llvm-ar")
+
+    def test_optimized_python_still_checks_ondk_version(self):
+        ndk = self.root / "ndk/magisk"
+        (ndk / "toolchains/llvm/prebuilt/host/bin").mkdir(parents=True)
+        (ndk / "ONDK_VERSION").write_text("wrong version")
+        result = subprocess.run(
+            [build.sys.executable, "-B", "-O", "-c", "from scripts.env import ensure_toolchain; ensure_toolchain()"],
+            cwd=build.repo_root, env={**os.environ, "ANDROID_HOME": str(self.root)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("build.py ndk", result.stdout)
 
     def test_ondk_updates_only_after_a_complete_download(self):
         ndk = self.root / "ndk" / "magisk"
