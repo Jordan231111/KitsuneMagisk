@@ -36,6 +36,8 @@ import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.PendingDownload
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
+import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.install.InstallViewModel
@@ -47,7 +49,10 @@ import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -69,6 +74,31 @@ class ManagerPreferencesTest {
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
         rebootRequired = false, engine = "logcat", configuredProvider = "core"
     )
+
+    @Test
+    fun testConfirmationBelongsToOneRequestEvenWithIdenticalLabels() = runBlocking {
+        val dialog = ConfirmDialogHandleImpl()
+        val first = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Review") }
+        val old = checkNotNull(dialog.pending)
+        val second = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Review") }
+        val current = checkNotNull(dialog.pending)
+        assertEquals(ConfirmResult.Canceled, first.await())
+        assertTrue(!dialog.resolve(old, ConfirmResult.Confirmed))
+        assertTrue(!second.isCompleted)
+        assertTrue(dialog.resolve(current, ConfirmResult.Canceled))
+        assertEquals(ConfirmResult.Canceled, second.await())
+        assertTrue(!dialog.resolve(current, ConfirmResult.Confirmed))
+        assertNull(dialog.pending)
+
+        val canceled = async(start = CoroutineStart.UNDISPATCHED) { dialog.awaitConfirm("Cancel") }
+        canceled.cancelAndJoin()
+        assertNull(dialog.pending)
+        dialog.showConfirm("Retry")
+        val retry = checkNotNull(dialog.pending)
+        assertEquals("Retry", retry.visuals.title)
+        assertTrue(dialog.resolve(retry, ConfirmResult.Confirmed))
+        assertTrue(!dialog.resolve(retry, ConfirmResult.Confirmed))
+    }
 
     @Test
     fun testRestrictionEditsCannotGrantAccessToDeniedOrUnknownPolicies() {
@@ -195,6 +225,47 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testCustomChannelCancellationAndSettingsRecreation() {
+        val prefs = Config.prefs
+        val channel = prefs.all[Config.Key.RELEASE_CHANNEL] as Int?
+        val url = prefs.getString(Config.Key.CUSTOM_CHANNEL, null)
+        val dir = prefs.getString(Config.Key.DOWNLOAD_DIR, null)
+        val random = prefs.all[Config.Key.RAND_NAME] as Boolean?
+        try {
+            Config.updateChannel = Config.Value.BETA_CHANNEL
+            Config.customChannelUrl = ""
+            val vm = SettingsViewModel()
+            assertFalse(vm.selectChannel(Config.Value.CUSTOM_CHANNEL))
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannel)
+            assertEquals(Config.Value.BETA_CHANNEL, SettingsViewModel().appSettings.value.channel)
+
+            val custom = "https://example.invalid/updates/beta.json"
+            vm.saveCustomUrl(" $custom ")
+            vm.setDownloadDir("Kitsune downloads")
+            vm.setRandomName(!vm.appSettings.value.randomName)
+            val saved = vm.appSettings.value
+            assertEquals(Config.Value.CUSTOM_CHANNEL, saved.channel)
+            assertEquals(custom, saved.customUrl)
+            assertEquals("Kitsune downloads", saved.downloadDir)
+            assertEquals(Config.randName, saved.randomName)
+            assertEquals(saved, SettingsViewModel().appSettings.value)
+
+            Config.updateChannel = Config.Value.STABLE_CHANNEL
+            vm.refreshAppSettings()
+            assertEquals(Config.Value.STABLE_CHANNEL, vm.appSettings.value.channel)
+        } finally {
+            val edit = prefs.edit()
+            if (channel == null) edit.remove(Config.Key.RELEASE_CHANNEL)
+            else edit.putInt(Config.Key.RELEASE_CHANNEL, channel)
+            if (random == null) edit.remove(Config.Key.RAND_NAME)
+            else edit.putBoolean(Config.Key.RAND_NAME, random)
+            edit.putString(Config.Key.CUSTOM_CHANNEL, url)
+                .putString(Config.Key.DOWNLOAD_DIR, dir).commit()
+            com.topjohnwu.magisk.core.Info.resetUpdate()
+        }
+    }
+
+    @Test
     fun testDownloadPathRowIsReadable() {
         val runner = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(runner)
@@ -229,10 +300,16 @@ class ManagerPreferencesTest {
         val dismiss = appContext.getString(android.R.string.cancel)
         returnToLauncher(device, automation)
         try {
-            AutoCloseInputStream(automation.executeShellCommand(
+            val launch = AutoCloseInputStream(automation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
-            )).use { it.readBytes() }
-            assertHomeLabel(device, automation, pkg, label, click = true)
+            )).reader().use { it.readText() }
+            assertTrue("Settings launch failed: $launch",
+                launch.contains("Status: ok") || launch.contains("Status: timeout"))
+            try {
+                assertHomeLabel(device, automation, pkg, label, click = true)
+            } catch (e: AssertionError) {
+                throw AssertionError("Settings launch: $launch, foreground: ${device.currentPackageName}", e)
+            }
             // The title and current choice also appear behind the dialog.
             val current = ThemeState.mode
             val option = appContext.getString(if (current.appearanceIndex == 2)
@@ -314,7 +391,19 @@ class ManagerPreferencesTest {
         val navigator = Navigator(Route.Main)
         val route = Route.Flash(Const.Value.PATCH_FILE, "content://fixture/image")
         repeat(2) { navigator.push(route) }
+        val next = Route.Flash(Const.Value.FLASH_ZIP, "content://fixture/other")
+        val action = Route.Action("fixture", "Test")
+        navigator.push(next)
+        navigator.push(action)
+        assertEquals(route, navigator.current())
         assertEquals(2, navigator.backStack.size)
+        assertTrue(navigator.pop())
+        navigator.push(action)
+        navigator.push(next)
+        assertEquals(action, navigator.current())
+        assertTrue(navigator.pop())
+        navigator.push(next)
+        assertEquals(next, navigator.current())
         assertTrue(navigator.pop())
         assertTrue(!navigator.pop())
         assertEquals(Route.Main, navigator.current())

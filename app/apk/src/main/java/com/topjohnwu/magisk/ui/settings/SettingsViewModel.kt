@@ -70,7 +70,57 @@ class SettingsViewModel internal constructor(
         }
     }
 
-    var authenticate: (onSuccess: () -> Unit) -> Unit = {}
+    data class AppSettings(
+        val channel: Int = Config.updateChannelIndex,
+        val customUrl: String = Config.customChannelUrl,
+        val checkUpdates: Boolean = Config.checkUpdate,
+        val dnsOverHttps: Boolean = Config.doh,
+        val downloadDir: String = Config.downloadDir,
+        val randomName: Boolean = Config.randName
+    )
+
+    private val _appSettings = MutableStateFlow(AppSettings())
+    val appSettings = _appSettings.asStateFlow()
+
+    fun refreshAppSettings() {
+        _appSettings.value = AppSettings()
+    }
+
+    /** Return false when the UI still needs a URL. Dismissing the dialog
+     * must leave the previous channel and its verified metadata intact. */
+    fun selectChannel(channel: Int): Boolean {
+        if (channel == Config.Value.CUSTOM_CHANNEL && Config.customChannelUrl.isBlank()) return false
+        Config.updateChannel = channel
+        refreshAppSettings()
+        return true
+    }
+
+    fun saveCustomUrl(url: String) {
+        Config.customChannelUrl = url.trim()
+        if (Config.updateChannel != Config.Value.CUSTOM_CHANNEL)
+            Config.updateChannel = Config.Value.CUSTOM_CHANNEL
+        refreshAppSettings()
+    }
+
+    fun setUpdateChecks(enabled: Boolean) {
+        Config.checkUpdate = enabled
+        refreshAppSettings()
+    }
+
+    fun setDnsOverHttps(enabled: Boolean) {
+        Config.doh = enabled
+        refreshAppSettings()
+    }
+
+    fun setDownloadDir(value: String) {
+        Config.downloadDir = value
+        refreshAppSettings()
+    }
+
+    fun setRandomName(enabled: Boolean) {
+        Config.randName = enabled
+        refreshAppSettings()
+    }
 
     fun navigateToDenyList() {
         navigateTo(Route.DenyList)
@@ -86,8 +136,6 @@ class SettingsViewModel internal constructor(
             showSnackbar(if (created) R.string.settings_hosts_toast else R.string.failure)
         }
     }
-
-    fun withAuth(action: () -> Unit) = authenticate(action)
 
     fun notifyZygiskChange() {
         if (Config.zygisk != Info.isZygiskEnabled) showSnackbar(R.string.reboot_apply_change)
