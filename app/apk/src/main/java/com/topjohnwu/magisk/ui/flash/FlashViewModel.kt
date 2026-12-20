@@ -1,7 +1,6 @@
 package com.topjohnwu.magisk.ui.flash
 
 import android.net.Uri
-import androidx.core.net.toFile
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
@@ -11,16 +10,13 @@ import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.synchronized
 import com.topjohnwu.magisk.core.ktx.timeFormatStandard
 import com.topjohnwu.magisk.core.ktx.toTime
-import com.topjohnwu.magisk.core.ktx.writeTo
+import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.appendLineOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.superuser.CallbackList
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,10 +24,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import timber.log.Timber
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
 
 class FlashViewModel : BaseViewModel() {
 
@@ -82,8 +74,10 @@ class FlashViewModel : BaseViewModel() {
             val emu = emulatorReady.await()
             when (action) {
                 Const.Value.FLASH_ZIP -> {
-                    uri ?: return@launch
-                    flashZip(emu, uri)
+                    if (uri == null) return@launch onResult(false)
+                    onResult(withContext(Dispatchers.IO) {
+                        FlashZip(uri, outItems, logItems) { runSuCommand(emu, it) }.exec()
+                    })
                 }
                 Const.Value.UNINSTALL -> {
                     _showReboot.value = false
@@ -116,19 +110,20 @@ class FlashViewModel : BaseViewModel() {
                     })
                 }
                 Const.Value.PATCH_FILE -> {
-                    uri ?: return@launch
+                    if (uri == null) return@launch onResult(false)
                     _showReboot.value = false
                     onResult(withContext(Dispatchers.IO) {
                         MagiskInstaller.Patch(uri, outItems, logItems).exec()
                     })
                 }
                 Const.Value.DOWNLOAD -> {
-                    uri ?: return@launch
+                    if (uri == null) return@launch onResult(false)
                     _showReboot.value = false
                     onResult(withContext(Dispatchers.IO) {
                         MagiskInstaller.Download(uri.toString(), outItems, logItems).exec()
                     })
                 }
+                else -> onResult(false)
             }
         }
     }
@@ -152,72 +147,6 @@ class FlashViewModel : BaseViewModel() {
             outItems.add(AppContext.getString(com.topjohnwu.magisk.core.R.string.ota_restart))
         }
     }
-
-    private suspend fun flashZip(emu: TerminalEmulator, uri: Uri) {
-        val installDir = File(AppContext.cacheDir, "flash")
-        val result = withContext(Dispatchers.IO) {
-            try {
-                installDir.deleteRecursively()
-                installDir.mkdirs()
-
-                val zipFile = if (uri.scheme == "file") {
-                    uri.toFile()
-                } else {
-                    File(installDir, "install.zip").also {
-                        try {
-                            uri.inputStream().writeTo(it)
-                        } catch (e: IOException) {
-                            val msg = if (e is FileNotFoundException) "Invalid Uri" else "Cannot copy to cache"
-                            return@withContext msg to null
-                        }
-                    }
-                }
-
-                val binary = File(installDir, "update-binary")
-                AppContext.assets.open("module_installer.sh").use { it.writeTo(binary) }
-
-                val name = uri.moduleLabel()
-                null to Triple(installDir, zipFile, name)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.e(e)
-                "Unable to extract files" to null
-            }
-        }
-
-        val (error, prepResult) = result
-        if (prepResult == null) {
-            emu.appendLineOnMain("! ${error ?: "Installation failed"}")
-            _flashState.value = State.FAILED
-            return
-        }
-
-        val (dir, zipFile, displayName) = prepResult
-        emu.appendLineOnMain("- Installing $displayName")
-
-        val success = withContext(Dispatchers.IO) {
-            try {
-                runSuCommand(
-                    emu,
-                    "sh ${shellQuote("$dir/update-binary")} dummy 1 ${shellQuote(zipFile.absolutePath)}; " +
-                    "EXIT=\$?; " +
-                    "if [ \$EXIT -ne 0 ]; then echo '! Installation failed'; fi; " +
-                    "exit \$EXIT"
-                )
-            } finally {
-                // Finish cleanup before another installation reuses this workspace.
-                Shell.cmd("cd /", "rm -rf ${shellQuote(dir.path)} ${shellQuote(Const.TMPDIR)}").exec()
-            }
-        }
-
-        _flashState.value = if (success) State.SUCCESS else State.FAILED
-        if (success && flashAction == Const.Value.FLASH_INACTIVE_SLOT) {
-            outItems.add(AppContext.getString(com.topjohnwu.magisk.core.R.string.ota_restart))
-        }
-    }
-
-    private fun shellQuote(value: String) = "'" + value.replace("'", "'\\''") + "'"
 
     fun saveLog() {
         viewModelScope.launch(Dispatchers.IO) {
