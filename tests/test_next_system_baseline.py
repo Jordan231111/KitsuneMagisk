@@ -581,7 +581,8 @@ create_transaction_fixture_dir "$1"
         ]
         retired = zygote + "".join(notices)
 
-        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired, stream=None, captured="first"):
+        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired, stream=None,
+                captured="first", properties=""):
             elapsed = 0
             calls = []
             previous = iter(logs)
@@ -606,7 +607,7 @@ create_transaction_fixture_dir "$1"
                     output = "stopped\n\nstopped\n" + ("running\n" if len(calls) == 1 else "stopped\n")
                 return subprocess.CompletedProcess(command, 0, output)
 
-            paths = {"cold.log": cold, "cold.id": captured, "emulator.log": stream}
+            paths = {"cold.log": cold, "cold.id": captured, "emulator.log": stream, "cold.properties": properties}
             args = ["-", "fixture", api, "first", "cold.log", "emulator.log" if stream is not None else ""]
             with mock.patch.object(sys, "argv", args), \
                     mock.patch.object(Path, "read_text", lambda path, **kwargs: paths[str(path)]), \
@@ -690,6 +691,33 @@ create_transaction_fixture_dir "$1"
                            hal + start + sf.replace("1750", "1752"), hal + start + sf.replace("59.069", "53.102")):
             with self.subTest(stream=bad_stream), self.assertRaises(SystemExit):
                 run([full], cold=hal + start, stream=bad_stream)
+        # #99 had an empty emulator file. Event 60110 and the pre-stop
+        # properties corroborate the completed boot of the original display.
+        complete = "12-15 16:34:59.069  1750  2042 I sf_stop_bootanim: 12878\n"
+        state = ("[ro.build.version.sdk]: [29]\n[sys.boot_completed]: [1]\n"
+                 "[init.svc.surfaceflinger]: [running]\n[service.bootanim.exit]: [1]\n"
+                 "[init.svc.bootanim]: [stopped]\n")
+        captured = hal + start + complete
+        self.assertEqual(run([full], cold=captured, stream="", properties=state).count("logcat"), 1)
+        for bad in (hal + start, fallback + start + complete, captured + complete, captured + start,
+                    captured + hal, captured.replace("12878", "0"), captured.replace("12878", "n/a"),
+                    captured.replace("59.069", "53.100"), hal + start + complete.replace("1750", "1749"),
+                    hal + start.replace("1750", "1736") + complete.replace("1750", "1736")):
+            with self.subTest(cold=bad), self.assertRaises(SystemExit):
+                run([full], cold=bad, stream="", properties=state)
+        for line in state.splitlines():
+            with self.subTest(line=line), self.assertRaises(SystemExit):
+                run([full], cold=captured, stream="", properties=state.replace(line, ""))
+        with self.assertRaises(SystemExit):
+            run([full], cold=captured, stream="", properties=state + "[sys.boot_completed]: [0]\n")
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=captured, stream="", properties=state, captured="different")
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=captured, stream="", properties=state, boot="different")
+        with self.assertRaises(SystemExit):
+            run([full], cold=captured, stream=stream.replace("1750", "1770"), properties=state)
+        with self.assertRaises(SystemExit):
+            run([stop + begin], cold=captured, stream="", properties=state)
         for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
                     signal + begin + done, request + begin + done, request + full,
                     full.replace("1750", "1751"), full.replace("1736", "1740"),

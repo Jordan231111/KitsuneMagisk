@@ -832,6 +832,29 @@ def startup(events):
     return [e for e in events if e[3:] == ("I SurfaceFlinger", "SurfaceFlinger is starting")]
 
 
+def completed_display(cold, cold_log, hal):
+    # Android 10 SurfaceFlinger::bootFinished emits event 60110 after requesting
+    # boot animation exit. The events buffer can outlive the normal log line.
+    finished = [e for e in cold if e[3] == "I sf_stop_bootanim"]
+    starts = startup(cold)
+    registrations = [e for e in cold if registration(e[3], e[4])]
+    if len(finished) != 1 or len(starts) != 1 or len(registrations) != 1:
+        raise SystemExit("Missing or repeated stock display events")
+    start, done, registered = starts[0], finished[0], registrations[0]
+    if (not re.fullmatch(r"[1-9][0-9]*", done[4]) or start[1] != start[2] or
+            start[1] != done[1] or done[1] in hal or registered[1] != registered[2] or
+            max(start[0], registered[0]) >= done[0]):
+        raise SystemExit("Unmatched stock display events")
+    properties = cold_log.with_suffix(".properties").read_text(errors="replace").splitlines()
+    for key, value in (("ro.build.version.sdk", "29"), ("sys.boot_completed", "1"),
+                       ("init.svc.surfaceflinger", "running"), ("service.bootanim.exit", "1"),
+                       ("init.svc.bootanim", "stopped")):
+        prefix = f"[{key}]: "
+        if [line for line in properties if line.startswith(prefix)] != [f"{prefix}[{value}]"]:
+            raise SystemExit(f"Unconfirmed stock display state for {key}")
+    return done[1], registered[1]
+
+
 def graphics_identity(cold_log, continuous, boot):
     cold = graphics_events(cold_log.read_text(errors="replace"))
     sf, hal = display_owners(cold)
@@ -840,7 +863,13 @@ def graphics_identity(cold_log, continuous, boot):
         # event retained by both sources before recovering the missing one.
         if cold_log.with_suffix(".id").read_text().strip() != boot:
             raise SystemExit("Stock boot changed before composer capture")
-        events = graphics_events(Path(continuous).read_text(errors="replace"))
+        stream = Path(continuous).read_text(errors="replace")
+        if not sf and not stream:
+            display, composer = completed_display(cold, cold_log, hal)
+            print(f"Stock boot {boot} matched SurfaceFlinger {display} to composer {composer} "
+                  "through sf_stop_bootanim and completed boot state")
+            return display, composer
+        events = graphics_events(stream)
         recorded, owners = display_owners(events)
         registrations = [event for event in events if registration(event[3], event[4])]
         if (len(recorded) != 1 or len(owners) != 1 or recorded[0][1] in owners or len(registrations) != 1 or
