@@ -8,6 +8,9 @@
     <string name="install">Inštalovať</string>
     <string name="section_home">Domov</string>
     <string name="section_theme">Motívy</string>
+    <string name="theme_system_colors">Systémové farby</string>
+    <string name="module_enable_named">Povoliť modul %1$s</string>
+    <string name="su_access_named">Práva superužívateľa pre %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Žiadne pripojenie</string>
@@ -15,17 +18,24 @@
     <string name="loading">Načítava sa…</string>
     <string name="update">Aktualizovať</string>
     <string name="not_available">N/A</string>
+    <string name="not_installed">Nenainštalované</string>
     <string name="hide">Skryť</string>
     <string name="home_package">Balíček</string>
     <string name="home_app_title">App</string>
+    <string name="reinstall">Preinštalovať</string>
 
+    <string name="kitsune_notice">KitsuneMagisk vychádza z Magisku. Aktualizácie sťahujte z overených vydaní tohto projektu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk vychádza z Magisku. Príspevky cez tieto odkazy podporujú správcov pôvodného Magisku.</string>
     <string name="home_support_title">Podporte nás</string>
     <string name="home_item_source">Zdroj</string>
     <string name="home_installed_version">Nainštalované</string>
     <string name="home_latest_version">Posledná</string>
     <string name="invalid_update_channel">Neplatný aktualizačný kanál</string>
+    <string name="update_unavailable">Nie je k dispozícii žiadna overená aktualizácia. Skontrolujte pripojenie a čas na zariadení alebo ručne nainštalujte zodpovedajúce podpísané vydanie.</string>
+    <string name="update_feed_hint">Použite zdroj aktualizácií podpísaný projektom. Jeho adresa HTTPS sa musí končiť na stable.json, beta.json alebo canary.json.</string>
     <string name="uninstall_magisk_title">Odinštalovať Magisk</string>
     <string name="uninstall_magisk_msg">Všetky moduly budú zakázané/odstránené!\nRoot bude odstránený!\nAkékoľvek interné úložisko nešifrované pomocou Magisku bude znovu zašifrované!</string>
+    <string name="finish_current_operation">Pred otvorením ďalšieho modulu dokončite prebiehajúcu operáciu a vráťte sa späť.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Ponechať vynútené šifrovanie</string>
@@ -33,10 +43,19 @@
     <string name="recovery_mode">Režim Recovery</string>
     <string name="manager_download_install">Stlačte pre stiahnutie a inštaláciu</string>
     <string name="direct_install">Priama inštalácia (Odporúča sa)</string>
+    <string name="direct_install_system_mode">Systémový režim</string>
+    <string name="system_mode_warning">Nainštalovať Magisk na systémový oddiel? Aplikácia automaticky overí kompatibilitu. Po dokončení inštalácie reštartujte zariadenie.</string>
+    <string name="system_mode_unavailable">Systémový režim vyžaduje počiatočný prístup root od výrobcu alebo existujúcu inštaláciu v systémovom režime. Ak zariadenie získalo prístup root bežnou inštaláciou Magisku, použite bežný spôsob inštalácie.</string>
+    <string name="system_mode_uninstall_msg">Odstrániť túto inštaláciu v systémovom režime. Používateľské moduly, pravidlá prístupu root a skripty sa zachovajú. Po dokončení reštartujte zariadenie.</string>
+    <string name="system_mode_recovery">Obnoviť systémový režim</string>
+    <string name="system_mode_recovery_msg">Obnoviť prerušenú inštaláciu v systémovom režime pomocou uloženej transakcie. Po dokončení reštartujte zariadenie.</string>
     <string name="install_inactive_slot">Inštalovať na neaktívny slot (Po OTA)</string>
     <string name="install_inactive_slot_msg">Vaše zariadenie bude po reštarte PRINÚTENÉ nabootovať do aktuálne neaktívneho slotu!\nTúto voľbu použite iba po skončení OTA.\nPokračovať?</string>
     <string name="select_patch_file">Vybrať a zaplátať súbor</string>
     <string name="patch_file_msg">Vyberte raw súbor (*.img) alebo tar súbor ODIN (*.tar) alebo payload.bin (*.bin)</string>
+    <string name="download_patch_file">Stiahnuť a zaplátať súbor</string>
+    <string name="download_dialog_title">Zadajte adresu URL obrazu</string>
+    <string name="download_dialog_msg">Obraz cez HTTPS, archív ZIP s aktualizáciou OTA alebo výrobným obrazom či súbor AP TAR</string>
     <string name="reboot_delay_toast">Reštart o 5 sekúnd…</string>
     <string name="flash_screen_title">Inštalácia</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Zrušiť?</string>
     <string name="su_revoke_msg">Potvrdzujete zrušenie práv roota %1$s?</string>
     <string name="toast">Toast</string>
+    <string name="notification">Upozornenie</string>
     <string name="none">Nič</string>
+    <string name="back">Späť</string>
 
     <string name="superuser_toggle_notification">Upozornenia</string>
     <string name="superuser_toggle_revoke">Zrušiť</string>
@@ -83,6 +104,8 @@
     <string name="target_pid">Pripojiť ns cieľový PID: %s</string>
     <string name="selinux_context">SELinux kontext: %s</string>
     <string name="supp_group">Doplnková skupina: %s</string>
+    <string name="granted">Udelené</string>
+    <string name="denied">Zamietnuté</string>
 
     <!--SafetyNet-->
 
@@ -90,6 +113,12 @@
     <string name="show_system_app">Zobraziť systémové aplikácie</string>
     <string name="show_os_app">Zobraziť aplikácie OS</string>
     <string name="hide_filter_hint">Filtrovať podľa názvu</string>
+    <string name="sort_by_name">Zoradiť podľa názvu</string>
+    <string name="sort_by_package_name">Zoradiť podľa názvu balíčka</string>
+    <string name="sort_by_install_time">Zoradiť podľa času inštalácie</string>
+    <string name="sort_by_update_time">Zoradiť podľa času aktualizácie</string>
+    <string name="sort_reverse">Opačné poradie</string>
+    <string name="menu_sort">Zoradiť</string>
 
     <!--Module-->
     <string name="no_info_provided">(Nie sú k dispozícii žiadne informácie)</string>
@@ -101,10 +130,12 @@
     <string name="reboot_safe_mode">Núdzový režim</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Odstrániť</string>
+    <string name="module_action">Akcia</string>
     <string name="module_state_restore">Obnoviť</string>
     <string name="module_action_install_external">Inštalácia z úložiska</string>
     <string name="update_available">Dostupná aktualizácia</string>
     <string name="suspend_text_riru">Modul bol pozastavený, lebo %1$s je povolené</string>
+    <string name="zygisk_external_notice">Vstavaný Zygisk je vypnutý. Tento modul vyžaduje externého poskytovateľa Zygisku.</string>
     <string name="zygisk_module_unloaded">Modul Zygisk sa nenačítal z dôvodu nekompatibility</string>
     <string name="module_empty">Nie je nainštalovaný žiadny modul</string>
     <string name="confirm_install">Nainštalovať modul %1$s?</string>
@@ -122,6 +153,7 @@
     <string name="settings_restore_app_summary">Odkryť aplikáciu a obnoviť pôvodný súbor APK</string>
     <string name="language">Jazyk</string>
     <string name="system_default">(Predvolený systémom)</string>
+    <string name="settings_update_schedule_failed">Systému Android sa nepodarilo použiť toto nastavenie. Znova otvorte Nastavenia a skúste to ešte raz.</string>
     <string name="settings_check_update_title">Kontrolovať aktualizácie</string>
     <string name="settings_check_update_summary">Aktualizácie sa budú pravidelne kontrolovať na pozadí</string>
     <string name="settings_update_channel_title">Aktualizačný kanál</string>
@@ -152,7 +184,10 @@
     <string name="settings_su_reauth_summary">Opätovne vyzve na udelenie oprávnení Superužívateľa po upgrade aplikácie</string>
     <string name="settings_su_tapjack_title">Ochrana pred tapjackingom</string>
     <string name="settings_su_auth_title">Overenie používateľa</string>
+    <string name="settings_su_restrict_title">Obmedziť oprávnenia roota</string>
+    <string name="settings_su_restrict_summary">Predvolene obmedzí nové aplikácie s právami superužívateľa. Upozornenie! Väčšina aplikácií prestane fungovať správne. Túto možnosť zapnite iba vtedy, ak viete, čo robíte.</string>
     <string name="settings_customization">Prispôsobenie</string>
+    <string name="settings_color_mode">Farebný režim</string>
     <string name="setting_add_shortcut_summary">V prípade, že sa po skrytí apky názov a ikona ťažko rozpoznávajú, pridať na domovskú obrazovku odkaz</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">Riešenie otravy DNS v niektorých krajinách</string>
@@ -179,18 +214,24 @@
     <string name="update_channel">Aktualizácie Magisku</string>
     <string name="progress_channel">Upozornenia o priebehu</string>
     <string name="updated_channel">Aktualizácia dokončená</string>
+    <string name="su_notification_channel">Upozornenia superužívateľa</string>
     <string name="download_complete">Sťahovanie ukončené</string>
     <string name="download_file_error">Chyba sťahovania súboru</string>
     <string name="magisk_update_title">Je dostupná aktualizácia Magisku!</string>
     <string name="updated_title">Magisk aktualizovaný</string>
     <string name="updated_text">Ťuknutím otvoríte apku</string>
+    <string name="su_notification_granted_title">Práva superužívateľa udelené</string>
+    <string name="su_notification_denied_title">Práva superužívateľa zamietnuté</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Áno</string>
     <string name="no">Nie</string>
+    <string name="enabled">Zapnuté</string>
+    <string name="disabled">Vypnuté</string>
     <string name="repo_install_title">Nainštalovať %1$s %2$s(%3$d)</string>
     <string name="download">Stiahnuť</string>
     <string name="reboot">Reštartovať</string>
+    <string name="close">Zavrieť</string>
     <string name="release_notes">Poznámky k vydaniu</string>
     <string name="flashing">Flashovanie...</string>
     <string name="done">Hotovo!</string>
@@ -223,4 +264,49 @@
     <string name="reboot_apply_change">Reštartovať počítač, aby sa použili zmeny</string>
     <string name="restore_app_confirmation">Týmto obnovíte skrytú aplikáciu späť na pôvodnú aplikáciu. Naozaj to chcete urobiť?</string>
 
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Režim výberu</string>
+    <string name="hide_summary">Vo vybraných procesoch sa odpoja súborové systémy Magisku a modulov. Po úpravách znova spustite aplikácie.</string>
+    <string name="sulist_summary">Prístup root a viditeľnosť modulov si zachovajú iba vybrané aplikácie. Samotný výber neudeľuje prístup root.</string>
+    <string name="hide_restart_required">Uložený režim alebo poskytovateľ sa použije po reštartovaní zariadenia. Dovtedy je zoznam len na čítanie.</string>
+    <string name="hide_invalid_name">Neplatný názov procesu. Obnovte zoznam a skúste to znova.</string>
+    <string name="hide_namespace_error">Menný priestor bodov pripojenia nie je dostupný. Reštartujte zariadenie a skúste to znova.</string>
+    <string name="hide_provider_error">Poskytovateľ nedokáže vynútiť tento režim. Vypnite konfliktných poskytovateľov alebo použite kompatibilný adaptér.</string>
+    <string name="hide_operation_error">Jadru sa nepodarilo dokončiť túto operáciu. Obnovte údaje alebo súčasne aktualizujte aplikáciu aj jadro.</string>
+    <string name="hide_provider">Poskytovateľ skrývania</string>
+    <string name="hide_provider_core">Vstavaný / bez vkladania kódu</string>
+    <string name="hide_provider_external">Externý adaptér</string>
+    <string name="hide_engine">Aktívny mechanizmus: %1$s</string>
+    <string name="hide_configure">Nastaviť MagiskHide / SuList</string>
+    <string name="hide_list_summary">Upraviť výber pre aktívny režim. Zmeny platia pre všetkých používateľov Androidu.</string>
+    <string name="su_auth_summary">Nové oprávnenia potvrdzujte pomocou overenia systému Android. Existujúce oprávnenia platia až do odvolania.</string>
+    <string name="su_auth_unavailable">Nastavte zámok obrazovky zariadenia. Kým nebude overenie dostupné, nové žiadosti o oprávnenia vyžadujúce overenie sa zamietnu.</string>
+    <string name="system_mode_title">Systémový režim</string>
+    <string name="system_mode_status_summary">Stav inštalácie a obnovenie</string>
+    <string name="system_mode_running">Systémový režim je aktívny.</string>
+    <string name="system_mode_ordinary">Ak to zariadenie podporuje, použite bežnú inštaláciu pomocou zavádzacieho obrazu.</string>
+    <string name="system_mode_state">Zaznamenaná transakcia: %1$s</string>
+    <string name="system_mode_status_unauthorized">Na čítanie záznamu o inštalácii v systémovom režime je potrebný prístup root.</string>
+    <string name="system_mode_install_summary">Na domovskej obrazovke otvorte možnosti inštalácie a vyberte „Systémový režim“. Kompatibilita sa overí automaticky.</string>
+    <string name="system_mode_emulator_install">Ak chcete aktualizovať nainštalované súbory, na domovskej obrazovke otvorte možnosti inštalácie a vyberte „%1$s“.</string>
+    <string name="system_mode_unverified_files">Na zariadení sú súbory systémového režimu, ale správca potrebuje na kontrolu záznamu o inštalácii prístup root. Ak bola aktualizácia prerušená, raz reštartujte zariadenie a obnovte túto obrazovku. V prípade emulátora danú inštanciu úplne zatvorte a znova otvorte. Ak boli používateľské údaje vymazané, pred opätovnou inštaláciou v systémovom režime obnovte zodpovedajúci pôvodný obraz systému.</string>
+    <string name="system_mode_recovery_help">Po obnovení reštartujte zariadenie. V prípade emulátora danú inštanciu úplne zatvorte a znova otvorte.</string>
+    <string name="system_mode_missing_receipt">V inštalačnom priečinku systémového režimu zostali súbory, ale chýba záznam o inštalácii. Ak boli používateľské údaje vymazané, pred opätovnou inštaláciou v systémovom režime obnovte zodpovedajúci pôvodný obraz systému.</string>
+    <string name="unsupport_package_msg">Nainštalovaná služba Magisk patrí inému správcovi. Použite správcu dodaného s touto službou.</string>
+    <string name="unsupport_protocol_msg">Správca a služba Magisk používajú rôzne verzie protokolu. Nainštalujte obe súčasti z rovnakého vydania KitsuneMagisk.</string>
+    <string name="manager_refresh">Obnoviť</string>
+    <string name="manager_diagnostics">Exportovať diagnostické údaje</string>
+    <string name="su_auth_migration">Namiesto biometrického overenia pôvodného správcu sa teraz používa overenie systému Android. Ponechajte zámok obrazovky zariadenia zapnutý.</string>
+    <string name="lite_migration">Ak chcete zachovať pôvodné nastavenie Lite, vyberte SuList, ponechajte Zygisk vypnutý a pred aktualizáciou vypnite moduly.</string>
+    <string name="ota_restart">Inštalácia je dokončená. Aktualizáciu dokončíte výberom možnosti „Reštartovať“ v aktualizáciách systému Android.</string>
+    <string name="kitsune_credits">Prispievatelia projektov Kitsune a Magisk</string>
+    <string name="sulist_disable_required">Ak chcete vypnúť SuList, vyberte MagiskHide a reštartujte zariadenie.</string>
+    <string name="su_user_label">Používateľ Androidu %1$d</string>
+    <string name="hidden_cleanup">Plná verzia aplikácie je nainštalovaná. Na tejto obrazovke odstráňte starú skrytú aplikáciu.</string>
+    <string name="su_prompt_protection_summary">Blokovať dotyky prekrytých prvkov a ovládanie žiadostí o prístup root pomocou čítačky obrazovky. Vypnite, ak používate dôveryhodné služby dostupnosti.</string>
+    <string name="hidden_restore_defaults">Pri obnovení plnej verzie aplikácie sa jej nastavenia vrátia na predvolené hodnoty.</string>
+    <string name="module_update_failed">Nepodarilo sa aktualizovať všetky nastavenia modulu. Obnovte zoznam a skúste to znova.</string>
+    <string name="emulator_update_runtime">Aktualizovať súbory behového prostredia emulátora</string>
+    <string name="emulator_update_runtime_summary">Aktualizovať nainštalované súbory Magisku a zachovať aktuálny zavádzací obraz.</string>
 </resources>

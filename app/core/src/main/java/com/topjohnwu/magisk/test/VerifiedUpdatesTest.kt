@@ -52,6 +52,25 @@ class VerifiedUpdatesTest {
         }
     }
 
+    @Test fun rejectedUpdateCheckCanRetryWithoutReplacingAnExistingJob() {
+        var attempts = 0
+        var submitted: JobInfo? = null
+        assertEquals(false, JobService.ensureUpdateCheck(AppContext, null) {
+            assertEquals(Const.ID.CHECK_UPDATE_JOB_ID, it.id)
+            attempts++
+            JobScheduler.RESULT_FAILURE
+        })
+        assertEquals(true, JobService.ensureUpdateCheck(AppContext, null) {
+            attempts++
+            submitted = it
+            JobScheduler.RESULT_SUCCESS
+        })
+        assertEquals(true, JobService.ensureUpdateCheck(AppContext, checkNotNull(submitted)) {
+            error("A current periodic check must not be replaced")
+        })
+        assertEquals(2, attempts)
+    }
+
     @Test fun backgroundChecksStayScheduledAcrossBootUntilDisabled() {
         val scheduler = checkNotNull(AppContext.getSystemService(JobScheduler::class.java))
         val original = Config.checkUpdate

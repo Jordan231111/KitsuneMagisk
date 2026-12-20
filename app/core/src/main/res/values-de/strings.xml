@@ -8,6 +8,9 @@
     <string name="install">Installieren</string>
     <string name="section_home">Startseite</string>
     <string name="section_theme">Themen</string>
+    <string name="theme_system_colors">Systemfarben</string>
+    <string name="module_enable_named">%1$s aktivieren</string>
+    <string name="su_access_named">Superuser-Zugriff für %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Keine Verbindung verfügbar</string>
@@ -15,28 +18,44 @@
     <string name="loading">Laden …</string>
     <string name="update">Aktualisieren</string>
     <string name="not_available">Nicht verfügbar</string>
+    <string name="not_installed">Nicht installiert</string>
     <string name="hide">Verstecken</string>
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
+    <string name="reinstall">Neu installieren</string>
 
+    <string name="kitsune_notice">KitsuneMagisk basiert auf Magisk. Lade Updates aus den verifizierten Veröffentlichungen dieses Projekts herunter.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk basiert auf Magisk. Spenden über diese Links unterstützen das Team des ursprünglichen Magisk-Projekts.</string>
     <string name="home_support_title">Unterstütze uns</string>
     <string name="home_item_source">Quelle</string>
     <string name="home_installed_version">Installiert</string>
     <string name="home_latest_version">Neueste</string>
     <string name="invalid_update_channel">Ungültiger Update-Kanal</string>
+    <string name="update_unavailable">Kein verifiziertes Update verfügbar. Prüfe deine Verbindung und die Uhrzeit des Geräts oder installiere die passende signierte Version manuell.</string>
+    <string name="update_feed_hint">Verwende einen vom Projekt signierten HTTPS-Feed, dessen Adresse auf stable.json, beta.json oder canary.json endet.</string>
     <string name="uninstall_magisk_title">Magisk deinstallieren</string>
     <string name="uninstall_magisk_msg">Alle Module werden deaktiviert/entfernt!\nRoot wird entfernt!\nDeine Daten werden potentiell verschlüsselt, wenn sie nicht bereits verschlüsselt sind!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Schließe den aktuellen Vorgang ab und gehe zurück, bevor du ein weiteres Modul öffnest.</string>
     <string name="keep_force_encryption">Erzwungene Verschlüsselung beibehalten</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity beibehalten</string>
     <string name="recovery_mode">Recovery Modus</string>
     <string name="manager_download_install">Tippen zum Herunterladen und Installieren</string>
     <string name="direct_install">Direkte Installation (empfohlen)</string>
+    <string name="direct_install_system_mode">Systemmodus</string>
+    <string name="system_mode_warning">Magisk auf der Systempartition installieren? Die App prüft die Kompatibilität automatisch. Starte das Gerät nach der Installation neu.</string>
+    <string name="system_mode_unavailable">Der Systemmodus erfordert Root-Zugriff über den Bootstrap des Herstellers oder eine bestehende Installation im Systemmodus. Wenn du dein Gerät regulär mit Magisk gerootet hast, verwende die normale Magisk-Installation.</string>
+    <string name="system_mode_uninstall_msg">Diese Installation im Systemmodus entfernen. Deine Module, Root-Richtlinien und Skripte bleiben erhalten. Starte das Gerät anschließend neu.</string>
+    <string name="system_mode_recovery">Systemmodus wiederherstellen</string>
+    <string name="system_mode_recovery_msg">Die unterbrochene Installation im Systemmodus anhand der gespeicherten Transaktion wiederherstellen. Starte das Gerät anschließend neu.</string>
     <string name="install_inactive_slot">In inaktiven Slot installieren (nach OTA)</string>
     <string name="install_inactive_slot_msg">Dein Gerät wird gezwungen, nach einem Neustart in den inaktiven Slot zu booten! Diese Option nur verwenden, wenn OTA abgeschlossen ist.\nWeiter?</string>
     <string name="select_patch_file">Eine Datei auswählen und patchen</string>
     <string name="patch_file_msg">Ein Raw Image (*.img), eine ODIN Tar-Datei (*.tar) oder eine Payload.bin (*.bin) auswählen</string>
+    <string name="download_patch_file">Datei herunterladen und patchen</string>
+    <string name="download_dialog_title">URL des Images eingeben</string>
+    <string name="download_dialog_msg">Image, OTA-ZIP, ZIP mit Werks-Image oder AP-TAR über HTTPS</string>
     <string name="reboot_delay_toast">Neustart in 5 Sekunden …</string>
     <string name="flash_screen_title">Installieren</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Widerrufen?</string>
     <string name="su_revoke_msg">Bestätigen, dass %1$s-Rechte widerufen werden?</string>
     <string name="toast">Toast</string>
+    <string name="notification">Benachrichtigung</string>
     <string name="none">Keine</string>
+    <string name="back">Zurück</string>
 
     <string name="superuser_toggle_notification">Benachrichtigungen</string>
     <string name="superuser_toggle_revoke">Widerruf</string>
@@ -83,6 +104,8 @@
     <string name="target_pid">NS Target PID einbinden: %s</string>
     <string name="selinux_context">SELinux Kontext: %s</string>
     <string name="supp_group">Ergänzende Gruppe: %s</string>
+    <string name="granted">Gewährt</string>
+    <string name="denied">Verweigert</string>
 
     <!--SafetyNet-->
 
@@ -90,6 +113,12 @@
     <string name="show_system_app">System-Apps anzeigen</string>
     <string name="show_os_app">OS-Apps anzeigen</string>
     <string name="hide_filter_hint">Nach Namen filtern</string>
+    <string name="sort_by_name">Nach Namen sortieren</string>
+    <string name="sort_by_package_name">Nach Paketnamen sortieren</string>
+    <string name="sort_by_install_time">Nach Installationszeitpunkt sortieren</string>
+    <string name="sort_by_update_time">Nach Aktualisierungszeitpunkt sortieren</string>
+    <string name="sort_reverse">Reihenfolge umkehren</string>
+    <string name="menu_sort">Sortieren</string>
 
     <!--Module-->
     <string name="no_info_provided">(Keine Informationen verfügbar)</string>
@@ -98,12 +127,15 @@
     <string name="reboot_bootloader">Neustart zum Bootloader</string>
     <string name="reboot_download">Neustart zum Download</string>
     <string name="reboot_edl">Neustart zum EDL</string>
+    <string name="reboot_safe_mode">Abgesicherter Modus</string>
     <string name="module_version_author">%1$s von %2$s</string>
     <string name="module_state_remove">Entfernen</string>
+    <string name="module_action">Aktion</string>
     <string name="module_state_restore">Wiederherstellen</string>
     <string name="module_action_install_external">Aus dem Speicher installieren</string>
     <string name="update_available">Update verfügbar</string>
     <string name="suspend_text_riru">Modul ausgesetzt, weil %1$s aktiviert ist</string>
+    <string name="zygisk_external_notice">Das integrierte Zygisk ist deaktiviert. Dieses Modul benötigt einen externen Zygisk-Anbieter.</string>
     <string name="zygisk_module_unloaded">Zygisk-Modul aufgrund von Inkompatibilität nicht geladen</string>
     <string name="module_empty">Kein Modul installiert</string>
     <string name="confirm_install">Modul %1$s installieren?</string>
@@ -121,6 +153,7 @@
     <string name="settings_restore_app_summary">App wieder einblenden und original APK wiederherstellen</string>
     <string name="language">Sprache</string>
     <string name="system_default">Systemstandard</string>
+    <string name="settings_update_schedule_failed">Android konnte diese Einstellung nicht übernehmen. Öffne die Einstellungen erneut, um es noch einmal zu versuchen.</string>
     <string name="settings_check_update_title">Auf Updates prüfen</string>
     <string name="settings_check_update_summary">Regelmäßig im Hintergrund auf Aktualisierungen prüfen</string>
     <string name="settings_update_channel_title">Aktualisierungs-Kanal</string>
@@ -151,10 +184,15 @@
     <string name="settings_su_reauth_summary">Superuser-Berechtigungen nach App-Aktualisierung erneut authentifizieren</string>
     <string name="settings_su_tapjack_title">Tapjacking-Schutz aktivieren</string>
     <string name="settings_su_auth_title">Benutzerauthentifizierung</string>
+    <string name="settings_su_restrict_title">Root-Befugnisse einschränken</string>
+    <string name="settings_su_restrict_summary">Schränkt die Root-Befugnisse neuer Superuser-Apps standardmäßig ein. Achtung! Die meisten Apps funktionieren dann nicht mehr. Aktiviere diese Option nur, wenn du weißt, was du tust.</string>
     <string name="settings_customization">Personalisierung</string>
+    <string name="settings_color_mode">Farbmodus</string>
     <string name="setting_add_shortcut_summary">Hinzufügen einer hübschen Startbildschirm-Verknüpfung, falls der Name und das Symbol nach dem Ausblenden der App schwer zu erkennen sind</string>
     <string name="settings_doh_title">DNS über HTTPS</string>
     <string name="settings_doh_description">Umgehung des DNS-Poisoning in einigen Ländern</string>
+    <string name="settings_random_name_title">Zufälliger Ausgabename</string>
+    <string name="settings_random_name_description">Gepatchten Images und TAR-Dateien zufällige Dateinamen geben, um ihre Erkennung zu verhindern</string>
 
     <string name="multiuser_mode">Mehrbenutzermodus</string>
     <string name="settings_owner_only">Nur der Gerätebesitzer</string>
@@ -176,18 +214,24 @@
     <string name="update_channel">Magisk Updates</string>
     <string name="progress_channel">Fortschrittsmitteilungen</string>
     <string name="updated_channel">Update abgeschlossen</string>
+    <string name="su_notification_channel">Superuser-Benachrichtigungen</string>
     <string name="download_complete">Download abgeschlossen</string>
     <string name="download_file_error">Fehler beim Herunterladen der Datei</string>
     <string name="magisk_update_title">Magisk Update verfügbar!</string>
     <string name="updated_title">Magisk aktualisiert</string>
     <string name="updated_text">Tippen, um die App zu öffnen</string>
+    <string name="su_notification_granted_title">Superuser-Zugriff gewährt</string>
+    <string name="su_notification_denied_title">Superuser-Zugriff verweigert</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Ja</string>
     <string name="no">Nein</string>
+    <string name="enabled">Aktiviert</string>
+    <string name="disabled">Deaktiviert</string>
     <string name="repo_install_title">%1$s installieren %2$s(%3$d)</string>
     <string name="download">Herunterladen</string>
     <string name="reboot">Neustart</string>
+    <string name="close">Schließen</string>
     <string name="release_notes">Anmerkungen zur Veröffentlichung</string>
     <string name="flashing">Flashen …</string>
     <string name="done">Fertig!</string>
@@ -220,4 +264,50 @@
     <string name="reboot_apply_change">Neustart zum Änderungen übernehmen</string>
     <string name="restore_app_confirmation">Dadurch wird die versteckte App wieder zur ursprünglichen App. Willst du das wirklich tun?</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Auswahlmodus</string>
+    <string name="hide_summary">Für die ausgewählten Prozesse werden die Einbindungen von Magisk und den Modulen aufgehoben. Starte die Apps nach Änderungen neu.</string>
+    <string name="sulist_summary">Nur für ausgewählte Apps bleiben Root und Module sichtbar. Die Auswahl gewährt keinen Root-Zugriff.</string>
+    <string name="hide_restart_required">Starte das Gerät neu, um den gespeicherten Modus oder Anbieter zu übernehmen. Bis dahin ist die aktuelle Liste schreibgeschützt.</string>
+    <string name="hide_invalid_name">Der Prozessname ist ungültig. Aktualisiere die Liste und versuche es erneut.</string>
+    <string name="hide_namespace_error">Der Mount-Namensraum ist nicht verfügbar. Starte das Gerät neu und versuche es erneut.</string>
+    <string name="hide_provider_error">Der Anbieter unterstützt diesen Modus nicht. Deaktiviere inkompatible Anbieter oder verwende den passenden Adapter.</string>
+    <string name="hide_operation_error">Der Kern konnte diesen Vorgang nicht abschließen. Lade die Ansicht neu oder aktualisiere App und Kern zusammen.</string>
+    <string name="hide_provider">Anbieter für die Verbergungsfunktion</string>
+    <string name="hide_provider_core">Integriert, ohne Injektion</string>
+    <string name="hide_provider_external">Externer Adapter</string>
+    <string name="hide_engine">Aktive Engine: %1$s</string>
+    <string name="hide_configure">Hide / SuList konfigurieren</string>
+    <string name="hide_list_summary">Auswahl für den aktiven Modus bearbeiten. Gilt für alle Android-Nutzer.</string>
+    <string name="su_auth_summary">Bestätige neue Zugriffsrechte über die Android-Authentifizierung. Bestehende Rechte bleiben bis zum Widerruf gültig.</string>
+    <string name="su_auth_unavailable">Richte eine Displaysperre ein. Bis die Authentifizierung verfügbar ist, werden neue Anfragen abgelehnt, die sie erfordern.</string>
+    <string name="system_mode_title">Systemmodus</string>
+    <string name="system_mode_status_summary">Installationsstatus und Wiederherstellung</string>
+    <string name="system_mode_running">Der Systemmodus ist aktiv.</string>
+    <string name="system_mode_ordinary">Verwende die reguläre Installation über das Boot-Image, sofern das Gerät sie unterstützt.</string>
+    <string name="system_mode_state">Gespeicherte Transaktion: %1$s</string>
+    <string name="system_mode_status_unauthorized">Zum Lesen des Installationsprotokolls für den Systemmodus ist Root-Zugriff erforderlich.</string>
+    <string name="system_mode_install_summary">Öffne auf der Startseite die Installationsoptionen und wähle „Systemmodus“. Die Kompatibilität wird automatisch geprüft.</string>
+    <string name="system_mode_emulator_install">Öffne auf der Startseite die Installationsoptionen und wähle „%1$s“, um die installierten Dateien zu aktualisieren.</string>
+    <string name="system_mode_unverified_files">Dateien des Systemmodus sind vorhanden. Der Manager benötigt Root-Zugriff, um das Installationsprotokoll zu prüfen. Wurde ein Update unterbrochen, starte das Gerät einmal neu und aktualisiere diese Ansicht. Schließe einen Emulator dazu vollständig und öffne ihn erneut. Wenn die Nutzerdaten zurückgesetzt wurden, stelle vor der Neuinstallation des Systemmodus das passende Original-Systemimage wieder her.</string>
+    <string name="system_mode_recovery_help">Starte das Gerät nach der Wiederherstellung neu. Schließe bei einem Emulator die Instanz vollständig und öffne sie erneut.</string>
+    <string name="system_mode_missing_receipt">Im Installationspfad des Systemmodus sind noch Dateien vorhanden, aber das Installationsprotokoll fehlt. Wenn die Nutzerdaten zurückgesetzt wurden, stelle vor der Neuinstallation des Systemmodus das passende Original-Systemimage wieder her.</string>
+    <string name="unsupport_package_msg">Der installierte Magisk-Dienst gehört zu einem anderen Manager. Verwende den mit diesem Dienst gelieferten Manager.</string>
+    <string name="unsupport_protocol_msg">Der Manager und der Magisk-Dienst verwenden unterschiedliche Protokollversionen. Installiere beide aus derselben KitsuneMagisk-Version.</string>
+    <string name="manager_refresh">Aktualisieren</string>
+    <string name="manager_diagnostics">Diagnosedaten exportieren</string>
+    <string name="su_auth_migration">Die biometrische Prüfung des früheren Managers verwendet jetzt die Android-Authentifizierung. Lass die Displaysperre auf deinem Gerät eingerichtet.</string>
+    <string name="lite_migration">Wenn du bisher Lite verwendet hast, wähle vor dem Upgrade SuList, lass Zygisk ausgeschaltet und deaktiviere die Module.</string>
+    <string name="ota_restart">Installation abgeschlossen. Wähle in den Android-Systemupdates „Neustart“, um das Update abzuschließen.</string>
+    <string name="kitsune_credits">Mitwirkende an Kitsune und Magisk</string>
+    <string name="sulist_disable_required">Um SuList auszuschalten, wähle MagiskHide und starte das Gerät neu.</string>
+    <string name="su_user_label">Android-Nutzer %1$d</string>
+    <string name="hidden_cleanup">Die vollständige App ist installiert. Entferne in dieser Ansicht die alte versteckte App.</string>
+    <string name="su_prompt_protection_summary">Blockiert verdeckte Berührungen und die Steuerung von Root-Anfragen durch Screenreader. Deaktiviere diese Option für Bedienungshilfen, denen du vertraust.</string>
+    <string name="hidden_restore_defaults">Bei der Wiederherstellung der vollständigen App werden die App-Einstellungen auf ihre Standardwerte zurückgesetzt.</string>
+    <string name="module_update_failed">Die Moduleinstellungen konnten nicht vollständig aktualisiert werden. Lade die Liste neu und versuche es erneut.</string>
+    <string name="emulator_update_runtime">Laufzeitdateien des Emulators aktualisieren</string>
+    <string name="emulator_update_runtime_summary">Die installierten Magisk-Dateien aktualisieren und das aktuelle Boot-Image beibehalten</string>
 </resources>

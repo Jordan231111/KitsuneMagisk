@@ -8,6 +8,9 @@
     <string name="install">Install</string>
     <string name="section_home">Hjem</string>
     <string name="section_theme">Drakter</string>
+    <string name="theme_system_colors">Systemfarger</string>
+    <string name="module_enable_named">Slå på %1$s</string>
+    <string name="su_access_named">Superbrukertilgang for %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Mangler tilkobling</string>
@@ -15,28 +18,44 @@
     <string name="loading">Laster inn…</string>
     <string name="update">Oppgrader</string>
     <string name="not_available">I/T</string>
+    <string name="not_installed">Ikke installert</string>
     <string name="hide">Skjul</string>
     <string name="home_package">Pakke</string>
     <string name="home_app_title">Program</string>
+    <string name="reinstall">Installer på nytt</string>
 
+    <string name="kitsune_notice">KitsuneMagisk er basert på Magisk. Last ned oppdateringer fra prosjektets verifiserte utgivelser.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk er basert på Magisk. Bidrag via disse lenkene støtter dem som vedlikeholder det opprinnelige Magisk-prosjektet.</string>
     <string name="home_support_title">Kronerulling</string>
     <string name="home_item_source">Kildekode</string>
     <string name="home_installed_version">Installert</string>
     <string name="home_latest_version">Seneste</string>
     <string name="invalid_update_channel">Ugyldig installasjonskanal</string>
+    <string name="update_unavailable">Ingen bekreftet oppdatering er tilgjengelig. Sjekk tilkoblingen og klokken på enheten, eller installer den riktige signerte utgaven manuelt.</string>
+    <string name="update_feed_hint">Bruk en HTTPS-kilde signert av prosjektet. Adressen må slutte på stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstaller Magisk</string>
     <string name="uninstall_magisk_msg">Alle moduler vil bli avskrudd/fjernet.\nRot-tigang vil bli fjernet!\nKrypter din data hvis den ikke er det allerede.</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Fullfør den pågående handlingen og gå tilbake før du åpner en annen modul.</string>
     <string name="keep_force_encryption">Bevar påvunget kryptering</string>
     <string name="keep_dm_verity">Bevar AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Gjenopprettingsmodus</string>
     <string name="manager_download_install">Trykk for å laste ned og installere</string>
     <string name="direct_install">Direkte installasjon (anbefalt)</string>
+    <string name="direct_install_system_mode">Systemmodus</string>
+    <string name="system_mode_warning">Vil du installere Magisk på systempartisjonen? Programmet sjekker kompatibiliteten automatisk. Start enheten på nytt når installasjonen er ferdig.</string>
+    <string name="system_mode_unavailable">Systemmodus krever rottilgang fra produsentens oppstartsprogram eller en eksisterende installasjon i systemmodus. Bruk vanlig Magisk-installasjon hvis du har fått rottilgang med Magisk på vanlig måte.</string>
+    <string name="system_mode_uninstall_msg">Fjern denne installasjonen i systemmodus. Brukerens moduler, regler for rottilgang og skript beholdes. Start enheten på nytt etterpå.</string>
+    <string name="system_mode_recovery">Gjenopprett systemmodus</string>
+    <string name="system_mode_recovery_msg">Gjenopprett en avbrutt installasjon i systemmodus ved hjelp av den lagrede transaksjonen. Start enheten på nytt etterpå.</string>
     <string name="install_inactive_slot">Installer til inaktiv plass (etter OTA)</string>
     <string name="install_inactive_slot_msg">Din enhet vil bli tvunget til å starte opp i inaktiv plass etter omstart!\nKun bruk dette etter at OTA er ferdig.\Fortsett?</string>
     <string name="select_patch_file">Velg og utfør programfiks av en fil</string>
     <string name="patch_file_msg">Velg et rå-avtrykk (*.img) eller en ODIN-tjæreballfil (*.tar)</string>
+    <string name="download_patch_file">Last ned og patch en fil</string>
+    <string name="download_dialog_title">Skriv inn nettadressen til avbildningen</string>
+    <string name="download_dialog_msg">Avbildning, OTA-ZIP, ZIP med fabrikkavbildning eller AP-TAR via HTTPS</string>
     <string name="reboot_delay_toast">Starter på ny om 5 sek …</string>
     <string name="flash_screen_title">Installasjon</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Trekk tilbake?</string>
     <string name="su_revoke_msg">Bekreft tilbaketrekking av %1$s-rettigheter?</string>
     <string name="toast">Oppsprettsmerknad</string>
+    <string name="notification">Varsel</string>
     <string name="none">Ingen</string>
+    <string name="back">Tilbake</string>
 
     <string name="superuser_toggle_notification">Merknader</string>
     <string name="superuser_toggle_revoke">Tilbakekall</string>
@@ -80,6 +101,11 @@
     <string name="logs_cleared">Loggføring tømt</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Mål-UID: %1$d</string>
+    <string name="target_pid">Målprosessens PID: %s</string>
+    <string name="selinux_context">SELinux-kontekst: %s</string>
+    <string name="supp_group">Tilleggsgruppe: %s</string>
+    <string name="granted">Innvilget</string>
+    <string name="denied">Avslått</string>
 
     <!--SafetyNet-->
 
@@ -87,6 +113,12 @@
     <string name="show_system_app">Vis systemprogrammer</string>
     <string name="show_os_app">Vis systemprogrammer</string>
     <string name="hide_filter_hint">Filtrer etter navn</string>
+    <string name="sort_by_name">Sorter etter navn</string>
+    <string name="sort_by_package_name">Sorter etter pakkenavn</string>
+    <string name="sort_by_install_time">Sorter etter installasjonstidspunkt</string>
+    <string name="sort_by_update_time">Sorter etter oppdateringstidspunkt</string>
+    <string name="sort_reverse">Omvendt rekkefølge</string>
+    <string name="menu_sort">Sorter</string>
 
     <!--Module-->
     <string name="no_info_provided">(Ingen info angitt)</string>
@@ -95,11 +127,19 @@
     <string name="reboot_bootloader">Omstart til oppstartslaster</string>
     <string name="reboot_download">Omstart til nedlasting</string>
     <string name="reboot_edl">Omstart til EDL</string>
+    <string name="reboot_safe_mode">Sikker modus</string>
     <string name="module_version_author">%1$s av %2$s</string>
     <string name="module_state_remove">Fjern</string>
+    <string name="module_action">Handling</string>
     <string name="module_state_restore">Gjenopprett</string>
     <string name="module_action_install_external">Installer fra lagring</string>
     <string name="update_available">Oppgradering tilgjengelig</string>
+    <string name="suspend_text_riru">Modulen er satt på pause fordi %1$s er aktivert</string>
+    <string name="zygisk_external_notice">Innebygd Zygisk er slått av. Denne modulen trenger en ekstern Zygisk-leverandør.</string>
+    <string name="zygisk_module_unloaded">Zygisk-modulen ble ikke lastet inn på grunn av manglende kompatibilitet</string>
+    <string name="module_empty">Ingen moduler er installert</string>
+    <string name="confirm_install">Vil du installere modulen %1$s?</string>
+    <string name="confirm_install_title">Bekreft installasjonen</string>
 
     <!--Settings-->
     <string name="color_mode_system">Følg systemet</string>
@@ -113,6 +153,7 @@
     <string name="settings_restore_app_summary">Opphev skjuling av programmet og gjenopprett det tilbake til opprinnelig APK</string>
     <string name="language">Språk</string>
     <string name="system_default">(Systemforvalg)</string>
+    <string name="settings_update_schedule_failed">Android kunne ikke ta i bruk denne innstillingen. Åpne Innstillinger på nytt for å prøve igjen.</string>
     <string name="settings_check_update_title">Finn nye versjoner</string>
     <string name="settings_check_update_summary">Periodisk søken etter nye oppgraderinger i bakgrunnen</string>
     <string name="settings_update_channel_title">Oppgraderingskanal</string>
@@ -120,6 +161,7 @@
     <string name="settings_update_beta">Beta</string>
     <string name="settings_update_custom">Egendefinert kanal</string>
     <string name="settings_update_custom_msg">Sett inn en egendefinert nettadresse</string>
+    <string name="settings_zygisk_summary">Kjør deler av Magisk i bakgrunnsprosessen Zygote</string>
     <string name="settings_hosts_title">Systemløs vertsfil</string>
     <string name="settings_hosts_summary">Systemløs vertsfilstøtte for reklameblokkeringsprogrammer</string>
     <string name="settings_hosts_toast">La til modul for systemløs vertsfil</string>
@@ -141,10 +183,16 @@
     <string name="settings_su_reauth_title">Ny identitetsbekreftelse etter oppgradering</string>
     <string name="settings_su_reauth_summary">Identitetsbekreft superbrukertilganger etter programoppgraderinger</string>
     <string name="settings_su_tapjack_title">Trykkstjelingsbeskyttelse</string>
+    <string name="settings_su_auth_title">Brukerautentisering</string>
+    <string name="settings_su_restrict_title">Begrens rotrettighetene</string>
+    <string name="settings_su_restrict_summary">Begrenser som standard rettighetene til nye programmer med superbrukertilgang. Advarsel! De fleste programmer vil slutte å fungere. Slå bare på dette hvis du vet hva du gjør.</string>
     <string name="settings_customization">Tilpasning</string>
+    <string name="settings_color_mode">Fargemodus</string>
     <string name="setting_add_shortcut_summary">Legg til fin snarvei på hjemmeskjermen i fall navnet og ikonet er vanskelig å gjenkjenne etter skjuling av programmet</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">Unngåelse av DNS-forgiftelse i noen land</string>
+    <string name="settings_random_name_title">Bruk tilfeldig filnavn</string>
+    <string name="settings_random_name_description">Gi endrede avbildninger og TAR-filer tilfeldige navn for å hindre gjenkjenning</string>
 
     <string name="multiuser_mode">Multibrukermodus</string>
     <string name="settings_owner_only">Kun for enhetseier</string>
@@ -165,16 +213,25 @@
     <!--Notifications-->
     <string name="update_channel">Magisk-oppgraderinger</string>
     <string name="progress_channel">Framdriftsmerknader</string>
+    <string name="updated_channel">Oppdatering fullført</string>
+    <string name="su_notification_channel">Superbrukervarsler</string>
     <string name="download_complete">Nedlasting fullført</string>
     <string name="download_file_error">Kunne ikke laste ned fil</string>
     <string name="magisk_update_title">Ny versjon av Magisk tilgjengelig.</string>
+    <string name="updated_title">Magisk er oppdatert</string>
+    <string name="updated_text">Trykk for å åpne programmet</string>
+    <string name="su_notification_granted_title">Superbrukertilgang innvilget</string>
+    <string name="su_notification_denied_title">Superbrukertilgang avslått</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Ja</string>
     <string name="no">Nei</string>
+    <string name="enabled">Aktivert</string>
+    <string name="disabled">Deaktivert</string>
     <string name="repo_install_title">Installer %1$s %2$s(%3$d)</string>
     <string name="download">Last ned</string>
     <string name="reboot">Omstart</string>
+    <string name="close">Lukk</string>
     <string name="release_notes">Utgivelsesnotater</string>
     <string name="flashing">Innbrenner …</string>
     <string name="done">Ferdig!</string>
@@ -189,6 +246,7 @@
     <string name="setup_fail">Oppsett mislyktes</string>
     <string name="env_fix_title">Krever ytterligere oppsett</string>
     <string name="env_fix_msg">Enheten din krever ytterligere oppsett for at Magisk skal fungere rett. Fortsett med omstart?</string>
+    <string name="env_full_fix_msg">Magisk må skrives til enheten på nytt for å fungere som det skal. Installer Magisk på nytt fra programmet. Gjenopprettingsmodus kan ikke hente riktig informasjon om enheten.</string>
     <string name="unsupport_magisk_title">Ustøttet Magisk-versjon</string>
     <string name="unsupport_magisk_msg">Denne versjonen av programmet støtter ikke Magisk før versjon %1$s.\n\nProgrammet vil oppføre seg som om Magisk ikke er installert. Oppgrader Magisk så snart som mulig.</string>
     <string name="unsupport_general_title">Unormal tilstand</string>
@@ -198,8 +256,58 @@
     <string name="unsupport_nonroot_stub_msg">Programmet kan ikke fortsette å fungere i skjult tilstand siden rot-tilgang gikk tapt. Gjenopprett det tilbake til opprinnelig APK.</string>
     <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Innvilg lagringstilgang for å skru på denne funksjonaliteten</string>
+    <string name="post_notifications_denied">Tillat varsler for å bruke denne funksjonen</string>
+    <string name="install_unknown_denied">Tillat «Installer ukjente apper» for å bruke denne funksjonen</string>
     <string name="add_shortcut_title">Legg til snarvei på hjemmeskjermen</string>
     <string name="add_shortcut_msg">Etter å ha skjult programmet kan det vli vanskelig å gjenkjenne navn og ikon. Legg til fin snarvei på hjemmeskjermen?</string>
     <string name="app_not_found">Ingen programmer kan håndtere denne forespørselen</string>
+    <string name="reboot_apply_change">Start enheten på nytt for å ta i bruk endringene</string>
+    <string name="restore_app_confirmation">Dette gjenoppretter det opprinnelige programmet i stedet for det skjulte. Vil du fortsette?</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Valgmodus</string>
+    <string name="hide_summary">For de valgte prosessene kobles Magisk og modulene fra. Start programmene på nytt etter endringer.</string>
+    <string name="sulist_summary">Bare valgte programmer kan fortsatt se rottilgang og moduler. Valget gir ikke rottilgang.</string>
+    <string name="hide_restart_required">Start enheten på nytt for å ta i bruk lagret modus eller leverandør. Frem til da er listen skrivebeskyttet.</string>
+    <string name="hide_invalid_name">Prosessnavnet er ugyldig. Oppdater listen og prøv igjen.</string>
+    <string name="hide_namespace_error">Navnerommet for monteringspunkter er utilgjengelig. Start enheten på nytt og prøv igjen.</string>
+    <string name="hide_provider_error">Leverandøren kan ikke håndheve denne modusen. Deaktiver leverandører som skaper konflikter, eller bruk den kompatible adapteren.</string>
+    <string name="hide_operation_error">Kjernen kunne ikke fullføre handlingen. Last inn visningen på nytt, eller oppdater programmet og kjernen samtidig.</string>
+    <string name="hide_provider">Leverandør for skjuling</string>
+    <string name="hide_provider_core">Innebygd, uten kodeinjeksjon</string>
+    <string name="hide_provider_external">Ekstern adapter</string>
+    <string name="hide_engine">Aktiv motor: %1$s</string>
+    <string name="hide_configure">Konfigurer Hide / SuList</string>
+    <string name="hide_list_summary">Endre utvalget for aktiv modus. Dette gjelder alle Android-brukere.</string>
+    <string name="su_auth_summary">Bekreft nye tillatelser med Android-autentisering. Eksisterende tillatelser gjelder til de trekkes tilbake.</string>
+    <string name="su_auth_unavailable">Konfigurer skjermlås på enheten. Nye forespørsler som krever autentisering, blir avvist til autentisering er tilgjengelig.</string>
+    <string name="system_mode_title">Systemmodus</string>
+    <string name="system_mode_status_summary">Installasjonsstatus og gjenoppretting</string>
+    <string name="system_mode_running">Systemmodus er aktiv.</string>
+    <string name="system_mode_ordinary">Bruk vanlig installasjon via oppstartsavbildningen når enheten støtter det.</string>
+    <string name="system_mode_state">Registrert transaksjon: %1$s</string>
+    <string name="system_mode_status_unauthorized">Du trenger rottilgang for å lese installasjonsoppføringen for systemmodus.</string>
+    <string name="system_mode_install_summary">Åpne installasjonsvalgene under «Hjem» og velg «Systemmodus». Kompatibiliteten kontrolleres automatisk.</string>
+    <string name="system_mode_emulator_install">Åpne installasjonsvalgene under «Hjem» og velg «%1$s» for å oppdatere de installerte filene.</string>
+    <string name="system_mode_unverified_files">Det finnes filer for systemmodus, men administrasjonsprogrammet trenger rottilgang for å kontrollere installasjonsoppføringen. Hvis en oppdatering ble avbrutt, starter du enheten på nytt én gang og oppdaterer denne visningen. Hvis du bruker en emulator, lukker du den helt og åpner den igjen. Hvis brukerdataene ble tilbakestilt, må du gjenopprette den opprinnelige systemavbildningen som passer til enheten, før du installerer systemmodus på nytt.</string>
+    <string name="system_mode_recovery_help">Start enheten på nytt etter gjenoppretting. Hvis du bruker en emulator, må du lukke instansen helt og åpne den igjen.</string>
+    <string name="system_mode_missing_receipt">Det ligger fortsatt filer i en installasjonsmappe for systemmodus, men installasjonsoppføringen mangler. Hvis brukerdataene ble tilbakestilt, må du gjenopprette den opprinnelige systemavbildningen som passer til enheten, før du installerer systemmodus på nytt.</string>
+    <string name="unsupport_package_msg">Den installerte Magisk-tjenesten tilhører et annet administrasjonsprogram. Bruk administrasjonsprogrammet som fulgte med tjenesten.</string>
+    <string name="unsupport_protocol_msg">Administrasjonsprogrammet og Magisk-tjenesten bruker forskjellige protokollversjoner. Installer begge fra samme utgave av KitsuneMagisk.</string>
+    <string name="manager_refresh">Oppdater</string>
+    <string name="manager_diagnostics">Eksporter diagnosedata</string>
+    <string name="su_auth_migration">Den biometriske kontrollen fra det gamle administrasjonsprogrammet bruker nå Android-autentisering. Behold skjermlåsen på enheten.</string>
+    <string name="lite_migration">Hvis du tidligere brukte Lite, velger du SuList, lar Zygisk være avslått og deaktiverer modulene før du oppgraderer.</string>
+    <string name="ota_restart">Installasjonen er fullført. Velg «Start på nytt» under systemoppdateringer i Android for å fullføre oppdateringen.</string>
+    <string name="kitsune_credits">Bidragsytere til Kitsune og Magisk</string>
+    <string name="sulist_disable_required">Velg MagiskHide og start enheten på nytt for å slå av SuList.</string>
+    <string name="su_user_label">Android-bruker %1$d</string>
+    <string name="hidden_cleanup">Hele programmet er installert. Fjern det gamle skjulte programmet fra denne skjermen.</string>
+    <string name="su_prompt_protection_summary">Blokker trykk på tildekkede områder og hindre skjermlesere i å styre forespørsler om rottilgang. Slå av beskyttelsen for tilgjengelighetstjenester du stoler på.</string>
+    <string name="hidden_restore_defaults">Programinnstillingene tilbakestilles til standardverdiene når hele programmet gjenopprettes.</string>
+    <string name="module_update_failed">Ikke alle modulinnstillingene kunne oppdateres. Last inn listen på nytt og prøv igjen.</string>
+    <string name="emulator_update_runtime">Oppdater emulatorens kjøretidsfiler</string>
+    <string name="emulator_update_runtime_summary">Oppdater de installerte Magisk-filene og behold gjeldende oppstartsavbildning</string>
 </resources>

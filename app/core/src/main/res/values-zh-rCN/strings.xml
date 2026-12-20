@@ -29,6 +29,7 @@
     <string name="uninstall_magisk_msg">所有模块将被停用或删除！超级用户权限丢失！\n如果设备尚未加密，用户数据可能被自动加密。</string>
 
     <!--Install-->
+    <string name="finish_current_operation">请先完成当前操作并返回，然后再打开其他模块。</string>
     <string name="keep_force_encryption">保持强制加密</string>
     <string name="keep_dm_verity">保留 AVB 2.0/dm-verity</string>
     <string name="recovery_mode">安装到 Recovery</string>
@@ -37,10 +38,10 @@
     <string name="install_inactive_slot">安装到未使用的槽位（OTA 后）</string>
     <string name="install_inactive_slot_msg">将在重启后强制切换到另一个槽位！注意只能在 OTA 更新完成后的重启之前使用。</string>
     <string name="select_patch_file">选择并修补文件</string>
-    <string name="patch_file_msg">选择一个原始映像文件（*.img）、Odin 包（*.tar）或 payload.bin（*.bin）</string>
+    <string name="patch_file_msg">选择映像文件、payload.bin、完整 OTA ZIP 包、出厂映像 ZIP 包或三星 AP TAR 包</string>
     <string name="download_patch_file">下载并修补映像</string>
     <string name="download_dialog_title">输入映像链接</string>
-    <string name="download_dialog_msg">完整 OTA 映像或者出厂映像</string>
+    <string name="download_dialog_msg">HTTPS 映像、OTA ZIP、出厂映像 ZIP 或 AP TAR</string>
     <string name="reboot_delay_toast">设备将在 5 秒后重启</string>
     <string name="flash_screen_title">安装</string>
 
@@ -131,12 +132,12 @@
     <string name="settings_restore_app_summary">取消隐藏，恢复到原始应用</string>
     <string name="language">语言</string>
     <string name="system_default">系统默认</string>
+    <string name="settings_update_schedule_failed">Android 未能应用此设置。请重新打开“设置”页面以重试。</string>
     <string name="settings_check_update_title">检查更新</string>
     <string name="settings_check_update_summary">定期在后台检查更新</string>
     <string name="settings_update_channel_title">更新通道</string>
     <string name="settings_update_stable">稳定版</string>
     <string name="settings_update_beta">测试版</string>
-    <string name="settings_update_debug">调试版</string>
     <string name="settings_update_custom">自定义通道</string>
     <string name="settings_update_custom_msg">自定义通道网址</string>
     <string name="settings_zygisk_summary">在 Zygote 中运行 Magisk</string>
@@ -169,9 +170,6 @@
     <string name="color_mode_system">跟随系统</string>
     <string name="color_mode_light">浅色主题</string>
     <string name="color_mode_dark">深色主题</string>
-    <string name="color_mode_monet_system">跟随系统（动态取色）</string>
-    <string name="color_mode_monet_light">浅色主题（动态取色）</string>
-    <string name="color_mode_monet_dark">深色主题（动态取色）</string>
     <string name="setting_add_shortcut_summary">在隐藏后难以识别名称和图标的情况下，添加快捷方式到桌面</string>
     <string name="settings_doh_title">安全 DNS（DoH）</string>
     <string name="settings_doh_description">解决某些地区的 DNS 污染问题</string>
@@ -244,4 +242,7 @@
     <string name="app_not_found">找不到可处理此操作的应用</string>
     <string name="reboot_apply_change">重启后生效</string>
     <string name="restore_app_confirmation">即将把隐藏的 Magisk 应用恢复回原始应用，是否继续？</string>
+    <string name="update_feed_hint">请使用由本项目签名的 HTTPS 更新源，地址须以 stable.json、beta.json 或 canary.json 结尾。</string>
+    <string name="zygisk_external_notice">内置 Zygisk 已禁用。此模块需要外部 Zygisk 提供程序。</string>
+    <string name="module_update_failed">部分模块设置未能更新。请刷新列表后重试。</string>
 </resources>

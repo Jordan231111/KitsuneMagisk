@@ -9,6 +9,9 @@
     <string name="install">Instaliranje</string>
     <string name="section_home">Početna</string>
     <string name="section_theme">Teme</string>
+    <string name="theme_system_colors">Boje sustava</string>
+    <string name="module_enable_named">Omogući modul %1$s</string>
+    <string name="su_access_named">Ovlasti superkorisnika za %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Nema dostupne veze</string>
@@ -16,16 +19,22 @@
     <string name="loading">Učitavanje…</string>
     <string name="update">Ažuriraj</string>
     <string name="not_available">N/A</string>
+    <string name="not_installed">Nije instalirano</string>
     <string name="hide">Sakrij</string>
     <string name="home_package">Paket</string>
+    <string name="home_app_title">Aplikacija</string>
+    <string name="reinstall">Ponovno instaliraj</string>
 
     <string name="home_support_title">Podržite nas</string>
     <string name="home_item_source">Izvor</string>
     <string name="home_installed_version">Instalirana</string>
     <string name="home_latest_version">Najnovija</string>
     <string name="invalid_update_channel">Nevažeći kanal ažuriranja</string>
+    <string name="update_unavailable">Nema dostupnog provjerenog ažuriranja. Provjerite vezu i vrijeme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_feed_hint">Upotrijebite izvor ažuriranja s potpisom projekta čija HTTPS adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="uninstall_magisk_title">Deinstaliraj Magisk</string>
     <string name="uninstall_magisk_msg">Svi će moduli biti onemogućeni/uklonjeni!\nRoot će biti uklonjen!\nVaši su podaci potencijalno šifrirani, ako već nisu!</string>
+    <string name="finish_current_operation">Prije otvaranja drugog modula završite trenutačni postupak i vratite se na prethodni zaslon.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Zadrži prisilno šifirannje</string>
@@ -33,12 +42,22 @@
     <string name="recovery_mode">Recovery način</string>
     <string name="manager_download_install">Dodirnite za preuzimanje i instalaciju</string>
     <string name="direct_install">Izravna instalacija (preporučeno)</string>
+    <string name="direct_install_system_mode">Sistemski način rada</string>
+    <string name="system_mode_warning">Želite li instalirati Magisk na sistemsku particiju? Aplikacija će automatski provjeriti kompatibilnost. Nakon instalacije ponovno pokrenite uređaj.</string>
+    <string name="system_mode_unavailable">Za sistemski način rada potreban je početni root pristup koji omogućuje proizvođač ili postojeća instalacija u tom načinu rada. Ako ste root pristup dobili uobičajenom instalacijom Magiska, upotrijebite uobičajeni način instalacije.</string>
+    <string name="system_mode_uninstall_msg">Uklonite ovu instalaciju u sistemskom načinu rada. Korisnički moduli, pravila za root pristup i skripte ostat će sačuvani. Nakon završetka ponovno pokrenite uređaj.</string>
+    <string name="system_mode_recovery">Obnovi sistemski način rada</string>
+    <string name="system_mode_recovery_msg">Obnovite prekinutu instalaciju u sistemskom načinu rada s pomoću spremljene transakcije. Nakon završetka ponovno pokrenite uređaj.</string>
     <string name="install_inactive_slot">Instaliraj u neaktivni utor (Nakon OTA)</string>
     <string name="install_inactive_slot_msg">Vaš će se uređaj prisiliti pokrenuti s trenutnog neaktivnog mjesta nakon ponovnog pokretanja!\nKoristite tu opciju samo nakon što je OTA dovršena.\nContinue?</string>
     <string name="select_patch_file">Odaberite patch datoteku</string>
     <string name="patch_file_msg">Odaberite raw (*.img) ili ODIN tarfile (*.tar)</string>
+    <string name="download_patch_file">Preuzmi i zakrpaj datoteku</string>
+    <string name="download_dialog_title">Unesite URL slike</string>
+    <string name="download_dialog_msg">Slika putem HTTPS-a, ZIP arhiva s OTA ažuriranjem ili tvorničkom slikom ili AP TAR datoteka</string>
     <string name="reboot_delay_toast">Ponovno pokretanje za 5 sekundi…</string>
     <string name="flash_screen_title">Instalacija</string>
+    <string name="touch_filtered_warning">Druga aplikacija prekriva zahtjev za ovlasti superkorisnika pa Magisk ne može provjeriti vaš odgovor.</string>
 
     <!--Superuser-->
     <string name="deny">Odbij</string>
@@ -62,7 +81,9 @@
     <string name="su_revoke_title">Opozvati?</string>
     <string name="su_revoke_msg">Potvrdite da biste opozvali prava za %1$s?</string>
     <string name="toast">Pop-up</string>
+    <string name="notification">Obavijest</string>
     <string name="none">Nijedan</string>
+    <string name="back">Natrag</string>
 
     <string name="superuser_toggle_notification">Obavijesti</string>
     <string name="superuser_toggle_revoke">Opozovi</string>
@@ -79,24 +100,45 @@
     <string name="logs_cleared">Zapisnik uspješno izbrisan.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Ciljani UID: %1$d</string>
+    <string name="target_pid">Ciljni PID: %s</string>
+    <string name="selinux_context">Kontekst SELinuxa: %s</string>
+    <string name="supp_group">Dodatna grupa: %s</string>
+    <string name="granted">Odobreno</string>
+    <string name="denied">Odbijeno</string>
 
     <!--SafetyNet-->
 
     <!-- MagiskHide -->
     <string name="show_system_app">Prikaži sistemske aplikacije</string>
+    <string name="show_os_app">Prikaži osnovne aplikacije sustava</string>
     <string name="hide_filter_hint">Filtriraj prema nazivu</string>
+    <string name="sort_by_name">Poredaj po nazivu</string>
+    <string name="sort_by_package_name">Poredaj po nazivu paketa</string>
+    <string name="sort_by_install_time">Poredaj po vremenu instalacije</string>
+    <string name="sort_by_update_time">Poredaj po vremenu ažuriranja</string>
+    <string name="sort_reverse">Obrnuti redoslijed</string>
+    <string name="menu_sort">Poredaj</string>
 
     <!--Module -->
     <string name="no_info_provided">(Nema podataka)</string>
+    <string name="reboot_userspace">Ponovno pokretanje korisničkog prostora</string>
     <string name="reboot_recovery">Ponovo pokreni u Recovery</string>
     <string name="reboot_bootloader">Ponovo pokreni u Bootloader</string>
     <string name="reboot_download">Ponovo pokreni u Download</string>
     <string name="reboot_edl">Ponovo pokreni u EDL</string>
+    <string name="reboot_safe_mode">Sigurni način rada</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Ukloni</string>
+    <string name="module_action">Radnja</string>
     <string name="module_state_restore">Vrati</string>
     <string name="module_action_install_external">Instaliraj iz pohrane</string>
     <string name="update_available">Ažuriranje dostupno</string>
+    <string name="suspend_text_riru">Rad modula je obustavljen jer je omogućen %1$s</string>
+    <string name="zygisk_external_notice">Ugrađeni Zygisk je onemogućen. Ovaj modul zahtijeva vanjskog pružatelja usluge Zygisk.</string>
+    <string name="zygisk_module_unloaded">Modul za Zygisk nije učitan zbog nekompatibilnosti</string>
+    <string name="module_empty">Nema instaliranih modula</string>
+    <string name="confirm_install">Instalirati modul %1$s?</string>
+    <string name="confirm_install_title">Potvrda instalacije</string>
 
     <!--Settings -->
     <string name="color_mode_system">Prati sustav</string>
@@ -104,8 +146,13 @@
     <string name="color_mode_dark">Uvijek crna</string>
     <string name="settings_download_path_title">Putanja preuzimanja</string>
     <string name="settings_download_path_message">Datoteke će biti spremljene u %1$s</string>
+    <string name="settings_hide_app_title">Sakrij aplikaciju Magisk</string>
+    <string name="settings_hide_app_summary">Instaliraj posredničku aplikaciju s nasumičnim identifikatorom paketa i nazivom po izboru</string>
+    <string name="settings_restore_app_title">Vrati aplikaciju Magisk</string>
+    <string name="settings_restore_app_summary">Ponovno prikaži aplikaciju i vrati izvornu APK datoteku</string>
     <string name="language">Jezik</string>
     <string name="system_default">(Zadano sustavom)</string>
+    <string name="settings_update_schedule_failed">Android nije uspio primijeniti ovu postavku. Ponovno otvorite Postavke i pokušajte još jednom.</string>
     <string name="settings_check_update_title">Provjeri za ažuriranja</string>
     <string name="settings_check_update_summary">Povremeno provjeravaj ima li ažuriranja u pozadini</string>
     <string name="settings_update_channel_title">Kanal ažuriranja</string>
@@ -113,6 +160,7 @@
     <string name="settings_update_beta">Beta</string>
     <string name="settings_update_custom">Vlastiti kanal</string>
     <string name="settings_update_custom_msg">Umetnite prilagođeni URL</string>
+    <string name="settings_zygisk_summary">Pokreći dijelove Magiska u pozadinskom procesu Zygote</string>
     <string name="settings_hosts_title">Hostovi bez sistema</string>
     <string name="settings_hosts_summary">Podrška za hostove bez sistema za Adblock aplikacije</string>
     <string name="settings_hosts_toast">Dodan je modul hosta bez sistema</string>
@@ -133,10 +181,17 @@
     <string name="superuser_notification">Superuser obavijest</string>
     <string name="settings_su_reauth_title">Ponovno provjerite autentičnost nakon ažuriranja</string>
     <string name="settings_su_reauth_summary">Ponovno provjerite autentičnost Superuser-a dopuštenja nakon ažuriranja aplikacije</string>
+    <string name="settings_su_tapjack_title">Zaštita od prijevare dodirom</string>
+    <string name="settings_su_auth_title">Provjera identiteta korisnika</string>
+    <string name="settings_su_restrict_title">Ograniči ovlasti root pristupa</string>
+    <string name="settings_su_restrict_summary">Ograničenja će se prema zadanim postavkama primjenjivati na nove aplikacije s ovlastima superkorisnika. Upozorenje! Većina aplikacija prestat će ispravno raditi. Omogućite ovu opciju samo ako znate što radite.</string>
     <string name="settings_customization">Prilagodba</string>
+    <string name="settings_color_mode">Način prikaza boja</string>
     <string name="setting_add_shortcut_summary">Dodajte lijepi prečac na početni zaslon u slučaju da je naziv i ikonu teško prepoznati nakon skrivanja aplikacije</string>
     <string name="settings_doh_title">DNS preko HTTPS-a</string>
     <string name="settings_doh_description">Zaobilazno trovanje DNS-om u nekim zemljama</string>
+    <string name="settings_random_name_title">Nasumičan naziv izlazne datoteke</string>
+    <string name="settings_random_name_description">Dodijeli nasumične nazive zakrpanim slikama i TAR datotekama kako se ne bi mogle otkriti po nazivu</string>
 
     <string name="multiuser_mode">Višekorisnički način rada</string>
     <string name="settings_owner_only">Samo vlasnik uređaja</string>
@@ -157,20 +212,30 @@
     <!--Notifications-->
     <string name="update_channel">Magisk Ažuriranja</string>
     <string name="progress_channel">Obavijesti o napretku</string>
+    <string name="updated_channel">Ažuriranje je završeno</string>
+    <string name="su_notification_channel">Obavijesti o ovlastima superkorisnika</string>
     <string name="download_complete">Preuzimanje završeno</string>
     <string name="download_file_error">Pogreška pri preuzimanju datoteke</string>
     <string name="magisk_update_title">Dostupno je Magisk ažuriranje!</string>
+    <string name="updated_title">Magisk je ažuriran</string>
+    <string name="updated_text">Dodirnite za otvaranje aplikacije</string>
+    <string name="su_notification_granted_title">Odobrene su ovlasti superkorisnika</string>
+    <string name="su_notification_denied_title">Odbijene su ovlasti superkorisnika</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Da</string>
     <string name="no">Ne</string>
+    <string name="enabled">Omogućeno</string>
+    <string name="disabled">Onemogućeno</string>
     <string name="repo_install_title">Instaliraj %1$s %2$s(%3$d)</string>
     <string name="download">Preuzmi</string>
     <string name="reboot">Ponovno pokreni</string>
+    <string name="close">Zatvori</string>
     <string name="release_notes">Bilješke o izdavanju aplikacije</string>
     <string name="flashing">Apliciranje…</string>
     <string name="done">Dovršeno!</string>
     <string name="failure">Nije uspjelo</string>
+    <string name="hide_app_title">Skrivanje aplikacije Magisk…</string>
     <string name="open_link_failed_toast">Nije pronađena aplikacija za otvaranje veze</string>
     <string name="complete_uninstall">Dovršite deinstalaciju</string>
     <string name="restore_img">Vrati Images</string>
@@ -179,8 +244,70 @@
     <string name="restore_fail">Izvorna Sig. kopija ne postoji!</string>
     <string name="setup_fail">Postavljanje nije uspjelo</string>
     <string name="env_fix_title">Zahtijeva dodatno postavljanje</string>
+    <string name="env_fix_msg">Za ispravan rad Magiska potrebno je dodatno postaviti uređaj. Želite li nastaviti i ponovno pokrenuti uređaj?</string>
+    <string name="env_full_fix_msg">Za ispravan rad potrebno je ponovno instalirati Magisk. Učinite to iz aplikacije jer u načinu rada za oporavak nije moguće dobiti točne podatke o uređaju.</string>
     <string name="unsupport_magisk_title">Nepodržana Magisk verzija</string>
+    <string name="unsupport_magisk_msg">Ova verzija aplikacije ne podržava verzije Magiska starije od %1$s.\n\nAplikacija će se ponašati kao da Magisk nije instaliran. Ažurirajte Magisk što prije.</string>
+    <string name="unsupport_general_title">Neuobičajeno stanje</string>
+    <string name="unsupport_system_app_msg">Pokretanje ove aplikacije kao sistemske aplikacije nije podržano. Vratite je u korisničke aplikacije.</string>
+    <string name="unsupport_other_su_msg">Otkrivena je izvršna datoteka „su” koja nije dio Magiska. Uklonite druga rješenja za root pristup ili ponovno instalirajte Magisk. Po potrebi učinite oboje.</string>
+    <string name="unsupport_external_storage_msg">Magisk je instaliran na vanjskoj pohrani. Premjestite aplikaciju na unutarnju pohranu.</string>
+    <string name="unsupport_nonroot_stub_msg">Skrivena aplikacija Magisk više ne može raditi jer je izgubljen root pristup. Vratite izvornu APK datoteku.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Odobrite dopuštenje za pohranu da biste omogućili ovu funkciju</string>
+    <string name="post_notifications_denied">Za ovu značajku dopustite slanje obavijesti</string>
+    <string name="install_unknown_denied">Za ovu značajku dopustite instalaciju nepoznatih aplikacija</string>
     <string name="add_shortcut_title">Dodaj prečac na početni zaslon</string>
+    <string name="add_shortcut_msg">Nakon skrivanja aplikacije možda ćete teško prepoznati njezin naziv i ikonu. Želite li dodati prepoznatljiv prečac na početni zaslon?</string>
     <string name="app_not_found">Nije pronađena nijedna aplikacijaza obradu ove radnju</string>
+    <string name="reboot_apply_change">Ponovno pokrenite uređaj da biste primijenili promjene</string>
+    <string name="restore_app_confirmation">Skrivena aplikacija zamijenit će se izvornom aplikacijom. Želite li to zaista učiniti?</string>
+    <string name="kitsune_notice">KitsuneMagisk se temelji na Magisku. Ažuriranja preuzimajte iz provjerenih izdanja ovog projekta.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk se temelji na Magisku. Donacije putem ovih poveznica pomažu timu koji održava izvorni Magisk.</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Način odabira</string>
+    <string name="hide_summary">Za odabrane će se procese odspojiti datotečni sustavi Magiska i modula. Nakon izmjena ponovno pokrenite aplikacije.</string>
+    <string name="sulist_summary">Samo odabrane aplikacije zadržavaju root pristup i vidljivost modula. Sam odabir ne dodjeljuje root pristup.</string>
+    <string name="hide_restart_required">Ponovno pokrenite uređaj da biste primijenili spremljeni način rada ili odabir pružatelja usluge. Dotad je popis dostupan samo za čitanje.</string>
+    <string name="hide_invalid_name">Naziv procesa nije valjan. Osvježite popis i pokušajte ponovno.</string>
+    <string name="hide_namespace_error">Imenski prostor za montiranje nije dostupan. Ponovno pokrenite uređaj i pokušajte još jednom.</string>
+    <string name="hide_provider_error">Pružatelj usluge ne može primijeniti ovaj način rada. Onemogućite pružatelje usluga koji su u sukobu ili upotrijebite kompatibilni prilagodnik.</string>
+    <string name="hide_operation_error">Jezgra nije uspjela dovršiti ovaj postupak. Osvježite podatke ili zajedno ažurirajte aplikaciju i jezgru.</string>
+    <string name="hide_provider">Pružatelj usluge skrivanja</string>
+    <string name="hide_provider_core">Ugrađeni / bez umetanja koda</string>
+    <string name="hide_provider_external">Vanjski prilagodnik</string>
+    <string name="hide_engine">Aktivni mehanizam: %1$s</string>
+    <string name="hide_configure">Postavi MagiskHide / SuList</string>
+    <string name="hide_list_summary">Uredite odabir za aktivni način rada. Promjene vrijede za sve korisnike Androida.</string>
+    <string name="su_auth_summary">Nove ovlasti potvrđujte Androidovom provjerom identiteta. Postojeće ovlasti vrijede do opoziva.</string>
+    <string name="su_auth_unavailable">Postavite zaključavanje zaslona uređaja. Dok provjera identiteta nije dostupna, novi zahtjevi za ovlastima koji je zahtijevaju bit će odbijeni.</string>
+    <string name="system_mode_title">Sistemski način rada</string>
+    <string name="system_mode_status_summary">Stanje instalacije i oporavak</string>
+    <string name="system_mode_running">Sistemski je način rada aktivan.</string>
+    <string name="system_mode_ordinary">Ako uređaj to podržava, upotrijebite uobičajenu instalaciju putem slike za pokretanje.</string>
+    <string name="system_mode_state">Zabilježena transakcija: %1$s</string>
+    <string name="system_mode_status_unauthorized">Za čitanje zapisa o instalaciji u sistemskom načinu rada potreban je root pristup.</string>
+    <string name="system_mode_install_summary">Na početnom zaslonu otvorite mogućnosti instalacije i odaberite „Sistemski način rada”. Kompatibilnost će se provjeriti automatski.</string>
+    <string name="system_mode_emulator_install">Na početnom zaslonu otvorite mogućnosti instalacije i odaberite „%1$s” da biste osvježili instalirane datoteke.</string>
+    <string name="system_mode_unverified_files">Pronađene su datoteke sistemskog načina rada. Upravitelju je potreban root pristup za provjeru zapisa o instalaciji. Ako je ažuriranje prekinuto, jednom ponovno pokrenite uređaj i osvježite ovaj zaslon. Ako upotrebljavate emulator, potpuno zatvorite i ponovno otvorite tu instancu. Ako su korisnički podaci izbrisani pri vraćanju na tvorničke postavke, vratite odgovarajuću izvornu sliku sustava prije ponovne instalacije u sistemskom načinu rada.</string>
+    <string name="system_mode_recovery_help">Nakon oporavka ponovno pokrenite uređaj. Ako upotrebljavate emulator, potpuno zatvorite i ponovno otvorite tu instancu.</string>
+    <string name="system_mode_missing_receipt">U mapi za instalaciju u sistemskom načinu rada preostale su datoteke, ali nedostaje zapis o instalaciji. Ako su korisnički podaci izbrisani pri vraćanju na tvorničke postavke, vratite odgovarajuću izvornu sliku sustava prije ponovne instalacije u sistemskom načinu rada.</string>
+    <string name="unsupport_package_msg">Instalirana usluga Magisk pripada drugom upravitelju. Upotrijebite upravitelja isporučenog s tom uslugom.</string>
+    <string name="unsupport_protocol_msg">Upravitelj i usluga Magisk upotrebljavaju različite verzije protokola. Instalirajte obje komponente iz istog izdanja projekta KitsuneMagisk.</string>
+    <string name="manager_refresh">Osvježi</string>
+    <string name="manager_diagnostics">Izvezi dijagnostičke podatke</string>
+    <string name="su_auth_migration">Umjesto biometrijske provjere starog upravitelja sada se upotrebljava Androidova provjera identiteta. Ostavite uključeno zaključavanje zaslona uređaja.</string>
+    <string name="lite_migration">Da biste zadržali prijašnju konfiguraciju izdanja Lite, odaberite SuList, ostavite Zygisk isključen i onemogućite module prije ažuriranja.</string>
+    <string name="ota_restart">Instalacija je završena. Da biste dovršili ažuriranje, odaberite „Ponovno pokreni” u odjeljku za ažuriranja sustava Android.</string>
+    <string name="kitsune_credits">Suradnici na projektima Kitsune i Magisk</string>
+    <string name="sulist_disable_required">Da biste isključili SuList, odaberite MagiskHide i ponovno pokrenite uređaj.</string>
+    <string name="su_user_label">Korisnik Androida %1$d</string>
+    <string name="hidden_cleanup">Instalirana je puna verzija aplikacije. Na ovom zaslonu uklonite staru skrivenu aplikaciju.</string>
+    <string name="su_prompt_protection_summary">Blokiraj dodire prekrivenih elemenata i upravljanje zahtjevima za root pristup putem čitača zaslona. Isključite ako koristite pouzdane usluge pristupačnosti.</string>
+    <string name="hidden_restore_defaults">Pri vraćanju pune verzije aplikacije postavke se vraćaju na zadane vrijednosti.</string>
+    <string name="module_update_failed">Nije bilo moguće ažurirati sve postavke modula. Osvježite popis i pokušajte ponovno.</string>
+    <string name="emulator_update_runtime">Ažuriraj datoteke izvršnog okruženja emulatora</string>
+    <string name="emulator_update_runtime_summary">Osvježi instalirane datoteke Magiska i zadrži trenutačnu sliku za pokretanje.</string>
 </resources>

@@ -7,6 +7,9 @@
     <string name="install">Installera</string>
     <string name="section_home">Hem</string>
     <string name="section_theme">Tema</string>
+    <string name="theme_system_colors">Systemfärger</string>
+    <string name="module_enable_named">Aktivera %1$s</string>
+    <string name="su_access_named">Superuser-rättigheter för %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Ingen anslutning tillgänglig</string>
@@ -14,28 +17,44 @@
     <string name="loading">Laddar…</string>
     <string name="update">Uppdatera</string>
     <string name="not_available">Inte tillgänglig</string>
+    <string name="not_installed">Inte installerat</string>
     <string name="hide">Dölj</string>
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
+    <string name="reinstall">Installera om</string>
 
+    <string name="kitsune_notice">KitsuneMagisk bygger på Magisk. Hämta uppdateringar från projektets verifierade utgåvor.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk bygger på Magisk. Donationer via dessa länkar stöder dem som underhåller det ursprungliga Magisk-projektet.</string>
     <string name="home_support_title">Stöd oss</string>
     <string name="home_item_source">Källa</string>
     <string name="home_installed_version">Installerad</string>
     <string name="home_latest_version">Senaste</string>
     <string name="invalid_update_channel">Ogiltig uppdateringskanal</string>
+    <string name="update_unavailable">Ingen verifierad uppdatering är tillgänglig. Kontrollera anslutningen och enhetens klocka eller installera rätt signerad version manuellt.</string>
+    <string name="update_feed_hint">Använd ett HTTPS-flöde som har signerats av projektet. Adressen ska sluta med stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstallera Magisk</string>
     <string name="uninstall_magisk_msg">Alla moduler kommer att bli inaktiverade/borttagna!\nRoot kommer också att avinstalleras!\nDin data kan komma att krypteras om den inte är det redan!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Slutför den aktuella åtgärden och gå tillbaka innan du öppnar en annan modul.</string>
     <string name="keep_force_encryption">Bibehåll tvingad kryptering</string>
     <string name="keep_dm_verity">Bibehåll AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Recovery-läge</string>
     <string name="manager_download_install">Tryck för att ladda ned och installera install</string>
     <string name="direct_install">Direkt installation (Rekommenderas)</string>
+    <string name="direct_install_system_mode">Systemläge</string>
+    <string name="system_mode_warning">Vill du installera Magisk på systempartitionen? Appen kontrollerar kompatibiliteten automatiskt. Starta om enheten när installationen är klar.</string>
+    <string name="system_mode_unavailable">Systemläge kräver rootåtkomst via tillverkarens startprogram eller en befintlig installation i systemläge. Om du har fått rootåtkomst med Magisk på vanligt sätt använder du den vanliga Magisk-installationen.</string>
+    <string name="system_mode_uninstall_msg">Ta bort den här installationen i systemläge. Användarens moduler, regler för rootåtkomst och skript sparas. Starta om enheten när åtgärden är klar.</string>
+    <string name="system_mode_recovery">Återställ systemläge</string>
+    <string name="system_mode_recovery_msg">Återställ en avbruten installation i systemläge med hjälp av den sparade transaktionen. Starta om enheten när åtgärden är klar.</string>
     <string name="install_inactive_slot">Installera till inaktiv Slot (Efter OTA)</string>
     <string name="install_inactive_slot_msg">Din enhet kommer att bli TVINGAD att starta till den nuvarande inaktiva slot efter omstart!\nAnvänd endast detta alternativ efter att en OTA uppdatering är utförd.\nFortsätt??</string>
     <string name="select_patch_file">Välj och patcha en fil</string>
     <string name="patch_file_msg">Välj en rå avbildningsfil (*.img) eller en ODIN tar-fil (*.tar)</string>
+    <string name="download_patch_file">Ladda ned och patcha en fil</string>
+    <string name="download_dialog_title">Ange avbildningens webbadress</string>
+    <string name="download_dialog_msg">Avbildning, OTA-ZIP, ZIP med fabriksavbildning eller AP-TAR via HTTPS</string>
     <string name="reboot_delay_toast">Omstart om 5 sekunder…</string>
     <string name="flash_screen_title">Installation</string>
 
@@ -62,7 +81,9 @@
     <string name="su_revoke_title">Återkalla?</string>
     <string name="su_revoke_msg">Bekräfta återkallning utav %1$s rättigheter?</string>
     <string name="toast">Toast-meddelande</string>
+    <string name="notification">Avisering</string>
     <string name="none">Inga</string>
+    <string name="back">Tillbaka</string>
 
     <string name="superuser_toggle_notification">Aviseringar</string>
     <string name="superuser_toggle_revoke">Återkalla</string>
@@ -75,6 +96,13 @@
     <string name="firmware_open_google">Öppna den fasta programvaran hos Google</string>
     <string name="firmware_use_match">Använd adressen till matchande fast programvara</string>
     <string name="log_save_failed">Det gick inte att spara loggen</string>
+    <string name="pid">PID: %1$d</string>
+    <string name="target_uid">Målets UID: %1$d</string>
+    <string name="target_pid">Målets PID: %s</string>
+    <string name="selinux_context">SELinux-kontext: %s</string>
+    <string name="supp_group">Kompletterande grupp: %s</string>
+    <string name="granted">Beviljat</string>
+    <string name="denied">Nekat</string>
     <string name="menuClearLog">Rensa loggen</string>
     <string name="logs_cleared">Loggrensning lyckades</string>
     <!-- <string name="pid">PID: %1$d</string> -->
@@ -86,6 +114,12 @@
     <string name="show_system_app">Visa system-appar</string>
     <string name="show_os_app">Via OS-appar</string>
     <string name="hide_filter_hint">Filtrera med namn</string>
+    <string name="sort_by_name">Sortera efter namn</string>
+    <string name="sort_by_package_name">Sortera efter paketnamn</string>
+    <string name="sort_by_install_time">Sortera efter installationstid</string>
+    <string name="sort_by_update_time">Sortera efter uppdateringstid</string>
+    <string name="sort_reverse">Omvänd ordning</string>
+    <string name="menu_sort">Sortera</string>
 
     <!--Module-->
     <string name="no_info_provided">(Ingen information tillgänglig)</string>
@@ -94,11 +128,19 @@
     <string name="reboot_bootloader">Omstart till Bootloader</string>
     <string name="reboot_download">Omstart till Nedladdningsläge</string>
     <string name="reboot_edl">Omstart till EDL</string>
+    <string name="reboot_safe_mode">Säkert läge</string>
     <string name="module_version_author">%1$s av %2$s</string>
     <string name="module_state_remove">Ta bort</string>
+    <string name="module_action">Åtgärd</string>
     <string name="module_state_restore">Återställ</string>
     <string name="module_action_install_external">Installera från lagringsmedia</string>
     <string name="update_available">Uppdatering tillgänglig</string>
+    <string name="suspend_text_riru">Modulen är pausad eftersom %1$s är aktiverat</string>
+    <string name="zygisk_external_notice">Inbyggda Zygisk är inaktiverat. Den här modulen behöver en extern Zygisk-leverantör.</string>
+    <string name="zygisk_module_unloaded">Zygisk-modulen lästes inte in på grund av inkompatibilitet</string>
+    <string name="module_empty">Inga moduler är installerade</string>
+    <string name="confirm_install">Vill du installera modulen %1$s?</string>
+    <string name="confirm_install_title">Bekräfta installationen</string>
 
     <!--Settings-->
     <string name="color_mode_system">Följ systeminställningar</string>
@@ -112,6 +154,7 @@
     <string name="settings_restore_app_summary">Ta bort proxy-appen och återställ den ursprungliga APK filen</string>
     <string name="language">Språk</string>
     <string name="system_default">(Följ systeminställningar)</string>
+    <string name="settings_update_schedule_failed">Android kunde inte tillämpa inställningen. Öppna Inställningar igen för att försöka på nytt.</string>
     <string name="settings_check_update_title">Kontrollera uppdateringar</string>
     <string name="settings_check_update_summary">Kontrollera regelbundet efter uppdateringar i bakgrunden</string>
     <string name="settings_update_channel_title">Uppdateringskanal</string>
@@ -119,6 +162,7 @@
     <string name="settings_update_beta">Beta</string>
     <string name="settings_update_custom">Anpassad kanal</string>
     <string name="settings_update_custom_msg">Lägg till en anpassad URL</string>
+    <string name="settings_zygisk_summary">Kör delar av Magisk i bakgrundsprocessen Zygote</string>
     <string name="settings_hosts_title">Systemfri hosts</string>
     <string name="settings_hosts_summary">Stöd för Adblock-appar med systemfri hosts-fil</string>
     <string name="settings_hosts_toast">Lagt till modul för systemfri hosts-fil</string>
@@ -140,10 +184,16 @@
     <string name="settings_su_reauth_title">Återautentisera efter uppdatering</string>
     <string name="settings_su_reauth_summary">Återautentisera superuser-rättigheter efter en applikationsuppdatering</string>
     <string name="settings_su_tapjack_title">Aktivera Tapjacking-skydd</string>
+    <string name="settings_su_auth_title">Användarautentisering</string>
+    <string name="settings_su_restrict_title">Begränsa rootbehörigheter</string>
+    <string name="settings_su_restrict_summary">Begränsar som standard behörigheterna för nya appar med superuser-rättigheter. Varning! De flesta appar slutar då att fungera. Aktivera bara detta om du vet vad du gör.</string>
     <string name="settings_customization">Anpassning</string>
+    <string name="settings_color_mode">Färgläge</string>
     <string name="setting_add_shortcut_summary">Lägg till en snygg genväg på startskärmen om namnet och ikonen är svåra att känna igen efter att appen har döljts</string>
     <string name="settings_doh_title">DNS över HTTPS</string>
     <string name="settings_doh_description">Lösning för DNS-förgiftning i vissa länder</string>
+    <string name="settings_random_name_title">Slumpmässigt filnamn</string>
+    <string name="settings_random_name_description">Ge patchade avbildningar och TAR-filer slumpmässiga namn för att förhindra identifiering</string>
 
     <string name="multiuser_mode">Multiuser-läge</string>
     <string name="settings_owner_only">Endast enhetsägare</string>
@@ -165,16 +215,25 @@
     <!--Notifications-->
     <string name="update_channel">Magisk-uppdatering</string>
     <string name="progress_channel">Statusmeddelanden</string>
+    <string name="updated_channel">Uppdateringen är klar</string>
+    <string name="su_notification_channel">Superuser-aviseringar</string>
     <string name="download_complete">Nedladdning slutförd</string>
     <string name="download_file_error">Fel vid nedladdning utav fil</string>
     <string name="magisk_update_title">En uppdatering för Magisk finns tillgänglig!</string>
+    <string name="updated_title">Magisk har uppdaterats</string>
+    <string name="updated_text">Tryck för att öppna appen</string>
+    <string name="su_notification_granted_title">Superuser-rättigheter beviljade</string>
+    <string name="su_notification_denied_title">Superuser-rättigheter nekade</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Ja</string>
     <string name="no">Nej</string>
+    <string name="enabled">Aktiverat</string>
+    <string name="disabled">Inaktiverat</string>
     <string name="repo_install_title">Installera %1$s %2$s(%3$d)</string>
     <string name="download">Ladda ned</string>
     <string name="reboot">Omstart</string>
+    <string name="close">Stäng</string>
     <string name="release_notes">Utgivningsanmärkningar</string>
     <string name="flashing">Flashar…</string>
     <string name="done">Färdig!</string>
@@ -189,10 +248,68 @@
     <string name="setup_fail">Installation misslyckades</string>
     <string name="env_fix_title">Kräver ytterligare installation</string>
     <string name="env_fix_msg">Din enhet behöver ytterligare installation för att Magisk ska fungera korrekt. Vill du fortsätta och starta om enheten?</string>
+    <string name="env_full_fix_msg">Magisk måste skrivas till enheten på nytt för att fungera korrekt. Installera om Magisk från appen. I återställningsläget går det inte att hämta rätt enhetsinformation.</string>
     <string name="unsupport_magisk_title">Magisk-versionen stöds ej</string>
     <string name="unsupport_magisk_msg">Denna version utav appen stödjer inte Magisk-versioner lägre än %1$s.\n\nAppen kommer att bete sig som att Magisk inte är installerat. Vänligen uppgradera din Magisk-version så snart som möjligt.</string>
+    <string name="unsupport_general_title">Oväntat tillstånd</string>
+    <string name="unsupport_system_app_msg">Det finns inget stöd för att köra den här appen som systemapp. Gör om den till en användarapp.</string>
+    <string name="unsupport_other_su_msg">En binärfil för ”su” som inte kommer från Magisk har upptäckts. Ta bort andra lösningar för rootåtkomst eller installera om Magisk. Du kan behöva göra båda delarna.</string>
+    <string name="unsupport_external_storage_msg">Magisk är installerat på en extern lagringsenhet. Flytta appen till internminnet.</string>
+    <string name="unsupport_nonroot_stub_msg">Den dolda Magisk-appen fungerar inte längre eftersom rootåtkomsten har gått förlorad. Återställ den ursprungliga APK-filen.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Tillåt tillgång till externt lagrinsmedia för att aktievera denna funktion</string>
+    <string name="post_notifications_denied">Tillåt aviseringar för att använda den här funktionen</string>
+    <string name="install_unknown_denied">Tillåt ”Installera okända appar” för att använda den här funktionen</string>
     <string name="add_shortcut_title">Lägg till genväg på hemskärmen</string>
     <string name="add_shortcut_msg">Efter att appen dolts så kan ikonen och namnet vara svårt att känna igen. Vill du lägga till en snygg genväg till din hemskärm?</string>
     <string name="app_not_found">Ingen applikation hittades för att hantera den här åtgärden</string>
+    <string name="reboot_apply_change">Starta om för att tillämpa ändringarna</string>
+    <string name="restore_app_confirmation">Den dolda appen återställs till den ursprungliga appen. Vill du fortsätta?</string>
+
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Urvalsläge</string>
+    <string name="hide_summary">För valda processer avmonteras Magisk och modulerna. Starta om apparna efter ändringar.</string>
+    <string name="sulist_summary">Bara valda appar kan fortfarande se root och moduler. Att välja en app ger den inte rootåtkomst.</string>
+    <string name="hide_restart_required">Starta om för att använda det sparade läget eller den sparade leverantören. Tills dess är den aktuella listan skrivskyddad.</string>
+    <string name="hide_invalid_name">Processnamnet är ogiltigt. Uppdatera listan och försök igen.</string>
+    <string name="hide_namespace_error">Namnrymden för monteringspunkter är inte tillgänglig. Starta om och försök igen.</string>
+    <string name="hide_provider_error">Leverantören kan inte tillämpa det här läget. Inaktivera leverantörer som orsakar konflikter eller använd den kompatibla adaptern.</string>
+    <string name="hide_operation_error">Kärnan kunde inte slutföra åtgärden. Läs in vyn igen eller uppdatera appen och kärnan samtidigt.</string>
+    <string name="hide_provider">Leverantör för döljning</string>
+    <string name="hide_provider_core">Inbyggd, utan kodinjektion</string>
+    <string name="hide_provider_external">Extern adapter</string>
+    <string name="hide_engine">Aktiv motor: %1$s</string>
+    <string name="hide_configure">Konfigurera Hide / SuList</string>
+    <string name="hide_list_summary">Ändra urvalet för det aktiva läget. Gäller alla Android-användare.</string>
+    <string name="su_auth_summary">Bekräfta nya behörigheter med Androids autentisering. Befintliga behörigheter gäller tills de återkallas.</string>
+    <string name="su_auth_unavailable">Ställ in ett skärmlås på enheten. Nya förfrågningar som kräver autentisering nekas tills autentisering är tillgänglig.</string>
+    <string name="system_mode_title">Systemläge</string>
+    <string name="system_mode_status_summary">Installationsstatus och återställning</string>
+    <string name="system_mode_running">Systemläge är aktivt.</string>
+    <string name="system_mode_ordinary">Använd vanlig installation via startavbildningen om enheten har stöd för det.</string>
+    <string name="system_mode_state">Registrerad transaktion: %1$s</string>
+    <string name="system_mode_status_unauthorized">Rootåtkomst krävs för att läsa installationsposten för systemläge.</string>
+    <string name="system_mode_install_summary">Öppna installationsalternativen på fliken ”Hem” och välj ”Systemläge”. Kompatibiliteten kontrolleras automatiskt.</string>
+    <string name="system_mode_emulator_install">Öppna installationsalternativen på fliken ”Hem” och välj ”%1$s” för att uppdatera de installerade filerna.</string>
+    <string name="system_mode_unverified_files">Det finns filer för systemläge, men hanteraren behöver rootåtkomst för att kontrollera installationsposten. Om en uppdatering har avbrutits startar du om enheten en gång och uppdaterar den här vyn. Om du använder en emulator ska du stänga den helt och öppna den igen. Om användardata har återställts måste du återställa rätt ursprunglig systemavbildning för enheten innan du installerar om systemläget.</string>
+    <string name="system_mode_recovery_help">Starta om efter återställningen. Om du använder en emulator ska du stänga instansen helt och öppna den igen.</string>
+    <string name="system_mode_missing_receipt">Det finns filer kvar i en installationsmapp för systemläge, men installationsposten saknas. Om användardata har återställts måste du återställa rätt ursprunglig systemavbildning för enheten innan du installerar om systemläget.</string>
+    <string name="unsupport_package_msg">Den installerade Magisk-tjänsten hör till en annan hanterare. Använd hanteraren som följde med tjänsten.</string>
+    <string name="unsupport_protocol_msg">Hanteraren och Magisk-tjänsten använder olika protokollversioner. Installera båda från samma utgåva av KitsuneMagisk.</string>
+    <string name="manager_refresh">Uppdatera</string>
+    <string name="manager_diagnostics">Exportera diagnostik</string>
+    <string name="su_auth_migration">Den tidigare hanterarens biometriska kontroll använder nu Androids autentisering. Behåll skärmlåset på enheten.</string>
+    <string name="lite_migration">Om du tidigare använde Lite väljer du SuList, låter Zygisk vara avstängt och inaktiverar modulerna innan du uppgraderar.</string>
+    <string name="ota_restart">Installationen är klar. Välj ”Starta om” under systemuppdateringar i Android för att slutföra uppdateringen.</string>
+    <string name="kitsune_credits">Medverkande i Kitsune och Magisk</string>
+    <string name="sulist_disable_required">Välj MagiskHide och starta om för att stänga av SuList.</string>
+    <string name="su_user_label">Android-användare %1$d</string>
+    <string name="hidden_cleanup">Den fullständiga appen är installerad. Ta bort den gamla dolda appen på den här skärmen.</string>
+    <string name="su_prompt_protection_summary">Blockera tryck på övertäckta områden och hindra skärmläsare från att styra förfrågningar om rootåtkomst. Stäng av skyddet för tillgänglighetstjänster som du litar på.</string>
+    <string name="hidden_restore_defaults">Appinställningarna återgår till standardvärdena när den fullständiga appen återställs.</string>
+    <string name="module_update_failed">Det gick inte att uppdatera alla modulinställningar. Läs in listan igen och försök på nytt.</string>
+    <string name="emulator_update_runtime">Uppdatera emulatorns körningsfiler</string>
+    <string name="emulator_update_runtime_summary">Uppdatera de installerade Magisk-filerna och behåll den aktuella startavbildningen</string>
 </resources>

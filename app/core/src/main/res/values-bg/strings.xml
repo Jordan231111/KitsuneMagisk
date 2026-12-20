@@ -8,6 +8,9 @@
     <string name="install">Инсталиране</string>
     <string name="section_home">Начало</string>
     <string name="section_theme">Теми</string>
+    <string name="theme_system_colors">Системни цветове</string>
+    <string name="module_enable_named">Включване на модула %1$s</string>
+    <string name="su_access_named">Права на суперпотребител за %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Няма връзка</string>
@@ -15,17 +18,24 @@
     <string name="loading">Зареждане…</string>
     <string name="update">Обновяване</string>
     <string name="not_available">Липсва</string>
+    <string name="not_installed">Не е инсталиран</string>
     <string name="hide">Скриване</string>
     <string name="home_package">Пакет</string>
     <string name="home_app_title">Приложение</string>
+    <string name="reinstall">Преинсталиране</string>
 
+    <string name="kitsune_notice">KitsuneMagisk се основава на Magisk. Изтегляйте актуализациите от проверените издания на този проект.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk се основава на Magisk. Даренията чрез тези връзки подкрепят екипа на оригиналния Magisk.</string>
     <string name="home_support_title">Подкрепете ни</string>
     <string name="home_item_source">Изходен код</string>
     <string name="home_installed_version">Инсталиранo</string>
     <string name="home_latest_version">Последно</string>
     <string name="invalid_update_channel">Каналът за обновяване е недействителен</string>
+    <string name="update_unavailable">Няма налична проверена актуализация. Проверете връзката и часа на устройството или инсталирайте ръчно съответното подписано издание.</string>
+    <string name="update_feed_hint">Използвайте подписан от проекта канал за актуализации с HTTPS адрес, завършващ на stable.json, beta.json или canary.json.</string>
     <string name="uninstall_magisk_title">Премахване на Magisk</string>
     <string name="uninstall_magisk_msg">Всички модули ще бъдат изключени/премахнати. Достъпът до правата на суперпотребителя ще бъде премахнат!\nАко вътрешното хранилище е разшифровано с Magisk, то ще бъде шифровано отново!</string>
+    <string name="finish_current_operation">Преди да отворите друг модул, завършете текущата операция и се върнете назад.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Запазване на наложеното шифроване</string>
@@ -33,10 +43,19 @@
     <string name="recovery_mode">Режим за възстановяване</string>
     <string name="manager_download_install">За да изтеглите и инсталирате, докоснете</string>
     <string name="direct_install">Директно инсталиране (препоръчително)</string>
+    <string name="direct_install_system_mode">Системен режим</string>
+    <string name="system_mode_warning">Да се инсталира ли Magisk в системния дял? Приложението автоматично проверява съвместимостта. След инсталирането рестартирайте устройството.</string>
+    <string name="system_mode_unavailable">Системният режим изисква първоначален root достъп, осигурен от производителя, или съществуваща инсталация в системен режим. Ако устройството има root достъп чрез стандартна инсталация на Magisk, използвайте стандартния начин за инсталиране.</string>
+    <string name="system_mode_uninstall_msg">Премахване на тази инсталация в системен режим. Потребителските модули, правилата за root достъп и скриптовете ще се запазят. След приключване рестартирайте устройството.</string>
+    <string name="system_mode_recovery">Възстановяване на системния режим</string>
+    <string name="system_mode_recovery_msg">Възстановяване на прекъсната инсталация в системен режим чрез запазената транзакция. След приключване рестартирайте устройството.</string>
     <string name="install_inactive_slot">Инсталиране в неактивен дял (след OTA)</string>
     <string name="install_inactive_slot_msg">Устройство ЗАДЪЛЖИТЕЛНО ще зареди от текущия неактивен дял при следващия рестарт.\nИзползвайте само при приключила инсталация на OTA.\nПродължаване?</string>
     <string name="select_patch_file">Избор и закърпване на файл</string>
     <string name="patch_file_msg">Изберете образ (*.img) или архив на ODIN (*.tar)</string>
+    <string name="download_patch_file">Изтегляне и закърпване на файл</string>
+    <string name="download_dialog_title">Въведете URL адреса на образа</string>
+    <string name="download_dialog_msg">Образ през HTTPS, ZIP архив с OTA актуализация, ZIP архив с фабричен образ или файл AP TAR</string>
     <string name="reboot_delay_toast">Рестартиране след 5 секунди…</string>
     <string name="flash_screen_title">Инсталиране</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Оттегляне?</string>
     <string name="su_revoke_msg">Потвърждавате ли оттегляне на достъпа на %1$s?</string>
     <string name="toast">Тост</string>
+    <string name="notification">Известие</string>
     <string name="none">Без</string>
+    <string name="back">Назад</string>
 
     <string name="superuser_toggle_notification">Известия</string>
     <string name="superuser_toggle_revoke">Оттегляне</string>
@@ -80,6 +101,11 @@
     <string name="logs_cleared">Дневникът е изчистен</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Целеви UID: %1$d</string>
+    <string name="target_pid">Целеви PID: %s</string>
+    <string name="selinux_context">Контекст на SELinux: %s</string>
+    <string name="supp_group">Допълнителна група: %s</string>
+    <string name="granted">Разрешено</string>
+    <string name="denied">Отказано</string>
 
     <!--SafetyNet-->
 
@@ -87,6 +113,12 @@
     <string name="show_system_app">Показване на системни приложения</string>
     <string name="show_os_app">Показване на приложения на ОС</string>
     <string name="hide_filter_hint">Филтрира по име</string>
+    <string name="sort_by_name">Сортиране по име</string>
+    <string name="sort_by_package_name">Сортиране по име на пакета</string>
+    <string name="sort_by_install_time">Сортиране по дата на инсталиране</string>
+    <string name="sort_by_update_time">Сортиране по дата на актуализиране</string>
+    <string name="sort_reverse">Обратен ред</string>
+    <string name="menu_sort">Сортиране</string>
 
     <!--Module-->
     <string name="no_info_provided">(Липсва информация)</string>
@@ -95,12 +127,15 @@
     <string name="reboot_bootloader">Рестарт в bootloader</string>
     <string name="reboot_download">Рестарт в режим за изтегляне</string>
     <string name="reboot_edl">Рестарт в EDL</string>
+    <string name="reboot_safe_mode">Безопасен режим</string>
     <string name="module_version_author">%1$s от %2$s</string>
     <string name="module_state_remove">Премахване</string>
+    <string name="module_action">Действие</string>
     <string name="module_state_restore">Възстановяване</string>
     <string name="module_action_install_external">Инсталиране от хранилището</string>
     <string name="update_available">Има обновяване</string>
     <string name="suspend_text_riru">Модулът е спрян, защото е включено: %1$s</string>
+    <string name="zygisk_external_notice">Вграденият Zygisk е изключен. Този модул изисква външен доставчик на Zygisk.</string>
     <string name="zygisk_module_unloaded">Поради несъвместимост модулът Zygisk не е зареден</string>
     <string name="module_empty">Не са инсталирани модули</string>
     <string name="confirm_install">Инсталиране на модула %1$s?</string>
@@ -118,6 +153,7 @@
     <string name="settings_restore_app_summary">Показва и възстановява оригиналното приложение</string>
     <string name="language">Език</string>
     <string name="system_default">(Според системата)</string>
+    <string name="settings_update_schedule_failed">Android не успя да приложи тази настройка. Отворете отново „Настройки“, за да опитате пак.</string>
     <string name="settings_check_update_title">Проверка за обновяване</string>
     <string name="settings_check_update_summary">Периодична проверка за обновяване във фонов режим</string>
     <string name="settings_update_channel_title">Канал за обновяване</string>
@@ -147,10 +183,16 @@
     <string name="settings_su_reauth_title">Повторно запитване след обновяване</string>
     <string name="settings_su_reauth_summary">Повторно запитване за достъп до правата на суперпотребителя след обновяване на приложения</string>
     <string name="settings_su_tapjack_title">Предпазване от измамно докосване</string>
+    <string name="settings_su_auth_title">Удостоверяване на потребителя</string>
+    <string name="settings_su_restrict_title">Ограничаване на правата за root достъп</string>
+    <string name="settings_su_restrict_summary">По подразбиране ще се налагат ограничения на новите приложения с права на суперпотребител. Внимание! Повечето приложения ще спрат да работят правилно. Включете тази настройка само ако знаете какво правите.</string>
     <string name="settings_customization">Приспособяване</string>
+    <string name="settings_color_mode">Цветови режим</string>
     <string name="setting_add_shortcut_summary">Добавя красив пряк път на началния екран ако името или текущата икона на скритото приложение са трудни за разпознаване</string>
     <string name="settings_doh_title">DNS през HTTPS</string>
     <string name="settings_doh_description">Заобикаля „отравянето“ на DNS в някои държави</string>
+    <string name="settings_random_name_title">Случайно име на изходния файл</string>
+    <string name="settings_random_name_description">Задаване на случайни имена на закърпените образи и TAR файлове, за да не бъдат откривани по име</string>
 
     <string name="multiuser_mode">Многопотребителски режим</string>
     <string name="settings_owner_only">Само собственика</string>
@@ -172,18 +214,24 @@
     <string name="update_channel">Обновяване на Magisk</string>
     <string name="progress_channel">Известия за напредък</string>
     <string name="updated_channel">Завършено обновяване</string>
+    <string name="su_notification_channel">Известия за права на суперпотребител</string>
     <string name="download_complete">Завършено изтегляне</string>
     <string name="download_file_error">Грешка при изтегляне на файл</string>
     <string name="magisk_update_title">Има обновяване на Magisk!</string>
     <string name="updated_title">Magisk е обновен</string>
     <string name="updated_text">За да отворите приложението, докоснете</string>
+    <string name="su_notification_granted_title">Предоставени са права на суперпотребител</string>
+    <string name="su_notification_denied_title">Отказани са права на суперпотребител</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Да</string>
     <string name="no">Не</string>
+    <string name="enabled">Включено</string>
+    <string name="disabled">Изключено</string>
     <string name="repo_install_title">Инсталиране на %1$s %2$s(%3$d)</string>
     <string name="download">Изтегляне</string>
     <string name="reboot">Рестартиране</string>
+    <string name="close">Затваряне</string>
     <string name="release_notes">Бележки по изданието</string>
     <string name="flashing">Инсталиране…</string>
     <string name="done">Готово!</string>
@@ -216,4 +264,49 @@
     <string name="reboot_apply_change">Рестартиране за прилагане на промените</string>
     <string name="restore_app_confirmation">По този начин ще възстановите скритото приложение в първоначалното му състояние. Това ли желаете да бъде направено?</string>
 
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Режим на избор</string>
+    <string name="hide_summary">Файловите системи на Magisk и модулите ще бъдат демонтирани за избраните процеси. След промените стартирайте приложенията отново.</string>
+    <string name="sulist_summary">Само избраните приложения запазват root достъпа и видимостта на модулите. Самият избор не предоставя root достъп.</string>
+    <string name="hide_restart_required">Рестартирайте устройството, за да приложите запазения режим или доставчик. Дотогава списъкът е само за четене.</string>
+    <string name="hide_invalid_name">Невалидно име на процеса. Опреснете списъка и опитайте отново.</string>
+    <string name="hide_namespace_error">Пространството от имена за монтиране не е достъпно. Рестартирайте устройството и опитайте отново.</string>
+    <string name="hide_provider_error">Доставчикът не може да приложи този режим. Изключете конфликтните доставчици или използвайте съвместим адаптер.</string>
+    <string name="hide_operation_error">Ядрото не успя да завърши тази операция. Опреснете данните или актуализирайте приложението и ядрото заедно.</string>
+    <string name="hide_provider">Доставчик на функцията за скриване</string>
+    <string name="hide_provider_core">Вграден / без инжектиране на код</string>
+    <string name="hide_provider_external">Външен адаптер</string>
+    <string name="hide_engine">Активен механизъм: %1$s</string>
+    <string name="hide_configure">Настройки на MagiskHide / SuList</string>
+    <string name="hide_list_summary">Промяна на избора за активния режим. Важи за всички потребители на Android.</string>
+    <string name="su_auth_summary">Потвърждавайте новите разрешения чрез удостоверяване в Android. Съществуващите разрешения остават валидни до отмяната им.</string>
+    <string name="su_auth_unavailable">Настройте заключване на екрана на устройството. Докато удостоверяването не е достъпно, новите заявки, които го изискват, ще се отхвърлят.</string>
+    <string name="system_mode_title">Системен режим</string>
+    <string name="system_mode_status_summary">Състояние на инсталацията и възстановяване</string>
+    <string name="system_mode_running">Системният режим е активен.</string>
+    <string name="system_mode_ordinary">Ако се поддържа, използвайте стандартната инсталация чрез образа за първоначално зареждане.</string>
+    <string name="system_mode_state">Записана транзакция: %1$s</string>
+    <string name="system_mode_status_unauthorized">За прочитане на записа за инсталацията в системен режим е необходим root достъп.</string>
+    <string name="system_mode_install_summary">Отворете опциите за инсталиране на началния екран и изберете „Системен режим“. Съвместимостта се проверява автоматично.</string>
+    <string name="system_mode_emulator_install">Отворете опциите за инсталиране на началния екран и изберете „%1$s“, за да обновите инсталираните файлове.</string>
+    <string name="system_mode_unverified_files">Налични са файлове на системния режим, но мениджърът се нуждае от root достъп, за да провери записа за инсталацията. Ако актуализацията е била прекъсната, рестартирайте устройството веднъж и опреснете този екран. Ако използвате емулатор, затворете напълно съответния екземпляр и го отворете отново. Ако потребителските данни са били изтрити при нулиране, възстановете съответния оригинален системен образ преди повторна инсталация в системен режим.</string>
+    <string name="system_mode_recovery_help">След възстановяването рестартирайте устройството. Ако използвате емулатор, затворете напълно съответния екземпляр и го отворете отново.</string>
+    <string name="system_mode_missing_receipt">В папката за инсталиране в системен режим са останали файлове, но записът за инсталацията липсва. Ако потребителските данни са били изтрити при нулиране, възстановете съответния оригинален системен образ преди повторна инсталация в системен режим.</string>
+    <string name="unsupport_package_msg">Инсталираната услуга на Magisk е предназначена за друг мениджър. Използвайте мениджъра, предоставен с тази услуга.</string>
+    <string name="unsupport_protocol_msg">Мениджърът и услугата на Magisk използват различни версии на протокола. Инсталирайте и двата компонента от едно и също издание на KitsuneMagisk.</string>
+    <string name="manager_refresh">Опресняване</string>
+    <string name="manager_diagnostics">Експортиране на диагностични данни</string>
+    <string name="su_auth_migration">Вместо биометричната проверка на стария мениджър вече се използва удостоверяването на Android. Оставете заключването на екрана на устройството включено.</string>
+    <string name="lite_migration">За да запазите предишната конфигурация на Lite, изберете SuList, оставете Zygisk изключен и изключете модулите преди актуализиране.</string>
+    <string name="ota_restart">Инсталирането завърши. За да приключите актуализацията, натиснете „Рестартиране“ в раздела за системни актуализации на Android.</string>
+    <string name="kitsune_credits">Участници в проектите Kitsune и Magisk</string>
+    <string name="sulist_disable_required">За да изключите SuList, изберете MagiskHide и рестартирайте устройството.</string>
+    <string name="su_user_label">Потребител на Android %1$d</string>
+    <string name="hidden_cleanup">Пълната версия на приложението е инсталирана. Премахнете старото скрито приложение от този екран.</string>
+    <string name="su_prompt_protection_summary">Блокиране на докосванията през припокриващи прозорци и управлението на заявките за root достъп чрез екранен четец. Изключете за надеждни услуги за достъпност.</string>
+    <string name="hidden_restore_defaults">При възстановяване на пълната версия на приложението настройките му се връщат към стойностите по подразбиране.</string>
+    <string name="module_update_failed">Неуспешно актуализиране на част от настройките на модула. Опреснете списъка и опитайте отново.</string>
+    <string name="emulator_update_runtime">Обновяване на файловете на средата за изпълнение на емулатора</string>
+    <string name="emulator_update_runtime_summary">Обновяване на инсталираните файлове на Magisk и запазване на текущия образ за първоначално зареждане.</string>
 </resources>

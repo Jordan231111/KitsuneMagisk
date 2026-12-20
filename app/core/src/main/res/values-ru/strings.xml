@@ -26,6 +26,7 @@
     <string name="invalid_update_channel">Некорректный канал обновлений</string>
     <string name="uninstall_magisk_title">Удаление Magisk</string>
     <string name="uninstall_magisk_msg">Все модули будут отключены либо удалены!\nRoot-доступ будет недоступен!\nБудет активировано шифрование /data (если отключалось при установке)!</string>
+    <string name="finish_current_operation">Завершите текущую операцию и вернитесь назад, прежде чем открывать другой модуль.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Не отключать шифрование /data</string>
@@ -36,7 +37,7 @@
     <string name="install_inactive_slot">Установка во второй слот (после OTA-обновления)</string>
     <string name="install_inactive_slot_msg">Ваше устройство будет принудительно перезагружено в неактивный (противоположный) слот!\nИспользуйте эту опцию только при интеграции Magisk после OTA-обновления!\nПродолжить?</string>
     <string name="select_patch_file">Пропатчить boot-образ</string>
-    <string name="patch_file_msg">Выберите файл образа (*.img) или архив ODIN (*.tar)</string>
+    <string name="patch_file_msg">Выберите образ, payload.bin, ZIP полного OTA, ZIP заводского образа или TAR с прошивкой Samsung AP</string>
     <string name="reboot_delay_toast">Перезагрузка через 5 секунд…</string>
     <string name="flash_screen_title">Установка</string>
 
@@ -121,6 +122,7 @@
     <string name="settings_restore_app_summary">Восстановить приложение Magisk к исходному состоянию</string>
     <string name="language">Язык</string>
     <string name="system_default">По умолчанию</string>
+    <string name="settings_update_schedule_failed">Системе Android не удалось применить эту настройку. Чтобы повторить попытку, снова откройте настройки.</string>
     <string name="settings_check_update_title">Проверка обновлений</string>
     <string name="settings_check_update_summary">Периодически проверять наличие обновлений в фоновом режиме</string>
     <string name="settings_update_channel_title">Источник обновлений</string>
@@ -222,4 +224,33 @@
     <string name="reboot_apply_change">Перезагрузите устройство для применения изменений</string>
     <string name="restore_app_confirmation">Это действие восстановит пересобранное для скрытия приложение к исходному состоянию. Вы действительно хотите продолжить?</string>
 
+    <string name="download_dialog_msg">HTTPS-ссылка на образ, ZIP с OTA или заводским образом либо TAR с AP</string>
+    <string name="not_installed">Не установлен</string>
+    <string name="reinstall">Переустановить</string>
+    <string name="update_feed_hint">Укажите HTTPS-адрес источника обновлений, подписанного ключом проекта. Адрес должен оканчиваться на stable.json, beta.json или canary.json.</string>
+    <string name="download_patch_file">Скачать и пропатчить файл</string>
+    <string name="download_dialog_title">Введите URL образа</string>
+    <string name="notification">Уведомление</string>
+    <string name="back">Назад</string>
+    <string name="granted">Разрешено</string>
+    <string name="denied">Отказано</string>
+    <string name="sort_by_name">По названию</string>
+    <string name="sort_by_package_name">По имени пакета</string>
+    <string name="sort_by_install_time">По времени установки</string>
+    <string name="sort_by_update_time">По времени обновления</string>
+    <string name="sort_reverse">Обратный порядок</string>
+    <string name="menu_sort">Сортировка</string>
+    <string name="reboot_safe_mode">Безопасный режим</string>
+    <string name="module_action">Действие</string>
+    <string name="zygisk_external_notice">Встроенный Zygisk отключён. Этому модулю нужен внешний провайдер Zygisk.</string>
+    <string name="settings_su_restrict_title">Ограничить права суперпользователя</string>
+    <string name="settings_su_restrict_summary">По умолчанию ограничивать права приложений, впервые получивших доступ к root. Внимание! Это нарушит работу большинства приложений. Включайте эту настройку, только если понимаете последствия.</string>
+    <string name="settings_color_mode">Цветовой режим</string>
+    <string name="su_notification_channel">Уведомления суперпользователя</string>
+    <string name="su_notification_granted_title">Права суперпользователя предоставлены</string>
+    <string name="su_notification_denied_title">В правах суперпользователя отказано</string>
+    <string name="enabled">Включён</string>
+    <string name="disabled">Отключён</string>
+    <string name="close">Закрыть</string>
+    <string name="module_update_failed">Не удалось обновить часть настроек модуля. Обновите список и повторите попытку.</string>
 </resources>

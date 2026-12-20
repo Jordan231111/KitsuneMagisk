@@ -8,6 +8,9 @@
     <string name="install">Installeren</string>
     <string name="section_home">Overzicht</string>
     <string name="section_theme">Thema\'s</string>
+    <string name="theme_system_colors">Systeemkleuren</string>
+    <string name="module_enable_named">%1$s inschakelen</string>
+    <string name="su_access_named">Superuserrechten voor %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Geen internetverbinding</string>
@@ -15,32 +18,48 @@
     <string name="loading">Bezig met laden…</string>
     <string name="update">Updaten</string>
     <string name="not_available">Niet beschikbaar</string>
+    <string name="not_installed">Niet geïnstalleerd</string>
     <string name="hide">Verbergen</string>
     <string name="home_package">Pakket</string>
+    <string name="home_app_title">App</string>
+    <string name="reinstall">Opnieuw installeren</string>
 
     <string name="home_support_title">Ondersteun ons</string>
     <string name="home_item_source">Broncode</string>
     <string name="home_installed_version">Geïnstalleerd</string>
     <string name="home_latest_version">Actueel</string>
     <string name="invalid_update_channel">Ongeldig updatekanaal</string>
+    <string name="update_unavailable">Er is geen geverifieerde update beschikbaar. Controleer je verbinding en de tijd op je apparaat of installeer handmatig de juiste ondertekende versie.</string>
+    <string name="update_feed_hint">Gebruik een door het project ondertekende HTTPS-feed met een adres dat eindigt op stable.json, beta.json of canary.json.</string>
     <string name="uninstall_magisk_title">Magisk deïnstalleren</string>
     <string name="uninstall_magisk_msg">Alle modules worden uitgeschakeld/verwijderd!\nRoot wordt verwijderd!\nJe gegevens worden, als ze dat nog niet waren, mogelijk versleuteld!</string>
 
 
     <!--Install-->
+    <string name="finish_current_operation">Rond de huidige bewerking af en ga terug voordat je een andere module opent.</string>
     <string name="keep_force_encryption">Afgedwongen versleuteling behouden</string>
     <string name="keep_dm_verity">AVB 2.0/dm-verity behouden</string>
     <string name="recovery_mode">Herstelmodus</string>
     <string name="manager_download_install">Druk om te downloaden en installeren</string>
     <string name="direct_install">Direct installeren (aanbevolen)</string>
+    <string name="direct_install_system_mode">Systeemmodus</string>
+    <string name="system_mode_warning">Magisk op de systeempartitie installeren? De app controleert automatisch de compatibiliteit. Start je apparaat opnieuw op na de installatie.</string>
+    <string name="system_mode_unavailable">Voor de systeemmodus heb je roottoegang via het opstartprogramma van de fabrikant of een bestaande installatie in de systeemmodus nodig. Gebruik de normale Magisk-installatie als je je apparaat op de gebruikelijke manier met Magisk hebt geroot.</string>
+    <string name="system_mode_uninstall_msg">Verwijder deze installatie in de systeemmodus. Je modules, regels voor roottoegang en scripts blijven behouden. Start je apparaat daarna opnieuw op.</string>
+    <string name="system_mode_recovery">Systeemmodus herstellen</string>
+    <string name="system_mode_recovery_msg">Herstel een onderbroken installatie in de systeemmodus met behulp van de opgeslagen transactie. Start je apparaat daarna opnieuw op.</string>
     <string name="install_inactive_slot">Installeren in inactieve sleuf (na OTA)</string>
     <string name="install_inactive_slot_msg">Je apparaat wordt GEDWONGEN opgestart in de huidige inactieve sleuf na het herstarten!\nGebruik deze optie alleen NA het installeren van een OTA-update.\nWil je doorgaan?</string>
     <string name="select_patch_file">Kies en patch een bestand</string>
     <string name="patch_file_msg">Kies een schijfkopie (*.img) of ODIN-tarbestand (*.tar)</string>
+    <string name="download_patch_file">Een bestand downloaden en patchen</string>
+    <string name="download_dialog_title">Voer de URL van de schijfkopie in</string>
+    <string name="download_dialog_msg">Schijfkopie, OTA-zipbestand, fabrieksimage in zipformaat of AP-tarbestand via HTTPS</string>
     <string name="reboot_delay_toast">Je apparaat wordt over 5 seconden herstart…</string>
     <string name="flash_screen_title">Installatie</string>
 
     <!--Superuser-->
+    <string name="touch_filtered_warning">Magisk kan je antwoord niet verifiëren omdat een app het verzoek om superuserrechten bedekt.</string>
     <string name="deny">Weigeren</string>
     <string name="prompt">Vraag</string>
     <string name="grant">Toestaan</string>
@@ -62,7 +81,9 @@
     <string name="su_revoke_title">Intrekken?</string>
     <string name="su_revoke_msg">Wil je de rechten van %1$s intrekken?</string>
     <string name="toast">Ballon</string>
+    <string name="notification">Melding</string>
     <string name="none">Geen</string>
+    <string name="back">Terug</string>
 
     <string name="superuser_toggle_notification">Meldingen</string>
     <string name="superuser_toggle_revoke">Intrekken</string>
@@ -79,39 +100,72 @@
     <string name="logs_cleared">Het logboek is gewist.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Doel-uid: %1$d</string>
+    <string name="target_pid">Doel-PID: %s</string>
+    <string name="selinux_context">SELinux-context: %s</string>
+    <string name="supp_group">Aanvullende groep: %s</string>
+    <string name="granted">Toegestaan</string>
+    <string name="denied">Geweigerd</string>
 
     <!--SafetyNet-->
 
     <!-- MagiskHide -->
     <string name="show_system_app">Systeemapps tonen</string>
+    <string name="show_os_app">Essentiële systeemapps tonen</string>
     <string name="hide_filter_hint">Filteren op naam</string>
+    <string name="sort_by_name">Sorteren op naam</string>
+    <string name="sort_by_package_name">Sorteren op pakketnaam</string>
+    <string name="sort_by_install_time">Sorteren op installatietijd</string>
+    <string name="sort_by_update_time">Sorteren op updatetijd</string>
+    <string name="sort_reverse">Volgorde omkeren</string>
+    <string name="menu_sort">Sorteren</string>
 
     <!--Module Fragment-->
     <string name="no_info_provided">(geen informatie verstrekt)</string>
+    <string name="reboot_userspace">Zachte herstart</string>
     <string name="reboot_recovery">Recovery starten</string>
     <string name="reboot_bootloader">Bootloader starten</string>
     <string name="reboot_download">Downloadmodus starten</string>
     <string name="reboot_edl">EDL starten</string>
+    <string name="reboot_safe_mode">Veilige modus</string>
     <string name="module_version_author">%1$s van %2$s</string>
     <string name="module_state_remove">Verwijderen</string>
+    <string name="module_action">Actie</string>
     <string name="module_state_restore">Herstellen</string>
     <string name="module_action_install_external">Gedownloade module installeren</string>
     <string name="update_available">Update beschikbaar</string>
+    <string name="suspend_text_riru">Module onderbroken omdat %1$s is ingeschakeld</string>
+    <string name="zygisk_external_notice">De ingebouwde versie van Zygisk is uitgeschakeld. Deze module heeft een externe Zygisk-provider nodig.</string>
+    <string name="zygisk_module_unloaded">Zygisk-module niet geladen wegens incompatibiliteit</string>
+    <string name="module_empty">Geen modules geïnstalleerd</string>
+    <string name="confirm_install">Module %1$s installeren?</string>
+    <string name="confirm_install_title">Installatie bevestigen</string>
 
     <!--Settings -->
     <string name="color_mode_system">Systeemstandaard</string>
     <string name="color_mode_light">Licht</string>
     <string name="color_mode_dark">Donker</string>
+    <string name="setting_add_shortcut_summary">Voeg een herkenbare snelkoppeling toe aan je startscherm voor het geval de naam en het pictogram van de verborgen app lastig te herkennen zijn</string>
+    <string name="settings_doh_title">DNS via HTTPS</string>
+    <string name="settings_doh_description">Omzeil problemen met vervalste DNS-antwoorden in sommige landen</string>
+    <string name="settings_random_name_title">Willekeurige bestandsnaam gebruiken</string>
+    <string name="settings_random_name_description">Geef gepatchte schijfkopieën en tarbestanden een willekeurige naam om herkenning te voorkomen</string>
     <string name="settings_download_path_title">Downloadpad</string>
     <string name="settings_download_path_message">Bestanden worden opgeslagen in %1$s</string>
+    <string name="settings_hide_app_title">De Magisk-app verbergen</string>
+    <string name="settings_hide_app_summary">Installeer een proxy-app met een willekeurige pakket-ID en een zelfgekozen appnaam</string>
+    <string name="settings_restore_app_title">De Magisk-app herstellen</string>
+    <string name="settings_restore_app_summary">Maak de app weer zichtbaar en herstel het oorspronkelijke APK-bestand</string>
     <string name="language">Taal</string>
     <string name="system_default">(systeemstandaard)</string>
+    <string name="settings_update_schedule_failed">Android kon deze instelling niet toepassen. Open Instellingen opnieuw om het nog eens te proberen.</string>
+    <string name="settings_check_update_title">Controleren op updates</string>
     <string name="settings_check_update_summary">Controleer automatisch op updates op de achtergrond.</string>
     <string name="settings_update_channel_title">Updatekanaal</string>
     <string name="settings_update_stable">Stabiel</string>
     <string name="settings_update_beta">Bèta</string>
     <string name="settings_update_custom">Aangepast</string>
     <string name="settings_update_custom_msg">Voer een aangepaste url in</string>
+    <string name="settings_zygisk_summary">Voer onderdelen van Magisk uit in de Zygote-daemon</string>
     <string name="settings_hosts_title">Systeemloze hosts</string>
     <string name="settings_hosts_summary">Systeemloze hosts-ondersteuning voor advertentieblokkeringsapps.</string>
     <string name="settings_hosts_toast">De systeemloze hosts-module is toegevoegd</string>
@@ -132,7 +186,12 @@
     <string name="superuser_notification">Superusermelding</string>
     <string name="settings_su_reauth_title">Opnieuw goedkeuren na update</string>
     <string name="settings_su_reauth_summary">Superuserrechten opnieuw goedkeuren na app-updates.</string>
+    <string name="settings_su_tapjack_title">Bescherming tegen tapjacking</string>
+    <string name="settings_su_auth_title">Gebruikersverificatie</string>
+    <string name="settings_su_restrict_title">Rootrechten beperken</string>
+    <string name="settings_su_restrict_summary">Beperk standaard de rechten van nieuwe apps met superuserrechten. Let op! De meeste apps werken dan niet meer. Schakel dit alleen in als je weet wat je doet.</string>
     <string name="settings_customization">Aanpassingen</string>
+    <string name="settings_color_mode">Kleurmodus</string>
 
     <string name="multiuser_mode">Meerdere gebruikers</string>
     <string name="settings_owner_only">Alleen apparaateigenaar</string>
@@ -153,20 +212,30 @@
     <!--Notifications-->
     <string name="update_channel">Magisk-updates</string>
     <string name="progress_channel">Voortgangsmeldingen</string>
+    <string name="updated_channel">Update voltooid</string>
+    <string name="su_notification_channel">Superusermeldingen</string>
     <string name="download_complete">Downloaden voltooid</string>
     <string name="download_file_error">Het bestand kan niet worden gedownload</string>
     <string name="magisk_update_title">Er is een Magisk-update beschikbaar!</string>
+    <string name="updated_title">Magisk bijgewerkt</string>
+    <string name="updated_text">Tik om de app te openen</string>
+    <string name="su_notification_granted_title">Superuserrechten verleend</string>
+    <string name="su_notification_denied_title">Superuserrechten geweigerd</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Ja</string>
     <string name="no">Nee</string>
+    <string name="enabled">Ingeschakeld</string>
+    <string name="disabled">Uitgeschakeld</string>
     <string name="repo_install_title">%1$s installeren %2$s(%3$d)</string>
     <string name="download">Downloaden</string>
     <string name="reboot">Herstarten</string>
+    <string name="close">Sluiten</string>
     <string name="release_notes">Wijzigingslog</string>
     <string name="flashing">Bezig met flashen…</string>
     <string name="done">Voltooid!</string>
     <string name="failure">Mislukt</string>
+    <string name="hide_app_title">De Magisk-app wordt verborgen…</string>
     <string name="open_link_failed_toast">Er is geen app op je apparaat die deze link kan openen</string>
     <string name="complete_uninstall">Volledig deïnstalleren</string>
     <string name="restore_img">Schijfkopieën herstellen</string>
@@ -175,9 +244,72 @@
     <string name="restore_fail">Er is geen back-up beschikbaar.</string>
     <string name="setup_fail">Installatie mislukt</string>
     <string name="env_fix_title">Installatie nog niet afgerond</string>
+    <string name="env_fix_msg">Je apparaat heeft extra instellingen nodig om Magisk goed te laten werken. Wil je doorgaan en opnieuw opstarten?</string>
+    <string name="env_full_fix_msg">Magisk moet opnieuw worden geflasht om goed te werken. Installeer Magisk opnieuw vanuit de app. In de herstelmodus zijn de juiste apparaatgegevens niet beschikbaar.</string>
     <string name="unsupport_magisk_title">Niet-ondersteunde Magisk-versie</string>
+    <string name="unsupport_magisk_msg">Deze versie van de app ondersteunt geen Magisk-versies ouder dan %1$s.\n\nDe app werkt alsof Magisk niet is geïnstalleerd. Werk Magisk zo snel mogelijk bij.</string>
+    <string name="unsupport_general_title">Onverwachte situatie</string>
+    <string name="unsupport_system_app_msg">Gebruik als systeemapp wordt niet ondersteund. Zet de app terug naar een gebruikersapp.</string>
+    <string name="unsupport_other_su_msg">Er is een uitvoerbaar bestand voor ‘su’ gevonden dat niet van Magisk is. Verwijder andere rootoplossingen of installeer Magisk opnieuw, of doe beide.</string>
+    <string name="unsupport_external_storage_msg">Magisk is geïnstalleerd in de externe opslag. Verplaats de app naar de interne opslag.</string>
+    <string name="unsupport_nonroot_stub_msg">De verborgen Magisk-app werkt niet meer omdat de roottoegang verloren is gegaan. Herstel het oorspronkelijke APK-bestand.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Verleen het opslagrecht om deze functie gebruiken</string>
+    <string name="post_notifications_denied">Sta meldingen toe om deze functie te gebruiken</string>
+    <string name="install_unknown_denied">Sta ‘Onbekende apps installeren’ toe om deze functie te gebruiken</string>
     <string name="add_shortcut_title">Snelkoppeling maken op startscherm</string>
+    <string name="add_shortcut_msg">Nadat je de app hebt verborgen, zijn de naam en het pictogram misschien lastig te herkennen. Wil je een herkenbare snelkoppeling toevoegen aan je startscherm?</string>
     <string name="app_not_found">Er is geen app op je apparaat die deze handeling kan uitvoeren</string>
+    <string name="reboot_apply_change">Start opnieuw op om de wijzigingen toe te passen</string>
+    <string name="restore_app_confirmation">Hiermee herstel je de oorspronkelijke app in plaats van de verborgen app. Wil je doorgaan?</string>
 
+    <string name="kitsune_notice">KitsuneMagisk is gebaseerd op Magisk. Download updates uit de geverifieerde versies van dit project.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk is gebaseerd op Magisk. Donaties via deze links steunen de beheerders van het oorspronkelijke Magisk-project.</string>
+
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Selectiemodus</string>
+    <string name="hide_summary">De koppelingen van Magisk en de modules worden voor de geselecteerde processen verwijderd. Start de apps na een wijziging opnieuw.</string>
+    <string name="sulist_summary">Alleen voor geselecteerde apps blijven root en modules zichtbaar. Selectie verleent geen roottoegang.</string>
+    <string name="hide_restart_required">Start opnieuw op om de opgeslagen modus of provider toe te passen. Tot die tijd kun je de huidige lijst alleen bekijken.</string>
+    <string name="hide_invalid_name">Ongeldige procesnaam. Vernieuw de lijst en probeer het opnieuw.</string>
+    <string name="hide_namespace_error">De naamruimte voor aankoppelpunten is niet beschikbaar. Start opnieuw op en probeer het nog eens.</string>
+    <string name="hide_provider_error">De provider kan deze modus niet toepassen. Schakel conflicterende providers uit of gebruik de compatibele adapter.</string>
+    <string name="hide_operation_error">De kern kon deze bewerking niet voltooien. Vernieuw de weergave of werk de app en de kern samen bij.</string>
+    <string name="hide_provider">Provider voor verbergen</string>
+    <string name="hide_provider_core">Ingebouwd, zonder injectie</string>
+    <string name="hide_provider_external">Externe adapter</string>
+    <string name="hide_engine">Actieve engine: %1$s</string>
+    <string name="hide_configure">Hide / SuList instellen</string>
+    <string name="hide_list_summary">Bewerk de selectie voor de actieve modus. Dit geldt voor alle Android-gebruikers.</string>
+    <string name="su_auth_summary">Bevestig nieuwe toestemmingen via Android. Bestaande toestemmingen blijven geldig tot je ze intrekt.</string>
+    <string name="su_auth_unavailable">Stel een schermvergrendeling in op je apparaat. Nieuwe verzoeken die verificatie vereisen worden geweigerd totdat verificatie beschikbaar is.</string>
+    <string name="system_mode_title">Systeemmodus</string>
+    <string name="system_mode_status_summary">Installatiestatus en herstel</string>
+    <string name="system_mode_running">De systeemmodus is actief.</string>
+    <string name="system_mode_ordinary">Gebruik de normale installatie via de opstartimage als je apparaat dit ondersteunt.</string>
+    <string name="system_mode_state">Vastgelegde transactie: %1$s</string>
+    <string name="system_mode_status_unauthorized">Je hebt roottoegang nodig om de installatiegegevens van de systeemmodus te lezen.</string>
+    <string name="system_mode_install_summary">Open de installatieopties op het tabblad ‘Overzicht’ en kies ‘Systeemmodus’. De compatibiliteit wordt automatisch gecontroleerd.</string>
+    <string name="system_mode_emulator_install">Open de installatieopties op het tabblad ‘Overzicht’ en kies ‘%1$s’ om de geïnstalleerde bestanden bij te werken.</string>
+    <string name="system_mode_unverified_files">Er zijn bestanden van de systeemmodus aanwezig, maar de beheerapp heeft roottoegang nodig om de installatiegegevens te controleren. Is een update onderbroken? Start je apparaat één keer opnieuw op en vernieuw dit scherm. Sluit een emulator volledig af en open hem opnieuw. Zijn de gebruikersgegevens gewist? Herstel dan de oorspronkelijke systeemimage voor je apparaat voordat je de systeemmodus opnieuw installeert.</string>
+    <string name="system_mode_recovery_help">Start na het herstel opnieuw op. Gebruik je een emulator? Sluit de instantie volledig af en open die opnieuw.</string>
+    <string name="system_mode_missing_receipt">Er staan nog bestanden in een installatiemap van de systeemmodus, maar de installatiegegevens ontbreken. Als de gebruikersgegevens zijn gewist, herstel dan de oorspronkelijke systeemimage voor je apparaat voordat je de systeemmodus opnieuw installeert.</string>
+    <string name="unsupport_package_msg">De geïnstalleerde Magisk-service hoort bij een andere beheerapp. Gebruik de beheerapp die bij deze service is geleverd.</string>
+    <string name="unsupport_protocol_msg">De beheerapp en de Magisk-service gebruiken verschillende protocolversies. Installeer beide uit dezelfde uitgave van KitsuneMagisk.</string>
+    <string name="manager_refresh">Vernieuwen</string>
+    <string name="manager_diagnostics">Diagnostische gegevens exporteren</string>
+    <string name="su_auth_migration">De biometrische controle van de oude beheerapp gebruikt nu Android-verificatie. Laat de schermvergrendeling van je apparaat ingeschakeld.</string>
+    <string name="lite_migration">Gebruikte je voorheen Lite? Kies dan vóór de upgrade SuList, laat Zygisk uitgeschakeld en schakel de modules uit.</string>
+    <string name="ota_restart">Installatie voltooid. Kies ‘Opnieuw opstarten’ bij Android-systeemupdates om de update af te ronden.</string>
+    <string name="kitsune_credits">Mensen die bijdragen aan Kitsune en Magisk</string>
+    <string name="sulist_disable_required">Kies MagiskHide en start opnieuw op om SuList uit te schakelen.</string>
+    <string name="su_user_label">Android-gebruiker %1$d</string>
+    <string name="hidden_cleanup">De volledige app is geïnstalleerd. Verwijder de oude verborgen app op dit scherm.</string>
+    <string name="su_prompt_protection_summary">Blokkeer aanrakingen van bedekte schermdelen en bediening van rootverzoeken via een schermlezer. Schakel dit uit voor toegankelijkheidsdiensten die je vertrouwt.</string>
+    <string name="hidden_restore_defaults">Bij herstel van de volledige app worden de standaardinstellingen van de app teruggezet.</string>
+    <string name="module_update_failed">De module-instellingen konden niet volledig worden bijgewerkt. Vernieuw de lijst en probeer het opnieuw.</string>
+    <string name="emulator_update_runtime">Runtimebestanden van de emulator bijwerken</string>
+    <string name="emulator_update_runtime_summary">Werk de geïnstalleerde Magisk-bestanden bij en behoud de huidige opstartimage</string>
 </resources>

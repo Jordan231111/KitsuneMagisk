@@ -227,11 +227,10 @@ private fun AppSettingsSection(
     onAppMigration: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val resources = LocalResources.current
 
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
-        viewModel.refreshAppSettings()
+        viewModel.resumeAppSettings()
         onPauseOrDispose {}
     }
     SmallTitle(text = stringResource(CoreR.string.home_app_title))
@@ -244,10 +243,11 @@ private fun AppSettingsSection(
         val updateChannelValues = remember {
             listOf(Config.Value.STABLE_CHANNEL, Config.Value.BETA_CHANNEL, Config.Value.CUSTOM_CHANNEL)
         }
-        val updateChannelEntries = remember {
-            val labels = resources.getStringArray(CoreR.array.update_channel)
-            updateChannelValues.map { labels[it] }
-        }
+        val updateChannelEntries = listOf(
+            stringResource(CoreR.string.settings_update_stable),
+            stringResource(CoreR.string.settings_update_beta),
+            stringResource(CoreR.string.settings_update_custom)
+        )
         var showUrlDialog by rememberSaveable { mutableStateOf(false) }
 
         SettingsDropdown(
@@ -305,7 +305,10 @@ private fun AppSettingsSection(
         }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_check_update_title),
-            summary = stringResource(CoreR.string.settings_check_update_summary),
+            summary = stringResource(
+                if (settings.scheduleFailed) CoreR.string.settings_update_schedule_failed
+                else CoreR.string.settings_check_update_summary
+            ),
             checked = settings.checkUpdates,
             onCheckedChange = { newValue ->
                 if (newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

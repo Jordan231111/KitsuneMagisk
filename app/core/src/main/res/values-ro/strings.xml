@@ -19,6 +19,8 @@
     <string name="home_package">Pachet</string>
     <string name="home_app_title">Aplicație</string>
 
+    <string name="kitsune_notice">KitsuneMagisk se bazează pe Magisk. Descarcă actualizările din versiunile verificate ale acestui proiect.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk se bazează pe Magisk. Donațiile prin aceste linkuri susțin echipa care întreține proiectul Magisk original.</string>
     <string name="home_support_title">Sprijină-ne</string>
     <string name="home_item_source">Sursă</string>
     <string name="home_installed_version">Versiune instalată</string>
@@ -223,4 +225,93 @@
     <string name="reboot_apply_change">Repornește pentru a aplica modificările</string>
     <string name="restore_app_confirmation">Acest lucru va restaura aplicația ascunsă în aplicația originală. Sigur vrei să faci asta?</string>
 
+
+    <string name="theme_system_colors">Culorile sistemului</string>
+    <string name="module_enable_named">Activează %1$s</string>
+    <string name="su_access_named">Acces de superutilizator pentru %1$s</string>
+    <string name="not_installed">Neinstalat</string>
+    <string name="reinstall">Reinstalează</string>
+    <string name="update_unavailable">Nu există actualizări verificate disponibile. Verifică conexiunea și ora dispozitivului sau instalează manual versiunea semnată corespunzătoare.</string>
+    <string name="update_feed_hint">Folosește un flux HTTPS semnat de echipa proiectului, cu o adresă care se termină în stable.json, beta.json sau canary.json.</string>
+    <string name="finish_current_operation">Finalizează operația în curs și revino la ecranul anterior înainte de a deschide alt modul.</string>
+    <string name="direct_install_system_mode">Mod sistem</string>
+    <string name="system_mode_warning">Instalezi Magisk pe partiția de sistem? Aplicația verifică automat compatibilitatea. Repornește dispozitivul după instalare.</string>
+    <string name="system_mode_unavailable">Modul sistem necesită acces root inițial oferit de producător sau o instalare existentă în acest mod. Dacă ai obținut acces root prin instalarea obișnuită a Magisk, folosește metoda obișnuită de instalare.</string>
+    <string name="system_mode_uninstall_msg">Această instalare în modul sistem va fi eliminată. Modulele utilizatorului, regulile de acces root și scripturile vor fi păstrate. La final, repornește dispozitivul.</string>
+    <string name="system_mode_recovery">Recuperează modul sistem</string>
+    <string name="system_mode_recovery_msg">Instalarea întreruptă în modul sistem va fi recuperată folosind tranzacția salvată. La final, repornește dispozitivul.</string>
+    <string name="download_patch_file">Descarcă un fișier și aplică un patch</string>
+    <string name="download_dialog_title">Introdu adresa URL a imaginii</string>
+    <string name="download_dialog_msg">Imagine prin HTTPS, arhivă ZIP cu actualizarea OTA sau imaginea din fabrică ori arhivă TAR AP</string>
+    <string name="notification">Notificare</string>
+    <string name="back">Înapoi</string>
+    <string name="granted">Acordat</string>
+    <string name="denied">Refuzat</string>
+    <string name="sort_by_name">Sortează după nume</string>
+    <string name="sort_by_package_name">Sortează după numele pachetului</string>
+    <string name="sort_by_install_time">Sortează după data instalării</string>
+    <string name="sort_by_update_time">Sortează după data actualizării</string>
+    <string name="sort_reverse">Inversează ordinea</string>
+    <string name="menu_sort">Sortează</string>
+    <string name="module_action">Acțiune</string>
+    <string name="zygisk_external_notice">Zygisk integrat este dezactivat. Acest modul necesită un furnizor extern de Zygisk.</string>
+    <string name="settings_update_schedule_failed">Android nu a putut aplica această setare. Redeschide Setări pentru a încerca din nou.</string>
+    <string name="settings_su_restrict_title">Restricționează capabilitățile root</string>
+    <string name="settings_su_restrict_summary">Noile aplicații cu acces de superutilizator vor fi restricționate în mod implicit. Atenție, majoritatea aplicațiilor nu vor mai funcționa corect. Activează opțiunea numai dacă știi ce faci.</string>
+    <string name="settings_color_mode">Mod de culoare</string>
+    <string name="su_notification_channel">Notificări de superutilizator</string>
+    <string name="su_notification_granted_title">Acces de superutilizator acordat</string>
+    <string name="su_notification_denied_title">Acces de superutilizator refuzat</string>
+    <string name="enabled">Activat</string>
+    <string name="disabled">Dezactivat</string>
+    <string name="close">Închide</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Mod de selecție</string>
+    <string name="hide_summary">Procesele selectate pierd accesul la punctele de montare ale Magisk și ale modulelor. Redeschide aplicațiile după modificarea listei.</string>
+    <string name="sulist_summary">Doar aplicațiile selectate vor putea vedea în continuare accesul root și modulele. Selectarea unei aplicații nu îi acordă acces root.</string>
+    <string name="hide_restart_required">Repornește dispozitivul pentru a aplica modul sau furnizorul salvat. Până atunci, lista actuală este disponibilă doar pentru citire.</string>
+    <string name="hide_invalid_name">Numele procesului nu este valid. Reîmprospătează lista și încearcă din nou.</string>
+    <string name="hide_namespace_error">Spațiul de nume pentru montări nu este disponibil. Repornește dispozitivul și încearcă din nou.</string>
+    <string name="hide_provider_error">Furnizorul nu poate aplica acest mod. Dezactivează furnizorii aflați în conflict sau folosește adaptorul compatibil.</string>
+    <string name="hide_operation_error">Componenta principală Magisk nu a putut finaliza operația. Reîmprospătează datele sau actualizează simultan aplicația și componenta principală.</string>
+    <string name="hide_provider">Furnizor de ascundere</string>
+    <string name="hide_provider_core">Integrat / fără injectare</string>
+    <string name="hide_provider_external">Adaptor extern</string>
+    <string name="hide_engine">Motor activ: %1$s</string>
+    <string name="hide_configure">Configurează ascunderea / SuList</string>
+    <string name="hide_list_summary">Modifică selecția pentru modul activ. Modificările se aplică tuturor utilizatorilor Android.</string>
+
+    <string name="su_auth_summary">Confirmă noile autorizări prin autentificarea Android. Autorizările existente rămân valabile până la revocare.</string>
+    <string name="su_auth_unavailable">Configurează blocarea ecranului. Noile autorizări care necesită autentificare vor fi refuzate până când aceasta va fi disponibilă.</string>
+
+    <string name="system_mode_title">Mod sistem</string>
+    <string name="system_mode_status_summary">Starea instalării și recuperare</string>
+    <string name="system_mode_running">Modul sistem este activ.</string>
+    <string name="system_mode_ordinary">Dacă dispozitivul permite, folosește instalarea obișnuită prin imaginea de pornire.</string>
+    <string name="system_mode_state">Tranzacție înregistrată: %1$s</string>
+    <string name="system_mode_status_unauthorized">Este necesar acces root pentru a citi înregistrarea instalării în modul sistem.</string>
+    <string name="system_mode_install_summary">Deschide opțiunile de instalare din ecranul Start și alege Mod sistem. Compatibilitatea este verificată automat.</string>
+    <string name="system_mode_emulator_install">Deschide opțiunile de instalare din ecranul Start și alege %1$s pentru a actualiza fișierele instalate.</string>
+    <string name="system_mode_unverified_files">Există fișiere ale modului sistem, dar managerul are nevoie de acces root pentru a verifica înregistrarea instalării. Dacă o actualizare a fost întreruptă, repornește dispozitivul o dată și reîmprospătează acest ecran. Dacă folosești un emulator, închide-l complet și redeschide-l. Dacă partiția de date a utilizatorului a fost resetată, restaurează imaginea de sistem originală corespunzătoare înainte de a reinstala modul sistem.</string>
+    <string name="system_mode_recovery_help">Repornește dispozitivul după recuperare. Dacă folosești un emulator, închide complet instanța și redeschide-o.</string>
+    <string name="system_mode_missing_receipt">Au rămas fișiere într-un director de instalare al modului sistem, dar lipsește înregistrarea instalării. Dacă partiția de date a utilizatorului a fost resetată, restaurează imaginea de sistem originală corespunzătoare înainte de a reinstala modul sistem.</string>
+
+    <string name="unsupport_package_msg">Serviciul Magisk instalat aparține altui manager. Folosește managerul furnizat împreună cu acel serviciu.</string>
+    <string name="unsupport_protocol_msg">Managerul și serviciul Magisk folosesc versiuni diferite ale protocolului. Instalează-le pe amândouă din aceeași versiune de KitsuneMagisk.</string>
+    <string name="manager_refresh">Reîmprospătează</string>
+    <string name="manager_diagnostics">Exportă datele de diagnosticare</string>
+    <string name="su_auth_migration">Verificarea biometrică din managerul anterior folosește acum autentificarea Android. Păstrează blocarea ecranului activată.</string>
+    <string name="lite_migration">Dacă foloseai versiunea Lite, selectează SuList, lasă Zygisk dezactivat și dezactivează modulele înainte de actualizare.</string>
+    <string name="ota_restart">Instalare finalizată. Apasă pe Repornește în secțiunea de actualizări ale sistemului Android pentru a finaliza actualizarea.</string>
+    <string name="kitsune_credits">Colaboratori Kitsune și Magisk</string>
+    <string name="sulist_disable_required">Pentru a dezactiva SuList, selectează MagiskHide și repornește dispozitivul.</string>
+    <string name="su_user_label">Utilizator Android %1$d</string>
+    <string name="hidden_cleanup">Aplicația completă a fost instalată. Elimină vechea aplicație ascunsă din acest ecran.</string>
+    <string name="su_prompt_protection_summary">Blochează atingerile în zonele acoperite de alte ferestre și împiedică cititoarele de ecran să controleze cererile de acces root. Dezactivează opțiunea dacă ai încredere în serviciile de accesibilitate folosite.</string>
+    <string name="hidden_restore_defaults">La restaurarea aplicației complete, preferințele revin la valorile implicite.</string>
+    <string name="module_update_failed">Nu s-au putut actualiza toate setările modulului. Reîmprospătează lista și încearcă din nou.</string>
+    <string name="emulator_update_runtime">Actualizează fișierele mediului de execuție al emulatorului</string>
+    <string name="emulator_update_runtime_summary">Actualizează fișierele Magisk instalate și păstrează imaginea de pornire actuală.</string>
 </resources>

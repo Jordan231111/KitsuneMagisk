@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.JobService
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.model.HideFailure
@@ -74,6 +75,7 @@ class SettingsViewModel internal constructor(
         val channel: Int = Config.updateChannelIndex,
         val customUrl: String = Config.customChannelUrl,
         val checkUpdates: Boolean = Config.checkUpdate,
+        val scheduleFailed: Boolean = JobService.scheduleFailed,
         val dnsOverHttps: Boolean = Config.doh,
         val downloadDir: String = Config.downloadDir,
         val randomName: Boolean = Config.randName
@@ -81,6 +83,11 @@ class SettingsViewModel internal constructor(
 
     private val _appSettings = MutableStateFlow(AppSettings())
     val appSettings = _appSettings.asStateFlow()
+
+    fun resumeAppSettings() {
+        if (JobService.scheduleFailed) JobService.schedule(AppContext)
+        refreshAppSettings()
+    }
 
     fun refreshAppSettings() {
         _appSettings.value = AppSettings()

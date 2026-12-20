@@ -19,6 +19,8 @@
     <string name="home_package">Paquet</string>
     <string name="home_app_title">Application</string>
 
+    <string name="kitsune_notice">KitsuneMagisk repose sur Magisk. Téléchargez les mises à jour depuis les versions vérifiées de ce projet.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk repose sur Magisk. Les dons effectués via ces liens soutiennent l’équipe du projet Magisk d’origine.</string>
     <string name="home_support_title">Soutenez‑nous</string>
     <string name="home_item_source">Sources</string>
     <string name="home_installed_version">Version installée</string>
@@ -223,4 +225,93 @@
     <string name="reboot_apply_change">Redémarrer pour appliquer les changements</string>
     <string name="restore_app_confirmation">Cela restaurera l’application cachée en application originale. Vous voulez vraiment faire ça ?</string>
 
+
+    <string name="theme_system_colors">Couleurs du système</string>
+    <string name="module_enable_named">Activer %1$s</string>
+    <string name="su_access_named">Accès super‑utilisateur pour %1$s</string>
+    <string name="not_installed">Non installé</string>
+    <string name="reinstall">Réinstaller</string>
+    <string name="update_unavailable">Aucune mise à jour vérifiée n’est disponible. Vérifiez la connexion et l’heure de l’appareil ou installez manuellement la version signée correspondante.</string>
+    <string name="update_feed_hint">Utilisez un flux HTTPS signé par le projet dont l’URL se termine par stable.json, beta.json ou canary.json.</string>
+    <string name="finish_current_operation">Terminez l’opération en cours et revenez en arrière avant d’ouvrir un autre module.</string>
+    <string name="direct_install_system_mode">Mode système</string>
+    <string name="system_mode_warning">Installer Magisk sur la partition système ? L’application vérifie automatiquement la compatibilité. Redémarrez l’appareil une fois l’installation terminée.</string>
+    <string name="system_mode_unavailable">Le mode système nécessite un accès root initial fourni par le fabricant ou une installation existante en mode système. Si vous avez obtenu l’accès root par une installation classique de Magisk, utilisez la méthode classique.</string>
+    <string name="system_mode_uninstall_msg">Cette installation en mode système sera supprimée. Vos modules, les règles d’accès root et les scripts seront conservés. Redémarrez ensuite l’appareil.</string>
+    <string name="system_mode_recovery">Restaurer le mode système</string>
+    <string name="system_mode_recovery_msg">L’installation interrompue en mode système sera restaurée à partir de la transaction enregistrée. Redémarrez ensuite l’appareil.</string>
+    <string name="download_patch_file">Télécharger un fichier et lui appliquer un correctif</string>
+    <string name="download_dialog_title">Saisir l’URL de l’image</string>
+    <string name="download_dialog_msg">Image via HTTPS, archive ZIP de mise à jour OTA ou d’usine, ou archive TAR AP</string>
+    <string name="notification">Notification</string>
+    <string name="back">Retour</string>
+    <string name="granted">Autorisé</string>
+    <string name="denied">Refusé</string>
+    <string name="sort_by_name">Trier par nom</string>
+    <string name="sort_by_package_name">Trier par nom de paquet</string>
+    <string name="sort_by_install_time">Trier par date d’installation</string>
+    <string name="sort_by_update_time">Trier par date de mise à jour</string>
+    <string name="sort_reverse">Inverser l’ordre</string>
+    <string name="menu_sort">Trier</string>
+    <string name="module_action">Action</string>
+    <string name="zygisk_external_notice">Le composant Zygisk intégré est désactivé. Ce module nécessite un fournisseur Zygisk externe.</string>
+    <string name="settings_update_schedule_failed">Android n’a pas pu appliquer ce réglage. Rouvrez les paramètres pour réessayer.</string>
+    <string name="settings_su_restrict_title">Limiter les capacités root</string>
+    <string name="settings_su_restrict_summary">Les nouvelles applications qui obtiennent l’accès super‑utilisateur seront limitées par défaut. Attention, la plupart des applications ne fonctionneront plus correctement. N’activez cette option qu’en connaissance de cause.</string>
+    <string name="settings_color_mode">Mode de couleur</string>
+    <string name="su_notification_channel">Notifications de super‑utilisateur</string>
+    <string name="su_notification_granted_title">Accès super‑utilisateur accordé</string>
+    <string name="su_notification_denied_title">Accès super‑utilisateur refusé</string>
+    <string name="enabled">Activé</string>
+    <string name="disabled">Désactivé</string>
+    <string name="close">Fermer</string>
+
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Mode de sélection</string>
+    <string name="hide_summary">Les processus sélectionnés perdront l’accès aux points de montage de Magisk et des modules. Relancez les applications après avoir modifié la liste.</string>
+    <string name="sulist_summary">Seules les applications sélectionnées continueront à voir l’accès root et les modules. Sélectionner une application ne lui accorde pas l’accès root.</string>
+    <string name="hide_restart_required">Redémarrez pour appliquer le mode ou le fournisseur enregistré. D’ici là, la liste actuelle sera en lecture seule.</string>
+    <string name="hide_invalid_name">Le nom du processus n’est pas valide. Actualisez la liste et réessayez.</string>
+    <string name="hide_namespace_error">L’espace de noms de montage n’est pas disponible. Redémarrez et réessayez.</string>
+    <string name="hide_provider_error">Le fournisseur ne peut pas appliquer ce mode. Désactivez les fournisseurs en conflit ou utilisez l’adaptateur compatible.</string>
+    <string name="hide_operation_error">Le cœur de Magisk n’a pas pu terminer cette opération. Actualisez les données ou mettez à jour l’application et le cœur de Magisk ensemble.</string>
+    <string name="hide_provider">Fournisseur de masquage</string>
+    <string name="hide_provider_core">Intégré / sans injection</string>
+    <string name="hide_provider_external">Adaptateur externe</string>
+    <string name="hide_engine">Moteur actif : %1$s</string>
+    <string name="hide_configure">Configurer le masquage / SuList</string>
+    <string name="hide_list_summary">Modifiez la sélection du mode actif. Les changements s’appliquent à tous les utilisateurs Android.</string>
+
+    <string name="su_auth_summary">Authentifiez les nouvelles autorisations avec Android. Les autorisations existantes restent valides jusqu’à leur révocation.</string>
+    <string name="su_auth_unavailable">Configurez le verrouillage de l’écran. Les nouvelles autorisations nécessitant une authentification seront refusées tant que celle-ci sera indisponible.</string>
+
+    <string name="system_mode_title">Mode système</string>
+    <string name="system_mode_status_summary">État de l’installation et restauration</string>
+    <string name="system_mode_running">Le mode système est actif.</string>
+    <string name="system_mode_ordinary">Si l’appareil le permet, utilisez l’installation classique à partir de l’image de démarrage.</string>
+    <string name="system_mode_state">Transaction enregistrée : %1$s</string>
+    <string name="system_mode_status_unauthorized">L’accès root est nécessaire pour lire l’enregistrement de l’installation en mode système.</string>
+    <string name="system_mode_install_summary">Ouvrez les options d’installation sur l’écran d’accueil et choisissez Mode système. La compatibilité est vérifiée automatiquement.</string>
+    <string name="system_mode_emulator_install">Ouvrez les options d’installation sur l’écran d’accueil et choisissez %1$s pour actualiser les fichiers installés.</string>
+    <string name="system_mode_unverified_files">Des fichiers du mode système sont présents, mais le gestionnaire a besoin de l’accès root pour vérifier l’enregistrement de l’installation. Si une mise à jour a été interrompue, redémarrez l’appareil une fois et actualisez cet écran. Si vous utilisez un émulateur, fermez-le complètement puis rouvrez-le. Si la partition de données utilisateur a été réinitialisée, restaurez l’image système d’origine correspondante avant de réinstaller le mode système.</string>
+    <string name="system_mode_recovery_help">Redémarrez après la restauration. Sur un émulateur, fermez complètement l’instance puis rouvrez-la.</string>
+    <string name="system_mode_missing_receipt">Des fichiers subsistent dans un répertoire d’installation du mode système, mais l’enregistrement de l’installation est introuvable. Si la partition de données utilisateur a été réinitialisée, restaurez l’image système d’origine correspondante avant de réinstaller le mode système.</string>
+
+    <string name="unsupport_package_msg">Le service Magisk installé appartient à un autre gestionnaire. Utilisez le gestionnaire fourni avec ce service.</string>
+    <string name="unsupport_protocol_msg">Le gestionnaire et le service Magisk utilisent des versions différentes du protocole. Installez-les tous les deux à partir de la même version de KitsuneMagisk.</string>
+    <string name="manager_refresh">Actualiser</string>
+    <string name="manager_diagnostics">Exporter le diagnostic</string>
+    <string name="su_auth_migration">La vérification biométrique de l’ancien gestionnaire passe désormais par l’authentification Android. Gardez le verrouillage de l’écran activé.</string>
+    <string name="lite_migration">Si vous utilisiez la version Lite, sélectionnez SuList, laissez Zygisk désactivé et désactivez les modules avant la mise à niveau.</string>
+    <string name="ota_restart">Installation terminée. Pour finaliser la mise à jour, appuyez sur Redémarrer dans les mises à jour du système Android.</string>
+    <string name="kitsune_credits">Contributeurs de Kitsune et de Magisk</string>
+    <string name="sulist_disable_required">Pour désactiver SuList, sélectionnez MagiskHide et redémarrez.</string>
+    <string name="su_user_label">Utilisateur Android %1$d</string>
+    <string name="hidden_cleanup">L’application complète est installée. Supprimez l’ancienne application masquée depuis cet écran.</string>
+    <string name="su_prompt_protection_summary">Bloquer les appuis sur les zones masquées par d’autres fenêtres et empêcher les lecteurs d’écran de contrôler les demandes d’accès root. Désactivez cette option si vous faites confiance à vos services d’accessibilité.</string>
+    <string name="hidden_restore_defaults">La restauration de l’application complète rétablit les préférences par défaut.</string>
+    <string name="module_update_failed">Certains paramètres du module n’ont pas pu être mis à jour. Actualisez la liste et réessayez.</string>
+    <string name="emulator_update_runtime">Mettre à jour les fichiers d’exécution de l’émulateur</string>
+    <string name="emulator_update_runtime_summary">Actualiser les fichiers Magisk installés et conserver l’image de démarrage actuelle.</string>
 </resources>

@@ -123,25 +123,46 @@ class JobService : BaseJobService() {
     }
 
     companion object {
+        @Volatile
+        var scheduleFailed = false
+            private set
+
+        @Synchronized
         fun schedule(context: Context) {
-            val scheduler = context.getSystemService<JobScheduler>() ?: return
-            if (Config.checkUpdate) {
-                val cmp = JobService::class.java.cmp(context.packageName)
-                val interval = TimeUnit.HOURS.toMillis(12)
-                // Opening the manager must not restart the existing twelve-hour window.
-                val current = scheduler.allPendingJobs.find { it.id == Const.ID.CHECK_UPDATE_JOB_ID }
-                if (current?.service == cmp && current.isPersisted &&
-                    current.intervalMillis == interval && current.isRequireDeviceIdle) return
-                val info = JobInfo.Builder(Const.ID.CHECK_UPDATE_JOB_ID, cmp)
-                    .setPeriodic(interval)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setRequiresDeviceIdle(true)
-                    .setPersisted(true)
-                    .build()
-                scheduler.schedule(info)
-            } else {
-                scheduler.cancel(Const.ID.CHECK_UPDATE_JOB_ID)
+            scheduleFailed = try {
+                val scheduler = context.getSystemService<JobScheduler>()
+                when {
+                    scheduler == null -> Config.checkUpdate
+                    Config.checkUpdate -> {
+                        val current = scheduler.allPendingJobs.find { it.id == Const.ID.CHECK_UPDATE_JOB_ID }
+                        !ensureUpdateCheck(context, current, scheduler::schedule)
+                    }
+                    else -> {
+                        scheduler.cancel(Const.ID.CHECK_UPDATE_JOB_ID)
+                        false
+                    }
+                }
+            } catch (e: RuntimeException) {
+                Timber.w(e, "Could not apply the background update setting")
+                true
             }
+        }
+
+        internal fun ensureUpdateCheck(
+            context: Context, current: JobInfo?, submit: (JobInfo) -> Int
+        ): Boolean {
+            val cmp = JobService::class.java.cmp(context.packageName)
+            val interval = TimeUnit.HOURS.toMillis(12)
+            // Opening the manager must not restart the existing twelve-hour window.
+            if (current?.service == cmp && current.isPersisted &&
+                current.intervalMillis == interval && current.isRequireDeviceIdle) return true
+            val info = JobInfo.Builder(Const.ID.CHECK_UPDATE_JOB_ID, cmp)
+                .setPeriodic(interval)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setRequiresDeviceIdle(true)
+                .setPersisted(true)
+                .build()
+            return submit(info) == JobScheduler.RESULT_SUCCESS
         }
     }
 }

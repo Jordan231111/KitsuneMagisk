@@ -8,6 +8,9 @@
     <string name="install">Installi</string>
     <string name="section_home">Kodu</string>
     <string name="section_theme">Teemad</string>
+    <string name="theme_system_colors">Süsteemi värvid</string>
+    <string name="module_enable_named">Luba %1$s</string>
+    <string name="su_access_named">Rakenduse %1$s superkasutaja õigused</string>
 
     <!--Home-->
     <string name="no_connection">Ühendus puudub</string>
@@ -15,28 +18,44 @@
     <string name="loading">Laadimine…</string>
     <string name="update">Uuenda</string>
     <string name="not_available">teadmata</string>
+    <string name="not_installed">Pole installitud</string>
     <string name="hide">Peida</string>
     <string name="home_package">Pakett</string>
     <string name="home_app_title">Rakendus</string>
+    <string name="reinstall">Installi uuesti</string>
 
+    <string name="kitsune_notice">KitsuneMagisk põhineb Magiskil. Laadi uuendused alla selle projekti kontrollitud väljalasetest.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk põhineb Magiskil. Nende linkide kaudu tehtud annetused toetavad algse Magiski hooldajaid.</string>
     <string name="home_support_title">Toeta meid</string>
     <string name="home_item_source">Lähtekood</string>
     <string name="home_installed_version">Installitud</string>
     <string name="home_latest_version">Viimatine</string>
     <string name="invalid_update_channel">Sobimatu uuenduste kanal</string>
+    <string name="update_unavailable">Kontrollitud uuendust pole saadaval. Kontrolli võrguühendust ja seadme kellaaega või installi sobiv allkirjastatud versioon käsitsi.</string>
+    <string name="update_feed_hint">Kasuta projekti digiallkirjaga HTTPS-voogu, mille aadressi lõpus on stable.json, beta.json või canary.json.</string>
     <string name="uninstall_magisk_title">Eemalda Magisk</string>
     <string name="uninstall_magisk_msg">Kõik moodulid keelatakse/eemaldatakse!\nJuurkasutaja eemaldatakse!\nMistahes sisemälu failid, millelt eemaldati Magiski tarbeks krüpteering, krüpteeritakse taas!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Enne teise mooduli avamist lõpeta praegune toiming ja mine tagasi.</string>
     <string name="keep_force_encryption">Säilita sunnitud krüpteering</string>
     <string name="keep_dm_verity">Säilita AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Taastusrežiim</string>
     <string name="manager_download_install">Vajuta allalaadimiseks ja installimiseks</string>
     <string name="direct_install">Otsene install (soovitatud)</string>
+    <string name="direct_install_system_mode">Süsteemirežiim</string>
+    <string name="system_mode_warning">Kas installida Magisk süsteemipartitsioonile? Rakendus kontrollib ühilduvust automaatselt. Pärast installimist taaskäivita seade.</string>
+    <string name="system_mode_unavailable">Süsteemirežiim eeldab tootja antud juurõigusi alglaadimisel või olemasolevat installi süsteemirežiimis. Kui said seadmes juurõigused Magiski tavainstalliga, kasuta Magiski tavainstalli.</string>
+    <string name="system_mode_uninstall_msg">Eemalda see süsteemirežiimi install. Kasutaja moodulid, juurõiguste reeglid ja skriptid säilivad. Pärast eemaldamist taaskäivita seade.</string>
+    <string name="system_mode_recovery">Taasta süsteemirežiim</string>
+    <string name="system_mode_recovery_msg">Taasta süsteemirežiimi katkenud install salvestatud tehingu abil. Pärast taastamist taaskäivita seade.</string>
     <string name="install_inactive_slot">Installi ebaaktiivsesse lahtrisse (pärast üle-õhu uuendust)</string>
     <string name="install_inactive_slot_msg">Pärast taaskäivitust SUNNITAKSE sinu seade käivituma praegusesse ebaaktiivsesse lahtrisse!\nKasuta seda valikut vaid peale üle-õhu uuenduse teostamist.\nJätkad?</string>
     <string name="select_patch_file">Vali ja paika fail</string>
     <string name="patch_file_msg">Vali toortõmmis (*.img) või ODIN tar-fail (*.tar)</string>
+    <string name="download_patch_file">Laadi fail alla ja paika see</string>
+    <string name="download_dialog_title">Sisesta tõmmise URL</string>
+    <string name="download_dialog_msg">Tõmmis, OTA ZIP, tehaseversiooni ZIP või AP TAR HTTPS-i kaudu</string>
     <string name="reboot_delay_toast">Taaskäivitamine 5 sekundi pärast…</string>
     <string name="flash_screen_title">Installimine</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Eemaldad?</string>
     <string name="su_revoke_msg">Kinnitad rakenduse %1$s õiguste eemaldamise?</string>
     <string name="toast">Hüpik</string>
+    <string name="notification">Teavitus</string>
     <string name="none">Puudub</string>
+    <string name="back">Tagasi</string>
 
     <string name="superuser_toggle_notification">Teavitused</string>
     <string name="superuser_toggle_revoke">Eemalda</string>
@@ -80,6 +101,11 @@
     <string name="logs_cleared">Logi edukalt tühjendatud.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Siht-UID: %1$d</string>
+    <string name="target_pid">Sihtprotsessi PID: %s</string>
+    <string name="selinux_context">SELinuxi kontekst: %s</string>
+    <string name="supp_group">Lisarühm: %s</string>
+    <string name="granted">Lubatud</string>
+    <string name="denied">Keelatud</string>
 
     <!--SafetyNet-->
 
@@ -87,6 +113,12 @@
     <string name="show_system_app">Kuva uuendatavad süsteemirakendused</string>
     <string name="show_os_app">Kuva fikseeritud süsteemirakendused</string>
     <string name="hide_filter_hint">Filtreeri nime järgi</string>
+    <string name="sort_by_name">Sordi nime järgi</string>
+    <string name="sort_by_package_name">Sordi paketi nime järgi</string>
+    <string name="sort_by_install_time">Sordi installimisaja järgi</string>
+    <string name="sort_by_update_time">Sordi uuendamisaja järgi</string>
+    <string name="sort_reverse">Vastupidine järjestus</string>
+    <string name="menu_sort">Sordi</string>
 
     <!--Module-->
     <string name="no_info_provided">(Info puudub)</string>
@@ -95,13 +127,19 @@
     <string name="reboot_bootloader">Taaskäivita käivitushaldurisse</string>
     <string name="reboot_download">Taaskäivita allalaadimisrežiimi</string>
     <string name="reboot_edl">Taaskäivita EDLi</string>
+    <string name="reboot_safe_mode">Turvarežiim</string>
     <string name="module_version_author">%1$s autorilt %2$s</string>
     <string name="module_state_remove">Eemalda</string>
+    <string name="module_action">Toiming</string>
     <string name="module_state_restore">Taasta</string>
     <string name="module_action_install_external">Installi sisemälust</string>
     <string name="update_available">Uuendus saadaval</string>
     <string name="suspend_text_riru">Moodul keelatud %1$s lubamise tõttu</string>
+    <string name="zygisk_external_notice">Sisseehitatud Zygisk on keelatud. See moodul vajab välist Zygiski pakkujat.</string>
     <string name="zygisk_module_unloaded">Zygisk-moodulit ei laaditud ühildumatuse tõttu</string>
+    <string name="module_empty">Ühtegi moodulit pole installitud</string>
+    <string name="confirm_install">Kas installida moodul %1$s?</string>
+    <string name="confirm_install_title">Installimise kinnitus</string>
 
     <!--Settings-->
     <string name="color_mode_system">Järgi süsteemi</string>
@@ -115,6 +153,7 @@
     <string name="settings_restore_app_summary">Too rakendus peidust välja, taastades originaalse APK</string>
     <string name="language">Keel</string>
     <string name="system_default">(Süsteemi vaikesäte)</string>
+    <string name="settings_update_schedule_failed">Android ei saanud seda seadet rakendada. Uuesti proovimiseks ava seaded uuesti.</string>
     <string name="settings_check_update_title">Kontrolli uuendusi</string>
     <string name="settings_check_update_summary">Kontrolli taustal perioodiliselt uuendusi</string>
     <string name="settings_update_channel_title">Uuenduste kanal</string>
@@ -144,10 +183,16 @@
     <string name="settings_su_reauth_title">Taas-autendi peale uuendust</string>
     <string name="settings_su_reauth_summary">Pärast rakenduste uuendamist küsi superkasutaja luba uuesti</string>
     <string name="settings_su_tapjack_title">Nupu varjamise kaitse</string>
+    <string name="settings_su_auth_title">Kasutaja autentimine</string>
+    <string name="settings_su_restrict_title">Piira juurõigusi</string>
+    <string name="settings_su_restrict_summary">Uute superkasutaja õigustega rakenduste õigusi piiratakse vaikimisi. Hoiatus! Enamik rakendusi ei tööta siis enam õigesti. Luba see valik ainult siis, kui tead, mida teed.</string>
     <string name="settings_customization">Kohandamine</string>
+    <string name="settings_color_mode">Värvirežiim</string>
     <string name="setting_add_shortcut_summary">Lisa avakuvale ilus otsetee juhuks, kui nime ja ikooni on pärast rakenduse peitmist raske tuvastada</string>
     <string name="settings_doh_title">DNS üle HTTPSi</string>
     <string name="settings_doh_description">Väldi mõnes riigis DNSi mürgitamist</string>
+    <string name="settings_random_name_title">Juhuslik väljundfaili nimi</string>
+    <string name="settings_random_name_description">Anna paigatud tõmmistele ja TAR-failidele juhuslikud nimed, et vältida nende tuvastamist</string>
 
     <string name="multiuser_mode">Mitmikkasutaja režiim</string>
     <string name="settings_owner_only">Ainult seadme omanik</string>
@@ -168,16 +213,25 @@
     <!--Notifications-->
     <string name="update_channel">Magiski uuendused</string>
     <string name="progress_channel">Edenemise teated</string>
+    <string name="updated_channel">Uuendamine on lõppenud</string>
+    <string name="su_notification_channel">Superkasutaja teavitused</string>
     <string name="download_complete">Allalaadimine valmis</string>
     <string name="download_file_error">Faili allalaadimisel esines viga</string>
     <string name="magisk_update_title">Magiski uuendus on saadaval!</string>
+    <string name="updated_title">Magisk on uuendatud</string>
+    <string name="updated_text">Rakenduse avamiseks puuduta siin</string>
+    <string name="su_notification_granted_title">Superkasutaja õigused antud</string>
+    <string name="su_notification_denied_title">Superkasutaja õigustest keelduti</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Jah</string>
     <string name="no">Ei</string>
+    <string name="enabled">Lubatud</string>
+    <string name="disabled">Keelatud</string>
     <string name="repo_install_title">Installi %1$s %2$s(%3$d)</string>
     <string name="download">Allalaadimine</string>
     <string name="reboot">Taaskäivita</string>
+    <string name="close">Sule</string>
     <string name="release_notes">Väljalaskemärkmed</string>
     <string name="flashing">Välgutamine…</string>
     <string name="done">Valmis!</string>
@@ -192,6 +246,7 @@
     <string name="setup_fail">Seadistus ebaõnnnestus</string>
     <string name="env_fix_title">Vajab lisaseadistust</string>
     <string name="env_fix_msg">Sinu seade vajab Magiski korralikuks toimimiseks lisaseadistust. Kas soovid jätkata ning seadme taaskäivitada?</string>
+    <string name="env_full_fix_msg">Magiski korralikuks tööks tuleb see uuesti seadmesse kirjutada. Installi Magisk uuesti rakenduses, sest taasterežiimis ei saa seadme kohta õigeid andmeid hankida.</string>
     <string name="unsupport_magisk_title">Mittetoetatud Magiski versioon</string>
     <string name="unsupport_magisk_msg">See rakenduse versioon ei toeta Magiski versioone, mis on vanemad kui %1$s.\n\nRakendus käitub nii, nagu Magisk ei olekski installitud, palun täienda Magiskit esimesel võimalusel.</string>
     <string name="unsupport_general_title">Ebanormaalne seisund</string>
@@ -201,10 +256,58 @@
     <string name="unsupport_nonroot_stub_msg">Peidetud Magiski rakendus ei saa enam töötada, kuna juurkasutaja on kadunud. Palun taasta originaalne APK.</string>
     <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     <string name="external_rw_permission_denied">Selle funktsionaalsuse lubamiseks anna mäluruumi haldamise luba</string>
+    <string name="post_notifications_denied">Selle funktsiooni kasutamiseks luba teavitused</string>
+    <string name="install_unknown_denied">Selle funktsiooni kasutamiseks luba tundmatute rakenduste installimine</string>
     <string name="add_shortcut_title">Lisa avakuvale otsetee</string>
     <string name="add_shortcut_msg">Pärast selle rakenduse peitmist võib selle nimi ja ikoon olla raskesti tuvastatav. Kas soovid avakuvale lisada ilusa otsetee?</string>
     <string name="app_not_found">Selle tegevuse teostamiseks ei leitud ühtegi rakendust</string>
     <string name="reboot_apply_change">Muudatuste rakendamiseks taaskäivita</string>
     <string name="restore_app_confirmation">See taastab peidetud rakenduse uuesti originaalseks rakenduseks. Kas soovid tõesti seda teha?</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Valikurežiim</string>
+    <string name="hide_summary">Valitud protsessidele ei jää Magiski ega moodulite ühenduspunkte. Pärast muudatusi käivita rakendused uuesti.</string>
+    <string name="sulist_summary">Juurõigused ja moodulid jäävad nähtavaks ainult valitud rakendustele. Valimine ei anna juurõigusi.</string>
+    <string name="hide_restart_required">Salvestatud režiimi või pakkuja rakendamiseks taaskäivita seade. Seni on praegune loend kirjutuskaitstud.</string>
+    <string name="hide_invalid_name">Protsessi nimi ei sobi. Värskenda loendit ja proovi uuesti.</string>
+    <string name="hide_namespace_error">Ühenduspunktide nimeruum pole saadaval. Taaskäivita seade ja proovi uuesti.</string>
+    <string name="hide_provider_error">Pakkuja ei saa seda režiimi rakendada. Keela vastuolu põhjustavad pakkujad või kasuta ühilduvat adapterit.</string>
+    <string name="hide_operation_error">Tuum ei saanud toimingut lõpule viia. Värskenda vaadet või uuenda rakendust ja tuuma koos.</string>
+    <string name="hide_provider">Peitmisfunktsiooni pakkuja</string>
+    <string name="hide_provider_core">Sisseehitatud, ilma koodi süstimiseta</string>
+    <string name="hide_provider_external">Väline adapter</string>
+    <string name="hide_engine">Töötav mootor: %1$s</string>
+    <string name="hide_configure">Seadista Hide / SuList</string>
+    <string name="hide_list_summary">Muuda aktiivse režiimi valikut. See kehtib kõigi Androidi kasutajate kohta.</string>
+    <string name="su_auth_summary">Kinnita uute õiguste andmine Androidi autentimisega. Olemasolevad õigused kehtivad kuni tühistamiseni.</string>
+    <string name="su_auth_unavailable">Seadista seadme ekraanilukk. Seni, kuni autentimine pole saadaval, lükatakse uued autentimist nõudvad taotlused tagasi.</string>
+    <string name="system_mode_title">Süsteemirežiim</string>
+    <string name="system_mode_status_summary">Installi olek ja taastamine</string>
+    <string name="system_mode_running">Süsteemirežiim on aktiivne.</string>
+    <string name="system_mode_ordinary">Kui seade seda toetab, kasuta tavalist installimist alglaadimistõmmise kaudu.</string>
+    <string name="system_mode_state">Salvestatud tehing: %1$s</string>
+    <string name="system_mode_status_unauthorized">Süsteemirežiimi installikirje lugemiseks on vaja juurõigusi.</string>
+    <string name="system_mode_install_summary">Ava vahekaardil „Kodu“ installivalikud ja vali „Süsteemirežiim“. Ühilduvust kontrollitakse automaatselt.</string>
+    <string name="system_mode_emulator_install">Installitud failide värskendamiseks ava vahekaardil „Kodu“ installivalikud ja vali „%1$s“.</string>
+    <string name="system_mode_unverified_files">Süsteemirežiimi failid on olemas, kuid haldur vajab installikirje kontrollimiseks juurõigusi. Kui uuendamine katkes, taaskäivita seade üks kord ja värskenda seda vaadet. Kui kasutad emulaatorit, sule see täielikult ja ava uuesti. Kui kasutajaandmed lähtestati, taasta enne süsteemirežiimi uuesti installimist seadmele sobiv algne süsteemitõmmis.</string>
+    <string name="system_mode_recovery_help">Pärast taastamist taaskäivita seade. Kui kasutad emulaatorit, sule selle eksemplar täielikult ja ava uuesti.</string>
+    <string name="system_mode_missing_receipt">Süsteemirežiimi installikaustas on veel faile, kuid installikirje puudub. Kui kasutajaandmed lähtestati, taasta enne süsteemirežiimi uuesti installimist seadmele sobiv algne süsteemitõmmis.</string>
+    <string name="unsupport_package_msg">Installitud Magiski teenus kuulub teisele haldurile. Kasuta selle teenusega kaasas olnud haldurit.</string>
+    <string name="unsupport_protocol_msg">Haldur ja Magiski teenus kasutavad protokolli eri versioone. Installi mõlemad samast KitsuneMagiski väljalaskest.</string>
+    <string name="manager_refresh">Värskenda</string>
+    <string name="manager_diagnostics">Ekspordi diagnostikaandmed</string>
+    <string name="su_auth_migration">Varasema halduri biomeetriline tuvastus kasutab nüüd Androidi autentimist. Hoia seadme ekraanilukk kasutusel.</string>
+    <string name="lite_migration">Kui kasutasid varem Lite’i, vali enne versiooniuuendust SuList, jäta Zygisk välja ja keela moodulid.</string>
+    <string name="ota_restart">Installimine on lõpetatud. Uuenduse lõpuleviimiseks vali Androidi süsteemiuuendustes „Taaskäivita“.</string>
+    <string name="kitsune_credits">Kitsune ja Magiski kaastöölised</string>
+    <string name="sulist_disable_required">SuListi väljalülitamiseks vali MagiskHide ja taaskäivita seade.</string>
+    <string name="su_user_label">Androidi kasutaja %1$d</string>
+    <string name="hidden_cleanup">Täisrakendus on installitud. Eemalda vana peidetud rakendus selles vaates.</string>
+    <string name="su_prompt_protection_summary">Blokeeri varjatud puudutused ja juurõiguste dialoogide juhtimine ekraanilugejaga. Usaldusväärsete hõlbustusteenuste korral lülita see kaitse välja.</string>
+    <string name="hidden_restore_defaults">Täisrakenduse taastamisel lähtestatakse rakenduse seaded vaikeväärtustele.</string>
+    <string name="module_update_failed">Mooduli seadeid ei õnnestunud täielikult uuendada. Värskenda loendit ja proovi uuesti.</string>
+    <string name="emulator_update_runtime">Uuenda emulaatori käituskeskkonna faile</string>
+    <string name="emulator_update_runtime_summary">Värskenda installitud Magiski faile ja säilita praegune alglaadimistõmmis</string>
 </resources>

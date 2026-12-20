@@ -8,6 +8,8 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("androidx")
                 includeGroupAndSubgroups("com.android")
                 includeGroupAndSubgroups("com.google")
+                // KSP publishes both the marker and implementation on Maven Central.
+                excludeGroup("com.google.devtools.ksp")
             }
         }
         mavenCentral()
@@ -23,6 +25,8 @@ pluginManagement {
                 includeGroupAndSubgroups("androidx")
                 includeGroupAndSubgroups("com.android")
                 includeGroupAndSubgroups("com.google")
+                // KSP publishes both the marker and implementation on Maven Central.
+                excludeGroup("com.google.devtools.ksp")
             }
         }
         mavenCentral()

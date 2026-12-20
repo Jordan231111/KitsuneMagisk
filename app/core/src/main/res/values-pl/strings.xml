@@ -8,6 +8,9 @@
     <string name="install">Instaluj</string>
     <string name="section_home">Strona główna</string>
     <string name="section_theme">Motywy</string>
+    <string name="theme_system_colors">Kolory systemowe</string>
+    <string name="module_enable_named">Włącz moduł %1$s</string>
+    <string name="su_access_named">Uprawnienia superużytkownika dla %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Połączenie niedostępne</string>
@@ -15,17 +18,24 @@
     <string name="loading">Ładowanie…</string>
     <string name="update">Zaktualizuj</string>
     <string name="not_available">N/D</string>
+    <string name="not_installed">Nie zainstalowano</string>
     <string name="hide">Ukryj</string>
     <string name="home_package">Pakiet</string>
     <string name="home_app_title">Aplikacja</string>
+    <string name="reinstall">Zainstaluj ponownie</string>
 
+    <string name="kitsune_notice">KitsuneMagisk bazuje na Magisku. Pobieraj aktualizacje ze zweryfikowanych wydań tego projektu.</string>
+    <string name="kitsune_upstream_support">KitsuneMagisk bazuje na Magisku. Darowizny z tych odnośników wspierają opiekunów oryginalnego projektu Magisk.</string>
     <string name="home_support_title">Wesprzyj nas</string>
     <string name="home_item_source">Źródło</string>
     <string name="home_installed_version">Zainstalowany</string>
     <string name="home_latest_version">Ostatni</string>
     <string name="invalid_update_channel">Nieprawidłowy kanał aktualizacji</string>
+    <string name="update_unavailable">Brak zweryfikowanej aktualizacji. Sprawdź połączenie i godzinę na urządzeniu lub ręcznie zainstaluj odpowiednie podpisane wydanie.</string>
+    <string name="update_feed_hint">Użyj podpisanego przez projekt kanału aktualizacji HTTPS, którego adres kończy się na stable.json, beta.json lub canary.json.</string>
     <string name="uninstall_magisk_title">Odinstalowywanie Magisk</string>
     <string name="uninstall_magisk_msg">Wszystkie moduły zostaną wyłączone/usunięte!\nRoot zostanie usunięty!\nWszelka wewnętrzna pamięć niezaszyfrowana w związku z użytkowaniem Magisk zostanie ponownie zaszyfrowana!</string>
+    <string name="finish_current_operation">Zanim otworzysz kolejny moduł, zakończ bieżącą operację i wróć do poprzedniego ekranu.</string>
 
     <!--Install-->
     <string name="keep_force_encryption">Zachowaj force encryption (wymuszenie szyfrowania)</string>
@@ -33,10 +43,19 @@
     <string name="recovery_mode">Tryb Recovery</string>
     <string name="manager_download_install">Kliknij, aby pobrać i zainstalować</string>
     <string name="direct_install">Bezpośrednia instalacja (zalecana)</string>
+    <string name="direct_install_system_mode">Tryb systemowy</string>
+    <string name="system_mode_warning">Zainstalować Magisk na partycji systemowej? Aplikacja automatycznie sprawdzi zgodność. Po zakończeniu instalacji uruchom urządzenie ponownie.</string>
+    <string name="system_mode_unavailable">Tryb systemowy wymaga wstępnego dostępu do roota zapewnionego przez producenta lub istniejącej instalacji w trybie systemowym. Jeśli urządzenie ma dostęp do roota dzięki zwykłej instalacji Magisk, użyj standardowej metody instalacji.</string>
+    <string name="system_mode_uninstall_msg">Usuń tę instalację w trybie systemowym. Moduły użytkownika, reguły dostępu do roota i skrypty zostaną zachowane. Po zakończeniu uruchom urządzenie ponownie.</string>
+    <string name="system_mode_recovery">Przywróć tryb systemowy</string>
+    <string name="system_mode_recovery_msg">Odzyskaj przerwaną instalację w trybie systemowym na podstawie zapisanej transakcji. Po zakończeniu uruchom urządzenie ponownie.</string>
     <string name="install_inactive_slot">Zainstaluj w nieaktywnym slocie (po OTA)</string>
     <string name="install_inactive_slot_msg">Po ponownym uruchomieniu twoje urządzenie zostanie ZMUSZONE do rozruchu z aktualnie nieaktywnego slotu!\nUżywaj tej opcji tylko po ukończeniu aktualizacji OTA.\nKontynuować?</string>
     <string name="select_patch_file">Wybierz i załataj plik</string>
     <string name="patch_file_msg">Wybierz obraz raw (*.img) lub plik tar ODIN (*.tar) lub payload.bin (*.bin)</string>
+    <string name="download_patch_file">Pobierz i załataj plik</string>
+    <string name="download_dialog_title">Wprowadź adres URL obrazu</string>
+    <string name="download_dialog_msg">Obraz przez HTTPS, archiwum ZIP z aktualizacją OTA lub obrazem fabrycznym albo plik AP TAR</string>
     <string name="reboot_delay_toast">Ponowne uruchomienie za 5 sekund…</string>
     <string name="flash_screen_title">Instalacja</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Unieważnić?</string>
     <string name="su_revoke_msg">Potwierdź, aby unieważnić uprawnienia Superusera dla %1$s</string>
     <string name="toast">Wyskakujące powiadomienie</string>
+    <string name="notification">Powiadomienie</string>
     <string name="none">Brak</string>
+    <string name="back">Wstecz</string>
 
     <string name="superuser_toggle_notification">Powiadomienia</string>
     <string name="superuser_toggle_revoke">Unieważnij</string>
@@ -83,6 +104,8 @@
     <string name="target_pid">Docelowy PID p.n. montowania: %s</string>
     <string name="selinux_context">Kontekst SELinux: %s</string>
     <string name="supp_group">Grupa uzupełniająca: %s</string>
+    <string name="granted">Przyznano</string>
+    <string name="denied">Odmówiono</string>
 
     <!--SafetyNet-->
 
@@ -90,6 +113,12 @@
     <string name="show_system_app">Pokaż aplikacje systemowe</string>
     <string name="show_os_app">Pokaż aplikacje OS</string>
     <string name="hide_filter_hint">Filtruj według nazwy</string>
+    <string name="sort_by_name">Sortuj według nazwy</string>
+    <string name="sort_by_package_name">Sortuj według nazwy pakietu</string>
+    <string name="sort_by_install_time">Sortuj według daty instalacji</string>
+    <string name="sort_by_update_time">Sortuj według daty aktualizacji</string>
+    <string name="sort_reverse">Odwróć kolejność</string>
+    <string name="menu_sort">Sortuj</string>
 
     <!--Module -->
     <string name="no_info_provided">(Brak informacji)</string>
@@ -98,12 +127,15 @@
     <string name="reboot_bootloader">Reboot do trybu Bootloader</string>
     <string name="reboot_download">Reboot do trybu Download</string>
     <string name="reboot_edl">Reboot do trybu EDL</string>
+    <string name="reboot_safe_mode">Tryb awaryjny</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Usuń</string>
+    <string name="module_action">Działanie</string>
     <string name="module_state_restore">Przywróć</string>
     <string name="module_action_install_external">Zainstaluj z pamięci</string>
     <string name="update_available">Dostępna aktualizacja</string>
     <string name="suspend_text_riru">Moduł jest zawieszony, ponieważ %1$s jest włączony</string>
+    <string name="zygisk_external_notice">Wbudowany Zygisk jest wyłączony. Ten moduł wymaga zewnętrznego dostawcy Zygisk.</string>
     <string name="zygisk_module_unloaded">Moduł Zygisk nie został załadowany z powodu niekompatybilności</string>
     <string name="module_empty">Brak zainstalowanych modułów</string>
     <string name="confirm_install">Zainstalować moduł %1$s?</string>
@@ -121,6 +153,7 @@
     <string name="settings_restore_app_summary">Przestań ukrywać aplikację i przywróć oryginalny plik APK</string>
     <string name="language">Język</string>
     <string name="system_default">(Domyślny systemowy)</string>
+    <string name="settings_update_schedule_failed">Android nie mógł zastosować tego ustawienia. Otwórz ponownie Ustawienia, aby spróbować jeszcze raz.</string>
     <string name="settings_check_update_title">Sprawdzanie aktualizacji</string>
     <string name="settings_check_update_summary">Okresowo sprawdzaj dostępność aktualizacji w tle</string>
     <string name="settings_update_channel_title">Kanał aktualizacji</string>
@@ -151,10 +184,15 @@
     <string name="settings_su_reauth_summary">Zapytaj ponownie o uprawnienia Superusera po uaktualnieniu aplikacji</string>
     <string name="settings_su_tapjack_title">Ochrona przed Tapjackingiem (niezamierzonym kliknięciem)</string>
     <string name="settings_su_auth_title">Uwierzytelnianie użytkownika</string>
+    <string name="settings_su_restrict_title">Ogranicz możliwości roota</string>
+    <string name="settings_su_restrict_summary">Nowe aplikacje z uprawnieniami superużytkownika będą domyślnie podlegać ograniczeniom. Uwaga! Większość aplikacji przestanie działać poprawnie. Włącz tę opcję tylko wtedy, gdy wiesz, co robisz.</string>
     <string name="settings_customization">Personalizacja</string>
+    <string name="settings_color_mode">Tryb kolorów</string>
     <string name="setting_add_shortcut_summary">Umieść ładny skrót na ekranie głównym na wypadek, gdyby nazwa i ikona były trudne do rozpoznania po ukryciu aplikacji</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
     <string name="settings_doh_description">Zapobiegaj zatruwaniu DNS (DNS poisoning) w niektórych krajach</string>
+    <string name="settings_random_name_title">Losowa nazwa pliku wynikowego</string>
+    <string name="settings_random_name_description">Nadawaj załatanym obrazom i plikom TAR losowe nazwy, aby zapobiec ich wykryciu na podstawie nazwy</string>
 
     <string name="multiuser_mode">Tryb wielu użytkowników (Multiuser)</string>
     <string name="settings_owner_only">Tylko właściciel urządzenia</string>
@@ -176,18 +214,24 @@
     <string name="update_channel">Aktualizacja Magisk</string>
     <string name="progress_channel">Powiadomienia o postępach</string>
     <string name="updated_channel">Aktualizacja zakończona</string>
+    <string name="su_notification_channel">Powiadomienia superużytkownika</string>
     <string name="download_complete">Pobieranie zakończone</string>
     <string name="download_file_error">Błąd pobierania pliku</string>
     <string name="magisk_update_title">Aktualizacja Magisk dostępna!</string>
     <string name="updated_title">Magisk zaktualizowany</string>
     <string name="updated_text">Kliknij, aby otworzyć aplikację</string>
+    <string name="su_notification_granted_title">Przyznano uprawnienia superużytkownika</string>
+    <string name="su_notification_denied_title">Odmówiono uprawnień superużytkownika</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Tak</string>
     <string name="no">Nie</string>
+    <string name="enabled">Włączono</string>
+    <string name="disabled">Wyłączono</string>
     <string name="repo_install_title">Instalacja %1$s %2$s(%3$d)</string>
     <string name="download">Pobierz</string>
     <string name="reboot">Reboot</string>
+    <string name="close">Zamknij</string>
     <string name="release_notes">Lista zmian</string>
     <string name="flashing">Flashowanie…</string>
     <string name="done">Gotowe!</string>
@@ -220,4 +264,49 @@
     <string name="reboot_apply_change">Uruchom ponownie, aby zastosować zmiany</string>
     <string name="restore_app_confirmation">Spowoduje to przywrócenie ukrytej aplikacji z powrotem do stanu oryginalnej aplikacji. Czy na pewno chcesz to zrobić?</string>
 
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Tryb wyboru</string>
+    <string name="hide_summary">W wybranych procesach zostaną odmontowane systemy plików Magisk i modułów. Po wprowadzeniu zmian uruchom aplikacje ponownie.</string>
+    <string name="sulist_summary">Tylko wybrane aplikacje zachowają dostęp do roota i widoczność modułów. Sam wybór nie przyznaje uprawnień roota.</string>
+    <string name="hide_restart_required">Uruchom urządzenie ponownie, aby zastosować zapisany tryb lub wybór dostawcy. Do tego czasu lista jest dostępna tylko do odczytu.</string>
+    <string name="hide_invalid_name">Nieprawidłowa nazwa procesu. Odśwież listę i spróbuj ponownie.</string>
+    <string name="hide_namespace_error">Przestrzeń nazw montowania jest niedostępna. Uruchom urządzenie ponownie i spróbuj jeszcze raz.</string>
+    <string name="hide_provider_error">Dostawca nie może zastosować tego trybu. Wyłącz dostawców powodujących konflikt lub użyj zgodnego adaptera.</string>
+    <string name="hide_operation_error">Rdzeń nie mógł ukończyć tej operacji. Odśwież dane lub zaktualizuj jednocześnie aplikację i rdzeń.</string>
+    <string name="hide_provider">Dostawca funkcji ukrywania</string>
+    <string name="hide_provider_core">Wbudowany / bez wstrzykiwania kodu</string>
+    <string name="hide_provider_external">Zewnętrzny adapter</string>
+    <string name="hide_engine">Aktywny mechanizm: %1$s</string>
+    <string name="hide_configure">Skonfiguruj MagiskHide / SuList</string>
+    <string name="hide_list_summary">Edytuj wybór dla bieżącego trybu. Zmiany dotyczą wszystkich użytkowników Androida.</string>
+    <string name="su_auth_summary">Potwierdzaj nowe uprawnienia za pomocą uwierzytelniania Androida. Dotychczasowe uprawnienia obowiązują do odwołania.</string>
+    <string name="su_auth_unavailable">Skonfiguruj blokadę ekranu urządzenia. Do czasu udostępnienia uwierzytelniania nowe prośby o uprawnienia wymagające potwierdzenia będą odrzucane.</string>
+    <string name="system_mode_title">Tryb systemowy</string>
+    <string name="system_mode_status_summary">Stan instalacji i przywracanie</string>
+    <string name="system_mode_running">Tryb systemowy jest aktywny.</string>
+    <string name="system_mode_ordinary">Jeśli urządzenie to obsługuje, użyj zwykłej instalacji przez obraz rozruchowy.</string>
+    <string name="system_mode_state">Zapisana transakcja: %1$s</string>
+    <string name="system_mode_status_unauthorized">Do odczytania informacji o instalacji w trybie systemowym wymagany jest dostęp do roota.</string>
+    <string name="system_mode_install_summary">Na stronie głównej otwórz opcje instalacji i wybierz „Tryb systemowy”. Zgodność zostanie sprawdzona automatycznie.</string>
+    <string name="system_mode_emulator_install">Na stronie głównej otwórz opcje instalacji i wybierz „%1$s”, aby odświeżyć zainstalowane pliki.</string>
+    <string name="system_mode_unverified_files">Znaleziono pliki trybu systemowego, ale do sprawdzenia zapisu instalacji menedżer potrzebuje dostępu do roota. Jeśli aktualizacja została przerwana, uruchom urządzenie ponownie jeden raz i odśwież ten ekran. W przypadku emulatora całkowicie zamknij daną instancję i otwórz ją ponownie. Jeśli wyzerowano dane użytkownika, przed ponowną instalacją w trybie systemowym przywróć odpowiedni oryginalny obraz systemu.</string>
+    <string name="system_mode_recovery_help">Po przywróceniu uruchom urządzenie ponownie. W przypadku emulatora całkowicie zamknij daną instancję i otwórz ją ponownie.</string>
+    <string name="system_mode_missing_receipt">W katalogu instalacji w trybie systemowym pozostały pliki, ale brakuje zapisu instalacji. Jeśli wyzerowano dane użytkownika, przed ponowną instalacją w trybie systemowym przywróć odpowiedni oryginalny obraz systemu.</string>
+    <string name="unsupport_package_msg">Zainstalowana usługa Magisk jest przeznaczona dla innego menedżera. Użyj menedżera dostarczonego z tą usługą.</string>
+    <string name="unsupport_protocol_msg">Menedżer i usługa Magisk używają różnych wersji protokołu. Zainstaluj oba składniki z tego samego wydania KitsuneMagisk.</string>
+    <string name="manager_refresh">Odśwież</string>
+    <string name="manager_diagnostics">Eksportuj dane diagnostyczne</string>
+    <string name="su_auth_migration">Zamiast weryfikacji biometrycznej starego menedżera używane jest teraz uwierzytelnianie Androida. Pozostaw włączoną blokadę ekranu urządzenia.</string>
+    <string name="lite_migration">Aby zachować poprzednią konfigurację Lite, wybierz SuList, pozostaw Zygisk wyłączony i wyłącz moduły przed aktualizacją.</string>
+    <string name="ota_restart">Instalacja zakończona. Aby dokończyć aktualizację, wybierz „Uruchom ponownie” w sekcji aktualizacji systemu Android.</string>
+    <string name="kitsune_credits">Współtwórcy projektów Kitsune i Magisk</string>
+    <string name="sulist_disable_required">Aby wyłączyć SuList, wybierz MagiskHide i uruchom urządzenie ponownie.</string>
+    <string name="su_user_label">Użytkownik Androida %1$d</string>
+    <string name="hidden_cleanup">Zainstalowano pełną wersję aplikacji. Usuń starą ukrytą aplikację na tym ekranie.</string>
+    <string name="su_prompt_protection_summary">Blokuj dotknięcia zasłoniętych elementów i obsługę próśb o dostęp do roota przez czytnik ekranu. Wyłącz tę opcję, jeśli korzystasz z zaufanych usług ułatwień dostępu.</string>
+    <string name="hidden_restore_defaults">Przywrócenie pełnej wersji aplikacji przywróci też jej ustawienia domyślne.</string>
+    <string name="module_update_failed">Nie udało się zaktualizować wszystkich ustawień modułu. Odśwież listę i spróbuj ponownie.</string>
+    <string name="emulator_update_runtime">Zaktualizuj pliki środowiska wykonawczego emulatora</string>
+    <string name="emulator_update_runtime_summary">Odśwież zainstalowane pliki Magisk i zachowaj bieżący obraz rozruchowy.</string>
 </resources>

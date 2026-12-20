@@ -8,6 +8,9 @@
     <string name="install">Εγκατάσταση</string>
     <string name="section_home">Αρχική</string>
     <string name="section_theme">Θέματα</string>
+    <string name="theme_system_colors">Χρώματα συστήματος</string>
+    <string name="module_enable_named">Ενεργοποίηση της επέκτασης %1$s</string>
+    <string name="su_access_named">Πρόσβαση υπερχρήστη για την εφαρμογή %1$s</string>
 
     <!--Home-->
     <string name="no_connection">Δεν υπάρχει διαθέσιμη σύνδεση</string>
@@ -15,28 +18,44 @@
     <string name="loading">Φόρτωση…</string>
     <string name="update">Ενημέρωση</string>
     <string name="not_available">Μη διαθέσιμο</string>
+    <string name="not_installed">Δεν έχει εγκατασταθεί</string>
     <string name="hide">Απόκρυψη</string>
     <string name="home_package">Πακέτο</string>
     <string name="home_app_title">Εφαρμογή</string>
+    <string name="reinstall">Επανεγκατάσταση</string>
 
+    <string name="kitsune_notice">Το KitsuneMagisk βασίζεται στο Magisk. Λάβετε ενημερώσεις από τις επαληθευμένες εκδόσεις αυτού του έργου.</string>
+    <string name="kitsune_upstream_support">Το KitsuneMagisk βασίζεται στο Magisk. Οι δωρεές μέσω αυτών των συνδέσμων στηρίζουν την ομάδα του αρχικού Magisk.</string>
     <string name="home_support_title">Υποστήριξη</string>
     <string name="home_item_source">Πηγή</string>
     <string name="home_installed_version">Τρέχουσα έκδοση</string>
     <string name="home_latest_version">Διαθέσιμη έκδοση</string>
     <string name="invalid_update_channel">Λανθασμένο κανάλι ενημέρωσης</string>
+    <string name="update_unavailable">Δεν υπάρχει διαθέσιμη επαληθευμένη ενημέρωση. Ελέγξτε τη σύνδεση και την ώρα της συσκευής ή εγκαταστήστε χειροκίνητα την κατάλληλη υπογεγραμμένη έκδοση.</string>
+    <string name="update_feed_hint">Χρησιμοποιήστε ροή HTTPS υπογεγραμμένη από το έργο, με διεύθυνση που τελειώνει σε stable.json, beta.json ή canary.json.</string>
     <string name="uninstall_magisk_title">Απεγκατάσταση Magisk</string>
     <string name="uninstall_magisk_msg">Όλα τα modules θα απενεργοποιηθούν/αφαιρεθούν. Το root θα αφαιρεθεί και ενδέχεται να κρυπτογραφηθούν τα δεδομένα σας, εάν δεν είναι κρυπτογραφημένα!</string>
 
     <!--Install-->
+    <string name="finish_current_operation">Ολοκληρώστε την τρέχουσα ενέργεια και επιστρέψτε στην προηγούμενη οθόνη πριν ανοίξετε άλλη επέκταση.</string>
 	<string name="keep_force_encryption">Διατήρηση επιβεβλημένης κρυπτογράφησης</string>
     <string name="keep_dm_verity">Διατήρηση AVB 2.0/dm-verity</string>
     <string name="recovery_mode">Μέσω Recovery mode</string>
     <string name="manager_download_install">Πιέστε για λήψη και εγκατάσταση</string>
     <string name="direct_install">Απευθείας Εγκατάσταση (Προτείνεται)</string>
+    <string name="direct_install_system_mode">Λειτουργία συστήματος</string>
+    <string name="system_mode_warning">Να εγκατασταθεί το Magisk στο διαμέρισμα συστήματος; Η εφαρμογή ελέγχει αυτόματα τη συμβατότητα. Όταν ολοκληρωθεί η εγκατάσταση, επανεκκινήστε τη συσκευή.</string>
+    <string name="system_mode_unavailable">Η λειτουργία συστήματος απαιτεί πρόσβαση root κατά την εκκίνηση από τον κατασκευαστή ή υπάρχουσα εγκατάσταση σε λειτουργία συστήματος. Αν αποκτήσατε πρόσβαση root στη συσκευή με τον συνήθη τρόπο μέσω Magisk, χρησιμοποιήστε την κανονική εγκατάσταση του Magisk.</string>
+    <string name="system_mode_uninstall_msg">Κατάργηση αυτής της εγκατάστασης σε λειτουργία συστήματος. Οι επεκτάσεις, οι πολιτικές πρόσβασης root και τα σενάρια του χρήστη διατηρούνται. Στο τέλος επανεκκινήστε τη συσκευή.</string>
+    <string name="system_mode_recovery">Ανάκτηση λειτουργίας συστήματος</string>
+    <string name="system_mode_recovery_msg">Ανάκτηση μιας εγκατάστασης σε λειτουργία συστήματος που διακόπηκε, με χρήση της αποθηκευμένης συναλλαγής. Στο τέλος επανεκκινήστε τη συσκευή.</string>
     <string name="install_inactive_slot">Εγκατάσταση στο ανενεργό Slot (Μετά από OTA)</string>
     <string name="install_inactive_slot_msg">Η συσκευή σας θα αναγκαστεί να εκκινήσει στο τρέχον ανενεργό Slot μετά από επανεκκίνηση!\nΧρησιμοποιήστε αυτήν την επιλογή μόνο αφού ολοκληρωθεί το OTA.\nΣυνέχεια;</string>
     <string name="select_patch_file">Επέλεξε και κάνε Patch ένα αρχείο</string>
     <string name="patch_file_msg">Επέλεξε μία raw εικόνα (*.img) ή ένα ODIN tarfile (*.tar)</string>
+    <string name="download_patch_file">Λήψη και τροποποίηση αρχείου</string>
+    <string name="download_dialog_title">Εισαγάγετε το URL του αρχείου εικόνας</string>
+    <string name="download_dialog_msg">Αρχείο εικόνας, ZIP ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή AP TAR μέσω HTTPS</string>
     <string name="reboot_delay_toast">Επανεκκίνηση σε 5 δευτερόλεπτα…</string>
     <string name="flash_screen_title">Εγκατάσταση</string>
 
@@ -63,7 +82,9 @@
     <string name="su_revoke_title">Ανάκληση;</string>
     <string name="su_revoke_msg">Επιβεβαίωση για ανάκληση δικαιωμάτων %1$s;</string>
     <string name="toast">Αναδυόμενο παράθυρο</string>
+    <string name="notification">Ειδοποίηση</string>
     <string name="none">Κανένα</string>
+    <string name="back">Πίσω</string>
 
     <string name="superuser_toggle_notification">Ειδοποιήσεις</string>
     <string name="superuser_toggle_revoke">Ανακάλεσε</string>
@@ -80,6 +101,11 @@
     <string name="logs_cleared">Το αρχείο καταγραφής εκκαθαρίστηκε επιτυχώς</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID Στόχος: %1$d</string>
+    <string name="target_pid">PID προορισμού: %s</string>
+    <string name="selinux_context">Πλαίσιο SELinux: %s</string>
+    <string name="supp_group">Συμπληρωματική ομάδα: %s</string>
+    <string name="granted">Εγκρίθηκε</string>
+    <string name="denied">Απορρίφθηκε</string>
 
     <!--SafetyNet-->
 
@@ -87,6 +113,12 @@
     <string name="show_system_app">Εμφάνιση εφαρμογών συστήματος</string>
     <string name="show_os_app">Εμφάνιση εφαρμογών OS</string>
     <string name="hide_filter_hint">Φιλτράρισμα</string>
+    <string name="sort_by_name">Ταξινόμηση κατά όνομα</string>
+    <string name="sort_by_package_name">Ταξινόμηση κατά όνομα πακέτου</string>
+    <string name="sort_by_install_time">Ταξινόμηση κατά χρόνο εγκατάστασης</string>
+    <string name="sort_by_update_time">Ταξινόμηση κατά χρόνο ενημέρωσης</string>
+    <string name="sort_reverse">Αντίστροφη σειρά</string>
+    <string name="menu_sort">Ταξινόμηση</string>
 
     <!--Module-->
     <string name="no_info_provided">(Δεν δόθηκαν πληροφορίες)</string>
@@ -95,14 +127,19 @@
     <string name="reboot_bootloader">Επανεκκίνηση στο Bootloader</string>
     <string name="reboot_download">Επανεκκίνηση για λήψη</string>
     <string name="reboot_edl">Επανεκκίνηση σε EDL</string>
+    <string name="reboot_safe_mode">Ασφαλής λειτουργία</string>
     <string name="module_version_author">%1$s από %2$s</string>
     <string name="module_state_remove">Αφαίρεση</string>
+    <string name="module_action">Ενέργεια</string>
     <string name="module_state_restore">Επαναφορά</string>
     <string name="module_action_install_external">Εγκατάσταση από χώρο αποθήκευσης</string>
     <string name="update_available">Διαθέσιμη Ενημέρωση</string>
     <string name="suspend_text_riru">Η επέκταση έχει ανασταλεί επειδή το %1$s είναι ενεργοποιημένο</string>
-    <string name="zygisk_module_unloaded">Zygisk module not loaded due to incompatibility</string>
+    <string name="zygisk_external_notice">Το ενσωματωμένο Zygisk είναι απενεργοποιημένο. Αυτή η επέκταση χρειάζεται εξωτερικό πάροχο Zygisk.</string>
+    <string name="zygisk_module_unloaded">Η επέκταση Zygisk δεν φορτώθηκε λόγω ασυμβατότητας</string>
     <string name="module_empty">Δεν υπάρχουν εγκατεστημένες επεκτάσεις</string>
+    <string name="confirm_install">Να εγκατασταθεί η επέκταση %1$s;</string>
+    <string name="confirm_install_title">Επιβεβαίωση εγκατάστασης</string>
 
     <!--Settings-->
     <string name="color_mode_system">Ακολούθησε το σύστημα</string>
@@ -116,6 +153,7 @@
     <string name="settings_restore_app_summary">Καταργήστε την απόκρυψη της εφαρμογής και επαναφέρετέ την στο αρχικό APK</string>
     <string name="language">Γλώσσα</string>
     <string name="system_default">(Προεπιλογή Συστήματος)</string>
+    <string name="settings_update_schedule_failed">Το Android δεν μπόρεσε να εφαρμόσει αυτή τη ρύθμιση. Ανοίξτε ξανά τις Ρυθμίσεις για να δοκιμάσετε πάλι.</string>
     <string name="settings_check_update_title">Έλεγχος Ενημερώσεων</string>
     <string name="settings_check_update_summary">Περιοδικά ελέγχετε για ενημερώσεις στο παρασκήνιο</string>
     <string name="settings_update_channel_title">Κανάλι Ενημερώσεων</string>
@@ -145,10 +183,16 @@
     <string name="settings_su_reauth_title">Επαναπιστοποίηση μετά από αναβάθμιση</string>
     <string name="settings_su_reauth_summary">Επαναπιστοποίηση αδειών υπερχρήστη μετά την αναβάθμιση μίας εφαρμογής</string>
     <string name="settings_su_tapjack_title">Ενεργοποίηση προστασίας Tapjacking</string>
+    <string name="settings_su_auth_title">Έλεγχος ταυτότητας χρήστη</string>
+    <string name="settings_su_restrict_title">Περιορισμός δικαιωμάτων root</string>
+    <string name="settings_su_restrict_summary">Περιορίζει από προεπιλογή τα δικαιώματα των νέων εφαρμογών με πρόσβαση υπερχρήστη. Προσοχή! Οι περισσότερες εφαρμογές θα σταματήσουν να λειτουργούν. Ενεργοποιήστε την επιλογή μόνο αν γνωρίζετε τι κάνετε.</string>
     <string name="settings_customization">Προσαρμογή</string>
+    <string name="settings_color_mode">Λειτουργία χρωμάτων</string>
     <string name="setting_add_shortcut_summary">Προσθέστε μια όμορφη συντόμευση στην αρχική οθόνη σε περίπτωση που το όνομα και το εικονίδιο είναι δύσκολο να αναγνωριστούν αφού κρύψετε την εφαρμογή</string>
     <string name="settings_doh_title">DNS μέσω HTTPS</string>
     <string name="settings_doh_description">Λύση DNS poisoning για μερικά έθνη</string>
+    <string name="settings_random_name_title">Τυχαίο όνομα αρχείου εξόδου</string>
+    <string name="settings_random_name_description">Απόδοση τυχαίων ονομάτων στα τροποποιημένα αρχεία εικόνας και TAR ώστε να αποφεύγεται η ανίχνευσή τους</string>
 
     <string name="multiuser_mode">Λειτουργία Πολλών Χρηστών</string>
     <string name="settings_owner_only">Μόνο Ιδιοκτήτης Συσκευής</string>
@@ -170,18 +214,24 @@
     <string name="update_channel">Ενημερώσεις Magisk</string>
     <string name="progress_channel">Ειδοποιήσεις προόδου</string>
     <string name="updated_channel">Η Αναβάθμηση Ολοκληρώθηκε</string>
+    <string name="su_notification_channel">Ειδοποιήσεις υπερχρήστη</string>
     <string name="download_complete">Η λήψη ολοκληρώθηκε</string>
     <string name="download_file_error">Σφάλμα στη λήψη του αρχείου</string>
     <string name="magisk_update_title">Νέα Ενημέρωση Magisk Διαθέσιμη!</string>
     <string name="updated_title">Το Magisk Ενημερώθηκε</string>
     <string name="updated_text">Πατήστε για άνοιγμα εφαρμογής</string>
+    <string name="su_notification_granted_title">Παραχωρήθηκε πρόσβαση υπερχρήστη</string>
+    <string name="su_notification_denied_title">Απορρίφθηκε η πρόσβαση υπερχρήστη</string>
 
     <!--Toasts, Dialogs-->
     <string name="yes">Ναι</string>
     <string name="no">Όχι</string>
+    <string name="enabled">Ενεργό</string>
+    <string name="disabled">Ανενεργό</string>
     <string name="repo_install_title">Εγκατάσταση %1$s %2$s(%3$d)</string>
     <string name="download">Λήψη</string>
     <string name="reboot">Επανεκκίνηση</string>
+    <string name="close">Κλείσιμο</string>
     <string name="release_notes">Σημειώσεις έκδοσης</string>
     <string name="flashing">Προγραμματισμός σε εξέλιξη</string>
     <string name="done">Ολοκληρώθηκε</string>
@@ -196,6 +246,7 @@
     <string name="setup_fail">Η εγκατάσταση απέτυχε</string>
     <string name="env_fix_title">Απαιτείται πρόσθετη εγκατάσταση</string>
     <string name="env_fix_msg">Η συσκευή σας χρειάζεται πρόσθετη ρύθμιση για να λειτουργεί σωστά το Magisk. Θέλετε να συνεχίσετε και να επανεκκινήσετε;</string>
+    <string name="env_full_fix_msg">Για να λειτουργήσει σωστά το Magisk, πρέπει να εγγραφεί ξανά στη συσκευή. Εγκαταστήστε το εκ νέου από την εφαρμογή, καθώς η λειτουργία ανάκτησης δεν μπορεί να λάβει τα σωστά στοιχεία της συσκευής.</string>
     <string name="unsupport_magisk_title">Μη υποστηριζόμενη έκδοση Magisk</string>
     <string name="unsupport_magisk_msg">Αυτή η έκδοση της εφαρμογής δεν υποστηρίζει έκδοση Magisk χαμηλότερη από %1$s.\n\nΗ εφαρμογή θα συμπεριφέρεται σαν να μην έχει εγκατασταθεί το Magisk, αναβαθμίστε το Magisk το συντομότερο δυνατό.</string>
     <string name="unsupport_general_title">Μη Φυσιολογική Κατάσταση</string>
@@ -203,8 +254,10 @@
     <string name="unsupport_other_su_msg">Εντοπίστηκε ένα \"su\" binary που δεν είναι από το Magisk. Καταργήστε οποιαδήποτε άλλη root μέθοδο και/ή επανεγκαταστήστε το Magisk.</string>
     <string name="unsupport_external_storage_msg">Το Magisk είναι εγκατεστημένο σε εξωτερικό χώρο αποθήκευσης. Μετακινήστε την εφαρμογή στον εσωτερικό χώρο αποθήκευσης.</string>
     <string name="unsupport_nonroot_stub_msg">Η κρυφή εφαρμογή Magisk δεν μπορεί να συνεχίσει να λειτουργεί επειδή χάθηκε το root. Παρακαλώ επαναφέρετε το αρχικό APK.</string>
+    <string name="unsupport_nonroot_stub_title">@string/settings_restore_app_title</string>
     
 	<string name="external_rw_permission_denied">Παραχωρήστε άδεια αποθήκευσης για να ενεργοποιήσετε αυτήν τη λειτουργία</string>
+    <string name="post_notifications_denied">Επιτρέψτε τις ειδοποιήσεις για να χρησιμοποιήσετε αυτή τη λειτουργία</string>
     <string name="install_unknown_denied">Επιτρέψτε την "εγκατάσταση άγνωστων εφαρμογών" για να ενεργοποιήσετε αυτήν τη λειτουργία</string>
     <string name="add_shortcut_title">Προσθέστε συντόμευση στην αρχική οθόνη</string>
     <string name="add_shortcut_msg">Μετά την απόκρυψη αυτής της εφαρμογής, το όνομα και το εικονίδιο της ενδέχεται να είναι δύσκολο να αναγνωριστούν. Θέλετε να προσθέσετε μια όμορφη συντόμευση στην αρχική οθόνη;</string>
@@ -212,4 +265,50 @@
     <string name="reboot_apply_change">Επανεκκινήστε για να εφαρμόσετε της αλλαγές</string>
     <string name="restore_app_confirmation">Αυτό θα επαναφέρει την κρυφή εφαρμογή πίσω στην αρχική εφαρμογή. Θέλετε πραγματικά να το κάνετε αυτό;</string>
 
+    <!-- Kitsune manager contracts -->
+    <string name="hide_title">MagiskHide</string>
+    <string name="sulist_title">SuList</string>
+    <string name="hide_mode">Τρόπος επιλογής</string>
+    <string name="hide_summary">Οι προσαρτήσεις του Magisk και των επεκτάσεων καταργούνται για τις επιλεγμένες διεργασίες. Μετά τις αλλαγές ανοίξτε ξανά τις εφαρμογές.</string>
+    <string name="sulist_summary">Το root και οι επεκτάσεις παραμένουν ορατά μόνο στις επιλεγμένες εφαρμογές. Η επιλογή δεν παραχωρεί πρόσβαση root.</string>
+    <string name="hide_restart_required">Επανεκκινήστε τη συσκευή για να εφαρμοστεί η αποθηκευμένη λειτουργία ή ο πάροχος. Μέχρι τότε η τρέχουσα λίστα είναι μόνο για ανάγνωση.</string>
+    <string name="hide_invalid_name">Το όνομα της διεργασίας δεν είναι έγκυρο. Ανανεώστε τη λίστα και δοκιμάστε ξανά.</string>
+    <string name="hide_namespace_error">Ο χώρος ονομάτων προσαρτήσεων δεν είναι διαθέσιμος. Επανεκκινήστε τη συσκευή και δοκιμάστε ξανά.</string>
+    <string name="hide_provider_error">Ο πάροχος δεν μπορεί να εφαρμόσει αυτή τη λειτουργία. Απενεργοποιήστε τους παρόχους που προκαλούν διενέξεις ή χρησιμοποιήστε τον συμβατό προσαρμογέα.</string>
+    <string name="hide_operation_error">Ο πυρήνας δεν μπόρεσε να ολοκληρώσει την ενέργεια. Ανανεώστε την προβολή ή ενημερώστε ταυτόχρονα την εφαρμογή και τον πυρήνα.</string>
+    <string name="hide_provider">Πάροχος απόκρυψης</string>
+    <string name="hide_provider_core">Ενσωματωμένος, χωρίς εισαγωγή κώδικα</string>
+    <string name="hide_provider_external">Εξωτερικός προσαρμογέας</string>
+    <string name="hide_engine">Ενεργός μηχανισμός: %1$s</string>
+    <string name="hide_configure">Ρύθμιση Hide / SuList</string>
+    <string name="hide_list_summary">Επεξεργαστείτε τις επιλογές της ενεργής λειτουργίας. Ισχύουν για όλους τους χρήστες του Android.</string>
+    <string name="su_auth_summary">Επιβεβαιώστε τις νέες παραχωρήσεις δικαιωμάτων με τον έλεγχο ταυτότητας του Android. Τα υπάρχοντα δικαιώματα ισχύουν μέχρι να ανακληθούν.</string>
+    <string name="su_auth_unavailable">Ρυθμίστε κλείδωμα οθόνης στη συσκευή. Μέχρι να είναι διαθέσιμος ο έλεγχος ταυτότητας, τα νέα αιτήματα που τον απαιτούν θα απορρίπτονται.</string>
+    <string name="system_mode_title">Λειτουργία συστήματος</string>
+    <string name="system_mode_status_summary">Κατάσταση εγκατάστασης και ανάκτηση</string>
+    <string name="system_mode_running">Η λειτουργία συστήματος είναι ενεργή.</string>
+    <string name="system_mode_ordinary">Χρησιμοποιήστε την κανονική εγκατάσταση μέσω εικόνας εκκίνησης, εφόσον υποστηρίζεται.</string>
+    <string name="system_mode_state">Καταγεγραμμένη συναλλαγή: %1$s</string>
+    <string name="system_mode_status_unauthorized">Απαιτείται πρόσβαση root για την ανάγνωση της εγγραφής εγκατάστασης σε λειτουργία συστήματος.</string>
+    <string name="system_mode_install_summary">Ανοίξτε τις επιλογές εγκατάστασης στην καρτέλα «Αρχική» και επιλέξτε «Λειτουργία συστήματος». Η συμβατότητα ελέγχεται αυτόματα.</string>
+    <string name="system_mode_emulator_install">Για να ανανεώσετε τα εγκατεστημένα αρχεία, ανοίξτε τις επιλογές εγκατάστασης στην καρτέλα «Αρχική» και επιλέξτε «%1$s».</string>
+    <string name="system_mode_unverified_files">Υπάρχουν αρχεία της λειτουργίας συστήματος, αλλά η εφαρμογή διαχείρισης χρειάζεται πρόσβαση root για να ελέγξει την εγγραφή εγκατάστασης. Αν μια ενημέρωση διακόπηκε, επανεκκινήστε τη συσκευή μία φορά και ανανεώστε αυτή την οθόνη. Αν χρησιμοποιείτε εξομοιωτή, κλείστε τον εντελώς και ανοίξτε τον ξανά. Αν έγινε επαναφορά των δεδομένων χρήστη, επαναφέρετε την αντίστοιχη αρχική εικόνα συστήματος προτού εγκαταστήσετε ξανά τη λειτουργία συστήματος.</string>
+    <string name="system_mode_recovery_help">Μετά την ανάκτηση επανεκκινήστε τη συσκευή. Αν χρησιμοποιείτε εξομοιωτή, κλείστε εντελώς τη συγκεκριμένη παρουσία του και ανοίξτε την ξανά.</string>
+    <string name="system_mode_missing_receipt">Παραμένουν αρχεία σε μια διαδρομή εγκατάστασης της λειτουργίας συστήματος, αλλά λείπει η εγγραφή εγκατάστασης. Αν έγινε επαναφορά των δεδομένων χρήστη, επαναφέρετε την αντίστοιχη αρχική εικόνα συστήματος προτού εγκαταστήσετε ξανά τη λειτουργία συστήματος.</string>
+    <string name="unsupport_package_msg">Η εγκατεστημένη υπηρεσία Magisk ανήκει σε άλλη εφαρμογή διαχείρισης. Χρησιμοποιήστε την εφαρμογή που συνοδεύει αυτή την υπηρεσία.</string>
+    <string name="unsupport_protocol_msg">Η εφαρμογή διαχείρισης και η υπηρεσία Magisk χρησιμοποιούν διαφορετικές εκδόσεις πρωτοκόλλου. Εγκαταστήστε και τις δύο από την ίδια έκδοση του KitsuneMagisk.</string>
+    <string name="manager_refresh">Ανανέωση</string>
+    <string name="manager_diagnostics">Εξαγωγή διαγνωστικών δεδομένων</string>
+    <string name="su_auth_migration">Ο βιομετρικός έλεγχος της παλιάς εφαρμογής διαχείρισης χρησιμοποιεί πλέον τον έλεγχο ταυτότητας του Android. Διατηρήστε το κλείδωμα οθόνης της συσκευής ενεργό.</string>
+    <string name="lite_migration">Αν χρησιμοποιούσατε την έκδοση Lite, επιλέξτε SuList, αφήστε το Zygisk απενεργοποιημένο και απενεργοποιήστε τις επεκτάσεις πριν από την αναβάθμιση.</string>
+    <string name="ota_restart">Η εγκατάσταση ολοκληρώθηκε. Για να ολοκληρώσετε την ενημέρωση, επιλέξτε «Επανεκκίνηση» στις ενημερώσεις συστήματος του Android.</string>
+    <string name="kitsune_credits">Συντελεστές του Kitsune και του Magisk</string>
+    <string name="sulist_disable_required">Για να απενεργοποιήσετε το SuList, επιλέξτε MagiskHide και επανεκκινήστε τη συσκευή.</string>
+    <string name="su_user_label">Χρήστης Android %1$d</string>
+    <string name="hidden_cleanup">Η πλήρης εφαρμογή εγκαταστάθηκε. Καταργήστε την παλιά κρυφή εφαρμογή από αυτή την οθόνη.</string>
+    <string name="su_prompt_protection_summary">Αποκλείστε τα αγγίγματα σε καλυμμένα σημεία και τον έλεγχο των αιτημάτων root από προγράμματα ανάγνωσης οθόνης. Απενεργοποιήστε την προστασία για υπηρεσίες προσβασιμότητας που εμπιστεύεστε.</string>
+    <string name="hidden_restore_defaults">Όταν επαναφέρετε την πλήρη εφαρμογή, οι ρυθμίσεις της επιστρέφουν στις προεπιλεγμένες τιμές.</string>
+    <string name="module_update_failed">Δεν ήταν δυνατή η ενημέρωση όλων των ρυθμίσεων της επέκτασης. Ανανεώστε τη λίστα και δοκιμάστε ξανά.</string>
+    <string name="emulator_update_runtime">Ενημέρωση αρχείων περιβάλλοντος εκτέλεσης του εξομοιωτή</string>
+    <string name="emulator_update_runtime_summary">Ενημερώστε τα εγκατεστημένα αρχεία του Magisk και διατηρήστε την τρέχουσα εικόνα εκκίνησης</string>
 </resources>
