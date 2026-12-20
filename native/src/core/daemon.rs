@@ -59,11 +59,14 @@ pub struct MagiskD {
     pub manager_info: Mutex<ManagerInfo>,
     pub boot_stage_lock: Mutex<BootState>,
     pub module_list: OnceLock<Vec<ModuleInfo>>,
+    pub module_apply_time: OnceLock<Duration>,
+    pub app_inventory_time: OnceLock<Duration>,
     pub zygisk_enabled: AtomicBool,
     pub zygisk: Mutex<ZygiskState>,
     pub cached_su_info: Mutex<Arc<SuInfo>>,
     pub sdk_int: i32,
     pub is_emulator: bool,
+    pub is_headless: bool,
     is_recovery: bool,
     exe_attr: FileAttr,
 }
@@ -133,7 +136,7 @@ impl MagiskD {
             }
             RequestCode::ZYGOTE_RESTART => {
                 info!("** zygote restarted");
-                self.prune_su_access();
+                self.prune_su_access(None);
                 scan_deny_apps();
                 if self.zygisk_enabled.load(Ordering::Relaxed) {
                     self.zygisk.lock().reset(false);
@@ -386,6 +389,10 @@ fn daemon_entry() {
     magisk_logging();
     info!("Magisk {MAGISK_FULL_VER} daemon started");
 
+    let is_headless = matches!(
+        get_prop(cstr!("ro.fw.mu.headless_system_user")).as_str(),
+        "true" | "1"
+    );
     let is_emulator = get_prop(cstr!("ro.kernel.qemu")) == "1"
         || get_prop(cstr!("ro.boot.qemu")) == "1"
         || get_prop(cstr!("ro.product.device")).contains("vsoc");
@@ -473,6 +480,7 @@ fn daemon_entry() {
     let daemon = MagiskD {
         sdk_int,
         is_emulator,
+        is_headless,
         is_recovery,
         exe_attr,
         ..Default::default()

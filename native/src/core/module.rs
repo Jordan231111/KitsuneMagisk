@@ -1250,7 +1250,13 @@ impl MagiskD {
 
         // Recollect modules (module scripts could remove itself)
         let modules = collect_modules(zygisk, true);
+        // Bound the combined filesystem pass, excluding scripts and discovery.
+        info!("timing: module_apply start");
+        let start = std::time::Instant::now();
         self.apply_modules(&modules);
+        let elapsed = start.elapsed();
+        self.module_apply_time.set(elapsed).ok();
+        info!("timing: module_apply end us={}", elapsed.as_micros());
 
         self.module_list.set(modules).ok();
     }

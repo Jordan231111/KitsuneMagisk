@@ -86,6 +86,14 @@ pub enum MultiuserMode {
     User,
 }
 
+impl MultiuserMode {
+    // A headless system user cannot answer for another user. Keep each
+    // request and its policy under the complete UID, without a DB migration.
+    fn effective(self, headless: bool) -> Self {
+        if headless { Self::User } else { self }
+    }
+}
+
 impl Default for MntNsMode {
     fn default() -> Self {
         MntNsMode::Requester
@@ -250,6 +258,9 @@ impl MagiskD {
     }
 
     pub fn get_db_setting(&self, key: DbEntryKey) -> i32 {
+        if self.is_headless && matches!(key, DbEntryKey::SuMultiuserMode) {
+            return MultiuserMode::User as i32;
+        }
         // Get default values
         let mut val = match key {
             DbEntryKey::RootAccess => RootAccess::default() as i32,
@@ -278,6 +289,7 @@ impl MagiskD {
         let mut cfg = DbSettings::default();
         self.db_exec_with_rows("SELECT * FROM settings", &[], &mut cfg)
             .sql_result()?;
+        cfg.multiuser_mode = cfg.multiuser_mode.effective(self.is_headless);
         Ok(cfg)
     }
 

@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <set>
 #include <sys/mount.h>
 #include <sys/sysmacros.h>
@@ -13,9 +14,9 @@ using namespace std;
 struct devinfo {
     int major;
     int minor;
-    char devname[32];
-    char partname[32];
-    char dmname[32];
+    char devname[NAME_MAX + 1];
+    char partname[NAME_MAX + 1];
+    char dmname[NAME_MAX + 1];
     char devpath[PATH_MAX];
 };
 
@@ -25,53 +26,75 @@ static vector<devinfo> dev_list;
 // running magiskinit on legacy SAR AVD emulator
 bool avd_hack = false;
 
-static void parse_device(devinfo *dev, const char *uevent) {
-    dev->partname[0] = '\0';
-    dev->devpath[0] = '\0';
-    dev->dmname[0] = '\0';
-    dev->devname[0] = '\0';
-    parse_prop_file(uevent, [=](Utf8CStr key, Utf8CStr value) -> bool {
-        if (key == "MAJOR")
-            dev->major = parse_int(value);
-        else if (key == "MINOR")
-            dev->minor = parse_int(value);
-        else if (key == "DEVNAME")
-            strscpy(dev->devname, value.c_str(), sizeof(dev->devname));
-        else if (key == "PARTNAME")
-            strscpy(dev->partname, value.c_str(), sizeof(dev->devname));
-
+static bool parse_device(devinfo &dev, const char *uevent, string_view address) {
+    // A device can disappear between readdir and opening its uevent. Never
+    // associate another entry's device numbers with a name from this one.
+    dev = {};
+    dev.major = dev.minor = -1;
+    bool valid = true;
+    parse_prop_file(uevent, [&](Utf8CStr key, Utf8CStr value) -> bool {
+        if (key == "MAJOR" || key == "MINOR") {
+            auto &number = key == "MAJOR" ? dev.major : dev.minor;
+            // Bound the conversion before parse_int multiplies a signed int.
+            if (number != -1 || value.empty() || value.size() > 9 ||
+                value.sv().find_first_not_of("0123456789") != string_view::npos) {
+                valid = false;
+                return false;
+            }
+            number = parse_int(value);
+        } else if (key == "DEVNAME" && value.size() < sizeof(dev.devname)) {
+            strscpy(dev.devname, value.c_str(), sizeof(dev.devname));
+        } else if (key == "PARTNAME" && value.size() < sizeof(dev.partname)) {
+            strscpy(dev.partname, value.c_str(), sizeof(dev.partname));
+        }
         return true;
     });
+    if (!valid || dev.major <= 0 || dev.minor < 0 || !dev.devname[0])
+        return false;
+    char expected[32];
+    ssprintf(expected, sizeof(expected), "%d:%d", dev.major, dev.minor);
+    return address == expected;
+}
+
+static void read_device_link(devinfo &dev, const char *path) {
+    // Older partition maps also match the last component of this sysfs link.
+    // Keep that fallback without resolving a descriptor through /proc.
+    auto n = readlink(path, dev.devpath, sizeof(dev.devpath));
+    dev.devpath[n > 0 && static_cast<size_t>(n) < sizeof(dev.devpath) ? n : 0] = '\0';
 }
 
 void MagiskInit::collect_devices() const noexcept {
     char path[PATH_MAX];
-    devinfo dev{};
+    devinfo dev;
     if (auto dir = xopen_dir("/sys/dev/block"); dir) {
         for (dirent *entry; (entry = readdir(dir.get()));) {
             if (entry->d_name == "."sv || entry->d_name == ".."sv)
                 continue;
             sprintf(path, "/sys/dev/block/%s/uevent", entry->d_name);
-            parse_device(&dev, path);
+            if (!parse_device(dev, path, entry->d_name))
+                continue;
             sprintf(path, "/sys/dev/block/%s/dm/name", entry->d_name);
             if (access(path, F_OK) == 0) {
                 auto name = rtrim(full_read(path));
-                strscpy(dev.dmname, name.data(), sizeof(dev.dmname));
+                if (name.size() < sizeof(dev.dmname))
+                    strscpy(dev.dmname, name.data(), sizeof(dev.dmname));
             }
             if (auto it = std::ranges::find_if(config.partition_map, [&](const auto &i) {
                 return i.key == dev.devname;
             }); dev.partname[0] == '\0' && it != config.partition_map.end()) {
                 // use androidboot.partition_map as partname fallback.
-                strscpy(dev.partname, it->value.data(), sizeof(dev.partname));
+                if (it->value.size() < sizeof(dev.partname))
+                    strscpy(dev.partname, it->value.data(), sizeof(dev.partname));
             }
             sprintf(path, "/sys/dev/block/%s", entry->d_name);
-            xrealpath(path, dev.devpath, sizeof(dev.devpath));
+            read_device_link(dev, path);
             dev_list.push_back(dev);
         }
     }
 }
 
 uint64_t MagiskInit::find_block(const char *partname) const noexcept {
+    if (!partname || !*partname) return 0;
     if (dev_list.empty())
         collect_devices();
 

@@ -1,11 +1,15 @@
 package com.topjohnwu.magisk.test
 
 import android.content.Intent
+import android.os.Build
+import android.os.UserManager
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.BuildConfig
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.ktx.browserLink
+import com.topjohnwu.magisk.core.su.canAnswerRequest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +44,30 @@ class BuildInfoTest : BaseTest {
         assertEquals(BuildConfig.APP_VERSION_CODE, identity.appVersionCode)
         assertTrue(BuildConfig.APP_VERSION_CODE > 31000)
         assertEquals(31000, BuildConfig.MAGISK_COMPAT_VERSION_CODE)
+    }
+
+    @Test
+    fun testSystemUserModeMatchesPlatform() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            assertEquals(UserManager.isHeadlessSystemUserMode(), Info.isHeadlessSystemUser)
+        } else {
+            // Exercise the property fallback on pre-31 guests too.
+            assertEquals(android.os.Process.myUid() / 100000, com.topjohnwu.magisk.core.Const.USER_ID)
+            assertEquals(com.topjohnwu.magisk.core.ktx.getProperty(
+                "ro.fw.mu.headless_system_user", "false") in setOf("1", "true"), Info.isHeadlessSystemUser)
+        }
+    }
+
+    @Test
+    fun testConsentStaysInTheInteractiveUser() {
+        val user = android.os.Process.myUid() / 100000
+        if (Info.isHeadlessSystemUser) {
+            assertFalse(canAnswerRequest(0))
+            assertFalse(canAnswerRequest(user + 1))
+            if (user > 0) assertTrue(canAnswerRequest(user))
+        } else {
+            assertTrue(canAnswerRequest(user))
+        }
     }
 
     @Test

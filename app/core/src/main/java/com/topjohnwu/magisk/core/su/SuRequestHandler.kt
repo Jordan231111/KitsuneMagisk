@@ -1,11 +1,17 @@
 package com.topjohnwu.magisk.core.su
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
+import android.os.Build
 import android.os.SystemClock
+import android.os.UserManager
+import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.Const
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.utils.RootUtils
@@ -17,6 +23,19 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.DataInputStream
 import java.io.DataOutputStream
+
+internal fun canAnswerInProfile(requestUser: Int, managerUser: Int, unlocked: Boolean, foreground: Boolean) =
+    managerUser > 0 && requestUser == managerUser && unlocked && foreground
+
+internal fun canAnswerRequest(requestUser: Int): Boolean {
+    if (!Info.isHeadlessSystemUser) return true
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+    val users = AppContext.getSystemService(UserManager::class.java) ?: return false
+    val lock = AppContext.getSystemService(KeyguardManager::class.java) ?: return false
+    val unlocked = users.isUserUnlocked && !lock.isDeviceLocked
+    val foreground = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || users.isUserForeground
+    return canAnswerInProfile(requestUser, Const.USER_ID, unlocked, foreground)
+}
 
 class SuRequestHandler(
     val pm: PackageManager,
@@ -53,7 +72,9 @@ class SuRequestHandler(
             requiresAuthentication = auth == 1 || Config.suAuth
             expiresAt = SystemClock.elapsedRealtime() + remaining - 1000
             userId = uid / 100000
+            require(canAnswerRequest(userId))
             pkgInfo = requestPackage(uid, pid)
+            if (Info.isHeadlessSystemUser) require(pkgInfo.applicationInfo?.uid == uid)
             if (pkgInfo.packageName == BuildConfig.APP_PACKAGE_NAME) {
                 respond(SuPolicy.DENY, -1)
                 return@withContext false
@@ -85,7 +106,12 @@ class SuRequestHandler(
         if (packages.size == 1) {
             val name = packages.single()
             return runCatching {
-                pm.getPackageInfo(name, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    PackageManager.MATCH_UNINSTALLED_PACKAGES
+                } else {
+                    PackageManager.GET_UNINSTALLED_PACKAGES
+                }
+                pm.getPackageInfo(name, flags)
             }.getOrElse {
                 PackageInfo().apply {
                     packageName = name
@@ -109,6 +135,7 @@ class SuRequestHandler(
             } ?: return@withContext
             try {
                 require(SystemClock.elapsedRealtime() < expiresAt)
+                require(action == SuPolicy.DENY || canAnswerRequest(userId))
                 require(action == SuPolicy.DENY || !requiresAuthentication || authenticated)
                 val policy = if (action == SuPolicy.ALLOW && Config.suRestrict) SuPolicy.RESTRICT else action
                 connection.soTimeout = 3000

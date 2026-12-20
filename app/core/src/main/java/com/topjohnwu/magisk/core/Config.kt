@@ -165,7 +165,12 @@ object Config : PreferenceConfig, DBConfig {
     var suNotification by preferenceStrInt(Key.SU_NOTIFICATION, Value.NOTIFICATION_TOAST)
     var rootMode by dbSettings(Key.ROOT_ACCESS, Value.ROOT_ACCESS_APPS_AND_ADB)
     var suMntNamespaceMode by dbSettings(Key.SU_MNT_NS, Value.NAMESPACE_MODE_REQUESTER)
-    var suMultiuserMode by dbSettings(Key.SU_MULTIUSER_MODE, Value.MULTIUSER_MODE_OWNER_ONLY)
+    private var savedMultiuserMode by dbSettings(Key.SU_MULTIUSER_MODE, Value.MULTIUSER_MODE_OWNER_ONLY)
+    var suMultiuserMode: Int
+        get() = if (Info.usesHeadlessProfiles) Value.MULTIUSER_MODE_USER else savedMultiuserMode
+        set(value) {
+            if (!Info.usesHeadlessProfiles) savedMultiuserMode = value
+        }
     var suAuth: Boolean
         get() = prefs.getBoolean(SU_FINGERPRINT, false) || kotlinx.coroutines.runBlocking {
             // A successful query returns one row even when the legacy key is absent.

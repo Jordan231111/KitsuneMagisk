@@ -11,12 +11,42 @@ import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.magisk.view.Shortcuts
 import com.topjohnwu.superuser.Shell
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import timber.log.Timber
+import java.util.concurrent.TimeoutException
+
+internal fun removePolicyForBroadcast(
+    delete: suspend () -> Unit,
+    finish: () -> Unit,
+    reportFailure: (Exception) -> Unit = { Timber.e(it, "Could not confirm policy removal") },
+    timeoutMillis: Long = 5_000L,
+) = CoroutineScope(Dispatchers.Default).launch(start = CoroutineStart.UNDISPATCHED) {
+    try {
+        // A blocking shell call can outlive cancellation. Bound the broadcast's
+        // wait independently and leave headroom under Android's ten-second limit.
+        val removal = CoroutineScope(Dispatchers.IO).async { delete() }
+        try {
+            withTimeoutOrNull(timeoutMillis) { removal.await() }
+                ?: throw TimeoutException("Policy removal timed out")
+        } finally {
+            removal.cancel()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        reportFailure(e)
+    } finally {
+        finish()
+    }
+}
 
 open class Receiver : BaseReceiver() {
-
-    private val policyDB get() = ServiceLocator.policyDB
 
     @SuppressLint("InlinedApi")
     private fun getPkg(intent: Intent): String? {
@@ -33,9 +63,12 @@ open class Receiver : BaseReceiver() {
         intent ?: return
         super.onReceive(context, intent)
 
-        @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
-        fun rmPolicy(uid: Int) = GlobalScope.launch {
-            policyDB.delete(uid)
+        fun rmPolicy(uid: Int) {
+            val pending = goAsync()
+            removePolicyForBroadcast(
+                delete = { ServiceLocator.policyDB.delete(uid) },
+                finish = { pending?.finish() },
+            )
         }
 
         when (intent.action ?: return) {

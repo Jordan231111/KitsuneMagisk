@@ -1,14 +1,15 @@
 use crate::consts::{APP_PACKAGE_NAME, APP_VERSION_CODE, PROTOCOL_VERSION};
-use crate::daemon::{AID_APP_END, AID_APP_START, AID_USER_OFFSET, MagiskD, to_app_id};
+use crate::daemon::{AID_APP_END, AID_APP_START, AID_USER_OFFSET, MagiskD, to_app_id, to_user_id};
 use crate::ffi::{DbEntryKey, get_magisk_tmp, install_apk, uninstall_pkg};
 use base::{
     BufReadExt, Directory, FsPathBuilder, LoggedResult, ReadExt, ResultExt, Utf8CStrBuf,
-    Utf8CString, cstr, error, fd_get_attr, warn,
+    Utf8CString, cstr, error, fd_get_attr, libc, log_err, warn,
 };
 use bit_set::BitSet;
 use nix::errno::Errno;
 use nix::fcntl::OFlag;
-use std::collections::BTreeMap;
+use nix::sys::stat::SFlag;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io;
 use std::io::{Cursor, Read, Seek, SeekFrom};
@@ -49,7 +50,6 @@ macro_rules! bad_apk {
  * within the APK v2 signature block.
  */
 fn read_certificate(apk: &mut File, version: i32) -> io::Result<Vec<u8>> {
-    let mut u32_val = 0u32;
     let mut u64_val = 0u64;
 
     // Find EOCD
@@ -108,52 +108,82 @@ fn read_certificate(apk: &mut File, version: i32) -> io::Result<Vec<u8>> {
         }
     }
 
-    // Next, find the start of the APK signing block
-    apk.seek(SeekFrom::Start((central_dir_off - 24) as u64))?;
-    apk.read_pod(&mut u64_val)?; // u64_value = block_sz_
+    // A v2 field starts with a 32-bit byte count. Never follow a nested
+    // length beyond its own enclosing record.
+    fn field_end(apk: &mut File, limit: u64) -> io::Result<u64> {
+        let pos = apk.stream_position()?;
+        if pos + 4 > limit {
+            Err(bad_apk!("truncated signing field"))?;
+        }
+        let mut len = 0u32;
+        apk.read_pod(&mut len)?;
+        let end = pos + 4 + u64::from(len);
+        if end > limit {
+            Err(bad_apk!("invalid signing field length"))?;
+        }
+        Ok(end)
+    }
+
+    let cd = u64::from(central_dir_off);
+    let seq_end = cd
+        .checked_sub(24)
+        .ok_or_else(|| bad_apk!("invalid central directory"))?;
+    apk.seek(SeekFrom::Start(seq_end))?;
+    apk.read_pod(&mut u64_val)?;
     let mut magic = [0u8; 16];
     apk.read_exact(&mut magic)?;
     if magic != APK_SIGNING_BLOCK_MAGIC {
         Err(bad_apk!("invalid signing block magic"))?;
     }
+    if u64_val < 24 || u64_val > cd - 8 {
+        Err(bad_apk!("invalid signing block size"))?;
+    }
+    let mut cur = cd - u64_val;
+    apk.seek(SeekFrom::Start(cur - 8))?;
     let mut signing_blk_sz = 0u64;
-    apk.seek(SeekFrom::Current(
-        -(u64_val as i64) - (size_of_val(&signing_blk_sz) as i64),
-    ))?;
     apk.read_pod(&mut signing_blk_sz)?;
     if signing_blk_sz != u64_val {
         Err(bad_apk!("invalid signing block size"))?;
     }
 
-    // Finally, we are now at the beginning of the id-value pair sequence
-    loop {
-        apk.read_pod(&mut u64_val)?; // id-value pair length
-        if u64_val == signing_blk_sz {
-            Err(bad_apk!("cannot find certificate"))?;
+    // Scan the entire sequence, including padding and any newer Android
+    // scheme IDs. Only the first signer of the unique v2 block supplies a cert.
+    let mut v2_cert = None;
+    while cur < seq_end {
+        if seq_end - cur < 12 {
+            Err(bad_apk!("truncated id-value pair"))?;
         }
-
+        apk.read_pod(&mut u64_val)?;
+        if u64_val < 4 || u64_val > seq_end - cur - 8 {
+            Err(bad_apk!("invalid id-value pair length"))?;
+        }
+        let pair_end = cur + 8 + u64_val;
         let mut id = 0u32;
         apk.read_pod(&mut id)?;
         if id == SIGNATURE_SCHEME_V2_MAGIC {
-            // Skip [signer sequence length] + [1st signer length] + [signed data length]
-            apk.seek(SeekFrom::Current((size_of_val(&u32_val) * 3) as i64))?;
-
-            apk.read_pod(&mut u32_val)?; // digest sequence length
-            apk.seek(SeekFrom::Current(u32_val as i64))?; // skip all digests
-
-            apk.seek(SeekFrom::Current(size_of_val(&u32_val) as i64))?; // cert sequence length
-            apk.read_pod(&mut u32_val)?; // 1st cert length
-
-            let mut cert = vec![0; u32_val as usize];
-            apk.read_exact(cert.as_mut())?;
-            break Ok(cert);
-        } else {
-            // Skip this id-value pair
-            apk.seek(SeekFrom::Current(
-                u64_val as i64 - (size_of_val(&id) as i64),
-            ))?;
+            if v2_cert.is_some() {
+                Err(bad_apk!("duplicate signature scheme v2 block"))?;
+            }
+            let signers = field_end(apk, pair_end)?;
+            let signer = field_end(apk, signers)?;
+            let data = field_end(apk, signer)?;
+            let digests = field_end(apk, data)?;
+            apk.seek(SeekFrom::Start(digests))?;
+            let certificates = field_end(apk, data)?;
+            let first = field_end(apk, certificates)?;
+            let len = first - apk.stream_position()?;
+            // A leaf certificate is normally a few KiB. Bound allocation even
+            // when all outer lengths refer to a very large file.
+            if !(1..=1024 * 1024).contains(&len) {
+                Err(bad_apk!("invalid certificate length"))?;
+            }
+            let mut cert = vec![0; len as usize];
+            apk.read_exact(&mut cert)?;
+            v2_cert = Some(cert);
         }
+        cur = apk.seek(SeekFrom::Start(pair_end))?;
     }
+    v2_cert.ok_or_else(|| bad_apk!("cannot find certificate"))
 }
 
 fn find_apk_path_in(dir: &mut Directory, pkg: &str) -> LoggedResult<Utf8CString> {
@@ -541,41 +571,52 @@ impl MagiskD {
         let _ = info.get_manager(self, 0, true);
     }
 
-    // app_id = app_no + AID_APP_START
-    // app_no range: [0, 9999]
-    pub fn get_app_no_list(&self) -> BitSet {
-        let mut list = BitSet::new();
-        let _ = || -> LoggedResult<()> {
-            let mut app_data_dir = Directory::open(self.app_data_dir())?;
-            // For each user
-            loop {
-                let entry = match app_data_dir.read()? {
-                    None => break,
-                    Some(e) => e,
-                };
-                let mut user_dir = match entry.open_as_dir() {
-                    Err(_) => continue,
-                    Ok(dir) => dir,
-                };
-                // For each package
-                loop {
-                    match user_dir.read()? {
-                        None => break,
-                        Some(e) => {
-                            let mut entry_path = cstr::buf::default();
-                            e.resolve_path(&mut entry_path)?;
-                            let attr = entry_path.get_attr()?;
-                            let app_id = to_app_id(attr.st.st_uid as i32);
-                            if (AID_APP_START..=AID_APP_END).contains(&app_id) {
-                                let app_no = app_id - AID_APP_START;
-                                list.insert(app_no as usize);
-                            }
-                        }
+    // A partial scan cannot establish that a package has been uninstalled.
+    pub fn get_app_no_list(&self) -> LoggedResult<(BitSet, BTreeSet<i32>)> {
+        let mut apps = BitSet::new();
+        let mut users = BTreeSet::new();
+        let mut root = Directory::open(self.app_data_dir())?;
+        while let Some(entry) = root.read()? {
+            let name = entry.name().as_str();
+            if !name.bytes().all(|b| b.is_ascii_digit()) {
+                continue;
+            }
+            let user = name.parse::<i32>()?;
+            let mut dir = if self.sdk_int < 24 && name == "0" && entry.is_symlink() {
+                // Android 6 installd links /data/user/0 to /data/data/.
+                let mut target = cstr::buf::default();
+                entry.read_link(&mut target)?;
+                if !matches!(target.as_str(), "/data/data" | "/data/data/") {
+                    return log_err!("pkg: unexpected primary user directory");
+                }
+                Directory::open(cstr!("/data/data"))?
+            } else {
+                entry.open_as_dir()?
+            };
+
+            let mut populated = false;
+            while let Some(package) = dir.read()? {
+                let st = package.get_stat()?;
+                if SFlag::from_bits_truncate(st.st_mode as libc::mode_t) != SFlag::S_IFDIR {
+                    continue;
+                }
+                let uid = st.st_uid as i32;
+                let app_id = to_app_id(uid);
+                if (AID_APP_START..=AID_APP_END).contains(&app_id) {
+                    if to_user_id(uid) != user {
+                        return log_err!("pkg: inconsistent package owner for user {user}");
                     }
+                    apps.insert((app_id - AID_APP_START) as usize);
+                    populated = true;
                 }
             }
-            Ok(())
-        }();
-        list
+            if !populated || !users.insert(user) {
+                return log_err!("pkg: incomplete package inventory for user {user}");
+            }
+        }
+        if !users.contains(&0) {
+            return log_err!("pkg: missing primary user inventory");
+        }
+        Ok((apps, users))
     }
 }

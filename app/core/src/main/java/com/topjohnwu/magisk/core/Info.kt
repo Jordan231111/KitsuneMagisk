@@ -2,6 +2,7 @@ package com.topjohnwu.magisk.core
 
 import android.app.KeyguardManager
 import android.os.Build
+import android.os.UserManager
 import androidx.lifecycle.MutableLiveData
 import com.topjohnwu.magisk.StubApk
 import com.topjohnwu.magisk.core.ktx.getProperty
@@ -68,9 +69,18 @@ object Info {
     val isPixel get() = !isEmulator && !isGooglebook &&
         Build.BRAND.equals("google", ignoreCase = true) && Build.MODEL.startsWith("Pixel")
 
+    val isHeadlessSystemUser: Boolean by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) UserManager.isHeadlessSystemUserMode()
+        else getProperty("ro.fw.mu.headless_system_user", "false") in setOf("true", "1")
+    }
+
+    // Do not advertise support while a previous manager backend is installed.
+    val usesHeadlessProfiles get() = isHeadlessSystemUser && env.matchesApp
+
     val isConnected = MutableLiveData(false)
 
     val showSuperUser: Boolean get() {
+        if (usesHeadlessProfiles) return env.isActive && Const.USER_ID > 0
         return env.isActive && (Const.USER_ID == 0
                 || Config.suMultiuserMode == Config.Value.MULTIUSER_MODE_USER)
     }
