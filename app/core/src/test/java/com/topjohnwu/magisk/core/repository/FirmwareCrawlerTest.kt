@@ -22,12 +22,25 @@ class FirmwareCrawlerTest {
         val specific = FirmwareCrawler.pixel(page, "shiba", "Pixel 8", "UD1A.230803.022.A5")
         assertEquals("${factory}ud1a.230803.022.a5.zip", specific?.url)
         assertEquals("Pixel 8 • 14.0 (UD1A.230803.022.A5)", specific?.description)
-        assertEquals("${factory}b.123.zip", FirmwareCrawler.pixel(page, "shiba", "Pixel 8", "")?.url)
+        assertEquals("${factory}b.123.zip", FirmwareCrawler.pixel(page, "shiba", "Pixel 8", "B.123")?.url)
         assertNull(FirmwareCrawler.pixel(page, "shiba", "Pixel 8", "UD1A.230803.022"))
         assertNull(FirmwareCrawler.pixel(page, "angler", "Nexus 6P", ""))
         assertNull(FirmwareCrawler.pixel(page, "unknown", "Pixel", ""))
         assertNull(FirmwareCrawler.pixel(page.replace("dl.google.com", "example.org"), "shiba", "Pixel 8", ""))
         assertNull(FirmwareCrawler.pixel("Terms and conditions", "shiba", "Pixel 8", ""))
+    }
+
+    @Test
+    fun unknownOrAmbiguousPixelBuildsRequireManualSelection() {
+        fun match(html: String, build: String = "B.123") =
+            FirmwareCrawler.pixel(html, "shiba", "Pixel 8", build)
+        for (id in listOf("", " ", "unknown", "B.12", "123")) assertNull(match(page, id))
+        val original = """<a href="${factory}b.123.zip">Link</a>"""
+        val other = """<a href="${factory}b.123-alt.zip">Alternative</a>"""
+        assertNull(match(page.replace(original, original + other)))
+        assertNull(match(page.replace("14.0 (UD1A.230803.022.A5)", "15.0 (B.123)")))
+        assertNull(match(page + page))
+        assertEquals("${factory}b.123.zip", match(page.replace(original, original + original))?.url)
     }
 
     @Test

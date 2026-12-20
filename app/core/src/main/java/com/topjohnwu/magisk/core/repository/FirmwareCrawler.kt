@@ -61,20 +61,26 @@ class FirmwareCrawler(private val svc: NetworkService) {
 
         fun pixel(html: String, device: String, model: String, buildId: String): Candidate? {
             if (device.isBlank() || !model.startsWith("Pixel", ignoreCase = true)) return null
+            if (buildId.isBlank() || buildId.equals("unknown", ignoreCase = true)) return null
             val section = Regex(
                 """<h2\b[^>]*\bid="${Regex.escape(device)}"[^>]*>.*?</h2>\s*<table\b[^>]*>(.*?)</table>""",
                 setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-            ).find(html)?.groupValues?.get(1) ?: return null
+            ).findAll(html).singleOrNull()?.groupValues?.get(1) ?: return null
             val row = Regex("""<tr\b[^>]*>\s*<td[^>]*>([^<]+)</td>(.*?)</tr>""", RegexOption.DOT_MATCHES_ALL)
             val link = Regex("""href="(https://dl\.google\.com/dl/android/aosp/${Regex.escape(device)}-[^"/]+\.zip)"""")
             val requested = Regex("""(?<![A-Za-z0-9.])${Regex.escape(buildId)}(?![A-Za-z0-9.])""",
                 RegexOption.IGNORE_CASE)
-            return row.findAll(section).mapNotNull { match ->
+            var candidate: Candidate? = null
+            for (match in row.findAll(section)) {
                 val version = match.groupValues[1].trim().replace("&amp;", "&").replace("&quot;", "\"")
-                if (buildId.isNotEmpty() && !requested.containsMatchIn(version)) return@mapNotNull null
-                val url = link.find(match.groupValues[2])?.groupValues?.get(1) ?: return@mapNotNull null
-                Candidate(url, "$model • $version", false)
-            }.lastOrNull()
+                if (!requested.containsMatchIn(version)) continue
+                for (item in link.findAll(match.groupValues[2])) {
+                    val url = item.groupValues[1]
+                    if (candidate != null && candidate.url != url) return null
+                    candidate = Candidate(url, "$model • $version", false)
+                }
+            }
+            return candidate
         }
     }
 }
