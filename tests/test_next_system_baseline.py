@@ -581,7 +581,7 @@ create_transaction_fixture_dir "$1"
         ]
         retired = zygote + "".join(notices)
 
-        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired):
+        def run(logs, *, api="29", cold=hal + sf, boot="first", binder=retired, stream=None, captured="first"):
             elapsed = 0
             calls = []
             previous = iter(logs)
@@ -606,8 +606,10 @@ create_transaction_fixture_dir "$1"
                     output = "stopped\n\nstopped\n" + ("running\n" if len(calls) == 1 else "stopped\n")
                 return subprocess.CompletedProcess(command, 0, output)
 
-            with mock.patch.object(sys, "argv", ["-", "fixture", api, "first", "cold.log"]), \
-                    mock.patch.object(Path, "read_text", return_value=cold), \
+            paths = {"cold.log": cold, "cold.id": captured, "emulator.log": stream}
+            args = ["-", "fixture", api, "first", "cold.log", "emulator.log" if stream is not None else ""]
+            with mock.patch.object(sys, "argv", args), \
+                    mock.patch.object(Path, "read_text", lambda path, **kwargs: paths[str(path)]), \
                     mock.patch.object(time, "monotonic", side_effect=lambda: elapsed), \
                     mock.patch.object(time, "sleep", side_effect=sleep), \
                     mock.patch.object(subprocess, "run", side_effect=query):
@@ -657,6 +659,24 @@ create_transaction_fixture_dir "$1"
         for baseline in (sf, hal, hal + sf + sf, hal + sf + fallback.replace("1736", "1777")):
             with self.subTest(cold=baseline), self.assertRaises(SystemExit):
                 run([full], cold=baseline)
+        # On #96 the guest retained the boot marker but lost all HAL messages.
+        self.assertEqual(run([full], cold=sf, stream=hal + sf).count("logcat"), 1)
+        self.assertEqual(run([full], cold=hal + sf, stream="").count("logcat"), 1)
+        for stream in ("", hal, sf, hal + sf + sf, hal + hal + sf, fallback + sf,
+                       hal + sf.replace("5727", "5728"), hal + sf.replace("2042", "2043"),
+                       hal + sf.replace("59.069", "59.070"), hal + sf.replace("1750", "1751"),
+                       hal.replace("53.047", "59.070") + sf, hal.replace("1736", "1750") + sf,
+                       hal.replace("1736", "1751", 1) + sf, hal + fallback.replace("1736", "1777") + sf):
+            with self.subTest(stream=stream), self.assertRaises(SystemExit):
+                run([full], cold=sf, stream=stream)
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=sf, stream=hal + sf, captured="different")
+        with self.assertRaisesRegex(SystemExit, "boot changed"):
+            run([full], cold=sf, stream=hal + sf, boot="different")
+        with self.assertRaisesRegex(SystemExit, "composer teardown"):
+            run([full.replace("1736", "1740")], cold=sf, stream=hal + sf)
+        with self.assertRaises(SystemExit):
+            run([full], cold=sf + hal + fallback.replace("1736", "1777"), stream=hal + sf)
         for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
                     signal + begin + done, request + begin + done, request + full,
                     full.replace("1750", "1751"), full.replace("1736", "1740"),
