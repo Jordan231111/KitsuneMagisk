@@ -235,11 +235,6 @@ jobs:
         if: matrix.variant == 'release'
         run: scripts/env.py python3 tools/update_service.py test-fixtures --config "$NEXT_SYSTEM_CONFIG"
 
-      - name: Lint the app and its dependencies
-        if: matrix.variant == 'debug'
-        working-directory: app
-        run: ../scripts/env.py ./gradlew :apk:lintDebug :shared:lintDebug :stub:lintDebug
-
       - name: Stop gradle daemon
         run: scripts/env.py ./app/gradlew --stop
 
@@ -258,7 +253,7 @@ jobs:
   build:
     name: Build Magisk artifacts
     runs-on: ubuntu-24.04
-    needs: [host-contract, security-audit, historical-inventory, native-checks, build-apks]
+    needs: [host-contract, security-audit, historical-inventory, native-checks, build-apks, test-build]
     steps:
       - name: Check out
         uses: actions/checkout@v6
@@ -328,10 +323,13 @@ jobs:
       - name: Test build
         run: python build.py -v -c .github/ci.prop all
 
-      - name: Run manager JVM tests and lint stub resources
+      # Keep lint in one Gradle graph. The single-ABI config above applies only to assembly.
+      - name: Run manager JVM tests and lint all Android modules
         if: runner.os == 'Linux'
         working-directory: app
-        run: ../scripts/env.py ./gradlew :core:testDebugUnitTest :stub-res:lintDebug
+        run: >-
+          ../scripts/env.py ./gradlew :core:testDebugUnitTest
+          :core:lintDebug :stub-res:lintDebug :apk:lintDebug :shared:lintDebug :stub:lintDebug
 
       - name: Check incremental stub resources
         if: runner.os == 'Linux'

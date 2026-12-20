@@ -68,8 +68,16 @@ changed. Check whether the existing translation still conveys the updated meanin
 or changed default with no translation, or a translation removed since the base.
 The totals include all fallback entries. These findings are advisory and return
 success. An unreadable revision, invalid XML or duplicate string key returns an error.
-The manager contract test also checks key coverage and format arguments for the five
-maintained Kitsune translations. [Manager contract](manager-contract.md)
+The host tests compare format arguments across all manager and stub languages.
+The [manager contract](manager-contract.md) also checks the five Kitsune translation
+files. To match the Linux CI check, run the following from `app/` without passing
+the single-ABI build configuration. Both four-ABI APK builds and the Linux and
+Windows checks must pass before device testing.
+
+```sh
+../scripts/env.py ./gradlew :core:testDebugUnitTest \
+  :core:lintDebug :stub-res:lintDebug :apk:lintDebug :shared:lintDebug :stub:lintDebug
+```
 
 ## IDE Support
 
