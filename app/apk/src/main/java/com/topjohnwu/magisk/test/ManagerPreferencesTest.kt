@@ -584,10 +584,15 @@ class ManagerPreferencesTest {
         for (value in listOf("file:///sdcard/Download/image", "content://picker/image", "content://provider")) {
             assertTrue(value, Uri.parse(value).isLocalPatchInput())
         }
-        for (value in listOf("https://example.org/image", "http://example.org/image", "content:///image",
-            "file://host/image", "file:relative", "image")) {
+        fun rejected(value: String) {
             assertFalse(value, Uri.parse(value).isLocalPatchInput())
         }
+        rejected("https://example.org/image")
+        rejected("http://example.org/image")
+        rejected("content:///image")
+        rejected("file://host/image")
+        rejected("file:relative")
+        rejected("image")
         val limit = "content://picker/".padEnd(MAX_FIRMWARE_URL_LENGTH, 'a')
         assertTrue(Uri.parse(limit).isLocalPatchInput())
         assertFalse(Uri.parse(limit + "b").isLocalPatchInput())
