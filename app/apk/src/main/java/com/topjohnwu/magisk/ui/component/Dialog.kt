@@ -23,11 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,19 +40,13 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.di.ServiceLocator
-import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import kotlinx.coroutines.CancellationException
-import kotlin.coroutines.resume
 
 sealed interface ConfirmResult {
     data object Confirmed : ConfirmResult
@@ -105,36 +99,24 @@ private class LoadingDialogHandleImpl(
     }
 }
 
-private class ConfirmDialogHandleImpl(
-    private val visible: MutableState<Boolean>,
-    private val coroutineScope: CoroutineScope,
-    private val callback: ConfirmCallback,
-    private val resultChannel: Channel<ConfirmResult>
-) : ConfirmDialogHandle {
+internal class ConfirmDialogHandleImpl : ConfirmDialogHandle {
+    // The displayed request owns its result. Two identical labels can refer to
+    // different documents, so a late click must match by identity.
+    class Request(val visuals: DialogVisuals, val result: CompletableDeferred<ConfirmResult>? = null)
 
-    var visuals by mutableStateOf(DialogVisuals())
+    var pending by mutableStateOf<Request?>(null)
         private set
 
-    private var awaitContinuation: CancellableContinuation<ConfirmResult>? = null
+    private fun present(request: Request) {
+        val previous = pending
+        pending = request
+        previous?.result?.complete(ConfirmResult.Canceled)
+    }
 
-    init {
-        coroutineScope.launch {
-            resultChannel
-                .consumeAsFlow()
-                .onEach { result ->
-                    awaitContinuation?.let {
-                        awaitContinuation = null
-                        if (it.isActive) it.resume(result)
-                    }
-                }
-                .onEach { visible.value = false }
-                .collect { result ->
-                    when (result) {
-                        ConfirmResult.Confirmed -> callback.onConfirm?.invoke()
-                        ConfirmResult.Canceled -> callback.onDismiss?.invoke()
-                    }
-                }
-        }
+    fun resolve(request: Request, result: ConfirmResult): Boolean {
+        if (pending !== request) return false
+        pending = null
+        return request.result?.complete(result) ?: true
     }
 
     override fun showConfirm(
@@ -144,10 +126,7 @@ private class ConfirmDialogHandleImpl(
         confirm: String?,
         dismiss: String?
     ) {
-        coroutineScope.launch {
-            visuals = DialogVisuals(title, content, markdown, confirm, dismiss)
-            visible.value = true
-        }
+        present(Request(DialogVisuals(title, content, markdown, confirm, dismiss)))
     }
 
     override suspend fun awaitConfirm(
@@ -157,14 +136,14 @@ private class ConfirmDialogHandleImpl(
         confirm: String?,
         dismiss: String?
     ): ConfirmResult {
-        coroutineScope.launch {
-            visuals = DialogVisuals(title, content, markdown, confirm, dismiss)
-            visible.value = true
-        }
-        return suspendCancellableCoroutine { cont ->
-            awaitContinuation = cont.apply {
-                invokeOnCancellation { visible.value = false }
-            }
+        val reply = CompletableDeferred<ConfirmResult>()
+        val request = Request(DialogVisuals(title, content, markdown, confirm, dismiss), reply)
+        present(request)
+        return try {
+            reply.await()
+        } finally {
+            if (pending === request) pending = null
+            reply.cancel()
         }
     }
 }
@@ -207,26 +186,20 @@ fun rememberConfirmDialog(
 
 @Composable
 fun rememberConfirmDialog(callback: ConfirmCallback): ConfirmDialogHandle {
-    val visible = rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val resultChannel = remember { Channel<ConfirmResult>() }
-
-    val handle = remember {
-        ConfirmDialogHandleImpl(visible, scope, callback, resultChannel)
-    }
-
-    if (visible.value) {
-        ConfirmDialogContent(
-            visuals = handle.visuals,
-            confirm = {
-                visible.value = false
-                scope.launch { resultChannel.send(ConfirmResult.Confirmed) }
-            },
-            dismiss = {
-                visible.value = false
-                scope.launch { resultChannel.send(ConfirmResult.Canceled) }
-            }
-        )
+    // Restore the original operation at the caller, never a bare visible flag.
+    val handle = remember { ConfirmDialogHandleImpl() }
+    handle.pending?.let { request ->
+        key(request) {
+            ConfirmDialogContent(
+                visuals = request.visuals,
+                confirm = {
+                    if (handle.resolve(request, ConfirmResult.Confirmed)) callback.onConfirm?.invoke()
+                },
+                dismiss = {
+                    if (handle.resolve(request, ConfirmResult.Canceled)) callback.onDismiss?.invoke()
+                }
+            )
+        }
     }
 
     return handle

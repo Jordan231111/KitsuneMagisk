@@ -42,6 +42,16 @@ import java.net.URL
 @Keep
 @RunWith(AndroidJUnit4::class)
 class VerifiedUpdatesTest {
+    @Test fun networkAndPersistentUpdateJobPermissionsArePresent() {
+        for (permission in listOf(
+            android.Manifest.permission.ACCESS_NETWORK_STATE,
+            android.Manifest.permission.RECEIVE_BOOT_COMPLETED
+        )) {
+            assertEquals(permission, android.content.pm.PackageManager.PERMISSION_GRANTED,
+                AppContext.checkSelfPermission(permission))
+        }
+    }
+
     @Test fun backgroundChecksStayScheduledAcrossBootUntilDisabled() {
         val scheduler = checkNotNull(AppContext.getSystemService(JobScheduler::class.java))
         val original = Config.checkUpdate

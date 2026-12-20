@@ -176,6 +176,9 @@ class ManagerContractTest : BaseTest {
         try {
             launch("--es ${Const.Key.OPEN_SECTION} ${Const.Nav.SETTINGS}")
             shown(CoreR.string.settings_customization, 30000)
+            returnToLauncher(device, uiAutomation)
+            launch()
+            shown(CoreR.string.settings_customization, 10000)
             launch("--es ${Const.Key.OPEN_SECTION} ${Const.Nav.INSTALL}")
             shown(CoreR.string.select_patch_file, 10000)
             device.pressBack()

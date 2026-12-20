@@ -11,7 +11,12 @@ import androidx.navigation3.runtime.NavKey
 class Navigator private constructor(val backStack: NavBackStack<NavKey>) {
     constructor(initialKey: NavKey) : this(NavBackStack(initialKey))
 
+    val hasOperation: Boolean
+        get() = backStack.any { it is Route.Flash || it is Route.Action }
+
     fun push(key: NavKey) {
+        // A different request can arrive during a transition or a permission prompt.
+        if (hasOperation) return
         // Ignore pushing the screen that is already on top (e.g. a double tap, or the same
         // request delivered twice). Both copies would get the same content key, so they would
         // share one ViewModel and saved state, and need two back presses to leave.

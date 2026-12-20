@@ -23,7 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +31,7 @@ import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.RootUtils
-import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
+import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.install.allowSystemMode
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
@@ -44,8 +44,7 @@ fun SystemModeScreen(onBack: () -> Unit) {
     var visibleFiles by remember { mutableStateOf(false) }
     var refreshRequest by remember { mutableIntStateOf(0) }
     val navigator = LocalNavigator.current
-    val resources = LocalResources.current
-    val recovery = rememberConfirmDialog(onConfirm = { navigator.push(Route.Flash(Const.Value.RECOVER_SYSTEM_MODE)) })
+    var recoveryState by rememberSaveable { mutableStateOf<String?>(null) }
     val rooted = Info.isRooted
     val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
     LaunchedEffect(rooted, serviceConnected, refreshRequest) {
@@ -53,6 +52,7 @@ fun SystemModeScreen(onBack: () -> Unit) {
         if (result == ManagerDiagnostics.UNAUTHORIZED) {
             visibleFiles = ManagerDiagnostics.hasVisibleSystemModeFiles()
         }
+        if (recoveryState != result) recoveryState = null
         state = result
     }
     Scaffold(topBar = {
@@ -87,9 +87,22 @@ fun SystemModeScreen(onBack: () -> Unit) {
                 Text(stringResource(CoreR.string.manager_refresh))
             }
             if (state != null && state != "ABSENT" && !missingReceipt && !unauthorized) {
-                Button(onClick = { recovery.showConfirm(
-                    title = resources.getString(CoreR.string.system_mode_recovery),
-                    content = resources.getString(CoreR.string.system_mode_recovery_msg)) }) {
+                if (recoveryState == state) {
+                    MagiskDialog(
+                        title = stringResource(CoreR.string.system_mode_recovery),
+                        onDismissRequest = { recoveryState = null },
+                        onDismiss = { recoveryState = null },
+                        onConfirm = {
+                            if (recoveryState != null && recoveryState == state) {
+                                recoveryState = null
+                                navigator.push(Route.Flash(Const.Value.RECOVER_SYSTEM_MODE))
+                            }
+                        }
+                    ) {
+                        Text(stringResource(CoreR.string.system_mode_recovery_msg))
+                    }
+                }
+                Button(onClick = { recoveryState = state }) {
                     Text(stringResource(CoreR.string.system_mode_recovery))
                 }
                 Text(stringResource(CoreR.string.system_mode_recovery_help))
