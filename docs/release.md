@@ -8,20 +8,28 @@ GitHub release. Code 31025 uses a different production certificate. It requires 
 reinstall from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
 [Reinstall procedure](update-service.md#signer-transition)
 
-The beta and canary metadata for 31024 expired on 2026-11-02. The existing acceptance
-records the successful update at publication. Signed-feed recovery is tracked separately.
-[#57](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
+[0.1.0-rc.1 (31026)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+is the published Beta prerelease. The 31024 Beta and Canary feeds expired on 2026-11-02.
+The [shared-signer Beta channel](update-service.md) serves 31026. The latest regular
+release, 31024, requires a clean reinstall. [Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-The next prerelease candidate is `0.1.0-rc.1` (code 31026, tag `kitsune-v0.1.0-rc.1`).
-Publish the qualified APKs as a GitHub prerelease and publish its signed Beta feed.
-To deliver the final version to RC users automatically, use a higher Android code and publish
-those same qualified final bytes to Beta as well as Stable.
+A private upgrade test starts with the verified public 31026 APK. Set a distinctive
+theme and an explicit update channel. Record the installed APK hash and version,
+install a higher-code candidate with the same certificate without uninstalling,
+then verify the new installed bytes and saved choices after a cold launch.
+This test gives no permission to publish. A future Stable build must deliberately
+default new installations to Stable and deliver identical final APKs through
+both Beta and Stable.
 
-For code 31025, temporary AVDs and Cuttlefish count as simulated phones for Stable qualification.
-Report the routes exercised on each image and the separate MuMu System Mode results. Physical
-GrapheneOS QPR2, legacy Sony boot, inactive-slot OTA and recovery ZIP behavior remain unverified.
-The full historical ledger keeps these four physical claims open. [Physical device tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/39) · [Device qualification](device-qualification.md) ·
-[Release policy](release-policy.json)
+The 31025 simulated-phone exception remains historical. For **0.1.0 (31031) on
+official v31.1 only**, the maintainer approved one disposable MuMu guest for local
+qualification. All 37 GitHub jobs, including AVDs, Cuttlefish and Product gate, must
+still pass. Report the local scope in the receipt and release notes. Only the four
+existing physical claims can remain open for Stable under this approval. GrapheneOS
+QPR2, legacy Sony boot, physical inactive-slot OTA and recovery ZIP restoration
+remain unverified in the [historical ledger](port-ledger.md) and
+[#39](https://github.com/Jordan231111/KitsuneMagisk/issues/39). Other builds keep
+their existing [release policy](release-policy.json).
 
 Builds use the maintained `next-system` branch and the pinned Magisk v31.0 prerelease
 base. Official v31.1 became stable on 2026-10-25. The project reviews later changes
@@ -37,17 +45,21 @@ records remain available. Candidate releases claim only their exact tested targe
 
 ## Prepare a candidate
 
-1. Increase the Android upgrade code in `kitsune-build.json`, review the source and commit it.
+1. Use an Android upgrade code above 31026 in `kitsune-build.json`, update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
 2. Build both variants with `./build.py all` and
    `./build.py -r -c "$ANDROID_SIGNING_PROFILE" all`. Set `ANDROID_SIGNING_PROFILE` to the external shared Android JSON profile.
    Its private keystore and password file stay outside the checkout. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
 3. Run the host suite, both Clippy profiles, app lint and the full PR workflow. Run the local
-   matrix in `release-policy.json`, including 4/16 KiB AVDs and MuMu Device-1. Preserve the exact
+   matrix in `release-policy.json`. The default matrix includes 4/16 KiB AVDs and disposable
+   MuMu. For the exact 31031 identity use the [single-guest procedure](#single-guest-evidence).
+   The release verifier checks every required CI job, including each API, image and architecture.
+   Review the required list alongside any matrix change. Use the [device guide](device-qualification.md)
+   to distinguish a lab guest from the existing lifecycle evidence requirements. Preserve the exact
    APKs, test logs and `kitsune.device-qualification.v1` records. MuMu requires full CLI close/open,
    current-format upgrade/data preservation, vendor-root-off checks, uninstall and original-image restore.
-   Set `AVD_STRESS_ITERATIONS=8` and `AVD_STRESS_PARALLEL=6` for 48 root requests per variant;
-   the concurrency-only runs also execute `MagiskAppTest#testSuRequest` to authorize the lab shell.
+   On local AVDs set `AVD_STRESS_ITERATIONS=8` and `AVD_STRESS_PARALLEL=6` for 48 root requests per variant.
+   The concurrency-only runs also execute `MagiskAppTest#testSuRequest` to authorize the lab shell.
 4. Audit all three owned Rust lockfiles with `scripts/env.py cargo audit --file PATH --json`.
    Retain the raw reports and current lockfile digests. Every lockfile must pass without
    vulnerabilities or dependency warnings.
@@ -72,6 +84,29 @@ The receipt binds the exact clean source, APK hashes, production certificate, ru
 current audits and passing CI jobs. Qualification expires after seven days. The Rust CycloneDX
 inventory covers native/build-tool dependencies; the source contract records native submodules
 and toolchain pins. It is not a complete Android or operating-system SBOM.
+
+### Single-guest evidence
+
+Use `mumu-debug` and `mumu-release` in `runtime`. The mapped historical target IDs describe
+API 32 ARM64, 4 KiB pages and permissive SELinux. Never select a permanent instance by
+those names. Follow the [MuMu procedure](device-qualification.md#mumu) and keep the
+CLI and ADB observations with the private evidence. Preserve these additional fields
+in the hashed lifecycle record.
+
+- Record the disposable `instance_id`, `disposable: true` and `original` SHA-256 values
+  for `system.qcow2`, `data.qcow2` and `setting/vm.json` while stopped.
+- Under `runs`, reference a hashed JSON file for each of `debug` and `release`. Record
+  `instance_id`, chronological `boot_ids` from setup through cold boot to acceptance,
+  `installed_sha256` from the installed APK and a hashed `backend` build-info file from
+  the running daemon. Confirm `suite_passed`, `vendor_root_disabled` after installation
+  and `uninstall_passed`. Record `restored` digests after each variant. Both sets must
+  match the original baseline. All boot IDs must be distinct and within seven days.
+- Reference the hashed `upgrade` report for the production setup boot. Record
+  `instance_id` and `boot_id`. Start with the public 31026 manager, explicitly save
+  Beta and Fraxure (Legacy), then upgrade in place and cold-launch the candidate.
+  Capture `before` and `after` with `application_id`, `uid`, `app_version_code`,
+  APK `sha256`, `certificate_sha256`, `channel` (`beta`) and `theme` (`FRAXURE`).
+  A preference reset to the new Stable default must fail the check.
 
 ## Publish the tested bytes
 
