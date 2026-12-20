@@ -27,16 +27,33 @@ internal fun terminalCommand(
 }
 
 private val mainHandler = Handler(Looper.getMainLooper())
+private var queuedAppends = 0
+
+// Keep enqueue and the pending count together. A UI append can run immediately
+// unless it would overtake bytes that a worker has already submitted.
+private inline fun appendInOrder(crossinline action: () -> Unit) {
+    synchronized(mainHandler) {
+        if (Looper.myLooper() !== mainHandler.looper || queuedAppends > 0) {
+            val posted = mainHandler.post {
+                synchronized(mainHandler) { queuedAppends-- }
+                action()
+            }
+            if (posted) queuedAppends++
+            return
+        }
+    }
+    action()
+}
 
 fun TerminalEmulator.appendOnMain(bytes: ByteArray, len: Int) {
-    mainHandler.post {
+    appendInOrder {
         append(bytes, len)
         onScreenUpdate?.invoke()
     }
 }
 
 fun TerminalEmulator.appendLineOnMain(line: String) {
-    mainHandler.post {
+    appendInOrder {
         val clear = if (inPlaceNewlines > 0) {
             "\r\u001b[${inPlaceNewlines}A\u001b[J"
         } else {

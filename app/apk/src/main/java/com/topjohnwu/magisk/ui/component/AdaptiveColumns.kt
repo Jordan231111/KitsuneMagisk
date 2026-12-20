@@ -15,6 +15,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
+@Composable
+internal fun useTwoColumns() = currentWindowAdaptiveInfo().windowSizeClass
+    .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+
 /**
  * Shows [first] and [second] side by side as two equal columns, centered and capped in width,
  * on expanded width windows. Otherwise, shows them one after the other in a single column.
@@ -26,10 +30,8 @@ fun AdaptiveColumns(
     first: @Composable ColumnScope.() -> Unit,
     second: @Composable ColumnScope.() -> Unit,
 ) {
-    val twoColumns = currentWindowAdaptiveInfo().windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val arrangement = Arrangement.spacedBy(spacing)
-    if (twoColumns) {
+    if (useTwoColumns()) {
         Row(
             modifier = modifier
                 .fillMaxWidth()

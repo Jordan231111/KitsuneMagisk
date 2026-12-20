@@ -18,6 +18,10 @@ class FileInputControl {
     var cancelled = false
         private set
 
+    @Volatile
+    var outputName: String? = null
+        internal set
+
     internal suspend fun <T> read(block: suspend () -> T): T = coroutineScope {
         val job = checkNotNull(currentCoroutineContext()[Job])
         synchronized(this@FileInputControl) {

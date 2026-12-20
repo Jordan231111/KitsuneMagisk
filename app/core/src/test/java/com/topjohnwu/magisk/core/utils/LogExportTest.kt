@@ -17,7 +17,7 @@ class LogExportTest {
     private val directory = createTempDirectory("log-export").toFile()
     private val original = directory.resolve("app.log").apply { writeText("previous") }
 
-    private fun create(name: String) = MediaStoreUtils.createLocalOutput(directory, name)
+    private fun create(name: String) = MediaStoreUtils.stageLocalOutput(directory, name, "")
     private fun open(file: MediaStoreUtils.UriFile) = File(file.toString()).outputStream()
 
     @After

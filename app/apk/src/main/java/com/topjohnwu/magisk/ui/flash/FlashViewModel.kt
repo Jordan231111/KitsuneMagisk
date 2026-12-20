@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.ui.flash
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import com.topjohnwu.magisk.core.R as CoreR
 
 // Construction can acquire a shell before the installer's own error handling starts.
 internal suspend fun runTerminalOperation(operation: suspend () -> Boolean): Boolean = try {
@@ -40,8 +42,11 @@ internal suspend fun runTerminalOperation(operation: suspend () -> Boolean): Boo
 
 class FlashViewModel : BaseViewModel() {
 
-    enum class State {
-        FLASHING, SUCCESS, FAILED, CANCELLED
+    enum class State(@StringRes val resultLabel: Int) {
+        FLASHING(CoreR.string.flashing),
+        SUCCESS(CoreR.string.done),
+        FAILED(CoreR.string.failure),
+        CANCELLED(CoreR.string.file_operation_cancelled)
     }
 
     private val _flashState = MutableStateFlow(State.FLASHING)
@@ -57,6 +62,8 @@ class FlashViewModel : BaseViewModel() {
 
     var flashAction: String = ""
     var flashUri: Uri? = null
+    internal val isFileOperation
+        get() = flashAction == Const.Value.PATCH_FILE || flashAction == Const.Value.DOWNLOAD
     private var started = false
 
     var emulator: TerminalEmulator? = null
@@ -82,7 +89,7 @@ class FlashViewModel : BaseViewModel() {
 
     // --- Actions ---
 
-    fun startFlashing() {
+    fun startFlashing(fileId: String? = null) {
         if (started) return
         started = true
         val action = flashAction
@@ -127,16 +134,41 @@ class FlashViewModel : BaseViewModel() {
                 if (!input.cancelled) throw cancelled
                 // The installer has closed the source and released its operation lock.
                 outItems.add("! File operation cancelled")
+                if (isFileOperation && fileId != null) {
+                    withCompletionStore { save(fileId, CompletedFile(State.CANCELLED, null)) }
+                }
                 _flashState.value = State.CANCELLED
                 return@launch
+            }
+            if (isFileOperation && fileId != null) {
+                val state = if (success) State.SUCCESS else State.FAILED
+                withCompletionStore { save(fileId, CompletedFile(state, input.outputName)) }
             }
             onResult(success)
         }
     }
 
-    fun recoverAfterProcessDeath() {
+    fun recoverAfterProcessDeath(fileResult: State?, fileId: String? = null) {
         if (started) return
         started = true
+        _showReboot.value = false
+        if (isFileOperation && fileId != null) {
+            viewModelScope.launch {
+                val completed = withCompletionStore { read(fileId) }
+                restoreResult(completed?.state ?: fileResult, completed?.name)
+            }
+        } else {
+            restoreResult(fileResult, null)
+        }
+    }
+
+    private fun restoreResult(fileResult: State?, name: String?) {
+        if (isFileOperation && fileResult != null && fileResult != State.FLASHING) {
+            outItems.add(AppContext.getString(fileResult.resultLabel))
+            if (name != null) outItems.add(name)
+            _flashState.value = fileResult
+            return
+        }
         outItems.add("! The installer process was interrupted")
         if (flashAction == Const.Value.FLASH_SYSTEM_MODE ||
             flashAction == Const.Value.RECOVER_SYSTEM_MODE || Info.isSystemMode) {

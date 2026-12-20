@@ -65,11 +65,11 @@ object MediaStoreUtils {
 
     @RequiresApi(api = 30)
     @Throws(IOException::class)
-    private fun insertFile(displayName: String, directory: String, pending: Boolean): MediaStoreFile {
+    private fun insertFile(displayName: String, directory: String): MediaStoreFile {
         val values = ContentValues()
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-        if (pending) values.put(MediaStore.MediaColumns.IS_PENDING, 1)
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1)
 
         // When a file with the same name exists and was not created by us:
         // - Before Android 11, insert will return null
@@ -79,7 +79,7 @@ object MediaStoreUtils {
             ?: throw IOException("Can't insert $displayName.")
 
         try {
-            return readDownload(fileUri, pending)
+            return readDownload(fileUri, pending = true)
         } catch (failure: Throwable) {
             // The caller cannot remove an unfinished row until it receives a UriFile.
             runCatching {
@@ -137,49 +137,46 @@ object MediaStoreUtils {
         return File(storage, Environment.DIRECTORY_DOWNLOADS)
     }
 
-    fun createOutput(name: String): UriFile =
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
-            createLocalOutput(downloadsDirectory(), name, Config.downloadDir)
-        else createDownload(name, Config.downloadDir, pending = false)
-
     // Serialize MediaStore lookup and insertion, never the transfer itself.
     @RequiresApi(30)
     @Synchronized
-    private fun createDownload(name: String, downloadDir: String, pending: Boolean): MediaStoreFile {
+    private fun createDownload(name: String, downloadDir: String): MediaStoreFile {
         val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
         val directory = File(Environment.DIRECTORY_DOWNLOADS, suffix).path
         return reserveOutput(name) { candidate ->
-            if (queryFile(candidate, directory) == null) insertFile(candidate, directory, pending) else null
+            if (queryFile(candidate, directory) == null) insertFile(candidate, directory) else null
         }
     }
 
     // Unlike a normal failure, process death bypasses finally. Never stream
     // an incomplete image or archive under the filename a user would flash.
-    internal fun stageImage(name: String, downloadDir: String): PendingImage {
+    internal fun stageOutput(name: String, downloadDir: String): PendingOutput {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
-            return stageLocalImage(downloadsDirectory(), name, downloadDir)
-        val pending = createDownload(name, downloadDir, pending = true)
+            return stageLocalOutput(downloadsDirectory(), name, downloadDir)
+        val pending = createDownload(name, downloadDir)
         // A collision can change the final name. Only the row URI survives publication unchanged.
         val published = object : UriFile by pending {
             override fun toString() = uri.toString()
         }
-        return PendingImage(pending, lookup = { readDownload(pending.uri, pending = false) }) {
+        return PendingOutput(pending, lookup = { readDownload(pending.uri, pending = false) }) {
             val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             if (cr.update(pending.uri, values, null, null) != 1)
-                throw IOException("Cannot publish the completed image")
+                throw IOException("Cannot publish the completed file")
             published
         }
     }
 
-    internal fun stageLocalImage(downloads: File, name: String, downloadDir: String): PendingImage {
-        val pending = createLocalOutput(downloads, ".$name.partial", downloadDir)
-        return PendingImage(pending) {
+    internal fun stageLocalOutput(downloads: File, name: String, downloadDir: String): PendingOutput {
+        // A valid module filename may already use the entire filesystem name limit.
+        validateOutputName(name)
+        val pending = createLocalOutput(downloads, ".kitsune.partial", downloadDir)
+        return PendingOutput(pending) {
             val target = createLocalOutput(downloads, name, downloadDir)
             try {
-                if (!pending.file.renameTo(target.file)) throw IOException("Cannot publish the completed image")
+                if (!pending.file.renameTo(target.file)) throw IOException("Cannot publish the completed file")
             } catch (failure: Throwable) {
                 runCatching {
-                    if (!target.delete()) throw IOException("Cannot remove the empty image reservation")
+                    if (!target.delete()) throw IOException("Cannot remove the empty file reservation")
                 }.onFailure { failure.addSuppressed(it) }
                 throw failure
             }
@@ -187,7 +184,7 @@ object MediaStoreUtils {
         }
     }
 
-    internal class PendingImage(
+    internal class PendingOutput(
         val staging: UriFile,
         private val lookup: (() -> UriFile)? = null,
         private val commit: () -> UriFile
@@ -207,7 +204,7 @@ object MediaStoreUtils {
                 // Keep reporting a failure if the provider explicitly says the row is still pending.
                 throw e
             } catch (e: Exception) {
-                Timber.w(e, "Could not read the published image path")
+                Timber.w(e, "Could not read the published file path")
                 published
             }
         }
@@ -237,9 +234,13 @@ object MediaStoreUtils {
         }
     }
 
-    private inline fun <T : UriFile> reserveOutput(name: String, reserve: (String) -> T?): T {
+    private fun validateOutputName(name: String) {
         if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name)
             throw IOException("Invalid output filename")
+    }
+
+    private inline fun <T : UriFile> reserveOutput(name: String, reserve: (String) -> T?): T {
+        validateOutputName(name)
         val stem = name.substringBeforeLast('.')
         val extension = name.removePrefix(stem)
         for (i in 0..999) {
@@ -249,23 +250,25 @@ object MediaStoreUtils {
         throw IOException("No unused output filename available")
     }
 
-    // Reserve a new destination before opening the stream. An open or close
-    // failure must clean up only this transfer, just like a failed write.
+    private fun stageDownload(name: String) = stageOutput(name, Config.downloadDir)
+
+    // Only publish when the writer has closed its streams and verified the result.
+    // A killed process can leave a pending row or partial file, never a partial APK or ZIP.
     internal suspend fun writeOutput(
         name: String,
-        create: (String) -> UriFile = ::createOutput,
+        stage: (String) -> PendingOutput = ::stageDownload,
         write: suspend (UriFile) -> Unit
     ): UriFile {
         currentCoroutineContext().ensureActive()
-        val file = create(name)
+        val pending = stage(name)
         try {
             currentCoroutineContext().ensureActive()
-            write(file)
+            write(pending.staging)
             currentCoroutineContext().ensureActive()
-            return file
+            return pending.publish()
         } catch (failure: Throwable) {
             runCatching {
-                if (!file.delete()) throw IOException("Could not remove incomplete output")
+                if (!pending.discard()) throw IOException("Could not remove incomplete output")
             }.onFailure { failure.addSuppressed(it) }
             throw failure
         }
@@ -276,14 +279,14 @@ object MediaStoreUtils {
 
     internal suspend fun writeLog(
         name: String,
-        create: (String) -> UriFile = ::createOutput,
+        stage: (String) -> PendingOutput = ::stageDownload,
         open: (UriFile) -> OutputStream = { it.uri.outputStream() },
         write: suspend (BufferedWriter) -> Unit
     ): String? {
         // Module names can contain separators, including on file-based storage.
         val safeName = name.replace(Regex("""[/\\\x00-\x1F\x7F]"""), "_")
         return try {
-            writeOutput(safeName, create) { file ->
+            writeOutput(safeName, stage) { file ->
                 open(file).bufferedWriter().use { write(it) }
             }.toString()
         } catch (e: CancellationException) {

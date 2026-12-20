@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
+import android.os.Parcelable
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,7 @@ import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.parcelize.Parcelize
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,8 +89,16 @@ fun InstallDialog(
 ) {
     val installUiState by installVm.uiState.collectAsStateWithLifecycle()
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
+    // The picker outlives the options dialog and can return to a new process.
+    var choices by rememberSaveable { mutableStateOf(InstallChoices()) }
+    fun applyChoices() {
+        if (!installVm.skipOptions) choices.applyVisible(!Info.isSAR, Info.isFDE, !Info.ramdisk)
+    }
     val filePicker = rememberFilePicker("*/*") { uri ->
-        uri?.let { installVm.onPatchFileSelected(it) }
+        if (uri != null) {
+            applyChoices()
+            installVm.onPatchFileSelected(uri)
+        }
     }
 
     val secondSlotDialog = rememberConfirmDialog()
@@ -139,6 +149,7 @@ fun InstallDialog(
             onDismiss = { showDownloadDialog = false },
             onConfirm = { url ->
                 showDownloadDialog = false
+                applyChoices()
                 installVm.onDownloadUrlSelected(url)
             }
         )
@@ -213,7 +224,10 @@ fun InstallDialog(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     if (!installVm.skipOptions) {
-                        InstallOptionsSection()
+                        InstallOptionsSection(choices, onChange = {
+                            choices = it
+                            applyChoices()
+                        })
                     }
 
                     Card(
@@ -244,6 +258,7 @@ fun InstallDialog(
                                 title = stringResource(if (Info.isEmulator) CoreR.string.emulator_update_runtime else CoreR.string.direct_install),
                                 summary = if (Info.isEmulator) stringResource(CoreR.string.emulator_update_runtime_summary) else null,
                                 onClick = {
+                                    applyChoices()
                                     onDismiss()
                                     installVm.selectMethod(InstallViewModel.Method.DIRECT)
                                     installVm.install()
@@ -255,6 +270,7 @@ fun InstallDialog(
                             SettingsArrow(
                                 title = stringResource(CoreR.string.install_inactive_slot),
                                 onClick = {
+                                    applyChoices()
                                     onDismiss()
                                     installVm.selectMethod(InstallViewModel.Method.INACTIVE_SLOT)
                                 },
@@ -294,8 +310,24 @@ fun InstallDialog(
     }
 }
 
+// Only user edits survive recreation. Hidden controls keep the current device presets.
+@Parcelize
+internal data class InstallChoices(
+    val keepVerity: Boolean? = null,
+    val keepEnc: Boolean? = null,
+    val recovery: Boolean? = null,
+) : Parcelable {
+    fun applyVisible(showVerity: Boolean, showEnc: Boolean, showRecovery: Boolean) {
+        if (showVerity && keepVerity != null) Config.keepVerity = keepVerity
+        if (showEnc && keepEnc != null) Config.keepEnc = keepEnc
+        if (showRecovery && recovery != null) Config.recovery = recovery
+    }
+}
+
 @Composable
 private fun InstallOptionsSection(
+    choices: InstallChoices,
+    onChange: (InstallChoices) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -304,38 +336,47 @@ private fun InstallOptionsSection(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         if (!Info.isSAR) {
-            var keepVerity by remember { mutableStateOf(Config.keepVerity) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.keep_dm_verity),
-                checked = keepVerity,
-                onCheckedChange = {
-                    keepVerity = it
-                    Config.keepVerity = it
-                }
+                checked = choices.keepVerity ?: Config.keepVerity,
+                onCheckedChange = { onChange(choices.copy(keepVerity = it)) }
             )
         }
         if (Info.isFDE) {
-            var keepEnc by remember { mutableStateOf(Config.keepEnc) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.keep_force_encryption),
-                checked = keepEnc,
-                onCheckedChange = {
-                    keepEnc = it
-                    Config.keepEnc = it
-                }
+                checked = choices.keepEnc ?: Config.keepEnc,
+                onCheckedChange = { onChange(choices.copy(keepEnc = it)) }
             )
         }
         if (!Info.ramdisk) {
-            var recovery by remember { mutableStateOf(Config.recovery) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.recovery_mode),
-                checked = recovery,
-                onCheckedChange = {
-                    recovery = it
-                    Config.recovery = it
-                }
+                checked = choices.recovery ?: Config.recovery,
+                onCheckedChange = { onChange(choices.copy(recovery = it)) }
             )
         }
+    }
+}
+
+// Keep saved text within the transfer handoff budget. Reject the whole edit,
+// including a long signed URL whose prefix would itself be a valid URL.
+internal const val MAX_FIRMWARE_URL_LENGTH = 65_536
+
+@Parcelize
+internal data class FirmwareUrlDraft(val text: String = "", val overflow: Boolean = false) : Parcelable {
+    fun edit(value: String) = if (value.length > MAX_FIRMWARE_URL_LENGTH) {
+        copy(overflow = true)
+    } else {
+        FirmwareUrlDraft(value)
+    }
+
+    fun parse(): Uri? {
+        if (overflow || text.length > MAX_FIRMWARE_URL_LENGTH) return null
+        val uri = text.trim().toUri()
+        if (!uri.scheme.equals("https", ignoreCase = true)) return null
+        if (uri.host.isNullOrEmpty() || uri.path.isNullOrEmpty()) return null
+        return uri
     }
 }
 
@@ -353,24 +394,16 @@ fun DownloadComposableDialog(
             candidate = withContext(Dispatchers.IO) { FirmwareCrawler(ServiceLocator.networkService).crawl() }
         }
     }
-    var url by rememberSaveable { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf(FirmwareUrlDraft()) }
     var isError by rememberSaveable { mutableStateOf(false) }
 
-    fun isValidUrl(url: String): Uri? {
-        if (url.isEmpty()) return null
-        val uri = url.toUri()
-        if (!uri.scheme.equals("https", ignoreCase = true)) return null
-        if (uri.host.isNullOrEmpty()) return null
-        if (uri.path.isNullOrEmpty()) return null
-        return uri
+    fun editUrl(value: String) {
+        draft = draft.edit(value)
+        isError = false
     }
 
     val submit = {
-        isValidUrl(url.trim())?.let {
-            onConfirm(it)
-        } ?: run {
-            isError = true
-        }
+        draft.parse()?.let(onConfirm) ?: run { isError = true }
     }
 
     MagiskDialog(
@@ -378,6 +411,7 @@ fun DownloadComposableDialog(
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.download_dialog_title),
         confirmText = stringResource(android.R.string.ok),
+        confirmEnabled = !draft.overflow,
         onConfirm = submit,
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
@@ -394,8 +428,7 @@ fun DownloadComposableDialog(
                             context.toast(CoreR.string.open_link_failed_toast, Toast.LENGTH_SHORT)
                         }
                     } else {
-                        url = firmware.url
-                        isError = false
+                        editUrl(firmware.url)
                     }
                 }) {
                     Text(stringResource(if (firmware.openInBrowser) CoreR.string.firmware_open_google
@@ -403,14 +436,11 @@ fun DownloadComposableDialog(
                 }
             }
             OutlinedTextField(
-                value = url,
-                onValueChange = {
-                    url = it
-                    isError = false
-                },
+                value = draft.text,
+                onValueChange = ::editUrl,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(CoreR.string.download_dialog_msg)) },
-                isError = isError,
+                isError = isError || draft.overflow,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
@@ -420,9 +450,10 @@ fun DownloadComposableDialog(
                     onDone = { submit() }
                 )
             )
-            if (isError) {
+            if (isError || draft.overflow) {
+                val limit = if (draft.overflow) " (≤ $MAX_FIRMWARE_URL_LENGTH)" else ""
                 Text(
-                    text = stringResource(CoreR.string.download_dialog_title),
+                    text = stringResource(CoreR.string.download_dialog_title) + limit,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(start = 16.dp, top = 4.dp)

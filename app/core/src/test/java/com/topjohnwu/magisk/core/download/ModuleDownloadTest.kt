@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.download
 
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,9 +56,12 @@ class ModuleDownloadTest {
         source: InputStream = archive("test").inputStream(),
         directory: File = cache,
         open: (File) -> OutputStream = { it.outputStream() }
-    ) = packageModule(source, directory, { "installer".toByteArray().inputStream() },
-        create = { File.createTempFile("module-", ".zip", downloads) },
-        open = open, discard = { assertTrue(it.delete()) })
+    ) = withDownloadedModule(source, directory) { archive ->
+        val saved = MediaStoreUtils.writeOutput(previous.name, { MediaStoreUtils.stageLocalOutput(downloads, it, "") }) { file ->
+            packageModule(archive, { "installer".toByteArray().inputStream() }) { open(File(file.toString())) }
+        }
+        File(saved.toString())
+    }
 
     private fun checkZip(file: File, id: String) {
         ZipFile.Builder().setFile(file).get().use { zip ->
@@ -84,6 +88,24 @@ class ModuleDownloadTest {
         }
         transfers.forEach { (id, transfer) -> checkZip(transfer.await(), id) }
         assertEquals(3, downloads.list()!!.size)
+    }
+
+    @Test
+    fun moduleGetsItsFinalNameOnlyAfterClosingTheArchive() = runBlocking {
+        val other = downloads.resolve("module (1).zip")
+        val saved = download { file ->
+            assertTrue(file.name.endsWith(".partial"))
+            object : FilterOutputStream(file.outputStream()) {
+                override fun close() {
+                    super.close()
+                    assertEquals(listOf(previous), downloads.listFiles()!!.filter { it.extension == "zip" })
+                    other.writeText("another download")
+                }
+            }
+        }
+        assertEquals("another download", other.readText())
+        assertEquals("module (2).zip", saved.name)
+        checkZip(saved, "test")
     }
 
     @Test

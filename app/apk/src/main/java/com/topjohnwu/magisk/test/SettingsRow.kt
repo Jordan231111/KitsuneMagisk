@@ -2,15 +2,29 @@ package com.topjohnwu.magisk.test
 
 import android.accessibilityservice.AccessibilityService
 import android.app.UiAutomation
+import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import android.os.SystemClock
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.R
+import com.topjohnwu.magisk.core.cmp
+import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.ui.component.MagiskDialog
 import java.io.ByteArrayOutputStream
 
 // Android 7 can detach a freshly resumed window during Home. On Android 15+
@@ -35,7 +49,9 @@ internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
         device.pressHome()
     }
     check(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 5000)) {
-        "Expected launcher $launcher, found ${device.currentPackageName}"
+        val active = automation.rootInActiveWindow?.packageName
+        "No depth-zero launcher window for $launcher within 5 s. " +
+            "After the deadline the active window belonged to $active and the foreground package was ${device.currentPackageName}."
     }
     automation.waitForIdle(500, 5000)
     if (modern) {
@@ -293,3 +309,57 @@ internal fun assertSettingsRow(device: UiDevice, automation: UiAutomation, pkg: 
 
 internal fun assertHomeLabel(device: UiDevice, automation: UiAutomation, pkg: String, label: String, click: Boolean = false) =
     findListItem(device, automation, pkg, label, click = click)
+
+internal fun assertDialogActionWrapping() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    val automation = runner.uiAutomation
+    val device = UiDevice.getInstance(runner)
+    val context = runner.targetContext
+    val pkg = context.packageName
+    val component = MainActivity::class.java.cmp(pkg).flattenToString()
+    // The German uninstall labels exceed the 224 dp available at 320 dp.
+    // Render only the shared dialog, with no operation behind either button.
+    val dismiss = "Image wiederherstellen"
+    val confirm = "Vollständig deinstallieren"
+    val message = "Dialog layout test"
+    var fixture: ComposeView? = null
+    returnToLauncher(device, automation)
+    try {
+        val launch = AutoCloseInputStream(automation.executeShellCommand(
+            "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
+        )).reader().use { it.readText() }
+        val settings = By.selected(true).hasDescendant(By.text(context.getString(R.string.settings)))
+        check(device.wait(Until.hasObject(settings), 10000)) { "Settings did not open: $launch" }
+        runner.runOnMainSync {
+            val content = AppContext.foregroundActivity?.findViewById<ViewGroup>(android.R.id.content)
+                ?: return@runOnMainSync
+            fixture = ComposeView(content.context).apply {
+                setContent {
+                    MagiskDialog(
+                        modifier = Modifier.width(320.dp),
+                        onDismissRequest = {},
+                        dismissText = dismiss,
+                        onDismiss = {},
+                        confirmText = confirm,
+                        onConfirm = {},
+                        scrollable = true,
+                    ) { Text(message) }
+                }
+                content.addView(this)
+            }
+        }
+        checkNotNull(fixture) { "No foreground activity for the dialog" }
+        val deadline = SystemClock.uptimeMillis() + 10000
+        val first = automation.activeDialogButton(pkg, message, dismiss, deadline)
+        val second = automation.activeDialogButton(pkg, message, confirm, deadline)
+        check(first.bottom <= second.top) { "Long actions must wrap in order: $first, $second" }
+    } finally {
+        runner.runOnMainSync {
+            fixture?.let { view ->
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.disposeComposition()
+            }
+        }
+        returnToLauncher(device, automation)
+    }
+}

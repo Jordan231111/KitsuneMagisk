@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -340,27 +340,20 @@ fun MagiskDialog(
                     }
                 }
                 if (hasButtons) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         if (neutralButton != null) {
                             neutralButton()
                             Spacer(Modifier.weight(1f))
-                        } else {
-                            Spacer(Modifier.weight(1f))
                         }
-                        if (dismissButton != null) {
-                            dismissButton()
-                        }
-                        if (dismissButton != null && confirmButton != null) {
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        if (confirmButton != null) {
-                            confirmButton()
-                        }
+                        dismissButton?.invoke()
+                        confirmButton?.invoke()
                     }
                 }
             }

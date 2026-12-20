@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -32,22 +34,35 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
 import com.topjohnwu.magisk.ui.MainActivity
+import com.topjohnwu.magisk.ui.Tab
+import com.topjohnwu.magisk.ui.pageFor
 import com.topjohnwu.magisk.ui.ManagerPalette
+import com.topjohnwu.magisk.ui.mediumBarForeground
 import com.topjohnwu.magisk.ui.PendingDownload
+import com.topjohnwu.magisk.ui.PendingDestination
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
+import com.topjohnwu.magisk.ui.install.FirmwareUrlDraft
+import com.topjohnwu.magisk.ui.install.InstallChoices
 import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
+import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
+import com.topjohnwu.magisk.ui.install.isLocalPatchInput
+import com.topjohnwu.magisk.ui.install.loadInstallNotes
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
+import java.io.Closeable
+import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
@@ -305,6 +320,23 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testExplicitShortcutReplacesPendingInstallAndPlainResumePreservesIt() {
+        fun open(section: String) = Intent(Intent.ACTION_MAIN).putExtra(Const.Key.OPEN_SECTION, section)
+        val install = PendingDestination().receive(open(Const.Nav.INSTALL))
+        assertEquals(PendingDestination(Tab.HOME.ordinal, install = true), install)
+        assertEquals(install, install.receive(Intent(Intent.ACTION_MAIN)))
+        assertEquals(install, install.receive(open("unknown")))
+        assertEquals(PendingDestination(Tab.HOME.ordinal), install.receive(open(Const.Nav.HOME)))
+        assertEquals(PendingDestination(Tab.MODULES.ordinal), install.receive(open(Const.Nav.MODULES)))
+        val settings = install.receive(open(Const.Nav.SETTINGS))
+        assertEquals(PendingDestination(Tab.SETTINGS.ordinal), settings.receive(Intent(Intent.ACTION_MAIN)))
+        assertEquals(settings, install.receive(open(Const.Nav.INSTALL).setAction(Intent.ACTION_APPLICATION_PREFERENCES)))
+    }
+
+    @Test
+    fun testDialogActionWrapping() = assertDialogActionWrapping()
+
+    @Test
     fun testActiveDialogRequiresMatchingForegroundTextAndButton() {
         val runner = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(runner)
@@ -314,7 +346,8 @@ class ManagerPreferencesTest {
         val label = appContext.getString(CoreR.string.settings_color_mode)
         val dismiss = appContext.getString(android.R.string.cancel)
         returnToLauncher(device, automation)
-        try {
+        // Launcher cleanup can fail independently of a foreground dialog assertion.
+        Closeable { returnToLauncher(device, automation) }.use {
             val launch = AutoCloseInputStream(automation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
@@ -341,8 +374,6 @@ class ManagerPreferencesTest {
                 device.wait(Until.gone(By.text(dismiss)), 5000))
             assertEquals(current, ThemeState.mode)
             assertHomeLabel(device, automation, pkg, label)
-        } finally {
-            returnToLauncher(device, automation)
         }
     }
 
@@ -402,6 +433,43 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testMediumNavigationLabelContrastsWithItsSelectionIndicator() {
+        fun checkIndicator(foreground: Color, background: Color) {
+            val a = foreground.luminance()
+            val b = background.luminance()
+            val ratio = (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+            assertTrue("Selected label contrast $ratio for $foreground on $background", ratio >= 4.5f)
+        }
+        for (palette in ManagerPalette.entries) {
+            for (dark in listOf(false, true)) {
+                val scheme = palette.colors(dark)
+                checkIndicator(scheme.mediumBarForeground(), scheme.secondaryContainer)
+            }
+        }
+        // System colors observed on an API 35 landscape guest.
+        val scheme = ManagerPalette.NEXT.colors(false).copy(
+            secondary = Color(0xff3c4255), secondaryContainer = Color(0xff6e7488),
+            onSecondaryContainer = Color.White,
+        )
+        assertEquals(Color.White, scheme.mediumBarForeground())
+        val lowContrast = scheme.copy(onSecondaryContainer = scheme.secondary)
+        checkIndicator(lowContrast.mediumBarForeground(), lowContrast.secondaryContainer)
+    }
+
+    @Test
+    fun testInitialDestinationUsesVisiblePagesAndFallsBackToHome() {
+        for (tabs in listOf(Tab.entries.toList(), listOf(Tab.HOME, Tab.LOG, Tab.SETTINGS),
+            listOf(Tab.SUPERUSER, Tab.HOME, Tab.LOG, Tab.SETTINGS))) {
+            for (tab in Tab.entries) {
+                val expected = if (tab in tabs) tab else Tab.HOME
+                assertEquals(expected, tabs[tabs.pageFor(tab.ordinal)])
+            }
+            for (request in listOf(null, -1, Int.MAX_VALUE))
+                assertEquals(Tab.HOME, tabs[tabs.pageFor(request)])
+        }
+    }
+
+    @Test
     fun testNavigationKeepsOneRootAndOneTopEntry() {
         val navigator = Navigator(Route.Main)
         val route = Route.Flash(Const.Value.PATCH_FILE, "content://fixture/image")
@@ -423,6 +491,111 @@ class ManagerPreferencesTest {
         assertTrue(!navigator.pop())
         assertEquals(Route.Main, navigator.current())
         assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
+    }
+
+    @Test
+    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
+        val original = "https://example.org/image?signature=abc"
+        val valid = FirmwareUrlDraft().edit(original)
+        assertEquals(original, valid.parse().toString())
+        val limit = original.padEnd(MAX_FIRMWARE_URL_LENGTH, 'x')
+        assertEquals(limit, valid.edit(limit).parse().toString())
+        val rejected = valid.edit(limit + "y")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.parse())
+        val parcel = Parcel.obtain()
+        val restored = try {
+            parcel.writeBundle(Bundle().apply { putParcelable("draft", rejected) })
+            parcel.setDataPosition(0)
+            val state = checkNotNull(parcel.readBundle(FirmwareUrlDraft::class.java.classLoader))
+            @Suppress("DEPRECATION")
+            checkNotNull(state.getParcelable<FirmwareUrlDraft>("draft"))
+        } finally {
+            parcel.recycle()
+        }
+        assertTrue(restored.overflow)
+        assertNull(restored.parse())
+        assertNull(restored.edit("http://example.org/image").parse())
+        assertNull(restored.edit("https://example.org").parse())
+        val retry = "https://example.org/other"
+        assertEquals(retry, restored.edit(" $retry ").parse().toString())
+    }
+
+    @Test
+    fun testReleaseNotesSurviveCacheWriteFailureAndCancellationPropagates() = runBlocking {
+        val root = File.createTempFile("release-notes-", ".test", appContext.cacheDir)
+        try {
+            // A file in place of the cache directory makes temporary creation fail.
+            val cache = File(root, "123.md")
+            val text = "Verified notes"
+            assertEquals(text, cacheReleaseNotes(cache, text))
+            assertEquals(text, loadInstallNotes(cache) { text })
+            check(root.delete() && root.mkdir())
+            // A directory at the destination fails publication after a successful write.
+            check(cache.mkdir())
+            val original = File(cache, "owner").apply { writeText("previous") }
+            assertEquals(text, cacheReleaseNotes(cache, text))
+            assertEquals("previous", original.readText())
+            assertEquals(listOf(cache), root.listFiles()?.toList())
+            check(original.delete() && cache.delete())
+            try {
+                loadInstallNotes(cache) { throw CancellationException("cancelled") }
+                error("Cancellation was swallowed")
+            } catch (e: CancellationException) {
+                assertEquals("cancelled", e.message)
+            }
+            cache.writeText("")
+            assertEquals(text, loadInstallNotes(cache) { text })
+            assertEquals(text, cache.readText())
+            assertEquals(text, loadInstallNotes(cache) { error("Already cached") })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun testInstallChoicesSurviveRecreationWithoutOverwritingHiddenPresets() {
+        val original = InstallChoices(Config.keepVerity, Config.keepEnc, Config.recovery)
+        val edits = InstallChoices(!Config.keepVerity, !Config.keepEnc, !Config.recovery)
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeBundle(Bundle().apply { putParcelable("choices", edits) })
+            parcel.setDataPosition(0)
+            val state = checkNotNull(parcel.readBundle(InstallChoices::class.java.classLoader))
+            @Suppress("DEPRECATION")
+            val restored = checkNotNull(state.getParcelable<InstallChoices>("choices"))
+            assertEquals(edits, restored)
+            restored.applyVisible(false, true, false)
+            assertEquals(original.keepVerity, Config.keepVerity)
+            assertEquals(edits.keepEnc, Config.keepEnc)
+            assertEquals(original.recovery, Config.recovery)
+            restored.applyVisible(true, true, true)
+            InstallChoices().applyVisible(true, true, true)
+            assertEquals(edits, InstallChoices(Config.keepVerity, Config.keepEnc, Config.recovery))
+        } finally {
+            original.applyVisible(true, true, true)
+            parcel.recycle()
+        }
+    }
+
+    @Test
+    fun testPickerCannotSubmitANetworkAddressOrAnOversizedSavedRoute() {
+        for (value in listOf("file:///sdcard/Download/image", "content://picker/image", "content://provider")) {
+            assertTrue(value, Uri.parse(value).isLocalPatchInput())
+        }
+        fun rejected(value: String) {
+            assertFalse(value, Uri.parse(value).isLocalPatchInput())
+        }
+        rejected("https://example.org/image")
+        rejected("http://example.org/image")
+        rejected("content:///image")
+        rejected("file://host/image")
+        rejected("file:relative")
+        rejected("image")
+        val limit = "content://picker/".padEnd(MAX_FIRMWARE_URL_LENGTH, 'a')
+        assertTrue(Uri.parse(limit).isLocalPatchInput())
+        assertFalse(Uri.parse(limit + "b").isLocalPatchInput())
     }
 
     @Test

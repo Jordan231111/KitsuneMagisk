@@ -61,8 +61,8 @@ class FirmwareInputTest {
         // On Android 10 and earlier exercise the same filesystem path in the
         // private test directory, without requiring a storage permission.
         val scoped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-        val pending = if (scoped) MediaStoreUtils.stageImage(name, "")
-            else MediaStoreUtils.stageLocalImage(context.cacheDir, name, "")
+        val pending = if (scoped) MediaStoreUtils.stageOutput(name, "")
+            else MediaStoreUtils.stageLocalOutput(context.cacheDir, name, "")
         val input = "short archive fixture".toByteArray()
         var saved: MediaStoreUtils.UriFile? = null
         try {

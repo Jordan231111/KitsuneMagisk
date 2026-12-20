@@ -96,6 +96,7 @@ import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLaunch
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.install.InstallDialog
 import com.topjohnwu.magisk.ui.install.InstallViewModel
+import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import java.io.File
@@ -912,6 +913,7 @@ private fun UninstallComposableDialog(
         onConfirm = onCompleteUninstall,
         dismissText = stringResource(if (Info.isSystemMode) android.R.string.cancel else CoreR.string.restore_img),
         onDismiss = if (Info.isSystemMode) onDismiss else onRestoreImage,
+        scrollable = true,
     ) {
         Text(text = stringResource(if (Info.isSystemMode) CoreR.string.system_mode_uninstall_msg else CoreR.string.uninstall_magisk_msg))
     }
@@ -936,9 +938,7 @@ private fun ManagerInstallComposableDialog(
         scrollable = true,
     ) {
         MarkdownTextAsync {
-            val text = update.note
-            File(cacheDir, "${update.versionCode}.md").writeText(text)
-            text
+            cacheReleaseNotes(File(cacheDir, "${update.versionCode}.md"), update.note)
         }
     }
 }
@@ -964,6 +964,7 @@ private fun EnvFixComposableDialog(
         },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
+        scrollable = true,
     ) {
         Text(
             text = stringResource(

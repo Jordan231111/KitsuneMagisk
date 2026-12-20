@@ -23,7 +23,7 @@ class ManagerOutputTest {
     private val downloads = root.resolve("downloads").apply { mkdir() }
     private val original = downloads.resolve("manager.apk").apply { writeText("previous") }
     private val source = root.resolve("verified.apk").apply { writeText("complete") }
-    private fun create(name: String) = MediaStoreUtils.createLocalOutput(downloads, name)
+    private fun create(name: String) = MediaStoreUtils.stageLocalOutput(downloads, name, "")
 
     @After
     fun cleanup() {
@@ -41,6 +41,7 @@ class ManagerOutputTest {
         val transfers = listOf(source, root.resolve("second.apk").apply { writeText("another") }).map { apk ->
             async(Dispatchers.IO) {
                 val saved = MediaStoreUtils.writeOutput(original.name, ::create) { file ->
+                    assertTrue(file.toString().endsWith(".partial"))
                     ready.countDown()
                     assertTrue(ready.await(10, TimeUnit.SECONDS))
                     copyManager(apk, apk.length()) { File(file.toString()).outputStream() }
@@ -51,6 +52,36 @@ class ManagerOutputTest {
             }
         }
         assertEquals(setOf("manager (1).apk", "manager (2).apk"), transfers.map { it.await() }.toSet())
+    }
+
+    @Test
+    fun abandonedCopyCannotAppearAsAnApkOrBeReusedByARetry() = runBlocking {
+        // A killed writer does not run discard().
+        val abandoned = File(create(original.name).staging.toString()).apply { writeText("unfinished") }
+        val saved = MediaStoreUtils.writeOutput(original.name, ::create) { file ->
+            copyManager(source, source.length(), revalidate = {
+                assertEquals(listOf(original), downloads.listFiles()!!.filter { it.extension == "apk" })
+            }) { File(file.toString()).outputStream() }
+        }
+        assertEquals("unfinished", abandoned.readText())
+        assertEquals("manager (1).apk", File(saved.toString()).name)
+        assertEquals("complete", File(saved.toString()).readText())
+    }
+
+    @Test
+    fun failedRevalidationAfterCloseDiscardsTheCompletedCopy() {
+        assertThrows(IOException::class.java) {
+            runBlocking {
+                MediaStoreUtils.writeOutput(original.name, ::create) { file ->
+                    copyManager(source, source.length(), revalidate = {
+                        assertEquals("complete", File(file.toString()).readText())
+                        assertTrue(file.toString().endsWith(".partial"))
+                        throw IOException("Channel changed")
+                    }) { File(file.toString()).outputStream() }
+                }
+            }
+        }
+        assertEquals(listOf(original), downloads.listFiles()!!.toList())
     }
 
     @Test
