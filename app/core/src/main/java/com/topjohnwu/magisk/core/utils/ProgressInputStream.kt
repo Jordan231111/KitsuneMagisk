@@ -38,6 +38,9 @@ internal class TransferMeter(start: Long) {
 
     fun rate(now: Long): Double =
         if (now - sampledAt in 0L..RATE_WINDOW_MS) smoothed ?: 0.0 else 0.0
+
+    fun expiresAt(now: Long): Long =
+        if (rate(now) > 0.0) sampledAt + RATE_WINDOW_MS + 1 else Long.MAX_VALUE
 }
 
 class ProgressInputStream(

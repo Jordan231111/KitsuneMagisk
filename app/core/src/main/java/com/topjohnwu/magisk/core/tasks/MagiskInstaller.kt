@@ -37,11 +37,14 @@ import com.topjohnwu.superuser.internal.UiThreadHandler
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -331,12 +334,13 @@ abstract class MagiskInstallImpl protected constructor(
                                 val cache = File.createTempFile("patch-", ".tmp", context.cacheDir)
                                 try {
                                     console.add("- Copying provider input to cache")
-                                    val staging = TransferProgress(0L, console)
-                                    staging.input(stream).use { source ->
-                                        staging.output(cache.outputStream()).use { output ->
-                                            // A hangup may still have buffered bytes. Read through EOF
-                                            // so AutoCloseInputStream also checks reliable pipe errors.
-                                            copyProviderInput(source, output) { timeout -> Os.poll(poll, timeout) > 0 }
+                                    withProgress(0L) { staging ->
+                                        staging.input(stream).use { source ->
+                                            staging.output(cache.outputStream()).use { output ->
+                                                // A hangup may still have buffered bytes. Read through EOF
+                                                // so AutoCloseInputStream also checks reliable pipe errors.
+                                                copyProviderInput(source, output) { timeout -> Os.poll(poll, timeout) > 0 }
+                                            }
                                         }
                                     }
                                     currentCoroutineContext().ensureActive()
@@ -368,30 +372,75 @@ abstract class MagiskInstallImpl protected constructor(
         }
     }
 
-    private class TransferProgress(private var total: Long, val console: MutableList<String>) {
-        private val read = TransferMeter(SystemClock.elapsedRealtime())
-        private var write = TransferMeter(SystemClock.elapsedRealtime())
+    private suspend inline fun <T> withProgress(total: Long, block: (TransferProgress) -> T): T {
+        val progress = TransferProgress(total, console, CoroutineScope(currentCoroutineContext()))
+        return try {
+            block(progress)
+        } finally {
+            progress.stopRefresh()
+        }
+    }
+
+    internal class TransferProgress(
+        private var total: Long,
+        private val console: MutableList<String>,
+        private val scope: CoroutineScope,
+        private val clock: () -> Long = SystemClock::elapsedRealtime,
+        private val waitFor: suspend (Long) -> Unit = { delay(it) }
+    ) {
+        private val read = TransferMeter(clock())
+        private var write = TransferMeter(clock())
+        private var refresh: Job? = null
+        private var expiresAt = Long.MAX_VALUE
 
         private fun TransferMeter.describe(now: Long) =
             "%.2f MiB · %.2f MiB/s".format(bytes / 1048576.0, rate(now))
 
-        private fun update(meter: TransferMeter, bytes: Long) {
-            val now = SystemClock.elapsedRealtime()
-            if (!meter.update(bytes, now)) return
+        private fun display(now: Long) {
+            expiresAt = minOf(read.expiresAt(now), write.expiresAt(now))
             val percent = if (total > 0) " (%.1f%%)".format(100.0 * read.bytes / total) else ""
             console.add("\rRead : ${read.describe(now)}$percent\nWrite: ${write.describe(now)}")
         }
 
-        fun payloadRead(bytes: Long, partitionBytes: Long) {
-            // OTA reads only the selected partition, often a fraction of the archive.
-            total = partitionBytes
-            update(read, bytes)
+        @Synchronized
+        private fun update(meter: TransferMeter, bytes: Long, partitionBytes: Long? = null) {
+            val now = clock()
+            if (!scope.isActive || !meter.update(bytes, now)) return
+            if (partitionBytes != null) total = partitionBytes
+            display(now)
+            // A blocked read or write has no callback. Wake only for the next
+            // displayed rate's expiry, sharing one timer across both directions.
+            if (refresh != null || expiresAt == Long.MAX_VALUE) return
+            refresh = scope.launch {
+                while (isActive) {
+                    val remaining = synchronized(this@TransferProgress) {
+                        if (!isActive) return@launch
+                        val current = clock()
+                        if (current >= expiresAt) display(current)
+                        if (expiresAt == Long.MAX_VALUE) {
+                            refresh = null
+                            return@launch
+                        }
+                        expiresAt - current
+                    }
+                    waitFor(remaining)
+                }
+            }
         }
+
+        @Synchronized
+        fun stopRefresh() {
+            refresh?.cancel()
+            refresh = null
+        }
+
+        fun payloadRead(bytes: Long, partitionBytes: Long) = update(read, bytes, partitionBytes)
 
         fun input(stream: InputStream) = ProgressInputStream(stream) { update(read, it) }
 
+        @Synchronized
         fun output(stream: OutputStream): ProgressOutputStream {
-            write = TransferMeter(SystemClock.elapsedRealtime())
+            write = TransferMeter(clock())
             return ProgressOutputStream(stream) { update(write, it) }
         }
     }
@@ -399,11 +448,16 @@ abstract class MagiskInstallImpl protected constructor(
     private suspend fun processInput(input: DataChannel): Boolean =
         PatchFileClassifier(input).use { file ->
             logs.add("Input type: ${file.type}, payload: ${file.entryPath ?: "<input>"}")
-            val progress = TransferProgress(file.rawSize, console)
+            processImage(file)
+        }
+
+    private suspend fun processImage(file: PatchFileClassifier): Boolean =
+        withProgress(file.rawSize) { progress ->
             when (file.type) {
                 PatchFileClassifier.Type.Tar -> writeOutput("tar", progress) { out ->
                     val tar = TarProcessor(installDir, out, console, logs)
                     srcBoot = file.openStream(progress::input).use { tar.start(it) }
+                    progress.stopRefresh()
                     currentCoroutineContext().ensureActive()
                     inputControl?.beforePatch()
                     if (!patchBoot()) return@writeOutput false
@@ -438,6 +492,7 @@ abstract class MagiskInstallImpl protected constructor(
                             if (copied != file.size) throw IOException("Unexpected end of image")
                         }
                     }
+                    progress.stopRefresh()
                     currentCoroutineContext().ensureActive()
                     inputControl?.beforePatch()
                     if (!patchBoot()) return false
@@ -463,6 +518,7 @@ abstract class MagiskInstallImpl protected constructor(
             progress.output(pending.staging.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
                 if (!write(it)) return false
             }
+            progress.stopRefresh()
             currentCoroutineContext().ensureActive()
             file = pending.publish()
             inputControl?.outputName = file.toString().substringAfterLast('/')
