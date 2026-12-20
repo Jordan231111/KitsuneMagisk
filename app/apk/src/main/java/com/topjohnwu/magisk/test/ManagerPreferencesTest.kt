@@ -59,6 +59,7 @@ import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
+import java.io.Closeable
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -345,7 +346,8 @@ class ManagerPreferencesTest {
         val label = appContext.getString(CoreR.string.settings_color_mode)
         val dismiss = appContext.getString(android.R.string.cancel)
         returnToLauncher(device, automation)
-        try {
+        // Launcher cleanup can fail independently of a foreground dialog assertion.
+        Closeable { returnToLauncher(device, automation) }.use {
             val launch = AutoCloseInputStream(automation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
@@ -372,8 +374,6 @@ class ManagerPreferencesTest {
                 device.wait(Until.gone(By.text(dismiss)), 5000))
             assertEquals(current, ThemeState.mode)
             assertHomeLabel(device, automation, pkg, label)
-        } finally {
-            returnToLauncher(device, automation)
         }
     }
 
