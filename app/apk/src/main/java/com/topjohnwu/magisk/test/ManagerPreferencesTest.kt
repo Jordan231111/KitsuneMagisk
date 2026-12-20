@@ -276,16 +276,31 @@ class ManagerPreferencesTest {
         val result = AutoCloseInputStream(automation.executeShellCommand(
             "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
         )).reader().use { it.readText() }
+        val title = appContext.getString(CoreR.string.settings_download_path_title)
+        val initial = Config.downloadDir
+        val draft = if (initial == "Draft") "Draft2" else "Draft"
         try {
             val settings = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.settings)))
-            val opened = device.wait(Until.hasObject(settings), 10000)
-            assertTrue("Settings did not open in $pkg (foreground ${device.currentPackageName}): $result", opened)
-            assertSettingsRow(device, automation, pkg,
-                appContext.getString(CoreR.string.settings_download_path_title),
-                MediaStoreUtils.fullPath(Config.downloadDir),
+            assertTrue("Settings did not open: $result", device.wait(Until.hasObject(settings), 10000))
+            assertSettingsRow(device, automation, pkg, title, MediaStoreUtils.fullPath(initial),
                 appContext.getString(CoreR.string.settings_customization))
+            assertHomeLabel(device, automation, pkg, title, click = true)
+            val editor = By.pkg(pkg).clazz(android.widget.EditText::class.java)
+            val field = checkNotNull(device.wait(Until.findObject(editor), 5000)) {
+                "Download path editor is inaccessible"
+            }
+            // Input via accessibility works even on guests with no software keyboard.
+            field.text = draft
+            val dismiss = appContext.getString(android.R.string.cancel)
+            val button = automation.activeDialogButton(pkg, draft, dismiss,
+                android.os.SystemClock.uptimeMillis() + 10000)
+            assertFalse("Download path editor is clipped", field.visibleBounds.isEmpty)
+            assertTrue("Cancel touch was rejected at $button", device.click(button.centerX(), button.centerY()))
+            assertTrue("Editor remained open after Cancel", device.wait(Until.gone(editor), 5000))
+            assertEquals(initial, Config.downloadDir)
         } finally {
-            returnToLauncher(device, automation)
+            if (Config.downloadDir == draft) Config.downloadDir = initial
+            device.pressHome()
         }
     }
 

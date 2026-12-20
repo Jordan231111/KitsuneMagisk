@@ -718,6 +718,7 @@ private fun UpdateChannelUrlDialog(
         },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
+        scrollable = true,
     ) {
         Column(modifier = Modifier.padding(top = 8.dp)) {
             OutlinedTextField(
@@ -752,6 +753,7 @@ private fun DownloadPathDialog(
         },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
+        scrollable = true,
     ) {
         Column {
             Text(
