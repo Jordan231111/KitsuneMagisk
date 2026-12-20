@@ -238,6 +238,23 @@ jobs:
       - name: Stop gradle daemon
         run: scripts/env.py ./app/gradlew --stop
 
+      - name: Retain matching instrumentation symbols
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.next_system_baseline import verify_test_mapping
+
+          variant = os.environ["VARIANT"]
+          mapping = Path("app/test/build/outputs/mapping/release/mapping.txt")
+          symbols = Path("app/apk/build/outputs/mapping") / f"test-{variant}"
+          symbols.mkdir(parents=True, exist_ok=True)
+          (symbols / "mapping.txt").write_bytes(mapping.read_bytes())
+          print(verify_test_mapping(Path(f"out/test-{variant}.apk"), symbols / "mapping.txt"))
+          PY
+
       # Both builds also emit test.apk. Transfer only the variant-specific copies.
       - name: Stage ${{ matrix.variant }} outputs
         uses: actions/upload-artifact@v6

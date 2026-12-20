@@ -213,10 +213,10 @@ static FileFormat check_fmt_lg(const uint8_t *buf, unsigned sz) {
         // We need to check if it is LZ4_LG
         uint32_t off = 4;
         uint32_t block_sz;
-        while (off + sizeof(block_sz) <= sz) {
+        while (off <= sz && sizeof(block_sz) <= sz - off) {
             memcpy(&block_sz, buf + off, sizeof(block_sz));
             off += sizeof(block_sz);
-            if (off + block_sz > sz)
+            if (block_sz > sz - off)
                 return FileFormat::LZ4_LG;
             off += block_sz;
         }
@@ -425,10 +425,14 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
         }
         fprintf(stderr, "%-*s [%s]\n", PADDING, "KERNEL_FMT", fmt2name(k_fmt));
     }
-    if (auto size = hdr->ramdisk_size()) {
+    // Unpack and repack iterate the table even when the declared ramdisk is empty.
+    if (hdr->ramdisk_size() || hdr->vendor_ramdisk_table_size()) {
+        const auto size = hdr->ramdisk_size();
         if (hdr->vendor_ramdisk_table_size()) {
             for (auto &it : vendor_ramdisk_tbl()) {
-                if (it.ramdisk_offset > size || it.ramdisk_size > size - it.ramdisk_offset)
+                if (it.ramdisk_offset > size || it.ramdisk_size > size - it.ramdisk_offset ||
+                    !memchr(it.ramdisk_name, 0, sizeof(it.ramdisk_name)) ||
+                    strchr(it.ramdisk_name, '/') || strchr(it.ramdisk_name, '\\'))
                     return false;
                 FileFormat fmt = check_fmt_lg(ramdisk + it.ramdisk_offset, it.ramdisk_size);
                 fprintf(stderr,
@@ -483,17 +487,35 @@ bool boot_img::parse_image(const uint8_t *addr, FileFormat type) {
             // Double check if meta header exists
             auto offset = __builtin_bswap64(avb_footer->vbmeta_offset);
             auto length = __builtin_bswap64(avb_footer->vbmeta_size);
-            size_t available = static_cast<const uint8_t *>(footer) - addr;
-            if (offset > available || length > available - offset || length < sizeof(AvbVBMetaImageHeader)) {
-                fprintf(stderr, "Invalid AVB metadata bounds\n");
+            // Some vendor tools wrap an already signed Android image. Others
+            // append the footer after wrapping. Keep the original offset base.
+            const auto *end = static_cast<const uint8_t *>(footer);
+            auto metadata = [&](const uint8_t *base) -> const AvbVBMetaImageHeader * {
+                const size_t available = end - base;
+                if (length < sizeof(AvbVBMetaImageHeader) || offset > available ||
+                    length > available - offset || base + offset < tail_addr)
+                    return nullptr;
+                auto *meta = base + offset;
+                return BUFFER_MATCH(meta, AVB_MAGIC)
+                    ? reinterpret_cast<const AvbVBMetaImageHeader *>(meta) : nullptr;
+            };
+            vbmeta = metadata(addr);
+            if (addr != map.data()) {
+                if (auto *whole = metadata(map.data())) {
+                    if (vbmeta) {
+                        fprintf(stderr, "Ambiguous AVB metadata location\n");
+                        exit(RETURN_ERROR);
+                    }
+                    vbmeta = whole;
+                    avb_includes_wrapper = true;
+                }
+            }
+            if (!vbmeta) {
+                fprintf(stderr, "Invalid AVB metadata bounds or header\n");
                 exit(RETURN_ERROR);
             }
-            const void *meta = addr + offset;
-            if (BUFFER_MATCH(meta, AVB_MAGIC)) {
-                fprintf(stderr, "VBMETA\n");
-                flags[AVB_FLAG] = true;
-                vbmeta = static_cast<const AvbVBMetaImageHeader*>(meta);
-            }
+            fprintf(stderr, "VBMETA\n");
+            flags[AVB_FLAG] = true;
         }
     }
 
@@ -875,10 +897,18 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
     if (boot.flags[AVB_FLAG]) {
         // According to avbtool.py, if the input is not an Android sparse image
         // (which boot images are not), the default block size is 4096
-        file_align_with(4096);
-        off.vbmeta = lseek(fd, 0, SEEK_CUR);
-        uint64_t vbmeta_size = __builtin_bswap64(boot.avb_footer->vbmeta_size);
-        xwrite(fd, boot.vbmeta, vbmeta_size);
+        const auto base = boot.avb_includes_wrapper ? 0 : off.header;
+        const auto padding = align_padding(off.eof - base, 4096);
+        const uint64_t offset = uint64_t(off.eof) + padding;
+        const uint64_t size = __builtin_bswap64(boot.avb_footer->vbmeta_size);
+        const size_t limit = boot.map.size() - sizeof(AvbFooter);
+        if (offset > limit || offset > UINT32_MAX || size > limit - offset) {
+            fprintf(stderr, "No room for AVB metadata and footer\n");
+            exit(RETURN_ERROR);
+        }
+        write_zero(fd, padding);
+        off.vbmeta = offset;
+        xwrite(fd, boot.vbmeta, size);
     }
 
     // chromeos blob trailer
@@ -986,8 +1016,9 @@ void repack(Utf8CStr src_img, Utf8CStr out_img, bool skip_comp) {
         // Copy and patch AVB structures
         auto footer = reinterpret_cast<AvbFooter*>(out.data() + out.size() - sizeof(AvbFooter));
         memcpy(footer, boot.avb_footer, sizeof(AvbFooter));
-        footer->original_image_size = __builtin_bswap64(orig_img_size);
-        footer->vbmeta_offset = __builtin_bswap64(off.vbmeta);
+        const auto base = boot.avb_includes_wrapper ? 0 : off.header;
+        footer->original_image_size = __builtin_bswap64(off.eof - base);
+        footer->vbmeta_offset = __builtin_bswap64(off.vbmeta - base);
         if (check_env("PATCHVBMETAFLAG")) {
             auto vbmeta = reinterpret_cast<AvbVBMetaImageHeader*>(out.data() + off.vbmeta);
             vbmeta->flags = __builtin_bswap32(3);

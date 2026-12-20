@@ -2,10 +2,12 @@
 import argparse
 import functools
 import glob
+import hashlib
 import json
 import lzma
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -14,6 +16,7 @@ import tarfile
 import tempfile
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
@@ -145,26 +148,13 @@ def remove_test_native_cache(path: Path):
         return
 
 
-def execv(cmds: list, env=None):
+def execv(cmds: list, env=None, *, direct=False):
     out = None if force_out or args.verbose > 0 else subprocess.DEVNULL
-    # Use shell on Windows to support PATHEXT
-    proc = subprocess.run(cmds, stdout=out, env=env, shell=is_windows)
+    # Windows build wrappers need PATHEXT. ADB accepts literal argument lists.
+    proc = subprocess.run(cmds, stdout=out, env=env, shell=is_windows and not direct)
     if cmds[0] == "cargo" and proc.returncode:
         raise SystemExit(128 - proc.returncode if proc.returncode < 0 else proc.returncode)
     return proc
-
-
-def cmd_out(cmds: list):
-    return (
-        subprocess.run(
-            cmds,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            shell=is_windows,
-        )
-        .stdout.strip()
-        .decode("utf-8")
-    )
 
 
 def git_source_state():
@@ -207,11 +197,7 @@ def verify_source_state(expected, source, target):
 
 
 def llvm_tool(name: str) -> Path:
-    llvm_prebuilt = paths().ndk / "toolchains" / "llvm" / "prebuilt"
-    llvm_hosts = sorted(path for path in llvm_prebuilt.iterdir() if path.is_dir())
-    if len(llvm_hosts) != 1:
-        error(f"Expected one ONDK LLVM host toolchain, found {len(llvm_hosts)}")
-    llvm_bin = llvm_hosts[0] / "bin"
+    llvm_bin = llvm_bin_dir(paths().ndk)
     for suffix in (EXE_EXT, ".cmd", ""):
         candidate = llvm_bin / f"{name}{suffix}"
         if candidate.is_file():
@@ -576,20 +562,14 @@ def gen_ide():
     dump_flags_native()
     dump_flags_app()
 
-    if not args.abi:
-        # Find the first 64-bit abi in build_abis
-        for abi in build_abis.keys():
-            if "64" in abi:
-                args.abi = abi
-                break
-        # If no 64-bit abi is found, use the first abi
-        args.abi = next(iter(build_abis.keys()))
-
-    set_build_abis({args.abi})
+    # Prefer the first configured 64-bit ABI unless the caller selected a target.
+    abi = args.abi or next((name for name in build_abis if "64" in name), None)
+    set_build_abis({abi or next(iter(build_abis))})
+    (target,) = build_abis.values()
 
     # Run build.rs to generate Rust/C++ FFI bindings
     os.chdir(Path("native", "src"))
-    execv(["cargo", "check", "--locked", "--target", build_abis[args.abi]])
+    execv(["cargo", "check", "--locked", "--target", target])
     os.chdir(Path("..", ".."))
 
     # Generate compilation database
@@ -645,20 +625,19 @@ def build_host():
         if not os.environ.get(variable) and not os.environ.get("AR"):
             os.environ[variable] = subprocess.check_output(["xcrun", "--find", "ar"], text=True).strip()
     profile = "release" if args.release else "debug"
+    profile_args = ["--release"] if args.release else []
     header(f"* Building MagiskBoot for {host} ({profile})")
     command = [
         "cargo", "build", "--locked", "-p", "magiskboot", "--bin", "magiskboot",
-        "--target", host, "--target-dir", "../out/rust",
+        "--target", host, "--target-dir", "../out/rust", *profile_args,
     ]
-    if args.release:
-        command.append("--release")
     try:
         os.chdir(Path("native", "src"))
         execv(command)
         if args.test:
-            # The test harness and shipped binary use different build-std profiles.
+            # Keep the test harness's build-std artifacts separate from the binary.
             execv(["cargo", "test", "--locked", "--lib", "-p", "magiskboot", "--target", host,
-                   "--target-dir", "../out/host-tests", "-Zpanic-abort-tests"])
+                   "--target-dir", "../out/host-tests", "-Zpanic-abort-tests", *profile_args])
     finally:
         os.chdir(repo_root)
     result = config["outdir"] / "magiskboot"
@@ -784,35 +763,54 @@ def setup_rustup():
 ##################
 
 
-def push_files(script: Path):
+def manager_apk() -> Path:
     if args.build:
         build_all()
-
-    abi = cmd_out([adb_path(), "shell", "getprop", "ro.product.cpu.abi"])
-    if not abi:
-        error("Cannot detect emulator ABI")
 
     if args.apk:
         apk = Path(args.apk)
     else:
         name = "app-release.apk" if args.release else "app-debug.apk"
         apk = Path(config["outdir"], name)
+    if not apk.is_file():
+        error(f"APK not found: {apk}. Select --apk or build the manager first.")
 
-    # Extract busybox from APK
-    busybox = Path(config["outdir"], "busybox")
-    with ZipFile(apk) as zf:
-        with zf.open(f"lib/{abi}/libbusybox.so") as libbb:
-            with open(busybox, "wb") as bb:
-                bb.write(libbb.read())
+    return apk
 
+
+def selected_adb() -> list:
+    # Keep all transfers, including cleanup, on the initially selected guest.
+    adb = adb_path()
+    requested = os.environ.get("ANDROID_SERIAL")
+    command = [adb, "-s", requested] if requested else [adb]
+    serial = subprocess.run([*command, "get-serialno"], stdout=subprocess.PIPE, text=True)
+    target = serial.stdout.strip()
+    if serial.returncode or not target or target == "unknown" or (requested and target != requested):
+        error("Select one Android target with ANDROID_SERIAL")
+    return [adb, "-s", target]
+
+
+def push_files(adb: list, apk: Path, script: Path, directory="/data/local/tmp"):
     try:
-        proc = execv([adb_path(), "push", busybox, script, "/data/local/tmp"])
+        abi = subprocess.check_output([*adb, "shell", "getprop", "ro.product.cpu.abi"], text=True).strip()
+    except subprocess.CalledProcessError:
+        error("Cannot determine the selected Android target's ABI")
+    if abi not in support_abis:
+        error(f"Missing or unsupported Android ABI: {abi}")
+
+    # Never overwrite a pre-existing file in the configured output directory.
+    with tempfile.TemporaryDirectory(prefix="kitsune-adb-") as tmp:
+        busybox = Path(tmp, "busybox")
+        try:
+            with ZipFile(apk) as zf, zf.open(f"lib/{abi}/libbusybox.so") as src, busybox.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+        except (OSError, KeyError, BadZipFile) as exc:
+            error(f"Cannot extract BusyBox for {abi} from {apk}: {exc}")
+        proc = execv([*adb, "push", busybox, script, directory], direct=True)
         if proc.returncode != 0:
             error("adb push failed!")
-    finally:
-        rm_rf(busybox)
 
-    proc = execv([adb_path(), "push", apk, "/data/local/tmp/magisk.apk"])
+    proc = execv([*adb, "push", apk, f"{directory}/magisk.apk"], direct=True)
     if proc.returncode != 0:
         error("adb push failed!")
 
@@ -820,9 +818,11 @@ def push_files(script: Path):
 def setup_avd():
     header("* Setting up emulator")
 
-    push_files(Path("scripts", "live_setup.sh"))
+    apk = manager_apk()
+    adb = selected_adb()
+    push_files(adb, apk, Path("scripts", "live_setup.sh"))
 
-    proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/live_setup.sh"])
+    proc = execv([*adb, "shell", "sh", "/data/local/tmp/live_setup.sh"], direct=True)
     if proc.returncode != 0:
         error("live_setup.sh failed!")
 
@@ -830,25 +830,71 @@ def setup_avd():
 def patch_avd_file():
     input_file = Path(args.image)
     output = Path(args.output)
+    if not input_file.is_file() or not input_file.stat().st_size:
+        error(f"Expected a nonempty image file: {input_file}")
+    if (not output.parent.is_dir() or output.is_symlink() or
+            output.exists() and (not output.is_file() or input_file.samefile(output))):
+        error("Choose a separate output file in an existing directory")
+    if args.build:
+        variant = "release" if args.release else "debug"
+        names = [f"{module}-{variant}.apk" for module in ("app", "stub", "test")]
+        for name in [*names, "test.apk"]:
+            generated = config["outdir"] / name
+            for image in (input_file, output):
+                if (image.resolve() == generated.resolve() or
+                        image.exists() and generated.exists() and image.samefile(generated)):
+                    error(f"Image path conflicts with a generated APK: {image}")
 
     header(f"* Patching {input_file.name}")
+    directory = f"/data/local/tmp/kitsune-{uuid.uuid4().hex}"
+    remote = f"{directory}/input/{input_file.name}"
+    mode = "auto" if args.command == "avd_patch" else "avd" if args.avd else "boot"
+    apk = manager_apk()
+    if output.exists() and output.samefile(apk):
+        error("Output would overwrite the manager APK")
+    adb = selected_adb()
 
-    push_files(Path("scripts", "host_patch.sh"))
-
-    proc = execv([adb_path(), "push", input_file, "/data/local/tmp"])
-    if proc.returncode != 0:
-        error("adb push failed!")
-
-    src_file = f"/data/local/tmp/{input_file.name}"
-    out_file = f"{src_file}.magisk"
-
-    proc = execv([adb_path(), "shell", "sh", "/data/local/tmp/host_patch.sh", src_file])
-    if proc.returncode != 0:
-        error("host_patch.sh failed!")
-
-    proc = execv([adb_path(), "pull", out_file, output])
-    if proc.returncode != 0:
-        error("adb pull failed!")
+    # Old ADB shells can lose the exit code. Require an acknowledgement from
+    # this operation and publish only the checked bytes from its private folder.
+    create = f"umask 077 && mkdir {directory} && echo {directory}"
+    result = subprocess.run([*adb, "shell", create], stdout=subprocess.PIPE)
+    if result.returncode or result.stdout.strip() != directory.encode():
+        error("Cannot confirm a private Android staging directory")
+    try:
+        push_files(adb, apk, Path("scripts", "host_patch.sh"), directory)
+        if execv([*adb, "shell", "mkdir", f"{directory}/input"], direct=True).returncode:
+            error("Cannot create image input directory")
+        if execv([*adb, "push", input_file, remote], direct=True).returncode:
+            error("Cannot transfer input image")
+        command = [*adb, "shell", "sh", f"{directory}/host_patch.sh", shlex.quote(remote), mode]
+        if execv(command, direct=True).returncode:
+            error("host_patch.sh failed!")
+        with tempfile.TemporaryDirectory(dir=output.parent, prefix=".kitsune-image-") as tmp:
+            staged = Path(tmp, "result.img")
+            digest = Path(tmp, "result.sha256")
+            for path in (digest, staged):
+                if execv([*adb, "pull", f"{directory}/{path.name}", path], direct=True).returncode:
+                    error(f"Cannot retrieve {path.name}")
+            if (digest.is_symlink() or not digest.is_file() or digest.stat().st_size > 128 or
+                    staged.is_symlink() or not staged.is_file() or not staged.stat().st_size):
+                error("Missing or empty image result")
+            expected = digest.read_bytes().split()
+            if len(expected) != 2 or expected[1] != b"result.img":
+                error("Invalid image digest record")
+            sha = hashlib.sha256()
+            with staged.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    sha.update(block)
+            if sha.hexdigest().encode() != expected[0]:
+                error("Transferred image does not match the Android result")
+            os.replace(staged, output)
+    finally:
+        try:
+            cleaned = execv([*adb, "shell", "rm", "-rf", directory], direct=True).returncode == 0
+        except OSError:
+            cleaned = False
+        if not cleaned:
+            print(f"Could not remove the Android staging directory {directory}", file=sys.stderr)
 
     header(f"Output: {output}")
 
@@ -996,15 +1042,17 @@ def parse_args():
         "-b", "--build", action="store_true", help="build before patching"
     )
 
-    avd_patch_parser = subparsers.add_parser(
-        "avd_patch", help="patch AVD ramdisk.img or init_boot.img"
-    )
-    avd_patch_parser.add_argument("image", help="path to ramdisk.img or init_boot.img")
-    avd_patch_parser.add_argument("output", help="output file name")
-    avd_patch_parser.add_argument("--apk", help="a Magisk APK to use")
-    avd_patch_parser.add_argument(
-        "-b", "--build", action="store_true", help="build before patching"
-    )
+    for command in ("patch", "avd_patch"):
+        help_text = "patch a boot image file over ADB" if command == "patch" else "patch an AVD ramdisk or init_boot image"
+        patch_parser = subparsers.add_parser(command, help=help_text)
+        patch_parser.add_argument("image", help="path to the original image")
+        patch_parser.add_argument("output", help="separate output file")
+        source = patch_parser.add_mutually_exclusive_group() if command == "patch" else patch_parser
+        source.add_argument("--apk", help="a Magisk APK to use")
+        source.add_argument("-b", "--build", action="store_true", help="build before patching")
+        if command == "patch":
+            patch_parser.add_argument("--avd", action="store_true", help="input is an AVD ramdisk")
+        patch_parser.set_defaults(func=patch_avd_file, command=command)
 
     cargo_parser = subparsers.add_parser(
         "cargo", help="call 'cargo' commands against the project"
@@ -1016,7 +1064,7 @@ def parse_args():
         "--abi", action="append", help="target ABI(s) to run clippy"
     )
     clippy_parser.add_argument(
-        "-r", "--release", action="store_true", help="run clippy as release"
+        "-r", "--release", action="store_true", default=argparse.SUPPRESS, help="run clippy as release"
     )
     clippy_parser.add_argument(
         "-d", "--debug", action="store_true", help="run clippy as debug"
@@ -1044,7 +1092,6 @@ def parse_args():
     stub_parser.set_defaults(func=build_stub)
     test_parser.set_defaults(func=build_test)
     emu_parser.set_defaults(func=setup_avd)
-    avd_patch_parser.set_defaults(func=patch_avd_file)
     clean_parser.set_defaults(func=cleanup)
     ndk_parser.set_defaults(func=setup_ndk)
 

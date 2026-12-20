@@ -11,7 +11,6 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.StopExecutionException
 import org.gradle.api.tasks.Sync
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.filter
@@ -149,13 +148,16 @@ fun Project.setupCoreLib() {
                 from(zipTree(downloadFile(BOOTCTL_DOWNLOAD_URL, BOOTCTL_ZIP_CHECKSUM)))
                 include(abiList.map { "$it/libbootctl.so" })
                 inputs.property("buildInfo", Config.buildInfo(variant.buildType!!))
-                onlyIf {
-                    if (inputs.sourceFiles.files.size != abiList.size * 7)
-                        throw StopExecutionException("Please build binaries first! (./build.py binary)")
+                val command = if (variant.buildType == "release") "./build.py -r native" else "./build.py native"
+                // Gradle shows the predicate description even when it omits the nested exception.
+                onlyIf("Matching $variantName native binaries required. Run $command from the repository root") {
+                    check(inputs.sourceFiles.files.size == abiList.size * 7) {
+                        "Missing native files for ${abiList.joinToString()}. Run $command"
+                    }
                     for (abi in abiList) {
                         val binary = rootFile("native/out/$abi/magisk").readBytes()
                         check(binary.toString(Charsets.ISO_8859_1).contains(Config.buildInfo(variant.buildType!!))) {
-                            "Stale $abi native build identity; run ./build.py native for this source and variant"
+                            "Stale $abi native build identity. Run $command for this source and variant"
                         }
                     }
                     true
@@ -231,7 +233,8 @@ fun Project.setupAppCommon(requireReleaseSigner: Boolean = true) {
         tasks.matching { it.name == "preReleaseBuild" }.configureEach {
             doFirst {
                 check(listOf("keyStore", "keyStorePass", "keyAlias", "keyPass").all(Config::contains)) {
-                    "Release APKs require all four external signing properties"
+                    "Release APKs require all four external signing properties. Pass -PconfigPath with the " +
+                        "absolute path to the external signing profile, or use ./build.py -r -c /path/to/profile.json all"
                 }
                 check(!Config["keyAlias"].equals("androiddebugkey", ignoreCase = true)) {
                     "The Android debug key cannot sign release APKs"

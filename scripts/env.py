@@ -18,6 +18,7 @@ __all__ = [
     "header",
     "Paths",
     "paths",
+    "llvm_bin_dir",
     "run_once",
     "ensure_toolchain",
     "ensure_cargo",
@@ -85,14 +86,30 @@ def run_once(func):
     return wrapper
 
 
+def llvm_bin_dir(ndk: Path) -> Path:
+    prebuilt = ndk / "toolchains/llvm/prebuilt"
+    try:
+        hosts = [entry for entry in prebuilt.iterdir() if entry.is_dir()]
+    except OSError as exc:
+        error(f"Cannot read ONDK LLVM toolchains: {exc}")
+    if len(hosts) != 1:
+        error(f"Expected one ONDK LLVM host toolchain, found {len(hosts)}")
+    tools = hosts[0] / "bin"
+    if not tools.is_dir():
+        error(f"Missing ONDK LLVM tool directory: {tools}")
+    return tools
+
+
 @run_once
 def ensure_toolchain():
-    # Verify NDK install
+    ndk = paths().ndk
     try:
-        with open(paths().ndk / "ONDK_VERSION", "r") as ondk_ver:
-            assert ondk_ver.read().strip(" \t\r\n") == ondk_version
-    except:
+        version = (ndk / "ONDK_VERSION").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as exc:
+        error(f'Cannot read ONDK version: {exc}. Please install with "build.py ndk"')
+    if version != ondk_version:
         error('Unmatched NDK. Please install/upgrade NDK with "build.py ndk"')
+    llvm_bin = llvm_bin_dir(ndk)
 
     if sccache := shutil.which("sccache"):
         os.environ["RUSTC_WRAPPER"] = sccache
@@ -100,10 +117,6 @@ def ensure_toolchain():
         os.environ["CARGO_INCREMENTAL"] = "0"
     if ccache := shutil.which("ccache"):
         os.environ["NDK_CCACHE"] = ccache
-    llvm_hosts = list((paths().ndk / "toolchains/llvm/prebuilt").iterdir())
-    if len(llvm_hosts) != 1:
-        error("Expected one ONDK LLVM host toolchain")
-    llvm_bin = llvm_hosts[0] / "bin"
     os.environ["PATH"] = f"{llvm_bin}{os.pathsep}{os.environ['PATH']}"
     for triple, target in {
         "thumbv7neon-linux-androideabi": "armv7a-linux-androideabi23",
@@ -116,7 +129,6 @@ def ensure_toolchain():
         suffix = ".cmd" if is_windows else ""
         os.environ[f"CXX_{normalized}"] = str(llvm_bin / f"{target}-clang++{suffix}")
         os.environ[f"AR_{normalized}"] = str(llvm_bin / f"llvm-ar{EXE_EXT}")
-
 
 
 @run_once

@@ -643,6 +643,27 @@ def inspect_apk(
     }
 
 
+def verify_test_mapping(apk: Path, mapping: Path) -> str:
+    """Match the pinned R8 mapping to the minified instrumentation DEX."""
+    data = mapping.read_bytes()
+    headers = list(re.finditer(rb"^# pg_map_hash: SHA-256 ([0-9a-f]{64})\r?\n", data, re.M))
+    if len(headers) != 1 or hashlib.sha256(data[headers[0].end():]).hexdigest().encode() != headers[0][1]:
+        raise BaselineError(f"Missing or invalid instrumentation mapping hash: {mapping}")
+    # R8 may assign the DEX identifier before writing the final mapping body.
+    markers = re.findall(rb"^# pg_map_id: (\S+)", data, re.M)
+    if len(markers) != 1 or not re.fullmatch(rb"[a-f0-9]{64}", markers[0]):
+        raise BaselineError(f"Unexpected instrumentation mapping ID: {mapping}")
+    expected = markers[0]
+    with zipfile.ZipFile(apk) as archive:
+        ids = set()
+        for entry in archive.infolist():
+            if re.fullmatch(r"classes[0-9]*\.dex", entry.filename):
+                ids.update(re.findall(rb"r8-map-id-([0-9a-f]{64})", archive.read(entry)))
+    if ids != {expected}:
+        raise BaselineError(f"Instrumentation mapping does not match the test APK: {apk}")
+    return expected.decode()
+
+
 def inspect_test_apk(apk: Path, aapt: Path, apksigner: Path, app_id: str) -> dict[str, Any]:
     if not apk.is_file():
         raise BaselineError(f"missing test APK: {apk}")

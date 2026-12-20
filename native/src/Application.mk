@@ -3,6 +3,9 @@ APP_CFLAGS       := -Wall -Oz -fomit-frame-pointer -D_FILE_OFFSET_BITS=64
 APP_CPPFLAGS     := -std=c++23
 APP_STL          := none
 APP_PLATFORM     := android-23
+ifeq ($(APP_ABI),riscv64)
+APP_PLATFORM     := android-36
+endif
 APP_THIN_ARCHIVE := true
 APP_STRIP_MODE   := none
 
@@ -21,6 +24,10 @@ APP_LDFLAGS      += -flto -Wl,--icf=all
 endif
 
 ifdef B_CRT0
+
+ifneq ($(filter riscv64,$(APP_ABI)),)
+APP_CONLYFLAGS += -include src/include/crt0_riscv64.h
+endif
 
 # Disable all security and debugging features
 APP_CFLAGS       += -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-stack-protector -fno-threadsafe-statics -U_FORTIFY_SOURCE

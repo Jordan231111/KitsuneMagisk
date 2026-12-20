@@ -656,6 +656,7 @@ struct boot_img {
 
     // AVB structs
     const AvbFooter *avb_footer = nullptr;
+    bool avb_includes_wrapper = false;
     const AvbVBMetaImageHeader *vbmeta = nullptr;
 
     // Pointers to blocks defined in header

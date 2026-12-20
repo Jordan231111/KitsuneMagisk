@@ -555,6 +555,22 @@ class Runner:
 
     def vendor_footers(self) -> None:
         self.boot("cleanup")
+        for label, name in (("empty", None), ("unterminated", b"x" * 32), ("separator", b"sub/name")):
+            malformed = bytearray(boot_image(4, b"", b"data" if name else b"", vendor=True))
+            if name:
+                malformed[8192 + 12:8192 + 44] = name.ljust(32, b"\0")
+            else:
+                struct.pack_into("<I", malformed, 4096, 1)
+            self.put("bad-vendor.img", bytes(malformed))
+            self.boot("unpack", "-n", "bad-vendor.img", ok=(1,))
+            self.shell(f"test ! -e {self.guest}/vendor_ramdisk")
+            self.check(f"vendor:reject-{label}-table", self.get("bad-vendor.img") == malformed)
+
+        legacy = bytes.fromhex("02214c18") + struct.pack("<I", 0xfffffffc)
+        self.put("legacy-block.img", boot_image(0, legacy, b""))
+        self.boot("unpack", "-n", "legacy-block.img")
+        self.check("legacy:oversized-block-keeps-raw-bytes", self.get("kernel") == legacy)
+        self.boot("cleanup")
         image = boot_image(0, b"fixture-kernel", cpio({"init": b"fixture"}))
         signer = b"SignerVer02" + bytes(i % 251 for i in range(512 - len(b"SignerVer02")))
         self.put("samsung.img", image + b"SEANDROIDENFORCE" + signer)
@@ -570,25 +586,75 @@ class Runner:
         # An unsigned AVB2 fixture with one real hash descriptor. Repacking may
         # move vbmeta and grow the AOSP payload, but cannot re-sign that descriptor.
         self.boot("cleanup")
-        body = struct.pack(">Q", len(image)) + b"sha256".ljust(32, b"\0")
-        body += struct.pack(">4I", 4, 0, 32, 0) + bytes(60) + b"boot" + hashlib.sha256(image).digest()
-        descriptor = struct.pack(">QQ", 2, len(body)) + body
-        header = bytearray(256)
-        struct.pack_into(">4sIIQQI", header, 0, b"AVB0", 1, 0, 0, len(pad(descriptor, 64)), 0)
-        struct.pack_into(">QQ", header, 96, 0, len(descriptor))
-        vbmeta = bytes(header) + pad(descriptor, 64)
-        footer = struct.pack(">4sIIQQQ", b"AVBf", 1, 0, len(image), len(image), len(vbmeta)) + bytes(28)
+        def avb2(content: bytes, capacity: int) -> tuple[bytes, bytes]:
+            body = struct.pack(">Q", len(content)) + b"sha256".ljust(32, b"\0")
+            body += struct.pack(">4I", 4, 0, 32, 0) + bytes(60) + b"boot" + hashlib.sha256(content).digest()
+            descriptor = struct.pack(">QQ", 2, len(body)) + body
+            header = bytearray(256)
+            struct.pack_into(">4sIIQQI", header, 0, b"AVB0", 1, 0, 0, len(pad(descriptor, 64)), 0)
+            struct.pack_into(">QQ", header, 96, 0, len(descriptor))
+            metadata = bytes(header) + pad(descriptor, 64)
+            aligned = pad(content, 4096)
+            footer = struct.pack(">4sIIQQQ", b"AVBf", 1, 0, len(content), len(aligned), len(metadata)) + bytes(28)
+            padding = bytes(capacity - len(aligned) - len(metadata) - len(footer))
+            return aligned + metadata + padding + footer, metadata
+
         partition_size = 128 * 1024
-        partition = image + vbmeta + bytes(partition_size - 64 - len(image) - len(vbmeta)) + footer
+        partition, vbmeta = avb2(image, partition_size)
+        larger = cpio({"init": b"fixture", "larger": bytes(12000)})
+        grown_size = len(boot_image(0, b"fixture-kernel", larger))
         self.put("avb2.img", partition)
         self.boot("unpack", "avb2.img")
-        self.put("ramdisk.cpio", cpio({"init": b"fixture", "larger": bytes(12000)}))
+        self.put("ramdisk.cpio", larger)
         self.boot("repack", "avb2.img", "avb2-repacked.img")
         result = self.get("avb2-repacked.img")
         _, _, _, image_size, offset, size = struct.unpack_from(">4sIIQQQ", result, len(result) - 64)
         self.check("avb2:footer-tracks-grown-image", image_size > len(image))
         self.check("avb2:hash-descriptor-preserved", result[offset:offset + size] == vbmeta)
         self.check("avb2:source-preserved", self.get("avb2.img") == partition)
+
+        # A larger payload would overlap the last byte of the unchanged metadata
+        # with the footer. Leave both the input and the prior destination intact.
+        tight, _ = avb2(image, grown_size + len(vbmeta) + 64 - 1)
+        sentinel = b"previous output"
+        self.boot("cleanup")
+        self.put("tight.img", tight)
+        self.put("tight-output.img", sentinel)
+        self.boot("unpack", "tight.img")
+        self.put("ramdisk.cpio", larger)
+        self.boot("repack", "tight.img", "tight-output.img", ok=(1,))
+        self.check("avb2:insufficient-room-preserves-source", self.get("tight.img") == tight)
+        self.check("avb2:insufficient-room-preserves-output", self.get("tight-output.img") == sentinel)
+
+        # DHTB can wrap the Android partition or be part of the measured content.
+        # Check byte layout and descriptor preservation only, without signing keys.
+        trailer = b"SEANDROIDENFORCE" + b"\xff" * 4
+        payload = image + trailer
+        wrapper = struct.pack("<4sI32s8xI460x", b"DHTB", 1, hashlib.sha256(payload).digest(), len(payload))
+        for label, base in (("inner", len(wrapper)), ("whole", 0)):
+            content = (wrapper + payload)[base:]
+            data, metadata = avb2(content, partition_size)
+            source = wrapper[:base] + data
+            self.boot("cleanup")
+            self.put("wrapped.img", source)
+            self.boot("unpack", "wrapped.img")
+            self.put("ramdisk.cpio", larger)
+            self.boot("repack", "wrapped.img", "wrapped-output.img")
+            result = self.get("wrapped-output.img")
+            end = len(wrapper) + grown_size
+            original_size = end + len(trailer) - base
+            expected_offset = original_size + (-original_size % 4096)
+            footer = struct.unpack_from(">4sIIQQQ", result, len(result) - 64)
+            self.check(f"avb2:{label}:footer",
+                       footer == (b"AVBf", 1, 0, original_size, expected_offset, len(metadata)))
+            self.check(f"avb2:{label}:wrapper",
+                       len(result) == len(source) and result[:8] == wrapper[:8]
+                       and result[len(wrapper):len(wrapper) + 8] == b"ANDROID!"
+                       and result[end:end + len(trailer)] == trailer)
+            start = base + expected_offset
+            self.check(f"avb2:{label}:descriptor-preserved",
+                       result[start:start + len(metadata)] == metadata)
+            self.check(f"avb2:{label}:source-preserved", self.get("wrapped.img") == source)
 
     def zero_payload(self) -> None:
         # Minimal v2 update_engine protobuf with no blob offsets for the ZERO
