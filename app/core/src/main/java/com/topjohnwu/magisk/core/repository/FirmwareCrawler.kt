@@ -33,18 +33,26 @@ class FirmwareCrawler(private val svc: NetworkService) {
 
     internal companion object {
         fun googlebook(list: List<GooglebookRecoveryJson>, device: String, model: String): Candidate? {
-            val matching = list.filter {
-                it.channel.equals("stable", ignoreCase = true) &&
-                    (it.device.isNotEmpty() && it.device.equals(device, ignoreCase = true) ||
-                        it.device.isEmpty() && it.model.isNotEmpty() && it.model.equals(model, ignoreCase = true))
+            if (device.isBlank()) return null
+            val stable = list.filter { it.channel.equals("stable", ignoreCase = true) }
+            val matching = stable.filter { it.device.equals(device, ignoreCase = true) }.ifEmpty {
+                if (model.isBlank()) return null
+                stable.filter { it.device.isEmpty() && it.model.equals(model, ignoreCase = true) }
             }
-            val recovery = matching.maxWithOrNull(
-                compareBy<GooglebookRecoveryJson> { it.dateupdated }
-                    .thenBy { it.previousVersionGeneration }
-            ) ?: return null
+            val order = compareBy<GooglebookRecoveryJson> { it.dateupdated }
+                .thenBy { it.previousVersionGeneration }
+            val recovery = matching.maxWithOrNull(order) ?: return null
+            // Catalog order cannot decide between two different recovery files.
+            val target = "${device.lowercase()}-user"
+            val ambiguous = matching.any {
+                order.compare(it, recovery) == 0 &&
+                    (it.url != recovery.url || it.target.isNotEmpty() && it.target != target)
+            }
+            if (ambiguous) return null
             val uri = runCatching { URI(recovery.url) }.getOrNull() ?: return null
             if (uri.scheme != "https" || uri.host != "dl.google.com" ||
-                uri.userInfo != null || uri.port != -1 || !uri.path.startsWith("/device/recovery/")
+                uri.userInfo != null || uri.port != -1 || uri.rawQuery != null || uri.rawFragment != null ||
+                !uri.rawPath.matches(Regex("/device/recovery/${Regex.escape(target)}/[0-9]+/recovery[.]zip"))
             ) return null
             val details = listOf(recovery.model.ifEmpty { recovery.name }, recovery.buildidentifier)
                 .filter { it.isNotBlank() }.joinToString(" • ")

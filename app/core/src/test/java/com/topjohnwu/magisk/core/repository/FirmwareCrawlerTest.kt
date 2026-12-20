@@ -47,4 +47,31 @@ class FirmwareCrawlerTest {
         assertNull(FirmwareCrawler.googlebook(images, "not-listed", "Googlebook"))
         assertNull(FirmwareCrawler.googlebook(listOf(candidate.copy(url = "http://example.org")), "lapis", ""))
     }
+
+    @Test
+    fun prioritizesBoardIdentityAndRejectsConflictingLatestImagesInAnyOrder() {
+        val base = "https://dl.google.com/device/recovery/lapis-user"
+        val exact = GooglebookRecoveryJson(
+            device = "lapis", model = "ASUS Googlebook 14", channel = "STABLE",
+            dateupdated = "2026-12-15", previousVersionGeneration = 5,
+            url = "$base/17068098/recovery.zip"
+        )
+        val fallback = exact.copy(device = "", dateupdated = "2026-12-16", url = "$base/2/recovery.zip")
+        val tied = exact.copy(url = "$base/3/recovery.zip")
+        fun select(vararg images: GooglebookRecoveryJson) =
+            FirmwareCrawler.googlebook(images.toList(), "LAPIS", exact.model)?.url
+        assertEquals(exact.url, select(exact, fallback))
+        assertEquals(exact.url, select(fallback, exact))
+        assertEquals(fallback.url, select(fallback))
+        assertEquals(exact.url, select(exact, exact))
+        assertNull(select(exact, tied))
+        assertNull(select(tied, exact))
+        assertNull(select(fallback, fallback.copy(url = tied.url)))
+        assertEquals(tied.url, select(tied.copy(previousVersionGeneration = 6), exact))
+        assertNull(select(exact.copy(target = "mica-user")))
+        assertNull(select(exact.copy(url = exact.url.replace("lapis-user", "mica-user"))))
+        assertNull(select(exact.copy(url = "$base/../mica-user/1/recovery.zip")))
+        assertNull(select(exact.copy(url = "$base/%2e%2e/mica-user/1/recovery.zip")))
+        assertNull(select(exact.copy(url = "http://example.org"), fallback))
+    }
 }
