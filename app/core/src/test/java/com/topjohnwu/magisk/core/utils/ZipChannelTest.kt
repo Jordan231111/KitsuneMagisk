@@ -217,6 +217,45 @@ class ZipChannelTest {
     }
 
     @Test
+    fun rejectsEquallyPreferredFactoryCandidatesInEitherOrder() {
+        val first = testData(8192, 1)
+        val second = testData(8192, 2)
+        val inner = buildZip(ZipItem("boot.img", first, ZipEntry.STORED))
+        for ((a, b) in listOf(
+            ZipItem("one/init_boot.img", first, ZipEntry.STORED) to
+                ZipItem("two/init_boot.img", second, ZipEntry.DEFLATED),
+            ZipItem("boot.img", first, ZipEntry.DEFLATED) to
+                ZipItem("other/boot.img", second, ZipEntry.STORED),
+            ZipItem("one/image-model.zip", inner, ZipEntry.STORED) to
+                ZipItem("two/image-model.zip", inner, ZipEntry.STORED)
+        )) {
+            for (zip in listOf(buildZip(a, b), buildZip(b, a))) {
+                assertThrows(IOException::class.java) { PatchFileClassifier(ByteArrayChannel(zip)) }
+            }
+        }
+    }
+
+    @Test
+    fun rejectsDuplicateOtaNamesInLocalAndCentralHeaders() {
+        val payload = ZipItem("payload.bin", testData(2048, 2), ZipEntry.STORED)
+        val duplicate = ZipItem("payload.bak", testData(2048, 3), ZipEntry.STORED)
+        // ZipOutputStream rejects duplicate names, so change both headers without shifting offsets.
+        fun rename(zip: ByteArray, old: String, new: String) =
+            zip.toString(Charsets.ISO_8859_1).replace(old, new).toByteArray(Charsets.ISO_8859_1)
+        for (zip in listOf(buildZip(payload, duplicate), buildZip(duplicate, payload))) {
+            val ambiguous = rename(zip, "payload.bak", "payload.bin")
+            assertThrows(IOException::class.java) { PatchFileClassifier(ByteArrayChannel(ambiguous)) }
+        }
+        val name = "META-INF/com/android/metadata"
+        val archive = buildZip(payload, ZipItem(name, byteArrayOf(1), ZipEntry.STORED),
+            ZipItem("META-INF/com/android/metadatb", byteArrayOf(2), ZipEntry.STORED))
+        val ambiguous = rename(archive, "META-INF/com/android/metadatb", name)
+        PatchFileClassifier(ByteArrayChannel(ambiguous)).use { file ->
+            assertThrows(IOException::class.java) { file.otaMetadata() }
+        }
+    }
+
+    @Test
     fun classifiesRawPayloadTarAndRecoveryImages() {
         for ((type, offset, magic) in listOf(
             Triple(PatchFileClassifier.Type.RawFile, 0, "ANDROID!"),

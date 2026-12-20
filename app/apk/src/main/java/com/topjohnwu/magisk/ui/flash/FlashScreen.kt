@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +33,7 @@ fun FlashScreen(
 ) {
     val flashState by viewModel.flashState.collectAsStateWithLifecycle()
     val showReboot by viewModel.showReboot.collectAsStateWithLifecycle()
+    val canCancelInput by viewModel.canCancelInput.collectAsStateWithLifecycle()
     val finished = flashState != FlashViewModel.State.FLASHING
     BackHandler(enabled = !finished) {}
     val saveLog = rememberExternalStoragePermissionLauncher {
@@ -42,6 +44,7 @@ fun FlashScreen(
         FlashViewModel.State.FLASHING -> stringResource(CoreR.string.flashing)
         FlashViewModel.State.SUCCESS -> stringResource(CoreR.string.done)
         FlashViewModel.State.FAILED -> stringResource(CoreR.string.failure)
+        FlashViewModel.State.CANCELLED -> stringResource(CoreR.string.file_operation_cancelled)
     }
 
     com.topjohnwu.magisk.utils.LockOperationOrientation()
@@ -63,6 +66,11 @@ fun FlashScreen(
                     }
                 },
                 actions = {
+                    if (canCancelInput && !finished) {
+                        IconButton(onClick = viewModel::cancelInput) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(android.R.string.cancel))
+                        }
+                    }
                     if (finished) {
                         IconButton(
                             onClick = saveLog

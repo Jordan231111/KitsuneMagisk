@@ -222,6 +222,7 @@
     <string name="release_notes">Особливості версії</string>
     <string name="flashing">Прошивання…</string>    <string name="done">Готово!</string>
     <string name="failure">Не вдалося!</string>
+    <string name="file_operation_cancelled">Скасовано</string>
     <string name="hide_app_title">Ховання застосунку Magisk…</string>
     <string name="open_link_failed_toast">Не знайдено застосунку для відкриття посилання</string>
     <string name="complete_uninstall">Повне видалення</string>

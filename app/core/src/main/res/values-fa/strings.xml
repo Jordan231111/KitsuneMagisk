@@ -194,6 +194,7 @@
     <string name="release_notes">نکته های نسخه</string>
     <string name="flashing">ر حال فلش کردن…</string>    <string name="done">تمام!</string>
     <string name="failure">ناموفق</string>
+    <string name="file_operation_cancelled">لغو شد</string>
     <string name="hide_app_title">در حال مخفی کردن برنامه Magisk…</string>
     <string name="open_link_failed_toast">هیچ برنامه ای برای باز کردن لینک یافت نشد</string>
     <string name="complete_uninstall">کامل کردن حذف</string>

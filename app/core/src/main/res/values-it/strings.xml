@@ -209,6 +209,7 @@
     <string name="release_notes">Note di rilascio</string>
     <string name="flashing">Flash in corso…</string>    <string name="done">Completato!</string>
     <string name="failure">Fallito</string>
+    <string name="file_operation_cancelled">Annullato</string>
     <string name="hide_app_title">Sto nascondendo l\'app di Magisk…</string>
     <string name="open_link_failed_toast">Nessuna app disponibile per aprire il link</string>
     <string name="complete_uninstall">Disinstalla completamente</string>

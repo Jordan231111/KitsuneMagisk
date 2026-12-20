@@ -194,6 +194,7 @@
     <string name="release_notes">הערות שחרור</string>
     <string name="flashing">צורב…</string>    <string name="done">בוצע!</string>
     <string name="failure">נכשל!</string>
+    <string name="file_operation_cancelled">בוטל</string>
     <string name="hide_app_title">מסתיר את יישום Magisk…</string>
     <string name="open_link_failed_toast">לא נמצאו יישומים לפתיחת קישור זה</string>
     <string name="complete_uninstall">הסרה מלאה</string>

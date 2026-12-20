@@ -235,6 +235,7 @@
     <string name="flashing">Bezig met flashen…</string>
     <string name="done">Voltooid!</string>
     <string name="failure">Mislukt</string>
+    <string name="file_operation_cancelled">Geannuleerd</string>
     <string name="hide_app_title">De Magisk-app wordt verborgen…</string>
     <string name="open_link_failed_toast">Er is geen app op je apparaat die deze link kan openen</string>
     <string name="complete_uninstall">Volledig deïnstalleren</string>

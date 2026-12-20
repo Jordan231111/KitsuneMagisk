@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.utils
 
+import kotlinx.coroutines.CancellationException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +20,82 @@ class DownloadDirectoryTest {
     @After
     fun cleanup() {
         storage.deleteRecursively()
+    }
+
+    @Test
+    fun imagePublicationReservesTheFinalNameOnlyAfterWriting() {
+        val folder = downloads.resolve("firmware")
+        val first = MediaStoreUtils.stageLocalImage(downloads, "image.tar", "firmware")
+        val second = MediaStoreUtils.stageLocalImage(downloads, "image.tar", "firmware")
+        val partial = File(first.staging.toString())
+        val other = File(second.staging.toString())
+        assertTrue(partial != other && partial.name.endsWith(".partial") && other.name.endsWith(".partial"))
+        partial.writeText("incomplete")
+        other.writeText("aborted")
+        assertFalse(folder.resolve("image.tar").exists())
+        val previous = folder.resolve("image.tar").apply { writeText("original") }
+        partial.appendText(" then completed")
+        val saved = first.publish()
+        assertEquals(folder.resolve("image (1).tar"), File(saved.toString()))
+        assertFalse(partial.exists())
+        assertThrows(IllegalStateException::class.java) { first.publish() }
+        assertTrue(first.discard())
+        assertEquals("incomplete then completed", File(saved.toString()).readText())
+        assertTrue(second.discard())
+        assertFalse(other.exists())
+        assertThrows(IllegalStateException::class.java) { second.publish() }
+        assertEquals("original", previous.readText())
+    }
+
+    @Test
+    fun failedImagePublicationRemovesOnlyTheNewReservation() {
+        val pending = MediaStoreUtils.stageLocalImage(downloads, "image.img", "")
+        val previous = downloads.resolve("image.img").apply { writeText("do not replace") }
+        assertTrue(File(pending.staging.toString()).delete())
+        assertThrows(IOException::class.java) { pending.publish() }
+        assertEquals(listOf(previous), downloads.listFiles()!!.toList())
+        assertEquals("do not replace", previous.readText())
+    }
+
+    @Test
+    fun publishedImageSurvivesFailedOrCancelledPathLookup() {
+        val image = MediaStoreUtils.createLocalOutput(downloads, "image (1).tar")
+        image.file.writeText("completed")
+        // Both handles refer to the same row. Its original path is no longer usable.
+        val staging = object : MediaStoreUtils.UriFile by image {
+            override fun toString() = ".pending-image.tar"
+        }
+        val mismatch = MediaStoreUtils.PublicationStateMismatch()
+        for (failure in listOf(IOException(), SecurityException(), CancellationException(), mismatch)) {
+            var lookedUp = false
+            val pending = MediaStoreUtils.PendingImage(staging, lookup = {
+                lookedUp = true
+                throw failure
+            }) { image }
+            try {
+                if (failure is CancellationException || failure === mismatch) {
+                    assertEquals(failure, assertThrows(failure.javaClass) { pending.publish() })
+                } else {
+                    assertEquals(image.toString(), pending.publish().toString())
+                }
+            } finally {
+                assertTrue(pending.discard())
+            }
+            assertTrue(lookedUp)
+            assertEquals("completed", image.file.readText())
+            assertThrows(IllegalStateException::class.java) { pending.publish() }
+        }
+    }
+
+    @Test
+    fun rejectedPublicationStillDiscardsStagingWithoutLookingUpThePath() {
+        val staging = MediaStoreUtils.createLocalOutput(downloads, ".pending-image.tar")
+        val pending = MediaStoreUtils.PendingImage(staging, lookup = { throw AssertionError("Not published") }) {
+            throw IOException("Publication failed")
+        }
+        assertThrows(IOException::class.java) { pending.publish() }
+        assertTrue(pending.discard())
+        assertFalse(staging.file.exists())
     }
 
     @Test

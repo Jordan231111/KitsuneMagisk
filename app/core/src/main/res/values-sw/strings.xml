@@ -236,6 +236,7 @@
     <string name="flashing">Inaandika taswira…</string>
     <string name="done">Imekamilika!</string>
     <string name="failure">Imeshindikana!</string>
+    <string name="file_operation_cancelled">Imeghairiwa</string>
     <string name="hide_app_title">Inaficha programu ya Magisk…</string>
     <string name="open_link_failed_toast">Hakuna programu iliyopatikana ya kufungua kiungo hiki</string>
     <string name="complete_uninstall">Ondoa kabisa</string>

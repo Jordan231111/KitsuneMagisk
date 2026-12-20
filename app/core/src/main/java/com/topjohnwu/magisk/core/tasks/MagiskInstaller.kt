@@ -2,12 +2,14 @@ package com.topjohnwu.magisk.core.tasks
 
 import android.net.Uri
 import android.os.Build
+import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.system.StructPollfd
 import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
 import androidx.core.os.postDelayed
@@ -24,7 +26,6 @@ import com.topjohnwu.magisk.core.ktx.writeTo
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.magisk.core.utils.DummyList
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.openFd
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.core.utils.ProgressInputStream
 import com.topjohnwu.magisk.core.utils.ProgressOutputStream
@@ -36,15 +37,22 @@ import com.topjohnwu.superuser.internal.UiThreadHandler
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.compress.archivers.zip.ZipFile
 import timber.log.Timber
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -53,6 +61,46 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val PATCH_BUFFER_SIZE = 1024 * 1024
+
+// The reading coroutine cannot run a completion callback while blocked in I/O.
+// Arm a child before the first read, and dispatch cancellation away from the UI.
+internal suspend fun <T> withInputCancellation(cancelInput: () -> Unit, read: suspend () -> T): T =
+    coroutineScope {
+        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                if (!this@coroutineScope.isActive) cancelInput()
+            }
+        }
+        try {
+            ensureActive()
+            read()
+        } catch (e: Exception) {
+            // A cancelled HTTP call or provider can report an I/O error.
+            ensureActive()
+            throw e
+        } finally {
+            watcher.cancel()
+        }
+    }
+
+// A provider pipe can stay open without sending another byte. Poll in short
+// intervals without imposing an overall deadline on a legitimate large file.
+internal suspend fun copyProviderInput(input: InputStream, output: OutputStream, ready: (Int) -> Boolean) {
+    val context = currentCoroutineContext()
+    val buffer = ByteArray(PATCH_BUFFER_SIZE)
+    while (true) {
+        context.ensureActive()
+        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Image read interrupted")
+        if (!ready(200)) continue
+        context.ensureActive()
+        val n = input.read(buffer)
+        if (n < 0) return
+        if (n == 0) throw IOException("Document provider returned no data")
+        output.write(buffer, 0, n)
+    }
+}
 
 object SystemModeConsent {
     private const val TTL_MILLIS = 5 * 60 * 1000L
@@ -120,6 +168,7 @@ abstract class MagiskInstallImpl protected constructor(
     private val localFS get() = FileSystemManager.getLocal()
 
     protected open val outputDirectory: String get() = Config.downloadDir
+    protected open val inputControl: FileInputControl? get() = null
 
     private val destName: String by lazy {
         if (Config.randName) {
@@ -258,24 +307,46 @@ abstract class MagiskInstallImpl protected constructor(
         val previousVbmeta = Info.patchBootVbmeta
         try {
             return when (uri.scheme?.lowercase(Locale.ROOT)) {
-                "https", "http" -> DataChannel.Http(ServiceLocator.okhttp, uri.toString()).use {
-                    processInput(it)
+                "https", "http" -> {
+                    val requests = DataChannel.Http.Requests()
+                    withInputCancellation(requests::cancel) {
+                        DataChannel.Http(ServiceLocator.okhttp, uri.toString(), requests).use { processInput(it) }
+                    }
                 }
-                "file", "content" -> ParcelFileDescriptor.AutoCloseInputStream(uri.openFd()).use { stream ->
-                    // Keep local files seekable in place. A streaming document provider
-                    // can instead return a pipe with no length or random access.
-                    if (OsConstants.S_ISREG(Os.fstat(stream.fd).st_mode) && stream.channel.size() > 0) {
-                        DataChannel.File(stream.channel).use { processInput(it) }
-                    } else {
-                        val cache = File.createTempFile("patch-", ".tmp", context.cacheDir)
-                        try {
-                            cache.outputStream().use { stream.copyAll(it, PATCH_BUFFER_SIZE) }
+                "file", "content" -> {
+                    val signal = CancellationSignal()
+                    withInputCancellation(signal::cancel) {
+                        val fd = context.contentResolver.openFileDescriptor(uri, "r", signal)
+                            ?: throw FileNotFoundException("Cannot open input")
+                        ParcelFileDescriptor.AutoCloseInputStream(fd).use { stream ->
                             currentCoroutineContext().ensureActive()
-                            cache.inputStream().use { input ->
-                                DataChannel.File(input.channel).use { processInput(it) }
+                            // Keep regular files seekable in place.
+                            if (OsConstants.S_ISREG(Os.fstat(stream.fd).st_mode) && stream.channel.size() > 0) {
+                                DataChannel.File(stream.channel).use { processInput(it) }
+                            } else {
+                                val poll = arrayOf(StructPollfd().apply {
+                                    this.fd = stream.fd
+                                    events = OsConstants.POLLIN.toShort()
+                                })
+                                val cache = File.createTempFile("patch-", ".tmp", context.cacheDir)
+                                try {
+                                    console.add("- Copying provider input to cache")
+                                    val staging = TransferProgress(0L, console)
+                                    staging.input(stream).use { source ->
+                                        staging.output(cache.outputStream()).use { output ->
+                                            // A hangup may still have buffered bytes. Read through EOF
+                                            // so AutoCloseInputStream also checks reliable pipe errors.
+                                            copyProviderInput(source, output) { timeout -> Os.poll(poll, timeout) > 0 }
+                                        }
+                                    }
+                                    currentCoroutineContext().ensureActive()
+                                    cache.inputStream().use { input ->
+                                        DataChannel.File(input.channel).use { processInput(it) }
+                                    }
+                                } finally {
+                                    if (!cache.delete()) Timber.w("Could not remove cached patch input")
+                                }
                             }
-                        } finally {
-                            if (!cache.delete()) Timber.w("Could not remove cached patch input")
                         }
                     }
                 }
@@ -334,6 +405,7 @@ abstract class MagiskInstallImpl protected constructor(
                     val tar = TarProcessor(installDir, out, console, logs)
                     srcBoot = file.openStream(progress::input).use { tar.start(it) }
                     currentCoroutineContext().ensureActive()
+                    inputControl?.beforePatch()
                     if (!patchBoot()) return@writeOutput false
                     currentCoroutineContext().ensureActive()
                     tar.finish(installDir.getChildFile("new-boot.img"))
@@ -367,6 +439,7 @@ abstract class MagiskInstallImpl protected constructor(
                         }
                     }
                     currentCoroutineContext().ensureActive()
+                    inputControl?.beforePatch()
                     if (!patchBoot()) return false
                     currentCoroutineContext().ensureActive()
                     writeOutput("img", progress) { out ->
@@ -384,17 +457,17 @@ abstract class MagiskInstallImpl protected constructor(
         progress: TransferProgress,
         write: suspend (OutputStream) -> Boolean
     ): Boolean {
-        val file = MediaStoreUtils.createOutput("$destName.$extension", outputDirectory)
-        var complete = false
+        val pending = MediaStoreUtils.stageImage("$destName.$extension", outputDirectory)
+        val file: MediaStoreUtils.UriFile
         try {
-            progress.output(file.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
+            progress.output(pending.staging.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
                 if (!write(it)) return false
             }
             currentCoroutineContext().ensureActive()
-            complete = true
+            file = pending.publish()
         } finally {
-            if (!complete && !runCatching { file.delete() }.getOrDefault(false)) {
-                console.add("! Could not remove incomplete output: $file")
+            if (!runCatching { pending.discard() }.getOrDefault(false)) {
+                console.add("! Could not remove incomplete output: ${pending.staging}")
             }
         }
         console.add("")
@@ -572,12 +645,8 @@ abstract class MagiskInstallImpl protected constructor(
 
     protected suspend fun patchFile(file: Uri): Boolean {
         isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath()
-        return extractFiles(patchOnly = isolatedPatch) && processFile(file)
-    }
-
-    protected suspend fun patchFile(url: String): Boolean {
-        isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath()
-        return extractFiles(patchOnly = isolatedPatch) && processFile(url.toUri())
+        if (!extractFiles(patchOnly = isolatedPatch)) return false
+        return inputControl?.read { processFile(file) } ?: processFile(file)
     }
 
     protected suspend fun direct() =
@@ -753,7 +822,8 @@ class MagiskInstaller {
         private val uri: Uri,
         console: MutableList<String>,
         logs: MutableList<String>,
-        private val destination: String? = null
+        private val destination: String? = null,
+        override val inputControl: FileInputControl? = null
     ) : ConsoleInstaller(console, logs) {
         override val outputDirectory get() = destination ?: super.outputDirectory
         override suspend fun operations() = patchFile(uri)
@@ -762,9 +832,10 @@ class MagiskInstaller {
     class Download(
         private val url: String,
         console: MutableList<String>,
-        logs: MutableList<String>
+        logs: MutableList<String>,
+        override val inputControl: FileInputControl? = null
     ) : ConsoleInstaller(console, logs) {
-        override suspend fun operations() = patchFile(url)
+        override suspend fun operations() = patchFile(url.toUri())
     }
 
     class SecondSlot(

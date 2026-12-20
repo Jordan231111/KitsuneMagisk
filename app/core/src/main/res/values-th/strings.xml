@@ -169,6 +169,7 @@
     <string name="disabled">ปิดใช้งานอยู่</string>
     <string name="done">เสร็จแล้ว</string>
     <string name="failure">ไม่สำเร็จ</string>
+    <string name="file_operation_cancelled">ยกเลิกแล้ว</string>
 
     <!-- Installation and updates -->
     <string name="update_unavailable">ไม่มีการอัปเดตที่ผ่านการตรวจสอบ โปรดตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์ หรือติดตั้งรุ่นที่ตรงกันและมีลายเซ็นด้วยตนเอง</string>

@@ -10,6 +10,7 @@ import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.synchronized
 import com.topjohnwu.magisk.core.ktx.timeFormatStandard
 import com.topjohnwu.magisk.core.ktx.toTime
+import com.topjohnwu.magisk.core.tasks.FileInputControl
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
@@ -40,11 +41,16 @@ internal suspend fun runTerminalOperation(operation: suspend () -> Boolean): Boo
 class FlashViewModel : BaseViewModel() {
 
     enum class State {
-        FLASHING, SUCCESS, FAILED
+        FLASHING, SUCCESS, FAILED, CANCELLED
     }
 
     private val _flashState = MutableStateFlow(State.FLASHING)
     val flashState: StateFlow<State> = _flashState.asStateFlow()
+
+    private val input = FileInputControl()
+    val canCancelInput = input.canCancel
+
+    fun cancelInput() = input.cancel()
 
     private val _showReboot = MutableStateFlow(Info.isRooted)
     val showReboot: StateFlow<Boolean> = _showReboot.asStateFlow()
@@ -89,32 +95,40 @@ class FlashViewModel : BaseViewModel() {
                 Const.Value.PATCH_FILE, Const.Value.DOWNLOAD -> false
                 else -> _showReboot.value
             }
-            val success = runTerminalOperation {
-                val installer = when (action) {
-                    Const.Value.FLASH_ZIP -> {
-                        if (uri == null) return@runTerminalOperation false
-                        FlashZip(uri, outItems, logItems) { runSuCommand(emu, it) }
+            val success = try {
+                runTerminalOperation {
+                    val installer = when (action) {
+                        Const.Value.FLASH_ZIP -> {
+                            if (uri == null) return@runTerminalOperation false
+                            FlashZip(uri, outItems, logItems) { runSuCommand(emu, it) }
+                        }
+                        Const.Value.UNINSTALL -> MagiskInstaller.Uninstall(outItems, logItems)
+                        Const.Value.FLASH_MAGISK -> if (Info.isEmulator)
+                            MagiskInstaller.Emulator(outItems, logItems)
+                        else
+                            MagiskInstaller.Direct(outItems, logItems)
+                        Const.Value.FLASH_INACTIVE_SLOT -> MagiskInstaller.SecondSlot(outItems, logItems)
+                        Const.Value.FLASH_SYSTEM_MODE ->
+                            MagiskInstaller.SystemMode(uri?.toString(), outItems, logItems)
+                        Const.Value.RECOVER_SYSTEM_MODE -> MagiskInstaller.SystemModeRecovery(outItems, logItems)
+                        Const.Value.PATCH_FILE -> {
+                            if (uri == null) return@runTerminalOperation false
+                            MagiskInstaller.Patch(uri, outItems, logItems, inputControl = input)
+                        }
+                        Const.Value.DOWNLOAD -> {
+                            if (uri == null) return@runTerminalOperation false
+                            MagiskInstaller.Download(uri.toString(), outItems, logItems, inputControl = input)
+                        }
+                        else -> return@runTerminalOperation false
                     }
-                    Const.Value.UNINSTALL -> MagiskInstaller.Uninstall(outItems, logItems)
-                    Const.Value.FLASH_MAGISK -> if (Info.isEmulator)
-                        MagiskInstaller.Emulator(outItems, logItems)
-                    else
-                        MagiskInstaller.Direct(outItems, logItems)
-                    Const.Value.FLASH_INACTIVE_SLOT -> MagiskInstaller.SecondSlot(outItems, logItems)
-                    Const.Value.FLASH_SYSTEM_MODE ->
-                        MagiskInstaller.SystemMode(uri?.toString(), outItems, logItems)
-                    Const.Value.RECOVER_SYSTEM_MODE -> MagiskInstaller.SystemModeRecovery(outItems, logItems)
-                    Const.Value.PATCH_FILE -> {
-                        if (uri == null) return@runTerminalOperation false
-                        MagiskInstaller.Patch(uri, outItems, logItems)
-                    }
-                    Const.Value.DOWNLOAD -> {
-                        if (uri == null) return@runTerminalOperation false
-                        MagiskInstaller.Download(uri.toString(), outItems, logItems)
-                    }
-                    else -> return@runTerminalOperation false
+                    installer.exec()
                 }
-                installer.exec()
+            } catch (cancelled: CancellationException) {
+                if (!input.cancelled) throw cancelled
+                // The installer has closed the source and released its operation lock.
+                outItems.add("! File operation cancelled")
+                _flashState.value = State.CANCELLED
+                return@launch
             }
             onResult(success)
         }

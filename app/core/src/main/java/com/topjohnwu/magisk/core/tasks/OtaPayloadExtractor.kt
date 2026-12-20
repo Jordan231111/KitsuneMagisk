@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.core.tasks
 
 import chromeos_update_engine.DeltaArchiveManifest
+import chromeos_update_engine.Extent
 import chromeos_update_engine.InstallOperation
 import chromeos_update_engine.PartitionUpdate
 import com.topjohnwu.magisk.core.utils.DataChannel
@@ -16,6 +17,7 @@ import java.io.InputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.DigestInputStream
 import java.security.MessageDigest
 
 class OtaPayloadExtractor(
@@ -29,6 +31,7 @@ class OtaPayloadExtractor(
         var pending: File? = null
         try {
             val staged = channel.use {
+                currentCoroutineContext().ensureActive()
                 val manifest = readPayloadHeader(it)
                 val dataBase = channel.position()
                 val partition = findPartition(manifest)
@@ -77,9 +80,70 @@ class OtaPayloadExtractor(
 
     @Throws(IOException::class)
     private fun findPartition(manifest: DeltaArchiveManifest): PartitionUpdate {
-        return manifest.partitions.find { it.partition_name == "init_boot" }
-            ?: manifest.partitions.find { it.partition_name == "boot" }
-            ?: throw IOException("boot partition not found in payload")
+        for (name in listOf("init_boot", "boot")) {
+            val matches = manifest.partitions.asSequence().filter { it.partition_name == name }.take(2).toList()
+            if (matches.size > 1) throw IOException("Multiple $name partitions in payload")
+            matches.singleOrNull()?.let { return it }
+        }
+        throw IOException("boot partition not found in payload")
+    }
+
+    // Validate the whole plan before resizing the staging file or opening any operation.
+    private suspend fun validateOperations(
+        partition: PartitionUpdate, size: Long, block: Long, dataSize: Long
+    ): Long {
+        val hash = partition.new_partition_info?.hash
+        if (hash != null && hash.size != 32) throw IOException("Invalid partition hash")
+        val coverage = if (hash == null) mutableListOf<Extent>() else null
+        val context = currentCoroutineContext()
+        var total = 0L
+        for (op in partition.operations) {
+            context.ensureActive()
+            if (op.dst_extents.isEmpty()) throw IOException("Missing destination extent")
+            var outputLength = 0L
+            for (extent in op.dst_extents) {
+                context.ensureActive()
+                val start = extent.start_block ?: -1L
+                val blocks = extent.num_blocks ?: 0L
+                if (start < 0 || blocks <= 0 || blocks > size / block - start ||
+                    blocks > (Long.MAX_VALUE - outputLength) / block
+                ) throw IOException("Invalid destination extent")
+                outputLength += blocks * block
+                coverage?.add(extent)
+            }
+            val length = op.data_length ?: 0L
+            val hashSize = op.data_sha256_hash?.size ?: 0
+            when (op.type) {
+                InstallOperation.Type.ZERO -> {
+                    if (length != 0L || hashSize != 0) throw IOException("Unexpected ZERO data")
+                    continue
+                }
+                InstallOperation.Type.REPLACE -> if (length != outputLength)
+                    throw IOException("Incorrect replacement length")
+                InstallOperation.Type.REPLACE_BZ, InstallOperation.Type.REPLACE_XZ -> Unit
+                else -> throw IOException("Unsupported operation type: ${op.type}")
+            }
+            val offset = op.data_offset ?: 0L
+            if (offset < 0 || length <= 0 || length > dataSize - offset || length > Long.MAX_VALUE - total)
+                throw IOException("Invalid OTA operation range")
+            if (hashSize != 0 && hashSize != 32) throw IOException("Invalid operation hash")
+            total += length
+        }
+        // A final hash can verify implicit zero padding. Without one, require every
+        // block to be accounted for, allowing reordered extents and later ZERO fills.
+        if (coverage != null) {
+            context.ensureActive()
+            coverage.sortBy { it.start_block }
+            var end = 0L
+            for (extent in coverage) {
+                context.ensureActive()
+                val start = extent.start_block!!
+                if (start > end) throw IOException("Incomplete OTA partition")
+                end = maxOf(end, start + extent.num_blocks!!)
+            }
+            if (end != size / block) throw IOException("Incomplete OTA partition")
+        }
+        return total
     }
 
     @Throws(IOException::class)
@@ -94,15 +158,18 @@ class OtaPayloadExtractor(
         val block = (manifest.block_size ?: 4096).toLong()
         if (block <= 0 || size <= 0 || size % block != 0L || partition.operations.isEmpty())
             throw IOException("Invalid partition geometry")
+        var dataSize = channel.size() - dataBase
+        val signatureOffset = manifest.signatures_offset
+        val signatureSize = manifest.signatures_size
+        if (signatureOffset != null && signatureSize != null && signatureSize != 0L) {
+            if (signatureOffset < 0 || signatureSize < 0 || signatureSize > dataSize - signatureOffset)
+                throw IOException("Invalid OTA signature range")
+            dataSize = signatureOffset
+        }
+        val total = validateOperations(partition, size, block, dataSize)
+        if (staged.usableSpace < size) throw IOException("Not enough space for OTA image")
         val buffer = ByteArray(64 * 1024)
         val count = partition.operations.size
-        val total = partition.operations.fold(0L) { sum, operation ->
-            if (operation.type == InstallOperation.Type.ZERO) return@fold sum
-            val length = operation.data_length ?: 0L
-            if (length <= 0 || length > Long.MAX_VALUE - sum)
-                throw IOException("Invalid OTA transfer size")
-            sum + length
-        }
         var consumed = 0L
         RandomAccessFile(staged, "rw").use { output ->
             output.setLength(size)
@@ -110,21 +177,18 @@ class OtaPayloadExtractor(
                 currentCoroutineContext().ensureActive()
                 console.add("\r- Extracting ${index + 1}/$count")
                 val zero = operation.type == InstallOperation.Type.ZERO
-                if (operation.dst_extents.isEmpty()) throw IOException("Missing destination extent")
                 if (zero) buffer.fill(0)
                 val previous = consumed
-                val stream = operationInput(channel, operation, dataBase) { bytes ->
+                val expected = operation.data_sha256_hash?.takeIf { it.size != 0 }
+                val digest = expected?.let { MessageDigest.getInstance("SHA-256") }
+                val stream = operationInput(channel, operation, dataBase, digest) { bytes ->
                     consumed = previous + bytes
                     onRead(consumed, total)
                 }
                 stream.use { input ->
                     for (extent in operation.dst_extents) {
-                        val start = extent.start_block ?: -1L
-                        val blocks = extent.num_blocks ?: 0L
-                        if (start < 0 || blocks <= 0 || blocks > size / block - start)
-                            throw IOException("Invalid destination extent")
-                        output.seek(start * block)
-                        var remaining = blocks * block
+                        output.seek(extent.start_block!! * block)
+                        var remaining = extent.num_blocks!! * block
                         while (remaining > 0) {
                             currentCoroutineContext().ensureActive()
                             val len = minOf(buffer.size.toLong(), remaining).toInt()
@@ -136,6 +200,11 @@ class OtaPayloadExtractor(
                     }
                     if (input != null && input.read() != -1) throw IOException("Oversized OTA operation")
                 }
+                // A decoder may finish at a stream boundary before its declared blob ends.
+                if (!zero && consumed - previous != operation.data_length)
+                    throw IOException("Incomplete OTA operation data")
+                if (expected != null && !expected.toByteArray().contentEquals(digest!!.digest()))
+                    throw IOException("OTA operation hash mismatch")
             }
 
             val digest = MessageDigest.getInstance("SHA-256")
@@ -151,14 +220,14 @@ class OtaPayloadExtractor(
     }
 
     private fun operationInput(
-        channel: DataChannel, op: InstallOperation, dataBase: Long, progress: (Long) -> Unit
+        channel: DataChannel, op: InstallOperation, dataBase: Long,
+        digest: MessageDigest?, progress: (Long) -> Unit
     ): InputStream? {
         if (op.type == InstallOperation.Type.ZERO) return null
         val offset = op.data_offset ?: 0L
-        val length = op.data_length ?: 0L
-        if (offset < 0 || length <= 0 || length > channel.size() - dataBase - offset)
-            throw IOException("Invalid OTA operation range")
-        val input = ProgressInputStream(channel.stream(dataBase + offset, length), progress)
+        val raw = ProgressInputStream(channel.stream(dataBase + offset, op.data_length!!), progress)
+        // Operation hashes describe the stored blob, before decompression.
+        val input = if (digest == null) raw else DigestInputStream(raw, digest)
         try {
             return when (op.type) {
                 InstallOperation.Type.REPLACE -> input

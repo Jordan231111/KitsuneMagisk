@@ -4,17 +4,26 @@ import java.io.EOFException;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
+import java.net.InetAddress;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ClosedChannelException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.NonWritableChannelException;
 import java.nio.channels.SeekableByteChannel;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Pattern;
 
+import javax.net.SocketFactory;
+
+import okhttp3.Call;
+import okhttp3.ConnectionPool;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import java.util.regex.Pattern;
 
 public abstract class DataChannel implements SeekableByteChannel {
     protected static final int RANDOM_READ_CACHE_SIZE = 16 * 1024;
@@ -275,27 +284,129 @@ public abstract class DataChannel implements SeekableByteChannel {
 
     public static class Http extends DataChannel {
         private static final Pattern RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)", Pattern.CASE_INSENSITIVE);
+        // A ZIP reader may hold several streams on different slices of the same image.
+        // Track each call from before execute() until the response body is closed.
+        public static final class Requests {
+            private final Set<Call> active = new HashSet<>();
+            private final Set<Socket> sockets = new HashSet<>();
+            private final ConnectionPool pool = new ConnectionPool();
+            private volatile boolean cancelled;
+
+            private void checkActive() throws InterruptedIOException {
+                if (cancelled || Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedIOException("Image read cancelled");
+                }
+            }
+
+            private synchronized void start(Call call) throws InterruptedIOException {
+                checkActive();
+                active.add(call);
+            }
+
+            private void finish(Call call) {
+                synchronized (this) {
+                    active.remove(call);
+                    if (!cancelled || !active.isEmpty()) return;
+                }
+                // The final response may have been in use during the first eviction.
+                pool.evictAll();
+            }
+
+            // Android can keep a native TLS read blocked after Call.cancel(). Keep
+            // the raw sockets local to one image, including any nested ranges.
+            private synchronized Socket track(Socket socket) throws IOException {
+                if (cancelled) {
+                    socket.close();
+                    throw new InterruptedIOException("Image read cancelled");
+                }
+                for (var it = sockets.iterator(); it.hasNext();) {
+                    if (it.next().isClosed()) it.remove();
+                }
+                sockets.add(socket);
+                return socket;
+            }
+
+            private OkHttpClient forImage(OkHttpClient client) {
+                SocketFactory delegate = client.socketFactory();
+                SocketFactory factory = new SocketFactory() {
+                    @Override public Socket createSocket() throws IOException {
+                        return track(delegate.createSocket());
+                    }
+                    @Override public Socket createSocket(String host, int port) throws IOException {
+                        return track(delegate.createSocket(host, port));
+                    }
+                    @Override public Socket createSocket(InetAddress host, int port) throws IOException {
+                        return track(delegate.createSocket(host, port));
+                    }
+                    @Override public Socket createSocket(String host, int port, InetAddress local, int bind)
+                            throws IOException {
+                        return track(delegate.createSocket(host, port, local, bind));
+                    }
+                    @Override public Socket createSocket(InetAddress host, int port, InetAddress local, int bind)
+                            throws IOException {
+                        return track(delegate.createSocket(host, port, local, bind));
+                    }
+                };
+                // Keep TLS, hostname verification and the caller's other settings.
+                return client.newBuilder().connectionPool(pool).socketFactory(factory).build();
+            }
+
+            public void cancel() {
+                final Call[] pending;
+                final Socket[] connections;
+                synchronized (this) {
+                    if (cancelled) return;
+                    cancelled = true;
+                    pending = active.toArray(new Call[0]);
+                    connections = sockets.toArray(new Socket[0]);
+                    sockets.clear();
+                }
+                if (pending.length != 0) {
+                    for (Socket socket : connections) {
+                        if (socket.isConnected() && !socket.isClosed()) {
+                            try {
+                                socket.shutdownInput();
+                            } catch (IOException closed) {
+                                // The peer can disconnect concurrently. Still cancel every call.
+                            }
+                        }
+                    }
+                }
+                for (Call call : pending) call.cancel();
+                pool.evictAll();
+            }
+        }
+
         private final OkHttpClient client;
         private final String url;
+        private final Requests requests;
+        private final boolean owner;
         private long total;
         private String etag;
 
         public Http(OkHttpClient client, String url) throws IOException {
+            this(client, url, new Requests());
+        }
+
+        public Http(OkHttpClient client, String url, Requests requests) throws IOException {
             super(0, 0);
-            this.client = client;
+            this.client = requests.forImage(client);
             this.url = url;
-            try (Response response = request(0, RANDOM_READ_CACHE_SIZE)) {
+            this.requests = requests;
+            owner = true;
+            try (InputStream body = request(0, RANDOM_READ_CACHE_SIZE)) {
                 size = total;
                 cacheStart = 0;
                 cache = new byte[(int) Math.min(size, RANDOM_READ_CACHE_SIZE)];
-                var body = response.body().byteStream();
                 int pos = 0;
                 while (pos < cache.length) {
                     int n = body.read(cache, pos, cache.length - pos);
                     if (n <= 0) throw new EOFException("Truncated HTTP range");
                     pos += n;
                 }
-                if (body.read() != -1) throw new IOException("Oversized HTTP range");
+            } catch (IOException | RuntimeException e) {
+                requests.cancel();
+                throw e;
             }
         }
 
@@ -303,6 +414,8 @@ public abstract class DataChannel implements SeekableByteChannel {
             super(source.startOffset + offset, length);
             client = source.client;
             url = source.url;
+            requests = source.requests;
+            owner = false;
             total = source.total;
             etag = source.etag;
         }
@@ -313,15 +426,46 @@ public abstract class DataChannel implements SeekableByteChannel {
             return new Http(this, offset, sliceSize);
         }
 
-        private Response request(long start, long length) throws IOException {
+        @Override
+        public void close() throws IOException {
+            super.close();
+            if (owner) requests.cancel();
+        }
+
+        @Override
+        public int read(ByteBuffer dst, long position) throws IOException {
+            if (!isOpen()) throw new ClosedChannelException();
+            requests.checkActive();
+            return super.read(dst, position);
+        }
+
+        private InputStream request(long start, long length) throws IOException {
             var builder = new Request.Builder().url(url)
                     .header("Accept-Encoding", "identity")
                     .header("Range", "bytes=" + start + "-" + (start + length - 1));
             if (etag != null) builder.header("If-Range", etag);
-            var response = client.newCall(builder.build()).execute();
+            Call call = client.newCall(builder.build());
+            requests.start(call);
+            Response response = null;
+            boolean opened = false;
             try {
+                response = call.execute();
+                requests.checkActive();
                 if (response.code() != 206) {
                     throw new IOException("Expected a byte range, got HTTP " + response.code());
+                }
+                if (response.headers("Content-Range").size() != 1 || response.headers("ETag").size() > 1) {
+                    throw new IOException("Missing or ambiguous range headers");
+                }
+                for (String encoding : response.headers("Content-Encoding")) {
+                    if (!encoding.equalsIgnoreCase("identity")) {
+                        throw new IOException("Encoded HTTP range");
+                    }
+                }
+                for (String type : response.headers("Content-Type")) {
+                    if (type.split(";", 2)[0].trim().equalsIgnoreCase("multipart/byteranges")) {
+                        throw new IOException("Expected a single HTTP range");
+                    }
                 }
                 var contentRange = response.header("Content-Range");
                 var match = RANGE.matcher(contentRange == null ? "" : contentRange);
@@ -336,18 +480,24 @@ public abstract class DataChannel implements SeekableByteChannel {
                     throw new IOException("Unexpected HTTP range");
                 }
                 String tag = response.header("ETag");
-                if (etag != null && tag != null && !tag.equals(etag)) {
+                if (etag != null && !etag.equals(tag)) {
                     throw new IOException("Remote image changed");
                 }
                 if (total == 0 && tag != null && !tag.startsWith("W/")) etag = tag;
                 total = size;
-                return response;
+                var stream = rangeStream(call, response, count);
+                opened = true;
+                return stream;
             } catch (NumberFormatException e) {
-                response.close();
                 throw new IOException("Invalid Content-Range", e);
-            } catch (IOException | RuntimeException e) {
-                response.close();
-                throw e;
+            } finally {
+                if (!opened) {
+                    try {
+                        if (response != null) response.close();
+                    } finally {
+                        requests.finish(call);
+                    }
+                }
             }
         }
 
@@ -355,7 +505,10 @@ public abstract class DataChannel implements SeekableByteChannel {
         public InputStream stream(long offset, long sliceSize) throws IOException {
             long length = streamSize(offset, sliceSize);
             if (length == 0) return new java.io.ByteArrayInputStream(new byte[0]);
-            var response = request(startOffset + offset, length);
+            return request(startOffset + offset, length);
+        }
+
+        private InputStream rangeStream(Call call, Response response, long length) {
             return new FilterInputStream(response.body().byteStream()) {
                 private long remaining = length;
                 private final byte[] single = new byte[1];
@@ -368,23 +521,37 @@ public abstract class DataChannel implements SeekableByteChannel {
                 @Override
                 public int read(byte[] b, int off, int len) throws IOException {
                     if (len == 0) return 0;
+                    requests.checkActive();
                     if (remaining == 0) return -1;
                     int n = in.read(b, off, (int) Math.min(remaining, len));
                     if (n <= 0) throw new EOFException("Truncated HTTP range");
-                    remaining -= n;
+                    consume(n);
                     return n;
                 }
 
                 @Override
                 public long skip(long n) throws IOException {
+                    requests.checkActive();
                     long skipped = in.skip(Math.max(0, Math.min(n, remaining)));
-                    remaining -= skipped;
+                    consume(skipped);
                     return skipped;
+                }
+
+                private void consume(long count) throws IOException {
+                    requests.checkActive();
+                    remaining -= count;
+                    // A positional read can close at the exact boundary without
+                    // asking for EOF. Verify even a chunked response right here.
+                    if (remaining == 0 && in.read() != -1) throw new IOException("Oversized HTTP range");
                 }
 
                 @Override
                 public void close() {
-                    response.close();
+                    try {
+                        response.close();
+                    } finally {
+                        requests.finish(call);
+                    }
                 }
             };
         }

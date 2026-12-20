@@ -235,6 +235,7 @@
     <string name="flashing">Apliciranje…</string>
     <string name="done">Dovršeno!</string>
     <string name="failure">Nije uspjelo</string>
+    <string name="file_operation_cancelled">Otkazano</string>
     <string name="hide_app_title">Skrivanje aplikacije Magisk…</string>
     <string name="open_link_failed_toast">Nije pronađena aplikacija za otvaranje veze</string>
     <string name="complete_uninstall">Dovršite deinstalaciju</string>

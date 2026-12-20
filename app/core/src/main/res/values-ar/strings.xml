@@ -207,6 +207,7 @@
     <string name="release_notes">ملاحظات الإصدار</string>
     <string name="flashing">جارٍ التثبيت…</string>    <string name="done">تم!</string>
     <string name="failure">فشل!</string>
+    <string name="file_operation_cancelled">تم الإلغاء</string>
     <string name="hide_app_title">جارٍ إخفاء تطبيق Magisk…</string>
     <string name="open_link_failed_toast">لا يوجد تطبيق لفتح الرابط</string>
     <string name="complete_uninstall">إلغاء تثبيت كامل</string>

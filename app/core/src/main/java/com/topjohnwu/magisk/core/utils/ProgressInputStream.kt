@@ -5,6 +5,8 @@ import java.io.FilterOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 
+private const val RATE_WINDOW_MS = 2_000L
+
 /** One direction of a transfer. Times are monotonic milliseconds. */
 internal class TransferMeter(start: Long) {
     var bytes = 0L
@@ -26,7 +28,8 @@ internal class TransferMeter(start: Long) {
         val elapsed = now - sampledAt
         if (elapsed > 0) {
             val instantaneous = (count - sampledBytes) * 1000.0 / elapsed / 1048576
-            smoothed = smoothed?.let { 0.3 * instantaneous + 0.7 * it } ?: instantaneous
+            smoothed = smoothed?.takeIf { elapsed <= RATE_WINDOW_MS }
+                ?.let { 0.3 * instantaneous + 0.7 * it } ?: instantaneous
             sampledAt = now
             sampledBytes = count
         }
@@ -34,7 +37,7 @@ internal class TransferMeter(start: Long) {
     }
 
     fun rate(now: Long): Double =
-        if (now - sampledAt in 0L..2_000L) smoothed ?: 0.0 else 0.0
+        if (now - sampledAt in 0L..RATE_WINDOW_MS) smoothed ?: 0.0 else 0.0
 }
 
 class ProgressInputStream(

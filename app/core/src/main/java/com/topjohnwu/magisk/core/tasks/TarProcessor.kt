@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core.tasks
 
+import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.copyAll
@@ -9,6 +10,8 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorInputStream
+import java.io.DataInputStream
+import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -44,7 +47,15 @@ class TarProcessor(
 
     @Throws(IOException::class)
     suspend fun start(input: InputStream): ExtendedFile {
-        val tarIn = TarArchiveInputStream(input.buffered(1024 * 1024))
+        val tarIn = object : TarArchiveInputStream(input.buffered(1024 * 1024)) {
+            // Commons Compress reports both a short header and end of input
+            // as null. Only accept either after a complete zero end record.
+            override fun readRecord(): ByteArray? {
+                val record = super.readRecord()
+                if (record == null && !isAtEOF) throw IOException("Missing or truncated TAR record")
+                return record
+            }
+        }
         return tarIn.use { processEntries(tarIn) }
     }
 
@@ -62,16 +73,22 @@ class TarProcessor(
         var boot: BootItem? = null
         var initBoot: BootItem? = null
         var recovery: BootItem? = null
+        var sawMetadata = false
 
         while (entry != null) {
+            if (!entry.isCheckSumOK) throw IOException("Invalid TAR header checksum")
+            val imageName = entry.name.removeSuffix(".lz4")
             val bootItem: BootItem?
-            if (entry.name.startsWith("boot.img")) {
+            if (imageName == "boot.img") {
+                if (boot != null) throw IOException("Multiple boot images in TAR")
                 bootItem = BootItem(entry)
                 boot = bootItem
-            } else if (entry.name.startsWith("init_boot.img")) {
+            } else if (imageName == "init_boot.img") {
+                if (initBoot != null) throw IOException("Multiple init_boot images in TAR")
                 bootItem = BootItem(entry)
                 initBoot = bootItem
-            } else if (Config.recovery && entry.name.contains("recovery.img")) {
+            } else if (Config.recovery && imageName == "recovery.img") {
+                if (recovery != null) throw IOException("Multiple recovery images in TAR")
                 bootItem = BootItem(entry)
                 recovery = bootItem
             } else {
@@ -79,44 +96,38 @@ class TarProcessor(
             }
 
             if (bootItem != null) {
-                if (!entry.isFile || !bootItem.name.matches(Regex("[A-Za-z0-9_.-]+"))) {
+                if (!entry.isFile || entry.isLink || entry.isSymbolicLink ||
+                    !bootItem.name.matches(Regex("[A-Za-z0-9_.-]+"))) {
                     throw IOException("Invalid image entry")
                 }
                 console.add("-- Extracting: ${bootItem.name}")
                 bootItem.file.newOutputStream().use {
-                    decompressedStream().copyAll(it, 1024 * 1024)
+                    if (decompressedStream().copyAll(it, 1024 * 1024) == 0L)
+                        throw IOException("Empty image in TAR")
                 }
-            } else if (entry.name.contains("vbmeta.img")) {
-                val rawData = decompressedStream().readBytes()
-                val name = entry.name.replace(".lz4", "")
-
-                // Valid vbmeta.img should be at least 256 bytes
-                if (rawData.size >= 256) {
-                    // vbmeta partition exist, disable boot vbmeta patch
-                    Info.patchBootVbmeta = false
-                    console.add("-- Patching  : $name")
-
-                    // Patch flags to AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED |
-                    // AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED
-                    ByteBuffer.wrap(rawData).putInt(120, 3)
+            } else if (imageName == "vbmeta.img") {
+                if (sawMetadata || !entry.isFile || entry.isLink || entry.isSymbolicLink)
+                    throw IOException("Invalid or duplicate TAR metadata")
+                sawMetadata = true
+                if (entry.name == imageName) {
+                    writeMetadata(entry, tarIn)
                 } else {
-                    console.add("-- Copying   : $name")
+                    // Only compressed members need staging to know their output size
+                    // before the TAR header is written. Never allocate the expanded size.
+                    val staged = File.createTempFile("archive-metadata-", ".part", AppContext.cacheDir)
+                    try {
+                        val metadata = entry
+                        val size = staged.outputStream().use { decompressedStream().copyAll(it) }
+                        entry = tarIn.nextEntry
+                        metadata.name = imageName
+                        metadata.size = size
+                        staged.inputStream().use { writeMetadata(metadata, it) }
+                    } finally {
+                        if (!staged.delete()) console.add("! Could not remove temporary archive metadata")
+                    }
+                    continue
                 }
-
-                // Fetch the next entry first before modifying current entry
-                val vbmeta = entry
-                entry = tarIn.nextEntry
-
-                // Update entry with new information
-                vbmeta.name = name
-                vbmeta.size = rawData.size.toLong()
-
-                // Write output
-                tarOut.putArchiveEntry(vbmeta)
-                tarOut.write(rawData)
-                tarOut.closeArchiveEntry()
-                continue
-            } else if (entry.name.contains("userdata.img")) {
+            } else if (imageName == "userdata.img") {
                 console.add("-- Skipping  : ${entry.name}")
             } else {
                 console.add("-- Copying   : ${entry.name}")
@@ -140,6 +151,7 @@ class TarProcessor(
                     if (!repack.isSuccess) throw IOException("Could not repack boot image")
                     boot.write()
                 }
+                initBoot?.write()
                 recovery
             }
             initBoot != null -> {
@@ -158,6 +170,29 @@ class TarProcessor(
         tarOut.finish()
     }
 
+    private suspend fun writeMetadata(entry: TarArchiveEntry, source: InputStream) {
+        val name = entry.name
+        val rawData = ByteArray(minOf(entry.size, 256L).toInt())
+        DataInputStream(source).readFully(rawData)
+        // Valid vbmeta.img should be at least 256 bytes
+        if (rawData.size >= 256) {
+            // vbmeta partition exist, disable boot vbmeta patch
+            Info.patchBootVbmeta = false
+            console.add("-- Patching  : $name")
+
+            // Patch flags to AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED |
+            // AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED
+            ByteBuffer.wrap(rawData).putInt(120, 3)
+        } else {
+            console.add("-- Copying   : $name")
+        }
+        tarOut.putArchiveEntry(entry)
+        tarOut.write(rawData)
+        if (source.copyAll(tarOut) != entry.size - rawData.size)
+            throw IOException("Short TAR metadata read")
+        tarOut.closeArchiveEntry()
+    }
+
     private class NoAvailableStream(s: InputStream) : FilterInputStream(s) {
         // Make sure available is never called on the actual stream and always return 0
         // to reduce max buffer size and avoid OOM
@@ -165,17 +200,19 @@ class TarProcessor(
     }
 
     private inner class BootItem(private val entry: TarArchiveEntry) {
-        val name = entry.name.replace(".lz4", "")
+        val name = entry.name.removeSuffix(".lz4")
         val file: ExtendedFile = workingDir.getChildFile(name)
 
         // Write the image to the output tar, preserving the original entry's metadata
         suspend fun write(image: ExtendedFile = file) {
+            val size = image.length()
+            if (size <= 0) throw IOException("Empty output image in TAR")
             entry.name = name
-            entry.size = image.length()
+            entry.size = size
             image.newInputStream().use {
                 console.add("-- Writing   : $name")
                 tarOut.putArchiveEntry(entry)
-                it.copyAll(tarOut)
+                if (it.copyAll(tarOut) != size) throw IOException("Short image write in TAR")
                 tarOut.closeArchiveEntry()
             }
         }
