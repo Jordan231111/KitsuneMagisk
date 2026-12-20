@@ -1,0 +1,392 @@
+package com.topjohnwu.magisk.core.utils;
+
+import java.io.EOFException;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.ClosedChannelException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.NonWritableChannelException;
+import java.nio.channels.SeekableByteChannel;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import java.util.regex.Pattern;
+
+public abstract class DataChannel implements SeekableByteChannel {
+    protected static final int RANDOM_READ_CACHE_SIZE = 16 * 1024;
+    private static final int SEQ_READ_CACHE_SIZE = 1024 * 1024;
+    private static final int SEQ_READ_THRESHOLD = 1024;
+    private static final int DIRECT_READ_THRESHOLD = 512 * 1024;
+
+    protected final long startOffset;
+    protected long size;
+
+    private long position = 0;
+    private boolean open = true;
+
+    protected byte[] cache = null;
+    protected long cacheStart = -1;
+
+    protected DataChannel(long startOffset, long size) {
+        this.startOffset = startOffset;
+        this.size = size;
+    }
+
+    protected void checkSlice(long offset, long length) {
+        if (!open) throw new IllegalStateException("Closed channel");
+        if (offset < 0 || length <= 0 || offset > size || length > size - offset) {
+            throw new IllegalArgumentException("Invalid slice parameters");
+        }
+    }
+
+    protected long streamSize(long offset, long length) throws IOException {
+        if (!open) throw new ClosedChannelException();
+        if (offset < 0 || offset > size || length < 0) throw new IOException("Invalid stream range");
+        return Math.min(size - offset, length);
+    }
+
+    public abstract DataChannel slice(long offset, long sliceSize);
+
+    public abstract InputStream stream(long offset, long sliceSize) throws IOException;
+
+    /**
+     * Create an InputStream of the entire channel. The caller must close it.
+     */
+    public InputStream stream() throws IOException {
+        return stream(0, size);
+    }
+
+    @Override
+    public int read(ByteBuffer dst) throws IOException {
+        var bytesRead = read(dst, position);
+        if (bytesRead > 0) {
+            position += bytesRead;
+        }
+        return bytesRead;
+    }
+
+    public int read(ByteBuffer dst, long position) throws IOException {
+        if (!open) throw new ClosedChannelException();
+        if (position < 0) {
+            throw new IllegalArgumentException("Position out of bounds: " + position);
+        }
+        int requestSize = dst.remaining();
+        if (requestSize == 0) return 0;
+        if (position >= size) return -1;
+
+        if (requestSize > DIRECT_READ_THRESHOLD) {
+            return handleLargeRead(dst, position);
+        }
+
+        int totalBytesRead = 0;
+        if (isCacheHit(position, 1)) {
+            int bytesFromCache = readFromCache(dst, position);
+            totalBytesRead += bytesFromCache;
+            position += bytesFromCache;
+        }
+
+        if (dst.hasRemaining() && position < size) {
+            loadCache(position, requestSize);
+            if (isCacheHit(position, dst.remaining())) {
+                totalBytesRead += readFromCache(dst, position);
+            } else {
+                totalBytesRead += readDirectly(dst, position);
+            }
+        }
+
+        return totalBytesRead;
+    }
+
+    private int handleLargeRead(ByteBuffer dst, long position) throws IOException {
+        int bytesFromCache = 0;
+        if (isCacheHit(position, 1)) {
+            bytesFromCache = readFromCache(dst, position);
+            position += bytesFromCache;
+        }
+
+        if (dst.hasRemaining() && position < size) {
+            int directBytesRead = readDirectly(dst, position);
+            return bytesFromCache + directBytesRead;
+        } else {
+            return bytesFromCache;
+        }
+    }
+
+    private void loadCache(long requestPos, int requestSize) throws IOException {
+        int cacheSize;
+        long cacheStart;
+
+        var lastCacheEnd = cache != null ? this.cacheStart + cache.length : -1;
+        if (requestSize > SEQ_READ_THRESHOLD || lastCacheEnd == requestPos) {
+            cacheSize = SEQ_READ_CACHE_SIZE;
+            cacheStart = requestPos;
+        } else {
+            cacheSize = RANDOM_READ_CACHE_SIZE;
+            cacheStart = Math.max(0, requestPos - cacheSize / 2);
+        }
+
+        loadCacheAt(cacheStart, cacheSize);
+    }
+
+    private void loadCacheAt(long cacheStart, int cacheSize) throws IOException {
+        long maxEnd = cacheStart + Math.min(size - cacheStart, cacheSize);
+        cacheStart = Math.max(0, maxEnd - cacheSize);
+
+        var buffer = ByteBuffer.allocate((int) (maxEnd - cacheStart));
+        var bytesRead = readDirectly(buffer, cacheStart);
+        if (bytesRead != buffer.capacity()) {
+            throw new IOException("Failed to fill cache.");
+        }
+
+        cache = buffer.array();
+        this.cacheStart = cacheStart;
+    }
+
+    private boolean isCacheHit(long pos, int bytesToRead) {
+        if (cache == null) return false;
+        long cacheEnd = cacheStart + cache.length;
+        long readEnd = pos + Math.min(size - pos, bytesToRead);
+        return pos >= cacheStart && readEnd <= cacheEnd;
+    }
+
+    private int readFromCache(ByteBuffer dst, long position) {
+        long relativePos = position - cacheStart;
+        int available = (int) Math.min(dst.remaining(), cache.length - relativePos);
+
+        dst.put(cache, (int) relativePos, available);
+
+        return available;
+    }
+
+    private int readDirectly(ByteBuffer dst, long position) throws IOException {
+        try (var channel = Channels.newChannel(stream(position, dst.remaining()))) {
+            int expected = (int) Math.min(size - position, dst.remaining());
+            int totalBytesRead = 0;
+            while (totalBytesRead < expected) {
+                int bytesRead = channel.read(dst);
+                if (bytesRead <= 0) throw new EOFException("Truncated image");
+                totalBytesRead += bytesRead;
+            }
+
+            return totalBytesRead;
+        }
+    }
+
+    @Override
+    public long position() {
+        return position;
+    }
+
+    @Override
+    public DataChannel position(long newPosition) throws IOException {
+        if (!open) throw new ClosedChannelException();
+        if (newPosition < 0) {
+            throw new IllegalArgumentException("Position out of bounds: " + newPosition);
+        }
+        position = newPosition;
+        return this;
+    }
+
+    @Override
+    public long size() {
+        return size;
+    }
+
+    @Override
+    public boolean isOpen() {
+        return open;
+    }
+
+    @Override
+    public void close() throws IOException {
+        open = false;
+        cache = null;
+    }
+
+    @Override
+    public int write(ByteBuffer src) {
+        throw new NonWritableChannelException();
+    }
+
+    @Override
+    public DataChannel truncate(long size) {
+        throw new NonWritableChannelException();
+    }
+
+    public static class File extends DataChannel {
+        private final FileChannel fileChannel;
+        private final boolean ownership;
+
+        public File(FileChannel fileChannel) throws IOException {
+            this(fileChannel, true, 0, fileChannel.size());
+        }
+
+        private File(FileChannel fileChannel, boolean ownership, long startOffset, long size) {
+            super(startOffset, size);
+            this.fileChannel = fileChannel;
+            this.ownership = ownership;
+        }
+
+        @Override
+        public File slice(long offset, long sliceSize) {
+            checkSlice(offset, sliceSize);
+            return new File(fileChannel, false, startOffset + offset, sliceSize);
+        }
+
+        @Override
+        public InputStream stream(long offset, long sliceSize) throws IOException {
+            long length = streamSize(offset, sliceSize);
+            // A ZIP reader and its entry streams may be interleaved. Positional reads
+            // leave the other readers and the descriptor's current position alone.
+            return new InputStream() {
+                private long cursor;
+                private final byte[] single = new byte[1];
+
+                @Override
+                public int read() throws IOException {
+                    return read(single, 0, 1) < 0 ? -1 : single[0] & 0xff;
+                }
+
+                @Override
+                public int read(byte[] b, int off, int len) throws IOException {
+                    if (len == 0) return 0;
+                    if (cursor >= length) return -1;
+                    int n = fileChannel.read(ByteBuffer.wrap(b, off, (int) Math.min(length - cursor, len)),
+                            startOffset + offset + cursor);
+                    if (n <= 0) throw new EOFException("Truncated image");
+                    cursor += n;
+                    return n;
+                }
+            };
+        }
+
+        @Override
+        public void close() throws IOException {
+            super.close();
+            if (ownership) {
+                fileChannel.close();
+            }
+        }
+    }
+
+    public static class Http extends DataChannel {
+        private static final Pattern RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)", Pattern.CASE_INSENSITIVE);
+        private final OkHttpClient client;
+        private final String url;
+        private long total;
+        private String etag;
+
+        public Http(OkHttpClient client, String url) throws IOException {
+            super(0, 0);
+            this.client = client;
+            this.url = url;
+            try (Response response = request(0, RANDOM_READ_CACHE_SIZE)) {
+                size = total;
+                cacheStart = 0;
+                cache = new byte[(int) Math.min(size, RANDOM_READ_CACHE_SIZE)];
+                var body = response.body().byteStream();
+                int pos = 0;
+                while (pos < cache.length) {
+                    int n = body.read(cache, pos, cache.length - pos);
+                    if (n <= 0) throw new EOFException("Truncated HTTP range");
+                    pos += n;
+                }
+                if (body.read() != -1) throw new IOException("Oversized HTTP range");
+            }
+        }
+
+        private Http(Http source, long offset, long length) {
+            super(source.startOffset + offset, length);
+            client = source.client;
+            url = source.url;
+            total = source.total;
+            etag = source.etag;
+        }
+
+        @Override
+        public Http slice(long offset, long sliceSize) {
+            checkSlice(offset, sliceSize);
+            return new Http(this, offset, sliceSize);
+        }
+
+        private Response request(long start, long length) throws IOException {
+            var builder = new Request.Builder().url(url)
+                    .header("Accept-Encoding", "identity")
+                    .header("Range", "bytes=" + start + "-" + (start + length - 1));
+            if (etag != null) builder.header("If-Range", etag);
+            var response = client.newCall(builder.build()).execute();
+            try {
+                if (response.code() != 206) {
+                    throw new IOException("Expected a byte range, got HTTP " + response.code());
+                }
+                var contentRange = response.header("Content-Range");
+                var match = RANGE.matcher(contentRange == null ? "" : contentRange);
+                if (!match.matches()) throw new IOException("Invalid Content-Range");
+                long size = Long.parseLong(match.group(3));
+                long count = Math.min(length, size - start);
+                long declared = response.body().contentLength();
+                if (size <= start || (total != 0 && size != total)
+                        || Long.parseLong(match.group(1)) != start
+                        || Long.parseLong(match.group(2)) != start + count - 1
+                        || (declared != -1 && declared != count)) {
+                    throw new IOException("Unexpected HTTP range");
+                }
+                String tag = response.header("ETag");
+                if (etag != null && tag != null && !tag.equals(etag)) {
+                    throw new IOException("Remote image changed");
+                }
+                if (total == 0 && tag != null && !tag.startsWith("W/")) etag = tag;
+                total = size;
+                return response;
+            } catch (NumberFormatException e) {
+                response.close();
+                throw new IOException("Invalid Content-Range", e);
+            } catch (IOException | RuntimeException e) {
+                response.close();
+                throw e;
+            }
+        }
+
+        @Override
+        public InputStream stream(long offset, long sliceSize) throws IOException {
+            long length = streamSize(offset, sliceSize);
+            if (length == 0) return new java.io.ByteArrayInputStream(new byte[0]);
+            var response = request(startOffset + offset, length);
+            return new FilterInputStream(response.body().byteStream()) {
+                private long remaining = length;
+                private final byte[] single = new byte[1];
+
+                @Override
+                public int read() throws IOException {
+                    return read(single, 0, 1) < 0 ? -1 : single[0] & 0xff;
+                }
+
+                @Override
+                public int read(byte[] b, int off, int len) throws IOException {
+                    if (len == 0) return 0;
+                    if (remaining == 0) return -1;
+                    int n = in.read(b, off, (int) Math.min(remaining, len));
+                    if (n <= 0) throw new EOFException("Truncated HTTP range");
+                    remaining -= n;
+                    return n;
+                }
+
+                @Override
+                public long skip(long n) throws IOException {
+                    long skipped = in.skip(Math.max(0, Math.min(n, remaining)));
+                    remaining -= skipped;
+                    return skipped;
+                }
+
+                @Override
+                public void close() {
+                    response.close();
+                }
+            };
+        }
+    }
+}

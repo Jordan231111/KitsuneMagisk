@@ -7,10 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +54,7 @@ import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.component.AdaptiveColumns
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.SettingsArrow
 import com.topjohnwu.magisk.ui.component.SettingsDropdown
@@ -91,36 +90,37 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        Column(
+        val hasRootSections = Info.env.isActive || Info.showSuperUser || showSystemMode
+        AdaptiveColumns(
             modifier = Modifier
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .padding(padding)
                 .verticalScrollbar(scrollState, contentPadding = PaddingValues(vertical = 12.dp))
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            androidx.compose.runtime.key(configRevision) {
-                CustomizationSection(viewModel = viewModel)
-                Spacer(Modifier.height(16.dp))
-                AppSettingsSection(viewModel, isHidden, onAppMigration)
-                if (showSystemMode) {
-                    SettingsArrow(
-                        title = stringResource(CoreR.string.system_mode_title),
-                        summary = stringResource(CoreR.string.system_mode_status_summary),
-                        onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
-                    )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            spacing = 16.dp,
+            first = {
+                androidx.compose.runtime.key(configRevision) {
+                    Column { CustomizationSection(viewModel = viewModel) }
+                    if (hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
                 }
-                if (Info.env.isActive) {
-                    Spacer(Modifier.height(16.dp))
-                    MagiskSection(viewModel, isCurrentPage)
-                }
-                if (Info.showSuperUser) {
-                    Spacer(Modifier.height(16.dp))
-                    SuperuserSection(viewModel, onAuthenticate)
+            },
+            second = {
+                androidx.compose.runtime.key(configRevision) {
+                    if (!hasRootSections) Column { AppSettingsSection(viewModel, isHidden, onAppMigration) }
+                    if (showSystemMode) {
+                        SettingsArrow(
+                            title = stringResource(CoreR.string.system_mode_title),
+                            summary = stringResource(CoreR.string.system_mode_status_summary),
+                            onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
+                        )
+                    }
+                    if (Info.env.isActive) Column { MagiskSection(viewModel, isCurrentPage) }
+                    if (Info.showSuperUser) Column { SuperuserSection(viewModel, onAuthenticate) }
                 }
             }
-        }
+        )
     }
 }
 
