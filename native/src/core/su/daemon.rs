@@ -76,6 +76,7 @@ impl SuInfo {
     fn allow(uid: i32) -> SuInfo {
         let access = RootSettings {
             policy: SuPolicy::Allow,
+            permanent: true,
             log: false,
             notify: false,
         };
@@ -89,6 +90,7 @@ impl SuInfo {
     fn deny(uid: i32) -> SuInfo {
         let access = RootSettings {
             policy: SuPolicy::Deny,
+            permanent: true,
             log: false,
             notify: false,
         };
@@ -109,7 +111,11 @@ impl AccessInfo {
     }
 
     fn is_fresh(&self) -> bool {
-        self.timestamp.elapsed() < Duration::from_secs(3)
+        // Re-read expiring rows on every request. Refreshing the idle timer
+        // must never extend a grant across its absolute SQLite deadline.
+        self.settings.permanent
+            && self.settings.policy != SuPolicy::Query
+            && self.timestamp.elapsed() < Duration::from_secs(3)
     }
 
     fn refresh(&mut self) {
@@ -169,7 +175,7 @@ impl MagiskD {
             if prompted {
                 // A one-time grant must never become a three-second cached grant.
                 // Persisted consent is reloaded through the ordinary database path.
-                access.timestamp = Instant::now() - Duration::from_secs(3);
+                access.settings.permanent = false;
             }
         }
 
@@ -233,14 +239,15 @@ impl MagiskD {
             return Arc::new(SuInfo::allow(AID_ROOT));
         }
 
-        let cached = self.cached_su_info.lock().clone();
-        if cached.uid == uid && cached.access.lock().is_fresh() {
-            return cached;
+        // A CLI edit can invalidate the entry while another client is waiting
+        // on a prompt. Never wait for consent under the publication lock.
+        let previous = self.cached_su_info.lock().clone();
+        let fresh = previous.uid == uid && previous.access.lock().is_fresh();
+        let mut cached = self.cached_su_info.lock();
+        if fresh && Arc::ptr_eq(&previous, &cached) {
+            return previous;
         }
 
-        // Serialize publication with CLI invalidation, including the database
-        // read. Never hold this lock while waiting for consent on access.lock().
-        let mut cached = self.cached_su_info.lock();
         let info = self.build_su_info(uid);
         *cached = info.clone();
         info

@@ -120,6 +120,26 @@ try:
 except (OSError, subprocess.TimeoutExpired):
     pass
 
+# Capture launcher and manager state before shutting down the failed guest.
+# A stalled transition may not produce an ANR trace. A failed dumpsys must
+# neither suppress the other diagnostics nor replace the original exit code.
+try:
+    with Path(sys.argv[2]).with_name("window-failure.log").open("w") as log:
+        # A System UI startup ANR can leave both the crash buffer and lastanr empty.
+        for args in (("logcat", "-d", "-b", "events", "-s", "am_anr", "am_crash"),
+                     ("shell", "dumpsys", "activity", "activities"),
+                     ("shell", "dumpsys", "window", "windows"),
+                     ("shell", "dumpsys", "activity", "processes"),
+                     ("shell", "cat", "/proc/loadavg")):
+            print(*args, file=log, flush=True)
+            try:
+                subprocess.run(["adb", "-s", sys.argv[1], *args],
+                               stdout=log, stderr=subprocess.STDOUT, timeout=5, check=True)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(e, file=log, flush=True)
+except OSError as e:
+    print(e, file=sys.stderr)
+
 # These are disposable SDK guests. Preserve Android's own ANR stacks when
 # a system dialog obscures a test, without changing or dismissing that dialog.
 try:
@@ -155,14 +175,44 @@ serial = os.environ.get("ANDROID_SERIAL")
 if not serial:
     raise SystemExit(2)
 adb = ["adb", "-s", serial]
-# Android 7 added the package service's shell interface. Query it directly
-# instead of starting a separate Java VM for the legacy pm client.
-if int(sys.argv[1]) >= 24:
+# On Android 7 and 8, both the Java pm client and the native cmd client have
+# recorded Binder shutdown crashes (#43). dumpsys reads the same framework
+# package state without starting the cmd client's Binder thread pool.
+api = int(sys.argv[1])
+if 24 <= api <= 27:
+    package_query = ["shell", "dumpsys", "package", "android"]
+elif api >= 28:
     package_query = ["shell", "cmd", "package", "list", "packages", "-f", "--user", "0", "android"]
-    framework_line = re.compile(r"package:/.+=android")
 else:
     package_query = ["shell", "pm", "path", "android"]
-    framework_line = re.compile(r"package:/.+")
+
+
+def framework_ready(output):
+    lines = output.splitlines()
+    if not 24 <= api <= 27:
+        pattern = r"package:/.+=android" if api >= 28 else r"package:/.+"
+        return any(re.fullmatch(pattern, line) for line in lines)
+
+    # Ignore permissions, shared users and any disabled package record. Require
+    # the path and user state in the same active package block, even on a retry.
+    packages = framework = path = False
+    for line in lines:
+        if not line.strip():
+            continue
+        if not line.startswith(" "):
+            packages = line == "Packages:"
+            framework = path = False
+        elif packages and not line.startswith("    "):
+            framework = line.startswith("  Package [android] (")
+            path = False
+        elif framework:
+            if re.fullmatch(r"    codePath=/\S+", line):
+                path = True
+            elif path and line.startswith("    User 0: "):
+                return "installed=true" in line.split() and "hidden=false" in line.split()
+    return False
+
+
 active = None
 spawning = False
 pending_signal = None
@@ -288,7 +338,7 @@ while True:
             if (
                 framework is not None
                 and framework[0] == 0
-                and any(framework_line.fullmatch(line) for line in framework[1].splitlines())
+                and framework_ready(framework[1])
             ):
                 time.sleep(5)
                 raise SystemExit(0)
@@ -510,6 +560,7 @@ test_emu() {
 
   # Each signer/variant gets clean userdata; reboot coverage happens inside the lane.
   launch_emulator "-wipe-data -ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" setup
   run_setup "$variant"
   if [ -n "${AVD_QUALIFICATION_DIR:-}" ]; then
     python3 tools/device_qualification.py capture --serial "$ANDROID_SERIAL" \
@@ -526,6 +577,7 @@ test_emu() {
   assert_no_native_crashes
   stop_emulator
   launch_emulator "-ramdisk $image -feature -SystemAsRoot"
+  capture_boot_graphics "$variant" restarted
   run_tests
   if [ "${AVD_BOOT_FIXTURES:-0}" = 1 ]; then
     python3 tools/property_qualification.py --serial "$ANDROID_SERIAL" \
@@ -539,6 +591,96 @@ test_emu() {
       --output "$AVD_QUALIFICATION_DIR/$avd_name-$variant.json"
   fi
   stop_emulator
+}
+
+# launch_emulator replaces the continuous log on every boot. Save comparable
+# startup events for successful and failed API 29 boots before instrumentation.
+capture_boot_graphics() {
+  [ "${api_major:-}" = 29 ] && [ -n "${AVD_TEST_LOG:-}" ] &&
+    [ -n "${AVD_QUALIFICATION_DIR:-}" ] || return 0
+  python3 - "$logcat_log" "$AVD_QUALIFICATION_DIR" "$prior_boot_id" "$gpu_mode" "$1" "$2" <<'PYGRAPHICS'
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import uuid
+
+source, directory, boot, renderer, variant, phase = sys.argv[1:]
+if variant not in ("debug", "release") or phase not in ("setup", "restarted"):
+    raise SystemExit("Invalid graphics capture phase")
+header = re.compile(r"^\d\d-\d\d (\d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+\d+\s+[DIW] (\S+?)\s*: (.*)$")
+library = re.compile(r"loaded /vendor/lib(?:64)?/egl/lib(EGL|GLESv1_CM|GLESv2)_(emulation|swiftshader)\.so$")
+
+
+def read_events(stream):
+    events = []
+    first_connection = False
+    for line in stream:
+        match = header.match(line)
+        if not match:
+            continue
+        at, pid, tag, message = match.groups()
+        if tag == "Zygote" and message.startswith("...preloaded ") and " classes in " in message:
+            event = "classes_loaded"
+        elif tag == "qemu-props" and message.startswith("connected to 'boot-properties'"):
+            event = "properties_connected"
+        elif tag == "SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            event = "display_start"
+        elif tag == "HostConnection" and "New Host Connection established" in message and not first_connection:
+            first_connection = True
+            event = "first_host_connection"
+        elif tag == "libEGL" and (driver := library.fullmatch(message)):
+            event = "_".join(driver.groups())
+        else:
+            continue
+        # Never copy full log lines, addresses or package names into the report.
+        events.append([at, int(pid), event])
+        if len(events) == 128:
+            break
+    return events
+
+
+def guest_events(serial):
+    # launch_emulator verified this boot before capture. Check both sides of
+    # the dump as the transport may be re-used for the next cold boot.
+    def query(*args):
+        return subprocess.check_output(["adb", "-s", serial, *args], text=True,
+                                       errors="replace", stderr=subprocess.DEVNULL, timeout=5)
+
+    def check_boot():
+        if query("exec-out", "cat", "/proc/sys/kernel/random/boot_id").strip() != boot:
+            raise SystemExit("Guest changed during graphics capture")
+
+    try:
+        check_boot()
+        log = query("logcat", "-d", "-b", "all", "-v", "threadtime", "Zygote:I", "qemu-props:I",
+                    "SurfaceFlinger:I", "HostConnection:D", "libEGL:D", "*:S")
+        check_boot()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return read_events(log.splitlines())
+
+
+with Path(source).open(errors="replace") as stream:
+    events = read_events(stream)
+origin = "emulator"
+if not events:
+    # The circular guest buffer can miss the earliest records. Never let
+    # later guest messages replace or reorder even a partial emulator trace.
+    serial = os.environ.get("ANDROID_SERIAL")
+    events = guest_events(serial) if serial else []
+    origin = "guest" if events else "unavailable"
+markers = {"classes_loaded", "properties_connected", "display_start", "first_host_connection"}
+missing = sorted(markers.difference(event[2] for event in events))
+path = Path(directory) / f"graphics-{variant}-{phase}.log"
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text(json.dumps(dict(boot=str(uuid.UUID(boot)), renderer=renderer, events=events,
+                                source=origin, missing_markers=missing,
+                                partial=origin != "emulator" or bool(missing) or len(events) == 128,
+                                limit_reached=len(events) == 128), indent=2) + "\n")
+PYGRAPHICS
 }
 
 capture_stock_controls() {
@@ -650,27 +792,209 @@ PYAM
       python3 tools/adb_root.py --serial "$ANDROID_SERIAL" root > "$directory/boot-$index-framework.txt"
       adb shell setprop sys.boot_completed 0
       adb shell stop
-      # stop returns after sending init's control messages. Older init can
-      # still be reaping zygote and running its onrestart actions at this
-      # point; starting immediately can leave the new services stopped.
-      python3 - "$ANDROID_SERIAL" <<'PYSTOP'
+      # Android 10 can retain both the old composer client and stale Binder
+      # services after init reports that the framework has stopped.
+      python3 - "$ANDROID_SERIAL" "$api_major" "$prior_boot_id" "$directory/boot-$index.log" \
+        "${AVD_TEST_LOG:+$logcat_log}" <<'PYSTOP'
+from pathlib import Path
+import re
 import subprocess
 import sys
 import time
 
-command = ["adb", "-s", sys.argv[1], "shell",
-           "getprop init.svc.zygote; getprop init.svc.zygote_secondary; "
-           "getprop init.svc.surfaceflinger; getprop init.svc.netd"]
+
+def graphics_events(log):
+    return re.findall(r"^((?:\d{4}-)?\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}(?:\d{3})?)"
+                      r"\s+(\d+)\s+(\d+) ([DIW] \w+)\s*: (.*)$",
+                      log, re.M)
+
+
+def registration(tag, message):
+    return tag == "I ServiceManagement" and message.startswith(
+        "Registered android.hardware.graphics.composer@2.1::IComposer/default ")
+
+
+def display_owners(events):
+    # Registration can rotate out on the first boot. EmuHWC2 is emitted
+    # by the same HAL. Require one owner in the pre-stop capture.
+    sf, hal = [], set()
+    for event in events:
+        stamp, pid, tid, tag, message = event
+        if tag == "I SurfaceFlinger" and message.startswith("Boot is finished ("):
+            sf.append(event)
+        if (registration(tag, message)
+                or tag == "W EmuHWC2" and message.startswith("No layers, exit,")):
+            hal.add(pid)
+    return sf, hal
+
+
+def startup(events):
+    return [e for e in events if e[3:] == ("I SurfaceFlinger", "SurfaceFlinger is starting")]
+
+
+def completed_display(cold, cold_log, hal):
+    # Android 10 SurfaceFlinger::bootFinished emits event 60110 after requesting
+    # boot animation exit. The events buffer can outlive the normal log line.
+    finished = [e for e in cold if e[3] == "I sf_stop_bootanim"]
+    starts = startup(cold)
+    registrations = [e for e in cold if registration(e[3], e[4])]
+    if len(finished) != 1 or len(starts) != 1 or len(registrations) != 1:
+        raise SystemExit("Missing or repeated stock display events")
+    start, done, registered = starts[0], finished[0], registrations[0]
+    if (not re.fullmatch(r"[1-9][0-9]*", done[4]) or start[1] != start[2] or
+            start[1] != done[1] or done[1] in hal or registered[1] != registered[2] or
+            max(start[0], registered[0]) >= done[0]):
+        raise SystemExit("Unmatched stock display events")
+    properties = cold_log.with_suffix(".properties").read_text(errors="replace").splitlines()
+    for key, value in (("ro.build.version.sdk", "29"), ("sys.boot_completed", "1"),
+                       ("init.svc.surfaceflinger", "running"), ("service.bootanim.exit", "1"),
+                       ("init.svc.bootanim", "stopped")):
+        prefix = f"[{key}]: "
+        if [line for line in properties if line.startswith(prefix)] != [f"{prefix}[{value}]"]:
+            raise SystemExit(f"Unconfirmed stock display state for {key}")
+    return done[1], registered[1]
+
+
+def graphics_identity(cold_log, continuous, boot):
+    cold = graphics_events(cold_log.read_text(errors="replace"))
+    sf, hal = display_owners(cold)
+    if continuous and ((len(sf) == 1 and not hal) or (not sf and len(hal) == 1)):
+        # launch_emulator starts a fresh stream per boot. Match the complete
+        # event retained by both sources before recovering the missing one.
+        if cold_log.with_suffix(".id").read_text().strip() != boot:
+            raise SystemExit("Stock boot changed before composer capture")
+        stream = Path(continuous).read_text(errors="replace")
+        if not sf and not stream:
+            display, composer = completed_display(cold, cold_log, hal)
+            print(f"Stock boot {boot} matched SurfaceFlinger {display} to composer {composer} "
+                  "through sf_stop_bootanim and completed boot state")
+            return display, composer
+        events = graphics_events(stream)
+        recorded, owners = display_owners(events)
+        registrations = [event for event in events if registration(event[3], event[4])]
+        if (len(recorded) != 1 or len(owners) != 1 or recorded[0][1] in owners or len(registrations) != 1 or
+                registrations[0][0] >= recorded[0][0] or registrations[0][1] != registrations[0][2]):
+            raise SystemExit("Unmatched stock composer registration")
+        if sf:
+            if recorded != sf:
+                raise SystemExit("Unmatched SurfaceFlinger boot completion")
+        else:
+            starts = startup(cold)
+            if (owners != hal or registrations != [e for e in cold if registration(e[3], e[4])] or
+                    len(starts) != 1 or starts != startup(events) or starts[0][1] != recorded[0][1] or
+                    starts[0][0] >= recorded[0][0]):
+                raise SystemExit("Unmatched SurfaceFlinger startup")
+        sf, hal = recorded, owners
+        print(f"Stock boot {boot} matched SurfaceFlinger {sf[0][1]} at {sf[0][0]} "
+              f"to composer {registrations[0][1]} at {registrations[0][0]} in the emulator log")
+    if len(sf) != 1 or len(hal) != 1 or sf[0][1] in hal:
+        raise SystemExit("Cannot identify the stock SurfaceFlinger and composer")
+    return sf[0][1], hal.pop()
+
+
+def client_removed(log, sf, hal):
+    # Logcat can interleave kernel and userspace messages out of order.
+    # Keep each producer's order and compare their original timestamps.
+    request = signal = destroy = removed = None
+    display_starts = []
+    worker = None
+    for stamp, pid, tid, tag, message in graphics_events(log):
+        if tag == "I init" and message.startswith("Received control message 'stop' for 'surfaceflinger' "):
+            if request or signal:
+                raise SystemExit("Repeated stock SurfaceFlinger stop")
+            request = stamp
+        elif tag == "I init" and message.startswith("Sending signal 9 to service 'surfaceflinger' "):
+            expected = f"Sending signal 9 to service 'surfaceflinger' (pid {sf}) process group..."
+            if signal or message != expected:
+                raise SystemExit("Unexpected stock SurfaceFlinger stop")
+            signal = stamp
+        elif tag == "D ComposerHal" and message in ("destroying composer client", "removed composer client"):
+            if removed or pid != hal:
+                raise SystemExit("Unexpected stock composer teardown")
+            if message == "destroying composer client" and worker is None:
+                destroy = stamp
+                worker = tid
+            elif message == "removed composer client" and worker == tid:
+                removed = stamp
+            else:
+                raise SystemExit("Ambiguous stock composer teardown")
+        elif tag == "I SurfaceFlinger" and message == "SurfaceFlinger is starting":
+            display_starts.append(stamp)
+    if request and any(start >= request for start in display_starts):
+        raise SystemExit("SurfaceFlinger restarted during stock teardown")
+    if not all((request, signal, destroy, removed)):
+        return False
+    if not request <= signal < destroy <= removed:
+        raise SystemExit("Stock composer lifetime does not match the requested stop")
+    return True
+
+
+def framework_removed(log):
+    # Restarting while the old activity service is still registered can
+    # strand the new system_server with a dead Binder. Require the same
+    # ServiceManager that retired SurfaceFlinger to release the core services.
+    required = {"activity", "activity_task", "package", "display", "window",
+                "power", "permission", "input", "SurfaceFlinger"}
+    stops, deaths = {}, {}
+    owner = None
+    for stamp, pid, tid, tag, message in graphics_events(log):
+        if tag == "I init":
+            control = re.match(r"Received control message '(stop|start)' for '(zygote|surfaceflinger)' ", message)
+            if not control:
+                continue
+            action, service = control.groups()
+            if service in stops:
+                raise SystemExit("Repeated stock framework stop or premature restart")
+            if action == "stop":
+                stops[service] = stamp
+        elif tag == "I ServiceManager":
+            match = re.fullmatch(r"service '([^']+)' died", message)
+            if not match or match[1] not in required:
+                continue
+            if pid != tid or (owner is not None and owner != pid) or match[1] in deaths:
+                raise SystemExit("Ambiguous stock framework service removal")
+            owner = pid
+            deaths[match[1]] = stamp
+    if len(stops) != 2 or deaths.keys() != required:
+        return False
+    if (stops["zygote"] > min(deaths.values()) or
+            stops["surfaceflinger"] > deaths["SurfaceFlinger"]):
+        raise SystemExit("Stale stock framework service removal")
+    return True
+
+
+serial, api, boot, cold_log, continuous = sys.argv[1:]
+adb = ["adb", "-s", serial]
 deadline = time.monotonic() + 30
+graphics = graphics_identity(Path(cold_log), continuous, boot) if api == "29" else None
+
+
+def probe(*args):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise SystemExit("Stock framework stop deadline exceeded")
+    return subprocess.run([*adb, *args], capture_output=True, text=True,
+                          errors="replace", timeout=min(5, remaining))
+
+
 while time.monotonic() < deadline:
-    result = subprocess.run(command, capture_output=True, text=True, timeout=5)
+    result = probe("shell", "getprop init.svc.zygote; getprop init.svc.zygote_secondary; "
+                   "getprop init.svc.surfaceflinger; getprop init.svc.netd")
     states = result.stdout.replace("\r", "").splitlines()
     if result.returncode == 0 and len(states) == 4 and states[0] == "stopped" \
             and all(state in ("", "stopped") for state in states[1:]):
-        break
-    time.sleep(0.2)
+        if not graphics:
+            break
+        log = probe("logcat", "-d", "-b", "all", "-v", "threadtime", "-v", "year", "-v", "usec",
+                    "init:I", "SurfaceFlinger:I", "ComposerHal:D", "ServiceManager:I", "*:S")
+        if log.returncode == 0 and client_removed(log.stdout, *graphics) and framework_removed(log.stdout):
+            current = probe("shell", "cat", "/proc/sys/kernel/random/boot_id")
+            if current.returncode or current.stdout.strip() != boot:
+                raise SystemExit("Stock boot changed during composer teardown")
+            break
+    time.sleep(min(0.2, max(0, deadline - time.monotonic())))
 else:
-    raise SystemExit("Stock framework services did not stop")
+    raise SystemExit("Stock framework services, Binder registrations or composer client did not stop")
 PYSTOP
       adb shell start
       wait_emu
