@@ -34,8 +34,9 @@ inactive-slot qualification is still open.
    untouched copy for recovery. Confirm which image your device uses: usually `init_boot.img`
    on newer devices, otherwise `boot.img`. Devices without a boot ramdisk may use recovery.
 3. Install this project's APK on the phone and copy the original image to it.
-4. In the app, choose **Install → Select and Patch a File**. Select the image, wait for completion
-   and copy `magisk_patched_….img` from Download back to your computer.
+4. In the app, choose **Install → Select and patch a file**. Select the image and
+   wait for success. Copy the exact `.img` file shown in the result to your computer.
+   The name and folder depend on your settings.
 5. Flash that patched image to the matching partition using your model's flashing instructions.
    Start the phone, open KitsuneMagisk and complete any additional setup it requests.
 
@@ -83,10 +84,17 @@ an intact original file. Never install a partial download or output.
 
 ### Samsung phones
 
-Samsung uses an **AP firmware archive** and its own flashing procedure.
-Follow the [Samsung instructions](https://topjohnwu.github.io/Magisk/install.html#samsung-devices)
-with this project's APK. First installation wipes data and permanently trips Knox.
-Do not apply the generic fastboot procedure or restore individual stock partitions afterward.
+Back up your data first. Initial installation wipes the phone and permanently
+trips the Knox Warranty Bit. Check that your exact model and region support
+the procedure before you start.
+
+Samsung devices use the **AP firmware archive** from a matching Samsung firmware
+package. Keep the complete original package for recovery. The
+[upstream Samsung guide](https://github.com/topjohnwu/Magisk/blob/v31.1/docs/install.md#samsung-devices)
+describes the third-party `samloader-rs` tool and distinguishes first installation
+from an OS upgrade. Follow the section for your situation and use the Kitsune
+APK. Do not use the generic fastboot steps above or restore individual stock
+partitions afterward.
 
 ### Custom recovery
 

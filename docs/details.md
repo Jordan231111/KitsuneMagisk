@@ -55,12 +55,9 @@ $INTERNALDIR/rootdir
 
 ### Paths in `/data`
 
-Some binaries and files should be stored on non-volatile storages in `/data`. In order to prevent detection, everything has to be stored somewhere safe and undetectable in `/data`. The folder `/data/adb` was chosen because of the following advantages:
-
-- It is an existing folder on modern Android, so it cannot be used as an indication of the existence of Magisk.
-- The permission of the folder is by default `700`, owner as `root`, so non-root processes are unable to enter, read, write the folder in any possible way.
-- The folder is labeled with secontext `u:object_r:adb_data_file:s0`, and very few processes have the permission to do any interaction with that secontext.
-- The folder is located in _Device encrypted storage_, so it is accessible as soon as data is properly mounted in FBE (File-Based Encryption) devices.
+Kitsune keeps installed modules, pending updates and authorization records in
+`/data/adb`. On devices with file-based encryption this storage can be available
+before the user unlocks the device. Treat its contents as private.
 
 ```
 SECURE_DIR=/data/adb
@@ -74,10 +71,7 @@ $SECURE_DIR/service.d
 # Magisk modules
 $SECURE_DIR/modules
 
-# Magisk modules that are pending for upgrade
-# Module files are not safe to be modified when mounted
-# Modules installed through the Magisk app will be stored here
-# and will be merged into $SECURE_DIR/modules in the next reboot
+# Complete pending installs and updates, activated on the next boot
 $SECURE_DIR/modules_update
 
 # Database storing settings and root permissions
@@ -104,20 +98,36 @@ DATABIN=$SECURE_DIR/magisk
 
 ### post-fs-data
 
-This triggers on `post-fs-data` when `/data` is decrypted and mounted. The daemon `magiskd` will be launched, post-fs-data scripts are executed, and module files are magic mounted.
+When `/data` becomes available, the daemon checks for Safe Mode. On a normal
+boot it runs general scripts, processes pending module changes and starts
+`post-fs-data.sh` before ordinary module mounts. A disabled module stays
+disabled across an update. The [module contract](module-contract.md#installation-and-ordinary-mounts)
+describes interrupted activation and recovery.
 
 ### late_start
 
-Later in the booting process, the class `late_start` will be triggered, and Magisk "service" mode will be started. In this mode, service scripts are executed.
+During `late_start`, general service scripts and eligible modules' `service.sh`
+scripts start in parallel with the rest of Android startup.
+
+### boot-complete
+
+When Android reports boot completion, the daemon resets its failed-boot
+counter. Outside Safe Mode it starts a separate worker for eligible modules'
+`boot-completed.sh` scripts. The [boot script guide](guides.md#boot-scripts)
+lists the time limits for each stage.
 
 ## Resetprop
 
-Usually, system properties are designed to only be updated by `init` and read-only to non-root processes. With root you can change properties by sending requests to `property_service` (hosted by `init`) using commands such as `setprop`, but changing read-only props (props that start with `ro.` like `ro.build.product`) and deleting properties are still prohibited.
+By default, [`resetprop`](tools.md#resetprop) reads the current in-memory value.
+Android can also keep a saved copy of a `persist.` property. For a single
+property, `-p` checks that copy if the live value is missing. Uppercase `-P`
+reads only the saved copy. The two values can differ, so compare both when
+diagnosing a setting that changes after restart.
 
-`resetprop` is implemented by distilling out the source code related to system properties from AOSP and patched to allow direct modification to property area, or `prop_area`, bypassing the need to go through `property_service`. Since we are bypassing `property_service`, there are a few caveats:
-
-- `on property:foo=bar` actions registered in `*.rc` scripts will not be triggered if property changes does not go through `property_service`. The default set property behavior of `resetprop` matches `setprop`, which **WILL** trigger events (implemented by first deleting the property then set it via `property_service`). There is a flag `-n` to disable it if you need this special behavior.
-- persist properties (props that starts with `persist.`, like `persist.sys.usb.config`) are stored in both `prop_area` and `/data/property`. By default, deleting props will **NOT** remove it from persistent storage, meaning the property will be restored after the next reboot; reading props will **NOT** read from persistent storage, as this is the behavior of `getprop`. With the flag `-p`, deleting props will remove the prop in **BOTH** `prop_area` and `/data/property`, and reading props will be read from **BOTH** `prop_area` and persistent storage.
+Wait mode checks the live property. With only a name, it returns as soon as
+the property exists. With an old value, it waits until the live value differs
+from that value. A property change alone does not confirm that a service has
+finished starting.
 
 ## SELinux Policies
 

@@ -53,8 +53,9 @@ A Magisk module is a folder placed in `/data/adb/modules` with the structure bel
 │   │
 │   ├── post-fs-data.sh     <--- This script will be executed in post-fs-data
 │   ├── service.sh          <--- This script will be executed in late_start service
-|   ├── uninstall.sh        <--- This script will be executed when Magisk removes your module
-|   ├── action.sh           <--- This script will be executed when user click the action button in Magisk app
+│   ├── boot-completed.sh   <--- Short tasks after Android reports boot completion
+│   ├── uninstall.sh        <--- Runs when Magisk removes the module
+│   ├── action.sh           <--- Runs when the user selects Action in Modules
 │   ├── system.prop         <--- Properties in this file will be loaded as system properties by resetprop
 │   ├── sepolicy.rule       <--- Additional custom sepolicy rules
 │   │
@@ -90,9 +91,9 @@ description=<string>
 updateJson=<url> (optional)
 ```
 
-- `id` has to match this regular expression: `^[a-zA-Z][a-zA-Z0-9._-]+$`<br>
-  ex: ✓ `a_module`, ✓ `a.module`, ✓ `module-101`, ✗ `a module`, ✗ `1_module`, ✗ `-a-module`<br>
-  This is the **unique identifier** of your module. You should not change it once published.
+- Kitsune accepts IDs matching `^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$`. A leading dot,
+  spaces and path separators are invalid. Start with a letter for compatibility
+  with other managers. Keep the ID stable so updates replace the intended module.
 - `versionCode` has to be an **integer**. This is used to compare versions
 - `updateJson` should point to a URL that downloads a JSON to provide info so the Magisk app can update the module.
 - Others that weren't mentioned above can be any **single line** string.
@@ -111,7 +112,14 @@ Update JSON format:
 
 #### Shell scripts (`*.sh`)
 
-Please read the [Boot Scripts](#boot-scripts) section to understand the difference between `post-fs-data.sh` and `service.sh`. For most module developers, `service.sh` should be good enough if you just need to run a boot script. If you need to wait for boot completed, you can use `resetprop -w sys.boot_completed 0`.
+Choose a [boot stage](#boot-scripts) based on when the work must run. Use
+`service.sh` for most tasks and `boot-completed.sh` for short tasks that need
+Android to finish starting.
+
+If a module provides `action.sh`, its card in **Modules** can show **Action**.
+Selecting it runs the script in the installed module directory using BusyBox
+standalone `ash`. The manager displays the result in its terminal. An interruption
+or nonzero exit counts as failure. The manager never retries the action automatically.
 
 In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's base directory path; do **NOT** hardcode your module path in scripts.
 If Zygisk is enabled, the environment variable `ZYGISK_ENABLED` will be set to `1`.
@@ -236,37 +244,34 @@ The list above will result in the following dummy devices being created: `$MODPA
 
 #### Notes
 
-- When your module is downloaded with the Magisk app, `update-binary` will be **forcefully** replaced with the latest [`module_installer.sh`](https://github.com/topjohnwu/Magisk/blob/master/scripts/module_installer.sh). **DO NOT** try to add any custom logic in `update-binary`.
+- The manager uses its bundled [module installer](../scripts/module_installer.sh)
+  for local and downloaded ZIPs. Put installation logic in `customize.sh`.
 - Due to historical reasons, **DO NOT** add a file named `install.sh` in your module installer zip.
 - **DO NOT** call `exit` at the end of `customize.sh`. The module installer script has to perform some cleanups before exiting.
 
 ## Boot Scripts
 
-In Magisk, you can run boot scripts in 2 different modes: **post-fs-data** and **late_start service** mode.
+Kitsune starts scripts from eligible modules in
+module-ID order using BusyBox standalone `ash`.
 
-- post-fs-data mode
-  - This stage is BLOCKING. The boot process is paused before execution is done, or 40 seconds have passed.
-  - Scripts run before any modules are mounted. This allows a module developer to dynamically adjust their modules before it gets mounted.
-  - This stage happens before Zygote is started, which pretty much means everything in Android
-  - **WARNING:** using `setprop` will deadlock the boot process! Please use `resetprop -n <prop_name> <prop_value>` instead.
-  - **Only run scripts in this mode if necessary.**
-- late_start service mode
-  - This stage is NON-BLOCKING. Your script runs in parallel with the rest of the booting process.
-  - **This is the recommended stage to run most scripts.**
+| Module script | When it runs | Limits |
+| --- | --- | --- |
+| `post-fs-data.sh` | Before ordinary module mounts, once data is available | Scripts share a 35-second blocking budget within the 40-second stage wait. Boot can continue while unfinished work is still running. |
+| `service.sh` | During `late_start`, in parallel with Android startup | Use this for longer tasks. Other services may still be starting. |
+| `boot-completed.sh` | Once Android reports boot completion | Each script has up to 10 seconds. The entire batch has two minutes. |
 
-In Magisk, there are also 2 kinds of scripts: **general scripts** and **module scripts**.
+Keep blocking work short. Waiting for Android to finish booting or using
+`setprop` in `post-fs-data.sh` can stall startup. An [early mount](module-contract.md#early-mounting)
+can already be active at this stage.
 
-- General Scripts
-  - Placed in `/data/adb/post-fs-data.d` or `/data/adb/service.d`
-  - Only executed if the script is set as executable (`chmod +x script.sh`)
-  - Scripts in `post-fs-data.d` runs in post-fs-data mode, and scripts in `service.d` runs in late_start service mode.
-  - Modules should **NOT** add general scripts during installation
-- Module Scripts
-  - Placed in the module's own folder
-  - Only executed if the module is enabled
-  - `post-fs-data.sh` runs in post-fs-data mode, and `service.sh` runs in late_start service mode.
+Kitsune skips the boot-completed batch in Safe Mode and checks for pending
+removal or a disabled module before starting each script. See the
+[module contract](module-contract.md#init-rc-and-boot-completed-scripts) for timeout handling.
 
-All boot scripts will run in Magisk's BusyBox `ash` shell with "Standalone Mode" enabled.
+General scripts run separately from modules. The runtime looks for executable
+files in `/data/adb/post-fs-data.d` and `/data/adb/service.d` at their respective
+stages. Modules should keep all boot scripts inside their own folders so disabling
+or removing a module also stops its scripts from running on later boots.
 
 ## Root Directory Overlay System
 
