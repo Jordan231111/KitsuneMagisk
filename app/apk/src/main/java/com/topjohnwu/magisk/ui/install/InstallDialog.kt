@@ -1,7 +1,9 @@
 package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -42,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -56,6 +61,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Info
+import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.ktx.toast
+import com.topjohnwu.magisk.core.repository.FirmwareCrawler
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.MagiskDialog
 import com.topjohnwu.magisk.ui.component.MarkdownText
@@ -65,6 +73,8 @@ import com.topjohnwu.magisk.ui.component.rememberConfirmDialog
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -335,6 +345,14 @@ fun DownloadComposableDialog(
     onConfirm: (Uri) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val browser = LocalUriHandler.current
+    var candidate by remember { mutableStateOf<FirmwareCrawler.Candidate?>(null) }
+    LaunchedEffect(Unit) {
+        if (Info.isGooglebook || Info.isPixel) {
+            candidate = withContext(Dispatchers.IO) { FirmwareCrawler(ServiceLocator.networkService).crawl() }
+        }
+    }
     var url by rememberSaveable { mutableStateOf("") }
     var isError by rememberSaveable { mutableStateOf(false) }
 
@@ -363,8 +381,27 @@ fun DownloadComposableDialog(
         onConfirm = submit,
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
+        scrollable = true,
     ) {
         Column(modifier = Modifier.padding(top = 8.dp)) {
+            candidate?.let { firmware ->
+                Text(firmware.description, style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = {
+                    if (firmware.openInBrowser) {
+                        try {
+                            browser.openUri(firmware.url)
+                        } catch (_: IllegalArgumentException) {
+                            context.toast(CoreR.string.open_link_failed_toast, Toast.LENGTH_SHORT)
+                        }
+                    } else {
+                        url = firmware.url
+                        isError = false
+                    }
+                }) {
+                    Text(stringResource(if (firmware.openInBrowser) CoreR.string.firmware_open_google
+                        else CoreR.string.firmware_use_match))
+                }
+            }
             OutlinedTextField(
                 value = url,
                 onValueChange = {

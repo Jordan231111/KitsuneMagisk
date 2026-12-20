@@ -72,6 +72,8 @@
     <string name="log_data_none">Nemate zapisnika, pokušajte više upotrebljavati svoje aplikacije s omogućenim SU.</string>
     <string name="log_data_magisk_none">Zapisnici Magiska su prazni, to je čudno.</string>
     <string name="menuSaveLog">Spremi zapisnik</string>
+    <string name="firmware_open_google">Otvori firmver na Googleu</string>
+    <string name="firmware_use_match">Upotrijebi URL odgovarajućeg firmvera</string>
     <string name="log_save_failed">Spremanje zapisnika nije uspjelo</string>
     <string name="menuClearLog">Izbriši zapisnik</string>
     <string name="logs_cleared">Zapisnik uspješno izbrisan.</string>

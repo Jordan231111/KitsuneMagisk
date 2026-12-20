@@ -75,6 +75,8 @@
     <string name="log_data_none">Немате логова. Покушајте користити коренске апликације више.</string>
     <string name="log_data_magisk_none">Magisk логови су празни, то је чудно.</string>
     <string name="menuSaveLog">Сачувај лог</string>
+    <string name="firmware_open_google">Отвори фирмвер на Google-у</string>
+    <string name="firmware_use_match">Користи адресу одговарајућег фирмвера</string>
     <string name="log_save_failed">Чување дневника није успело</string>
     <string name="menuClearLog">Уклони лог</string>
     <string name="logs_cleared">Лог успешно уклоњен</string>    <string name="back">Назад</string>    <string name="enabled">Омогућено</string>

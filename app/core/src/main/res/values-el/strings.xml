@@ -73,6 +73,8 @@
     <string name="log_data_none">Δεν υπάρχουν αρχεία καταγραφής, δοκιμάστε να χρησιμοποιήσετε περισσότερο τις εφαρμογές με δυνατότητα SU</string>
     <string name="log_data_magisk_none">Τα αρχεία καταγραφής του Magisk είναι κενά, αυτό είναι περίεργο</string>
     <string name="menuSaveLog">Αποθήκευση καταγραφής</string>
+    <string name="firmware_open_google">Άνοιγμα του υλικολογισμικού στο Google</string>
+    <string name="firmware_use_match">Χρήση URL του αντίστοιχου υλικολογισμικού</string>
     <string name="log_save_failed">Η αποθήκευση της καταγραφής απέτυχε</string>
     <string name="menuClearLog">Εκκαθάριση αρχείου καταγραφής</string>
     <string name="logs_cleared">Το αρχείο καταγραφής εκκαθαρίστηκε επιτυχώς</string>

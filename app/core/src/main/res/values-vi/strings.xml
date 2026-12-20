@@ -73,6 +73,8 @@
     <string name="log_data_none">Nhật ký của bạn đang trống, hãy thử sử dụng các ứng dụng root của bạn nhiều hơn</string>
     <string name="log_data_magisk_none">Nhật ký Magisk trống, điều đó thật kỳ lạ</string>
     <string name="menuSaveLog">Lưu nhật ký</string>
+    <string name="firmware_open_google">Mở chương trình cơ sở trên Google</string>
+    <string name="firmware_use_match">Dùng URL của chương trình cơ sở phù hợp</string>
     <string name="log_save_failed">Không thể lưu nhật ký</string>
     <string name="menuClearLog">Xóa nhật ký ngay bây giờ</string>
     <string name="logs_cleared">Đã xóa nhật ký thành công</string>

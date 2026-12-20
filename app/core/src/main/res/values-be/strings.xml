@@ -67,6 +67,8 @@
     <string name="log_data_none">Журналаў няма. Паспрабуйце даць праграмам правы суперкарыстальніка.</string>
     <string name="log_data_magisk_none">Журналы адсутнічаюць.</string>
     <string name="menuSaveLog">Захаваць журнал</string>
+    <string name="firmware_open_google">Адкрыць прашыўку ў Google</string>
+    <string name="firmware_use_match">Выкарыстаць адрас адпаведнай прашыўкі</string>
     <string name="log_save_failed">Не ўдалося захаваць журнал</string>
     <string name="menuClearLog">Ачысціць журнал</string>
     <string name="logs_cleared">Журнал паспяхова ачышчаны</string>

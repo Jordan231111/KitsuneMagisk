@@ -73,6 +73,8 @@
     <string name="log_data_none">Дневникът е празен</string>
     <string name="log_data_magisk_none">Дневникът на Magisk е празен</string>
     <string name="menuSaveLog">Запазване на дневника</string>
+    <string name="firmware_open_google">Отваряне на фърмуера в Google</string>
+    <string name="firmware_use_match">Използване на адреса на подходящия фърмуер</string>
     <string name="log_save_failed">Дневникът не можа да бъде запазен</string>
     <string name="menuClearLog">Изчистване на дневника</string>
     <string name="logs_cleared">Дневникът е изчистен</string>

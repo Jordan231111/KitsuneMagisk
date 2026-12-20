@@ -71,6 +71,8 @@
     <string name="log_data_none">ਕੋਈ ਲੌਗਸ ਨਹੀਂ, ਆਪਣੀ ਸੁਪਰਯੂਜ਼ਰ ਸਮਰਥਿਤ ਐਪਲੀਕੇਸ਼ਨ ਨੂੰ ਹੋਰ ਵਰਤਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="log_data_magisk_none">ਮੈਜਿਸਕ ਲੌਗਸ ਖਾਲੀ ਹਨ, ਇਹ ਅਜੀਬ ਹੈ।</string>
     <string name="menuSaveLog">ਲੌਗ ਸੇਵ ਕਰੋ</string>
+    <string name="firmware_open_google">Google ਉੱਤੇ ਫ਼ਰਮਵੇਅਰ ਖੋਲ੍ਹੋ</string>
+    <string name="firmware_use_match">ਮੇਲ ਖਾਂਦੇ ਫ਼ਰਮਵੇਅਰ ਦਾ URL ਵਰਤੋ</string>
     <string name="log_save_failed">ਲੌਗ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ</string>
     <string name="menuClearLog">ਲੌਗ ਸਾਫ ਕਰੋ</string>
     <string name="logs_cleared">ਲੌਗ ਸਫਲਤਾਪੂਰਕ ਸਾਫ ਹੋ ਗਏ ਹਨ।</string>

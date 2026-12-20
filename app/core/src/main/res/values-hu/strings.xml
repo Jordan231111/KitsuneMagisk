@@ -73,6 +73,8 @@
     <string name="log_data_none">Nincs naplózás, próbáld többet használni a root alkalmazásokat</string>
     <string name="log_data_magisk_none">A Magisk naplók üresek, ez furcsa</string>
     <string name="menuSaveLog">Napló mentés</string>
+    <string name="firmware_open_google">Firmware megnyitása a Google oldalán</string>
+    <string name="firmware_use_match">A megfelelő firmware URL-jének használata</string>
     <string name="log_save_failed">Nem sikerült menteni a naplót</string>
     <string name="menuClearLog">Napló törlése most</string>
     <string name="logs_cleared">A napló sikeresen törölve</string>

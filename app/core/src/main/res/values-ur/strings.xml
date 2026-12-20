@@ -68,6 +68,8 @@
     <string name="log_data_none">آپ لاگ فری ہیں، اپنی روٹ ایپس کو مزید استعمال کرنے کی کوشش کریں</string>
     <string name="log_data_magisk_none">Magisk لاگز خالی ہیں، یہ عجیب بات ہے</string>
     <string name="menuSaveLog">لاگ محفوظ کریں</string>
+    <string name="firmware_open_google">Google پر فرم ویئر کھولیں</string>
+    <string name="firmware_use_match">متعلقہ فرم ویئر کا URL استعمال کریں</string>
     <string name="log_save_failed">لاگ محفوظ نہیں ہو سکا</string>
     <string name="menuClearLog">ابھی لاگ صاف کریں</string>
     <string name="logs_cleared">لاگ کامیابی سے صاف ہو گیا</string>
