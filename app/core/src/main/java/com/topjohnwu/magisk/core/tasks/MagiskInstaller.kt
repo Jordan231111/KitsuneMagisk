@@ -2,11 +2,14 @@ package com.topjohnwu.magisk.core.tasks
 
 import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
+import android.system.OsConstants
 import androidx.annotation.WorkerThread
+import androidx.core.net.toUri
 import androidx.core.os.postDelayed
 import com.topjohnwu.magisk.StubApk
 import com.topjohnwu.magisk.core.AppApkPath
@@ -18,40 +21,38 @@ import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.isRunningAsStub
 import com.topjohnwu.magisk.core.ktx.copyAll
 import com.topjohnwu.magisk.core.ktx.writeTo
-import com.topjohnwu.magisk.core.utils.DataSourceChannel
+import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.magisk.core.utils.DummyList
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.openFd
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
+import com.topjohnwu.magisk.core.utils.ProgressInputStream
+import com.topjohnwu.magisk.core.utils.ProgressOutputStream
+import com.topjohnwu.magisk.core.utils.TransferMeter
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils
 import com.topjohnwu.superuser.internal.UiThreadHandler
 import com.topjohnwu.superuser.nio.ExtendedFile
 import com.topjohnwu.superuser.nio.FileSystemManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.archivers.zip.ZipFile
-import org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorInputStream
 import timber.log.Timber
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.io.PushbackInputStream
-import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+
+private const val PATCH_BUFFER_SIZE = 1024 * 1024
 
 object SystemModeConsent {
     private const val TTL_MILLIS = 5 * 60 * 1000L
@@ -251,287 +252,152 @@ abstract class MagiskInstallImpl protected constructor(
         return true
     }
 
-    private suspend fun InputStream.copyAndCloseOut(out: OutputStream) =
-        out.use { copyAll(it, 1024 * 1024) }
-
-    private class NoAvailableStream(s: InputStream) : FilterInputStream(s) {
-        // Make sure available is never called on the actual stream and always return 0
-        // to reduce max buffer size and avoid OOM
-        override fun available() = 0
-    }
-
-    private class NoBootException : IOException()
-
-    inner class BootItem(private val entry: TarArchiveEntry) {
-        val name = entry.name.replace(".lz4", "")
-        var file = installDir.getChildFile(name)
-
-        suspend fun copyTo(tarOut: TarArchiveOutputStream) {
-            entry.name = name
-            entry.size = file.length()
-            file.newInputStream().use {
-                console.add("-- Writing   : $name")
-                tarOut.putArchiveEntry(entry)
-                it.copyAll(tarOut)
-                tarOut.closeArchiveEntry()
-            }
-        }
-    }
-
-    @Throws(IOException::class)
-    private suspend fun processTar(
-        tarIn: TarArchiveInputStream,
-        tarOut: TarArchiveOutputStream
-    ): BootItem {
-        console.add("- Processing tar file")
-        var entry: TarArchiveEntry? = tarIn.nextEntry
-
-        fun decompressedStream(): InputStream {
-            val stream = if (tarIn.currentEntry.name.endsWith(".lz4"))
-                FramedLZ4CompressorInputStream(tarIn, true) else tarIn
-            return NoAvailableStream(stream)
-        }
-
-        var boot: BootItem? = null
-        var initBoot: BootItem? = null
-        var recovery: BootItem? = null
-
-        while (entry != null) {
-            val bootItem: BootItem?
-            if (entry.name.startsWith("boot.img")) {
-                bootItem = BootItem(entry)
-                boot = bootItem
-            } else if (entry.name.startsWith("init_boot.img")) {
-                bootItem = BootItem(entry)
-                initBoot = bootItem
-            } else if (Config.recovery && entry.name.contains("recovery.img")) {
-                bootItem = BootItem(entry)
-                recovery = bootItem
-            } else {
-                bootItem = null
-            }
-
-            if (bootItem != null) {
-                console.add("-- Extracting: ${bootItem.name}")
-                decompressedStream().copyAndCloseOut(bootItem.file.newOutputStream())
-            } else if (entry.name.contains("vbmeta.img")) {
-                val rawData = decompressedStream().readBytes()
-                // Valid vbmeta.img should be at least 256 bytes
-                if (rawData.size < 256)
-                    continue
-
-                // vbmeta partition exist, disable boot vbmeta patch
-                Info.patchBootVbmeta = false
-
-                val name = entry.name.replace(".lz4", "")
-                console.add("-- Patching  : $name")
-
-                // Patch flags to AVB_VBMETA_IMAGE_FLAGS_HASHTREE_DISABLED |
-                // AVB_VBMETA_IMAGE_FLAGS_VERIFICATION_DISABLED
-                ByteBuffer.wrap(rawData).putInt(120, 3)
-
-                // Fetch the next entry first before modifying current entry
-                val vbmeta = entry
-                entry = tarIn.nextEntry
-
-                // Update entry with new information
-                vbmeta.name = name
-                vbmeta.size = rawData.size.toLong()
-
-                // Write output
-                tarOut.putArchiveEntry(vbmeta)
-                tarOut.write(rawData)
-                tarOut.closeArchiveEntry()
-                continue
-            } else if (entry.name.contains("userdata.img")) {
-                console.add("-- Skipping  : ${entry.name}")
-            } else {
-                console.add("-- Copying   : ${entry.name}")
-                tarOut.putArchiveEntry(entry)
-                tarIn.copyAll(tarOut)
-                tarOut.closeArchiveEntry()
-            }
-            entry = tarIn.nextEntry ?: break
-        }
-
-        // Patch priority: recovery > init_boot > boot
-        return when {
-            recovery != null -> {
-                if (boot != null) {
-                    // Repack boot image to prevent auto restore
-                    arrayOf(
-                        "cd $installDir",
-                        "chmod -R 755 .",
-                        "./magiskboot unpack boot.img",
-                        "./magiskboot repack boot.img",
-                        "cat new-boot.img > boot.img",
-                        "./magiskboot cleanup",
-                        "rm -f new-boot.img",
-                        "cd /").sh()
-                    boot.copyTo(tarOut)
-                }
-                recovery
-            }
-            initBoot != null -> {
-                boot?.copyTo(tarOut)
-                initBoot
-            }
-            boot != null -> boot
-            else -> throw NoBootException()
-        }
-    }
-
     private suspend fun processFile(uri: Uri): Boolean {
-        val outStream: OutputStream
-        val outFile: MediaStoreUtils.UriFile
-        var bootItem: BootItem? = null
-
-        // Process input file
+        val previousVbmeta = Info.patchBootVbmeta
         try {
-            PushbackInputStream(uri.inputStream().buffered(1024 * 1024), 512).use { src ->
-                val head = ByteArray(512)
-                if (src.read(head) != head.size) {
-                    console.add("! Invalid input file")
-                    return false
+            return when (uri.scheme?.lowercase(Locale.ROOT)) {
+                "https", "http" -> DataChannel.Http(ServiceLocator.okhttp, uri.toString()).use {
+                    processInput(it)
                 }
-                src.unread(head)
-
-                val magic = head.copyOf(4)
-                val tarMagic = head.copyOfRange(257, 262)
-
-                srcBoot = if (tarMagic.contentEquals("ustar".toByteArray())) {
-                    // tar file
-                    outFile = MediaStoreUtils.getFile("$destName.tar")
-                    val os = outFile.uri.outputStream().buffered(1024 * 1024)
-                    outStream = TarArchiveOutputStream(os).also {
-                        it.setBigNumberMode(TarArchiveOutputStream.BIGNUMBER_STAR)
-                        it.setLongFileMode(TarArchiveOutputStream.LONGFILE_GNU)
-                    }
-
-                    try {
-                        bootItem = processTar(TarArchiveInputStream(src), outStream)
-                        bootItem.file
-                    } catch (e: IOException) {
-                        outStream.close()
-                        outFile.delete()
-                        throw e
-                    }
-                } else {
-                    // raw image
-                    outFile = MediaStoreUtils.getFile("$destName.img")
-                    outStream = outFile.uri.outputStream()
-                    val channel = FileInputStream(uri.openFd().fileDescriptor).channel
-                    val boot = installDir.getChildFile("boot.img")
-
-                    try {
-                        if (magic.contentEquals("CrAU".toByteArray())) {
-                            DataSourceChannel(channel).use { source ->
-                                Payload(source).extract(boot, console, logs)
+                "file", "content" -> ParcelFileDescriptor.AutoCloseInputStream(uri.openFd()).use { stream ->
+                    // Keep local files seekable in place. A streaming document provider
+                    // can instead return a pipe with no length or random access.
+                    if (OsConstants.S_ISREG(Os.fstat(stream.fd).st_mode) && stream.channel.size() > 0) {
+                        DataChannel.File(stream.channel).use { processInput(it) }
+                    } else {
+                        val cache = File.createTempFile("patch-", ".tmp", context.cacheDir)
+                        try {
+                            cache.outputStream().use { stream.copyAll(it, PATCH_BUFFER_SIZE) }
+                            currentCoroutineContext().ensureActive()
+                            cache.inputStream().use { input ->
+                                DataChannel.File(input.channel).use { processInput(it) }
                             }
-                        } else if (magic.contentEquals("PK\u0003\u0004".toByteArray())) {
-                            ExtractImage(boot, console, logs).consume(DataSourceChannel(channel))
-                        } else {
-                            console.add("- Copying image to cache")
-                            src.copyAndCloseOut(boot.newOutputStream())
+                        } finally {
+                            if (!cache.delete()) Timber.w("Could not remove cached patch input")
                         }
-                        boot
-                    } catch (e: IOException) {
-                        outStream.close()
-                        outFile.delete()
-                        throw e
                     }
                 }
+                else -> throw IOException("Unsupported input URI")
             }
-        } catch (e: IOException) {
-            if (e is NoBootException)
-                console.add("! No boot image found")
-            console.add("! Process error")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Timber.e(e)
-            return false
-        }
-
-        // Patch file
-        if (!patchBoot()) {
-            outFile.delete()
-            return false
-        }
-
-        // Output file
-        try {
-            val newBoot = installDir.getChildFile("new-boot.img")
-            if (bootItem != null) {
-                bootItem.file = newBoot
-                bootItem.copyTo(outStream as TarArchiveOutputStream)
-            } else {
-                newBoot.newInputStream().use { it.copyAll(outStream, 1024 * 1024) }
-            }
-            newBoot.delete()
-
-            console.add("")
-            console.add("****************************")
-            console.add(" Output file is written to ")
-            console.add(" $outFile ")
-            console.add("****************************")
-        } catch (e: IOException) {
-            console.add("! Failed to output to $outFile")
-            outFile.delete()
-            Timber.e(e)
+            console.add(when (e) {
+                is TarProcessor.NoBootException -> "! No boot image found"
+                is SecurityException -> "! Permission denied while opening input or output"
+                is IOException -> "! ${e.message ?: "Image processing failed"}"
+                else -> "! Invalid image or storage error"
+            })
             return false
         } finally {
-            outStream.close()
+            Info.patchBootVbmeta = previousVbmeta
         }
-
-        // Fix up binaries
-        srcBoot.delete()
-        if (!isolatedPatch) "cp_readlink $installDir".sh()
-
-        return true
     }
 
-    private fun processUrl(url: String): Boolean {
-        // Download image from url
-        try {
-            srcBoot = installDir.getChildFile("boot.img")
-            ExtractImage(srcBoot, console, logs)
-                .consume(DataSourceChannel(ServiceLocator.okhttp, url))
-        } catch (e: IOException) {
-            console.add("! Error: " + e.message)
-            Timber.e(e)
-            return false
+    private class TransferProgress(private var total: Long, val console: MutableList<String>) {
+        private val read = TransferMeter(SystemClock.elapsedRealtime())
+        private var write = TransferMeter(SystemClock.elapsedRealtime())
+
+        private fun TransferMeter.describe(now: Long) =
+            "%.2f MiB · %.2f MiB/s".format(bytes / 1048576.0, rate(now))
+
+        private fun update(meter: TransferMeter, bytes: Long) {
+            val now = SystemClock.elapsedRealtime()
+            if (!meter.update(bytes, now)) return
+            val percent = if (total > 0) " (%.1f%%)".format(100.0 * read.bytes / total) else ""
+            console.add("\rRead : ${read.describe(now)}$percent\nWrite: ${write.describe(now)}")
         }
 
-        // Patch file
-        if (!patchBoot()) {
-            return false
+        fun payloadRead(bytes: Long, partitionBytes: Long) {
+            // OTA reads only the selected partition, often a fraction of the archive.
+            total = partitionBytes
+            update(read, bytes)
         }
 
-        // Output file
-        val outFile = MediaStoreUtils.getFile("$destName.img")
-        try {
-            val newBoot = installDir.getChildFile("new-boot.img")
-            outFile.uri.outputStream().use { out ->
-                FileInputStream(newBoot).use { input ->
-                    input.copyTo(out)
+        fun input(stream: InputStream) = ProgressInputStream(stream) { update(read, it) }
+
+        fun output(stream: OutputStream): ProgressOutputStream {
+            write = TransferMeter(SystemClock.elapsedRealtime())
+            return ProgressOutputStream(stream) { update(write, it) }
+        }
+    }
+
+    private suspend fun processInput(input: DataChannel): Boolean =
+        PatchFileClassifier(input).use { file ->
+            logs.add("Input type: ${file.type}, payload: ${file.entryPath ?: "<input>"}")
+            val progress = TransferProgress(file.rawSize, console)
+            when (file.type) {
+                PatchFileClassifier.Type.Tar -> writeOutput("tar", progress) { out ->
+                    val tar = TarProcessor(installDir, out, console, logs)
+                    srcBoot = file.openStream(progress::input).use { tar.start(it) }
+                    currentCoroutineContext().ensureActive()
+                    if (!patchBoot()) return@writeOutput false
+                    currentCoroutineContext().ensureActive()
+                    tar.finish(installDir.getChildFile("new-boot.img"))
+                    true
+                }
+                PatchFileClassifier.Type.RecoveryGpt ->
+                    throw IOException("Recovery disk output is unavailable. No changes were written.")
+                else -> {
+                    srcBoot = installDir.getChildFile("boot.img")
+                    if (file.type == PatchFileClassifier.Type.PayloadBin) {
+                        console.add("- Processing as OTA package")
+                        file.otaMetadata()?.let { metadata ->
+                            logs.add(metadata)
+                            metadata.lineSequence().filter { it.startsWith("post-") }.forEach {
+                                console.add("  ${it.substringAfter('-')}")
+                            }
+                        }
+                        OtaPayloadExtractor(srcBoot, console, logs, progress::payloadRead)
+                            .extract(file.openChannel())
+                    } else {
+                        console.add(file.entryPath?.let { "- Extracting: $it (${file.size} bytes)" }
+                            ?: "- Copying image to cache")
+                        file.openStream(progress::input).use { src ->
+                            val copied = srcBoot.newOutputStream().use { src.copyAll(it, PATCH_BUFFER_SIZE) }
+                            if (copied != file.size) throw IOException("Unexpected end of image")
+                        }
+                    }
+                    currentCoroutineContext().ensureActive()
+                    if (!patchBoot()) return false
+                    currentCoroutineContext().ensureActive()
+                    writeOutput("img", progress) { out ->
+                        val patched = installDir.getChildFile("new-boot.img")
+                        val written = patched.newInputStream().use { it.copyAll(out, PATCH_BUFFER_SIZE) }
+                        if (written <= 0 || written != patched.length()) throw IOException("Short image write")
+                        true
+                    }
                 }
             }
-            newBoot.delete()
-
-            console.add("")
-            console.add("****************************")
-            console.add(" Output file is written to ")
-            console.add(" $outFile ")
-            console.add("****************************")
-        } catch (e: IOException) {
-            console.add("! Failed to output to $outFile")
-            outFile.delete()
-            Timber.e(e)
-            return false
         }
 
-        // Fix up binaries
+    private suspend fun writeOutput(
+        extension: String,
+        progress: TransferProgress,
+        write: suspend (OutputStream) -> Boolean
+    ): Boolean {
+        val file = MediaStoreUtils.createOutput("$destName.$extension")
+        var complete = false
+        try {
+            progress.output(file.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
+                if (!write(it)) return false
+            }
+            currentCoroutineContext().ensureActive()
+            complete = true
+        } finally {
+            if (!complete && !runCatching { file.delete() }.getOrDefault(false)) {
+                console.add("! Could not remove incomplete output: $file")
+            }
+        }
+        console.add("")
+        console.add("****************************")
+        console.add(" Output file is written to ")
+        console.add(" $file ")
+        console.add("****************************")
+        installDir.getChildFile("new-boot.img").delete()
         srcBoot.delete()
         if (!isolatedPatch) "cp_readlink $installDir".sh()
-
         return true
     }
 
@@ -704,7 +570,7 @@ abstract class MagiskInstallImpl protected constructor(
 
     protected suspend fun patchFile(url: String): Boolean {
         isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath()
-        return extractFiles(patchOnly = isolatedPatch) && processUrl(url)
+        return extractFiles(patchOnly = isolatedPatch) && processFile(url.toUri())
     }
 
     protected suspend fun direct() =
