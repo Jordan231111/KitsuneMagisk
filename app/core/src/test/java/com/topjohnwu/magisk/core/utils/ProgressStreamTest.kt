@@ -1,13 +1,65 @@
 package com.topjohnwu.magisk.core.utils
 
+import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl.TransferProgress
 import com.topjohnwu.magisk.core.tasks.copyProviderInput
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
 class ProgressStreamTest {
+    @Test
+    fun blockedTransferRefreshesEachRateOnceWithoutAnotherByte() {
+        val console = mutableListOf<String>()
+        val waits = mutableListOf<Long>()
+        val mib = 1_048_576L
+        var now = 0L
+        runBlocking {
+            val progress = TransferProgress(0, console, this, { now }) { interval ->
+                check(waits.size < 2) { "Timer kept polling after both rates expired" }
+                waits.add(interval)
+                now += interval
+            }
+            val output = progress.output(ByteArrayOutputStream())
+            now = 1000
+            progress.payloadRead(mib, 4 * mib)
+            now = 1500
+            output.progressEmitter(3 * mib)
+            // No further callbacks while both streams are blocked.
+        }
+        assertEquals(listOf(1501L, 500L), waits)
+        val read = "\rRead : %.2f MiB · %.2f MiB/s (%.1f%%)".format(1.0, 0.0, 25.0)
+        assertEquals(4, console.size)
+        assertEquals(read + "\nWrite: %.2f MiB · %.2f MiB/s".format(3.0, 2.0), console[2])
+        assertEquals(read + "\nWrite: %.2f MiB · %.2f MiB/s".format(3.0, 0.0), console[3])
+    }
+
+    @Test
+    fun stoppingRefreshPreventsLateProgressOverTheNextPhase() {
+        val console = mutableListOf<String>()
+        var now = 0L
+        runBlocking {
+            val armed = CompletableDeferred<Unit>()
+            val wake = CompletableDeferred<Unit>()
+            val progress = TransferProgress(0, console, this, { now }) {
+                armed.complete(Unit)
+                wake.await()
+            }
+            now = 1000
+            progress.payloadRead(1_048_576, 2_097_152)
+            withTimeout(5000) { armed.await() }
+            progress.stopRefresh()
+            console.add("Next phase")
+            now = 4000
+            wake.complete(Unit)
+        }
+        assertEquals(2, console.size)
+        assertEquals("Next phase", console.last())
+    }
+
     @Test
     fun transferRatesUseIndependentClocksAndExpireWhenIdle() {
         val mib = 1_048_576L
