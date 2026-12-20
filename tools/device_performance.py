@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
 import shlex
 import subprocess
+import tempfile
 import time
 import uuid
 import zipfile
@@ -108,6 +108,14 @@ def manager_pss_kib(output: str) -> int | None:
     return int(match[1]) if match else None
 
 
+def file_hash(source: Path) -> str:
+    digest = hashlib.sha256()
+    with source.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def capture(adb: str, serial: str, runs: int) -> dict:
     command = [adb, "-s", serial]
 
@@ -131,15 +139,48 @@ def capture(adb: str, serial: str, runs: int) -> dict:
     if not re.fullmatch(r"package:/[^\r\n]+/base\.apk", apk_path):
         raise ValueError("stock manager standalone APK is missing or split")
     path = apk_path.removeprefix("package:")
-    data = subprocess.check_output([*command, "exec-out", "cat", path], timeout=60)
-    with zipfile.ZipFile(io.BytesIO(data)) as apk:
-        build = json.loads(apk.read("assets/build-info.json"))
+    api = int(shell("getprop", "ro.build.version.sdk"))
+    legacy = api in (23, 24, 25)
+    size = shell("stat", "-c", "%s", path)
+    if not re.fullmatch(r"[1-9][0-9]*", size):
+        raise ValueError("cannot determine installed manager APK size")
+
+    def read_legacy(destination: Path) -> None:
+        # Android 7 can refuse adb pull for a shell-readable APK, and
+        # a successful exec-out can still end early.
+        with destination.open("xb") as out:
+            subprocess.run([*command, "exec-out", "cat", shlex.quote(path)],
+                           stdout=out, stderr=subprocess.PIPE, check=True, timeout=60)
+
+    with tempfile.TemporaryDirectory(prefix="kitsune-performance-") as directory:
+        local = Path(directory) / "base.apk"
+        if legacy:
+            read_legacy(local)
+        else:
+            subprocess.run([*command, "pull", path, str(local)], capture_output=True, check=True, timeout=60)
+        if local.stat().st_size != int(size) or shell("stat", "-c", "%s", path) != size:
+            raise ValueError("installed and pulled manager APK sizes differ")
+        apk_sha256 = file_hash(local)
+        # Older Android images may lack sha256sum. A failed or incomplete
+        # checksum command must never count as evidence of its absence.
+        missing = legacy and shell("sh", "-c", "command -v sha256sum || echo missing") == "missing"
+        if missing:
+            second = local.with_name("verification.apk")
+            read_legacy(second)
+            if second.stat().st_size != int(size) or file_hash(second) != apk_sha256:
+                raise ValueError("legacy manager APK reads differ")
+        else:
+            checksum = shell("sha256sum", path)
+            if not re.fullmatch(rf"{apk_sha256}[ \t]+{re.escape(path)}", checksum):
+                raise ValueError("installed and pulled manager APK SHA-256 differ")
+        with zipfile.ZipFile(local) as apk:
+            build = json.loads(apk.read("assets/build-info.json"))
     if build["application_id"] != PACKAGE:
         raise ValueError("installed build does not identify the stock manager")
 
     page = shell("getconf", "PAGESIZE", optional=True)
     guest = {"fingerprint": shell("getprop", "ro.build.fingerprint"),
-             "api": int(shell("getprop", "ro.build.version.sdk")), "abi": shell("getprop", "ro.product.cpu.abi"),
+             "api": api, "abi": shell("getprop", "ro.product.cpu.abi"),
              "page_size_bytes": int(page) if page.isdigit() else None, "boot_id": boot_id, "user": int(user)}
     boot_log = shell("logcat", "-d", "-b", "events", "-v", "brief", BOOT_TAG + ":I", "*:S", optional=True)
     hook_log = shell("logcat", "-d", "-b", "main", "-v", "threadtime", "-v", "monotonic",
@@ -167,7 +208,7 @@ def capture(adb: str, serial: str, runs: int) -> dict:
         raise ValueError("boot, installed manager or foreground user changed while sampling")
     if not timing_owner or shell("pidof", "magiskd", optional=True) != timing_owner:
         timing_log = ""
-    return {"schema": 1, "guest": guest, "apk_sha256": hashlib.sha256(data).hexdigest(),
+    return {"schema": 1, "guest": guest, "apk_sha256": apk_sha256,
             "build": {key: build[key] for key in ("application_id", "app_version_code", "variant",
                                                    "source_commit", "source_dirty")},
             "screen_enable_ms": screen_enable_ms(boot_log), "mount_test_boot_completed_ms": mount_test_ms(hook_log),
