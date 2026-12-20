@@ -649,9 +649,11 @@ def verify_test_mapping(apk: Path, mapping: Path) -> str:
     headers = list(re.finditer(rb"^# pg_map_hash: SHA-256 ([0-9a-f]{64})\r?\n", data, re.M))
     if len(headers) != 1 or hashlib.sha256(data[headers[0].end():]).hexdigest().encode() != headers[0][1]:
         raise BaselineError(f"Missing or invalid instrumentation mapping hash: {mapping}")
-    expected = headers[0][1]
-    if re.findall(rb"^# pg_map_id: (\S+)", data, re.M) != [expected]:
+    # R8 may assign the DEX identifier before writing the final mapping body.
+    markers = re.findall(rb"^# pg_map_id: (\S+)", data, re.M)
+    if len(markers) != 1 or not re.fullmatch(rb"[a-f0-9]{64}", markers[0]):
         raise BaselineError(f"Unexpected instrumentation mapping ID: {mapping}")
+    expected = markers[0]
     with zipfile.ZipFile(apk) as archive:
         ids = set()
         for entry in archive.infolist():
