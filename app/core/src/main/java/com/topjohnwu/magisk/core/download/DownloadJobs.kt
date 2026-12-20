@@ -1,5 +1,7 @@
 package com.topjohnwu.magisk.core.download
 
+import kotlinx.coroutines.Job
+
 /** JobScheduler stops running work when a new request reuses its ID. */
 internal class DownloadJobIds {
     companion object {
@@ -10,15 +12,53 @@ internal class DownloadJobIds {
 
     private var next = FIRST
 
+    private val queued = mutableMapOf<Int, Int>()
+    private val running = mutableMapOf<Int, Job>()
+
+    // Only manager APKs have a version key. Two modules with equal version codes
+    // always get independent jobs, notifications and output files.
     @Synchronized
-    fun schedule(inUse: (Int) -> Boolean, submit: (Int) -> Boolean): Boolean {
+    fun schedule(
+        managerVersion: Int?, inUse: (Int) -> Boolean, submit: (Int) -> Boolean
+    ): Boolean {
+        if (managerVersion != null) {
+            if (isRunning(managerVersion)) return true
+            // Android can drop a queued job without ever starting the service.
+            val pending = queued[managerVersion]
+            if (pending != null && inUse(pending)) return true
+            queued.remove(managerVersion)
+        }
+
         // A previous process can leave scheduled jobs behind.
         var id: Int
         do {
             id = next
             next = if (id == Int.MAX_VALUE) FIRST else id + 1
         } while (inUse(id))
-        return submit(id)
+        if (!submit(id)) return false
+        if (managerVersion != null) queued[managerVersion] = id
+        return true
+    }
+
+    @Synchronized
+    fun isRunning(version: Int) = running[version]?.isActive == true
+
+    @Synchronized
+    fun begin(version: Int, jobId: Int?, owner: Job): Boolean {
+        if (jobId != null && queued[version] == jobId) queued.remove(version)
+        if (!owner.isActive || isRunning(version)) return false
+        running[version] = owner
+        return true
+    }
+
+    @Synchronized
+    fun finish(version: Int, owner: Job) {
+        if (running[version] === owner) running.remove(version)
+    }
+
+    @Synchronized
+    fun cancel(owner: Job) {
+        running.values.removeAll { it === owner }
     }
 }
 

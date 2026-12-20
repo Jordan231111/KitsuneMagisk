@@ -17,6 +17,7 @@ import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.appendLineOnMain
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.superuser.CallbackList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
+
+// Construction can acquire a shell before the installer's own error handling starts.
+internal suspend fun runTerminalOperation(operation: suspend () -> Boolean): Boolean = try {
+    withContext(Dispatchers.IO) { operation() }
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Timber.e(e, "Terminal operation failed")
+    false
+}
 
 class FlashViewModel : BaseViewModel() {
 
@@ -47,7 +59,7 @@ class FlashViewModel : BaseViewModel() {
 
     fun onEmulatorCreated(emu: TerminalEmulator) {
         if (emulator !== emu) {
-            logItems.forEach { emu.appendLineOnMain(it) }
+            synchronized(logItems) { logItems.toList() }.forEach { emu.appendLineOnMain(it) }
         }
         emulator = emu
         emulatorReady.complete(emu)
@@ -72,59 +84,39 @@ class FlashViewModel : BaseViewModel() {
 
         viewModelScope.launch {
             val emu = emulatorReady.await()
-            when (action) {
-                Const.Value.FLASH_ZIP -> {
-                    if (uri == null) return@launch onResult(false)
-                    onResult(withContext(Dispatchers.IO) {
-                        FlashZip(uri, outItems, logItems) { runSuCommand(emu, it) }.exec()
-                    })
-                }
-                Const.Value.UNINSTALL -> {
-                    _showReboot.value = false
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.Uninstall(outItems, logItems).exec()
-                    })
-                }
-                Const.Value.FLASH_MAGISK -> {
-                    onResult(withContext(Dispatchers.IO) {
-                        if (Info.isEmulator)
-                            MagiskInstaller.Emulator(outItems, logItems).exec()
-                        else
-                            MagiskInstaller.Direct(outItems, logItems).exec()
-                    })
-                }
-                Const.Value.FLASH_INACTIVE_SLOT -> {
-                    _showReboot.value = false
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.SecondSlot(outItems, logItems).exec()
-                    })
-                }
-                Const.Value.FLASH_SYSTEM_MODE -> {
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.SystemMode(uri?.toString(), outItems, logItems).exec()
-                    })
-                }
-                Const.Value.RECOVER_SYSTEM_MODE -> {
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.SystemModeRecovery(outItems, logItems).exec()
-                    })
-                }
-                Const.Value.PATCH_FILE -> {
-                    if (uri == null) return@launch onResult(false)
-                    _showReboot.value = false
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.Patch(uri, outItems, logItems).exec()
-                    })
-                }
-                Const.Value.DOWNLOAD -> {
-                    if (uri == null) return@launch onResult(false)
-                    _showReboot.value = false
-                    onResult(withContext(Dispatchers.IO) {
-                        MagiskInstaller.Download(uri.toString(), outItems, logItems).exec()
-                    })
-                }
-                else -> onResult(false)
+            _showReboot.value = when (action) {
+                Const.Value.UNINSTALL, Const.Value.FLASH_INACTIVE_SLOT,
+                Const.Value.PATCH_FILE, Const.Value.DOWNLOAD -> false
+                else -> _showReboot.value
             }
+            val success = runTerminalOperation {
+                val installer = when (action) {
+                    Const.Value.FLASH_ZIP -> {
+                        if (uri == null) return@runTerminalOperation false
+                        FlashZip(uri, outItems, logItems) { runSuCommand(emu, it) }
+                    }
+                    Const.Value.UNINSTALL -> MagiskInstaller.Uninstall(outItems, logItems)
+                    Const.Value.FLASH_MAGISK -> if (Info.isEmulator)
+                        MagiskInstaller.Emulator(outItems, logItems)
+                    else
+                        MagiskInstaller.Direct(outItems, logItems)
+                    Const.Value.FLASH_INACTIVE_SLOT -> MagiskInstaller.SecondSlot(outItems, logItems)
+                    Const.Value.FLASH_SYSTEM_MODE ->
+                        MagiskInstaller.SystemMode(uri?.toString(), outItems, logItems)
+                    Const.Value.RECOVER_SYSTEM_MODE -> MagiskInstaller.SystemModeRecovery(outItems, logItems)
+                    Const.Value.PATCH_FILE -> {
+                        if (uri == null) return@runTerminalOperation false
+                        MagiskInstaller.Patch(uri, outItems, logItems)
+                    }
+                    Const.Value.DOWNLOAD -> {
+                        if (uri == null) return@runTerminalOperation false
+                        MagiskInstaller.Download(uri.toString(), outItems, logItems)
+                    }
+                    else -> return@runTerminalOperation false
+                }
+                installer.exec()
+            }
+            onResult(success)
         }
     }
 
@@ -149,17 +141,18 @@ class FlashViewModel : BaseViewModel() {
     }
 
     fun saveLog() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
+            // The terminal buffer and its geometry are confined to the UI thread.
+            val transcript = if (flashAction == Const.Value.FLASH_ZIP) emulator?.screen?.transcriptText else null
             val name = "magisk_install_log_%s.log".format(
                 System.currentTimeMillis().toTime(timeFormatStandard)
             )
-            val message = MediaStoreUtils.saveLogFile(name) { writer ->
-                val transcript = emulator?.screen?.transcriptText
-                if (flashAction == Const.Value.FLASH_ZIP && transcript != null) {
-                    writer.write(transcript)
-                } else {
-                    synchronized(logItems) {
-                        logItems.forEach {
+            val message = withContext(Dispatchers.IO) {
+                MediaStoreUtils.saveLogFile(name) { writer ->
+                    if (transcript != null) {
+                        writer.write(transcript)
+                    } else {
+                        synchronized(logItems) { logItems.toList() }.forEach {
                             writer.write(it)
                             writer.newLine()
                         }

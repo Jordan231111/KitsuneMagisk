@@ -335,7 +335,9 @@ private fun AppSettingsSection(
         }
         SettingsArrow(
             title = stringResource(CoreR.string.settings_download_path_title),
-            summary = MediaStoreUtils.fullPath(settings.downloadDir),
+            summary = remember(settings.downloadDir) {
+                MediaStoreUtils.downloadPathPreview(settings.downloadDir)
+            } ?: stringResource(CoreR.string.not_available),
             onClick = {
                 showDownloadDialog = true
             }
@@ -739,33 +741,36 @@ private fun UpdateChannelUrlDialog(
 @Composable
 private fun DownloadPathDialog(
     initial: String,
-    onSave: (String) -> Unit,
+    onSave: (String) -> Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var path by rememberSaveable { mutableStateOf(initial) }
+    // Retain an invalid saved value for correction. Bound the draft saved across
+    // recreation one character beyond the maximum accepted length.
+    var path by rememberSaveable { mutableStateOf(initial.take(MediaStoreUtils.MAX_DOWNLOAD_PATH)) }
+    val preview = remember(path) { MediaStoreUtils.downloadPathPreview(path) }
 
     MagiskDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.settings_download_path_title),
         confirmText = stringResource(android.R.string.ok),
-        onConfirm = {
-            onSave(path)
-            onDismiss()
-        },
+        confirmEnabled = preview != null,
+        onConfirm = { if (onSave(path)) onDismiss() },
         dismissText = stringResource(android.R.string.cancel),
         onDismiss = onDismiss,
         scrollable = true,
     ) {
         Column {
             Text(
-                text = stringResource(CoreR.string.settings_download_path_message, MediaStoreUtils.fullPath(path)),
+                text = if (preview != null) stringResource(CoreR.string.settings_download_path_message, preview)
+                    else stringResource(CoreR.string.not_available),
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             OutlinedTextField(
                 value = path,
-                onValueChange = { path = it },
+                onValueChange = { path = it.take(MediaStoreUtils.MAX_DOWNLOAD_PATH) },
+                isError = preview == null,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             )

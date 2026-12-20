@@ -5,16 +5,25 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.terminal.TerminalEmulator
 import com.topjohnwu.magisk.terminal.runSuCommand
 import com.topjohnwu.magisk.terminal.terminalCommand
+import com.topjohnwu.magisk.ui.flash.runTerminalOperation
+import com.topjohnwu.magisk.ui.module.ActionViewModel
 import com.topjohnwu.magisk.ui.module.moduleActionCommand
 import com.topjohnwu.magisk.ui.terminal.TerminalScroll
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.topjohnwu.magisk.core.R as CoreR
 
 @Keep
 @RunWith(AndroidJUnit4::class)
@@ -39,6 +48,52 @@ class TerminalTest : BaseTest {
 @Keep
 @RunWith(AndroidJUnit4::class)
 class TerminalCommandTest : BaseTest {
+    @Test
+    fun silentActionsReportTheirResultAndCannotReplay() = runBlocking {
+        val launches = AtomicInteger()
+        for (success in listOf(false, true)) {
+            val vm = ActionViewModel { _, _ ->
+                launches.incrementAndGet()
+                success
+            }
+            vm.actionId = "action.test"
+            instrumentation.runOnMainSync {
+                vm.onEmulatorCreated(TerminalEmulator(80, 24, 8, 16, null))
+                vm.startRunAction()
+                vm.startRunAction()
+            }
+            val state = withTimeout(5000) {
+                vm.actionState.first { it != ActionViewModel.State.RUNNING }
+            }
+            assertEquals(if (success) ActionViewModel.State.SUCCESS else ActionViewModel.State.FAILED, state)
+            assertEquals(if (success) CoreR.string.done else CoreR.string.failure, state.resultLabel)
+            instrumentation.runOnMainSync { vm.startRunAction() }
+        }
+        val restored = ActionViewModel { _, _ ->
+            launches.incrementAndGet()
+            true
+        }
+        restored.actionId = "action.test"
+        instrumentation.runOnMainSync {
+            restored.onEmulatorCreated(TerminalEmulator(80, 24, 8, 16, null))
+            restored.recoverAfterProcessDeath()
+            restored.startRunAction()
+        }
+        assertEquals(ActionViewModel.State.FAILED, restored.actionState.value)
+        assertEquals(2, launches.get())
+    }
+
+    @Test
+    fun terminalSetupFailureIsReportedAndCancellationPropagates() = runBlocking {
+        assertFalse(runTerminalOperation { throw IllegalStateException("Shell unavailable") })
+        try {
+            runTerminalOperation { throw CancellationException("Cancelled") }
+            fail("Cancellation must reach the caller")
+        } catch (_: CancellationException) {
+            // The screen was closed while preparing the operation.
+        }
+    }
+
     @Test
     fun testActionAcceptsOnlyOneModuleDirectory() {
         val work = File.createTempFile("module-action", ".dir", appContext.cacheDir)

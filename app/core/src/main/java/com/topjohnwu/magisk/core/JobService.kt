@@ -20,8 +20,9 @@ import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.NoShellException
 import com.topjohnwu.superuser.Shell
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -31,11 +32,30 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
+// Start, stop and finish are serialized on the service thread. A cancelled worker
+// may still be unwinding after Android has started another check with the same ID.
+internal fun DownloadSessions<Job>.startPeriodicCheck(
+    id: Int,
+    scope: CoroutineScope,
+    main: CoroutineDispatcher = Dispatchers.Main,
+    finishJob: () -> Unit,
+    work: suspend () -> Unit,
+) {
+    stop(id)
+    val worker = scope.launch { work() }
+    check(start(id, worker))
+    worker.invokeOnCompletion {
+        scope.launch(main) {
+            if (finish(id, worker)) finishJob()
+        }
+    }
+}
+
 class JobService : BaseJobService() {
 
     private val downloads = DownloadSessions<Session> { it.engine.cancel() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var updateJob: Job? = null
+    private val checks = DownloadSessions<Job> { it.cancel() }
 
     @TargetApi(value = 34)
     private inner class Session(
@@ -71,13 +91,14 @@ class JobService : BaseJobService() {
 
     override fun onStopJob(params: JobParameters?): Boolean {
         when (val id = params?.jobId ?: return false) {
-            Const.ID.CHECK_UPDATE_JOB_ID -> updateJob?.cancel()
+            Const.ID.CHECK_UPDATE_JOB_ID -> checks.stop(id)
             else -> downloads.stop(id)
         }
         return false
     }
 
     override fun onDestroy() {
+        checks.stopAll()
         downloads.stopAll()
         scope.cancel()
         super.onDestroy()
@@ -91,8 +112,9 @@ class JobService : BaseJobService() {
             params.transientExtras.classLoader = Subject::class.java.classLoader
             val subject = requireNotNull(params.transientExtras
                 .getParcelable(DownloadEngine.SUBJECT_KEY, Subject::class.java))
-            session.engine.download(subject)
-            true
+            val started = session.engine.download(subject)
+            if (!started) downloads.stop(params.jobId)
+            started
         } catch (e: RuntimeException) {
             downloads.stop(params.jobId)
             Timber.e(e, "Could not start download job")
@@ -102,11 +124,12 @@ class JobService : BaseJobService() {
     }
 
     private fun checkUpdate(params: JobParameters): Boolean {
-        updateJob = scope.launch {
+        checks.startPeriodicCheck(params.jobId, scope, finishJob = { jobFinished(params, false) }) {
             try {
-                if (!Config.checkUpdate) return@launch
-                val update = Info.fetchUpdate(ServiceLocator.networkService, refresh = true) ?: return@launch
-                if (BuildConfig.APP_VERSION_CODE >= update.versionCode) return@launch
+                if (!Config.checkUpdate) return@startPeriodicCheck
+                val update = Info.fetchUpdate(ServiceLocator.networkService, refresh = true)
+                    ?: return@startPeriodicCheck
+                if (BuildConfig.APP_VERSION_CODE >= update.versionCode) return@startPeriodicCheck
                 // A scheduled job may be the first component in a cold app process.
                 Shell.getShell()
                 currentCoroutineContext().ensureActive()
@@ -115,8 +138,6 @@ class JobService : BaseJobService() {
                 }
             } catch (e: NoShellException) {
                 Timber.w(e, "Could not check the installed runtime for an update notification")
-            } finally {
-                jobFinished(params, false)
             }
         }
         return true

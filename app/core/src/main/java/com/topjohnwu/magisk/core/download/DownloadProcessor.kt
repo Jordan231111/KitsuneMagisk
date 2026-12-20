@@ -26,6 +26,20 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
+internal suspend fun copyManager(
+    source: File, expectedSize: Long, revalidate: () -> Unit = {}, open: () -> OutputStream
+) {
+    runInterruptible {
+        source.inputStream().use { input ->
+            val copied = open().use { input.copyTo(it) }
+            if (copied != expectedSize) throw IOException("Incomplete manager copy")
+        }
+        // A provider may block on the last write or close. Do not publish a
+        // transfer from a superseded channel or expired release after it returns.
+        revalidate()
+    }
+}
+
 class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifier {
 
     suspend fun handle(stream: InputStream, subject: Subject) {
@@ -58,10 +72,14 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                 if (metadata.channel != selectedUpdateChannel(client)) {
                     throw IOException("The selected update channel changed during download")
                 }
-                downloaded.inputStream().use { input ->
-                    subject.file.outputStream().use { input.copyTo(it) }
-                }
             }
+            fun revalidate() {
+                client.accept(metadata.envelope, selectedUpdateChannel(client))
+            }
+            val saved = MediaStoreUtils.writeOutput("${subject.title}.apk") { file ->
+                copyManager(downloaded, metadata.manager.size, ::revalidate) { file.uri.outputStream() }
+            }
+            subject.file = saved.uri
             currentCoroutineContext().ensureActive()
             if (isRunningAsStub) {
                 val updateApk = StubApk.update(context)
@@ -78,8 +96,9 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                     val stub = File.createTempFile("verified-stub-", ".apk", context.cacheDir)
                     try {
                         stub.writeBytes(UpdateFiles.asset(downloaded, "stub.apk", 8 * 1024 * 1024))
-                        subject.intent = AppMigration.upgradeStub(context, stub)
-                            ?: throw IOException("Cannot upgrade hidden manager")
+                        currentCoroutineContext().ensureActive()
+                        revalidate()
+                        subject.intent = AppMigration.upgradeStub(context, stub).userAction
                     } finally {
                         stub.delete()
                     }
@@ -89,11 +108,7 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                 }
             } else {
                 subject.intent = runInterruptible {
-                    val session = APKInstall.startSession(context)
-                    downloaded.inputStream().use { input ->
-                        session.openStream(context).use { input.copyTo(it) }
-                    }
-                    session.waitIntent()
+                    APKInstall.install(context, downloaded).userAction
                 }
             }
         } finally {

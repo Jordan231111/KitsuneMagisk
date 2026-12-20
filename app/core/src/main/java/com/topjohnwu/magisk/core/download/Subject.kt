@@ -10,7 +10,6 @@ import androidx.core.net.toUri
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.model.module.OnlineModule
-import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.view.Notifications
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
@@ -45,9 +44,8 @@ abstract class Subject : Parcelable {
         override val url: String get() = json.link
 
         @IgnoredOnParcel
-        override val file by lazy {
-            MediaStoreUtils.getFile("${title}.apk").uri
-        }
+        override lateinit var file: Uri
+            internal set
 
         @IgnoredOnParcel
         var intent: Intent? = null

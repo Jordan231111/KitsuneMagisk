@@ -17,6 +17,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.BufferedWriter
@@ -33,20 +35,39 @@ object MediaStoreUtils {
 
     private val cr get() = AppContext.contentResolver
 
-    private fun relativePath(name: String) =
-        if (name.isEmpty()) Environment.DIRECTORY_DOWNLOADS
-        else Environment.DIRECTORY_DOWNLOADS + File.separator + name
+    // Keep the stored preference as entered. Both managers have always treated it
+    // as a suffix of Download, even when it starts or ends with a slash.
+    const val MAX_DOWNLOAD_PATH = 4096
+    private const val MAX_COMPONENT_BYTES = 255
+
+    internal fun directorySuffix(name: String): String? {
+        if (name.length >= MAX_DOWNLOAD_PATH || name.any { it.isISOControl() || it == '\\' }) return null
+        val parts = name.split('/').filter { it.isNotEmpty() && it != "." }
+        if (parts.any { it == ".." || it.toByteArray().size > MAX_COMPONENT_BYTES }) return null
+        val suffix = parts.joinToString("/")
+        return suffix.takeIf { it.toByteArray().size < MAX_DOWNLOAD_PATH }
+    }
+
+    // A preview must not resolve symlinks or touch the filesystem on every keystroke.
+    fun downloadPathPreview(name: String): String? {
+        val suffix = directorySuffix(name) ?: return null
+        val storage = try {
+            Environment.getExternalStorageDirectory()
+        } catch (_: SecurityException) {
+            return null
+        } ?: return null
+        return File(File(storage, Environment.DIRECTORY_DOWNLOADS), suffix).path
+            .takeIf { it.toByteArray().size < MAX_DOWNLOAD_PATH }
+    }
 
     fun fullPath(name: String): String =
-        File(Environment.getExternalStorageDirectory(), relativePath(name)).canonicalPath
-
-    private val downloadPath get() = relativePath(Config.downloadDir)
+        requireNotNull(downloadPathPreview(name)) { "Invalid download directory" }
 
     @RequiresApi(api = 30)
     @Throws(IOException::class)
-    private fun insertFile(displayName: String): MediaStoreFile {
+    private fun insertFile(displayName: String, directory: String): MediaStoreFile {
         val values = ContentValues()
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, downloadPath)
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
 
         // When a file with the same name exists and was not created by us:
@@ -78,7 +99,7 @@ object MediaStoreUtils {
     }
 
     @RequiresApi(api = 29)
-    private fun queryFile(displayName: String): UriFile? {
+    private fun queryFile(displayName: String, directory: String): UriFile? {
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATA)
         // Before Android 10, we wrote the DISPLAY_NAME field when insert, so it can be used.
         val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} == ?"
@@ -87,13 +108,14 @@ object MediaStoreUtils {
         val query = cr.query(
             MediaStore.Downloads.EXTERNAL_CONTENT_URI,
             projection, selection, selectionArgs, sortOrder)
-        query?.use { cursor ->
+            ?: throw IOException("Cannot inspect existing downloads")
+        query.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
             val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val data = cursor.getString(dataColumn)
-                if (data.endsWith(downloadPath + File.separator + displayName)) {
+                if (data.endsWith(directory + File.separator + displayName)) {
                     return MediaStoreFile(id, data)
                 }
             }
@@ -101,54 +123,90 @@ object MediaStoreUtils {
         return null
     }
 
-    @Throws(IOException::class)
-    fun getFile(displayName: String): UriFile {
-        return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            // Fallback to file based I/O pre Android 11
-            val parent = File(Environment.getExternalStorageDirectory(), downloadPath)
-            parent.mkdirs()
-            LegacyUriFile(File(parent, displayName))
-        } else {
-            queryFile(displayName) ?: insertFile(displayName)
+    fun createOutput(name: String): UriFile = createOutput(name, Config.downloadDir)
+
+    // Serialize MediaStore lookup and insertion, never the transfer itself.
+    @Synchronized
+    internal fun createOutput(name: String, downloadDir: String): UriFile {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val storage = Environment.getExternalStorageDirectory() ?: throw IOException("Storage unavailable")
+            return createLocalOutput(File(storage, Environment.DIRECTORY_DOWNLOADS), name, downloadDir)
+        }
+        val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
+        val directory = File(Environment.DIRECTORY_DOWNLOADS, suffix).path
+        return reserveOutput(name) { candidate ->
+            if (queryFile(candidate, directory) == null) insertFile(candidate, directory) else null
         }
     }
 
-    // A failed patch may delete its own output. Never reuse an existing file,
-    // including an input already named magisk_patched.img in Downloads.
-    fun createOutput(name: String): UriFile {
+    internal fun createLocalOutput(downloads: File, name: String, downloadDir: String = ""): UriFile {
+        val suffix = directorySuffix(downloadDir) ?: throw IOException("Invalid download directory")
+        // Resolve the storage alias first. Neither Download itself nor an existing
+        // subdirectory may redirect a write outside this storage volume's Download.
+        val storage = downloads.absoluteFile.parentFile ?: throw IOException("Missing storage directory")
+        val root = File(storage.canonicalFile, downloads.name)
+        val parent = File(downloads, suffix)
+        val resolved = parent.canonicalFile
+        if (resolved != root && !resolved.path.startsWith(root.path + File.separator))
+            throw IOException("Output directory is outside Downloads")
+        if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory)
+            throw IOException("Cannot create download directory")
+        return reserveOutput(name) { candidate ->
+            if (parent.canonicalFile != resolved) throw IOException("Download directory changed")
+            val file = File(parent, candidate)
+            if (file.createNewFile()) LegacyUriFile(file) else null
+        }
+    }
+
+    private inline fun reserveOutput(name: String, reserve: (String) -> UriFile?): UriFile {
+        if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name)
+            throw IOException("Invalid output filename")
         val stem = name.substringBeforeLast('.')
-        val extension = name.substringAfterLast('.')
+        val extension = name.removePrefix(stem)
         for (i in 0..999) {
-            val candidate = if (i == 0) name else "$stem ($i).$extension"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (queryFile(candidate) == null) return insertFile(candidate)
-            } else {
-                val parent = File(Environment.getExternalStorageDirectory(), downloadPath)
-                parent.mkdirs()
-                val file = File(parent, candidate)
-                if (file.createNewFile()) return LegacyUriFile(file)
-            }
+            val candidate = if (i == 0) name else "$stem ($i)$extension"
+            reserve(candidate)?.let { return it }
         }
         throw IOException("No unused output filename available")
     }
 
+    // Reserve a new destination before opening the stream. An open or close
+    // failure must clean up only this transfer, just like a failed write.
+    internal suspend fun writeOutput(
+        name: String,
+        create: (String) -> UriFile = ::createOutput,
+        write: suspend (UriFile) -> Unit
+    ): UriFile {
+        currentCoroutineContext().ensureActive()
+        val file = create(name)
+        try {
+            currentCoroutineContext().ensureActive()
+            write(file)
+            currentCoroutineContext().ensureActive()
+            return file
+        } catch (failure: Throwable) {
+            runCatching {
+                if (!file.delete()) throw IOException("Could not remove incomplete output")
+            }.onFailure { failure.addSuppressed(it) }
+            throw failure
+        }
+    }
+
     suspend fun saveLogFile(name: String, write: suspend (BufferedWriter) -> Unit): String =
-        writeLog(name, { safeName ->
-            val file = getFile(safeName)
-            file.toString() to file.uri.outputStream()
-        }, write) ?: AppContext.getString(R.string.log_save_failed)
+        writeLog(name, write = write) ?: AppContext.getString(R.string.log_save_failed)
 
     internal suspend fun writeLog(
         name: String,
-        open: (String) -> Pair<String, OutputStream>,
+        create: (String) -> UriFile = ::createOutput,
+        open: (UriFile) -> OutputStream = { it.uri.outputStream() },
         write: suspend (BufferedWriter) -> Unit
     ): String? {
         // Module names can contain separators, including on file-based storage.
         val safeName = name.replace(Regex("""[/\\\x00-\x1F\x7F]"""), "_")
         return try {
-            val (path, output) = open(safeName)
-            output.bufferedWriter().use { write(it) }
-            path
+            writeOutput(safeName, create) { file ->
+                open(file).bufferedWriter().use { write(it) }
+            }.toString()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -229,7 +287,7 @@ object MediaStoreUtils {
     }
 
     private class LegacyUriFile(private val file: File) : UriFile {
-        override val uri = file.toUri()
+        override val uri get() = file.toUri()
         override fun delete() = file.delete()
         override fun toString() = file.toString()
     }

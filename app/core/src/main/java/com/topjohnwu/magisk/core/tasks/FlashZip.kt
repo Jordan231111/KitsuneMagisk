@@ -16,6 +16,20 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 
+// A failed cleanup needs to be visible without replacing the outcome of the
+// operation that already ran. The caller still owns the installer session.
+internal fun cleanupInstallationFiles(console: MutableList<String>, remove: () -> Boolean) {
+    val removed = try {
+        remove()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Timber.w(e, "Installer cleanup failed")
+        false
+    }
+    if (!removed) console.add("! Could not remove temporary installation files")
+}
+
 class FlashZip(
     private val uri: Uri,
     console: MutableList<String>,
@@ -37,12 +51,14 @@ class FlashZip(
     // the backend's temporary files if the module command was not started.
     override suspend fun operations(): Boolean {
         val dir = File(AppContext.cacheDir, "flash")
-        if (dir.exists() && !dir.deleteRecursively() || !dir.mkdir()) {
-            console.add("! Cannot prepare module workspace")
-            return false
-        }
+        var created = false
         var started = false
         return try {
+            if ((dir.exists() && !dir.deleteRecursively()) || !dir.mkdir()) {
+                console.add("! Cannot prepare module workspace")
+                return false
+            }
+            created = true
             val zip = prepareZip(dir)
             val binary = File(dir, "update-binary")
             AppContext.assets.open("module_installer.sh").use { script ->
@@ -65,12 +81,12 @@ class FlashZip(
             Timber.e(e)
             false
         } finally {
-            if (started) {
-                if (!Shell.cmd("cd /", "rm -rf ${dir.quoted()} ${Const.TMPDIR}").exec().isSuccess) {
-                    console.add("! Could not remove temporary installation files")
+            if (created) cleanupInstallationFiles(console) {
+                if (started) {
+                    Shell.cmd("cd /", "rm -rf ${dir.quoted()} ${Const.TMPDIR}").exec().isSuccess
+                } else {
+                    dir.deleteRecursively()
                 }
-            } else if (!dir.deleteRecursively()) {
-                console.add("! Could not remove temporary installation files")
             }
         }
     }

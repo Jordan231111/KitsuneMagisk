@@ -436,6 +436,7 @@ private fun InstallButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isPrimary: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val buttonContent = @Composable {
         Icon(
@@ -453,6 +454,7 @@ private fun InstallButton(
     if (isPrimary) {
         Button(
             onClick = onClick,
+            enabled = enabled,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = modifier,
         ) {
@@ -461,6 +463,7 @@ private fun InstallButton(
     } else {
         FilledTonalButton(
             onClick = onClick,
+            enabled = enabled,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = modifier,
         ) {
@@ -619,6 +622,7 @@ private fun AppCard(
                         InstallButton(
                             label = actionLabel,
                             onClick = onManagerPressed,
+                            enabled = progress == null,
                         )
                     }
                 }

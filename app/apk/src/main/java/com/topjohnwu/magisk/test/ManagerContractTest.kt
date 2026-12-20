@@ -36,6 +36,7 @@ import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
+import java.io.Closeable
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -72,20 +73,19 @@ class ManagerContractTest : BaseTest {
         input.writeBytes(image.array())
         val previousDir = Config.downloadDir
         val directory = "kitsune-patch-test-${UUID.randomUUID()}"
-        Config.downloadDir = directory
         val console = mutableListOf<String>()
         try {
-            val success = MagiskInstaller.Patch(Uri.fromFile(input), console, console).exec()
+            val success = MagiskInstaller.Patch(Uri.fromFile(input), console, console, destination = directory).exec()
             assertTrue(console.toString(), success)
             assertEquals("preserve this inbox", sentinel.readText())
             assertEquals(listOf("unrelated"), inbox.list()?.toList())
             assertFalse(File(context.filesDir.parent, Const.PATCH_INSTALL_DIR).exists())
             assertFalse(RootUtils.fs.getFile(Const.PATCH_TMPDIR).exists())
         } finally {
-            Config.downloadDir = previousDir
             input.delete()
             inbox.deleteRecursively()
             RootUtils.fs.getFile(MediaStoreUtils.fullPath(directory)).deleteRecursively()
+            assertEquals(previousDir, Config.downloadDir)
         }
     }
 
@@ -263,14 +263,9 @@ class ManagerContractTest : BaseTest {
         val auto = Config.suAutoResponse
         val timeout = Config.suDefaultTimeout
         val tapjack = Config.suTapjack
-        try {
-            Config.suAutoResponse = Config.Value.SU_PROMPT
-            Config.suDefaultTimeout = 15
-            Config.suTapjack = false
-            Config.suAuth = false
-            runBlocking { db.replace(SuPolicy(2000, logging = false, notification = false, until = 0)) }
-            block()
-        } finally {
+        // A disconnected UiAutomation can also throw during cleanup. Keep
+        // the original assertion and attach the cleanup error to it.
+        val restore = Closeable {
             runBlocking {
                 if (oldAuth == -1) settings.delete(Config.Key.SU_BIOMETRIC) else settings.put(Config.Key.SU_BIOMETRIC, oldAuth)
                 if (oldAccess == -1) settings.delete(Config.Key.ROOT_ACCESS) else settings.put(Config.Key.ROOT_ACCESS, oldAccess)
@@ -280,6 +275,14 @@ class ManagerContractTest : BaseTest {
             Config.suDefaultTimeout = timeout
             Config.suTapjack = tapjack
             returnToLauncher(device, uiAutomation)
+        }
+        restore.use {
+            Config.suAutoResponse = Config.Value.SU_PROMPT
+            Config.suDefaultTimeout = 15
+            Config.suTapjack = false
+            Config.suAuth = false
+            runBlocking { db.replace(SuPolicy(2000, logging = false, notification = false, until = 0)) }
+            block()
         }
     }
 

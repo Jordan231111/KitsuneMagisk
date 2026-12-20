@@ -14,6 +14,16 @@ class ManagerDownloadProgressTest {
     private val downloads = ManagerDownloadProgress()
 
     @Test
+    fun byteCountersCannotOverflowOrFinishEarly() {
+        assertEquals(0, transferPermille(12, -1))
+        assertEquals(0, transferPermille(0, 0))
+        assertEquals(500, transferPermille(3L shl 30, 6L shl 30))
+        assertEquals(999, transferPermille(Long.MAX_VALUE - 1, Long.MAX_VALUE))
+        assertEquals(1000, transferPermille(Long.MAX_VALUE, Long.MAX_VALUE))
+        assertEquals(1000, transferPermille(3000, 2000))
+    }
+
+    @Test
     fun aNewObserverSeesCurrentProgressUntilVerificationEnds() = runBlocking {
         assertNull(downloads.percent.value)
         downloads.track(Job()) { report ->

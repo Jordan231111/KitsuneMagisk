@@ -3,6 +3,8 @@ package com.topjohnwu.magisk.test
 import android.app.Notification
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,6 +15,7 @@ import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
 import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
+import com.topjohnwu.magisk.core.download.copyManager
 import com.topjohnwu.magisk.core.download.DownloadEngine
 import com.topjohnwu.magisk.core.download.DownloadJobIds
 import com.topjohnwu.magisk.core.download.DownloadSession
@@ -203,7 +206,27 @@ class UpdateServiceTest : BaseTest {
             assertEquals("beta", beta.channel)
             assertEquals(manager.metadataBase + "beta.json", requests.last())
 
-            Config.updateChannel = Config.Value.STABLE_CHANNEL
+            // The selected channel can change while the output provider closes.
+            // Reject the already downloaded APK before handing it to the installer.
+            var closed = false
+            rejects {
+                runBlocking {
+                    copyManager(target, candidate.manager.size, {
+                        assertTrue(closed)
+                        manager.accept(beta.envelope, selectedUpdateChannel(manager))
+                    }) {
+                        object : java.io.OutputStream() {
+                            override fun write(b: Int) {}
+                            override fun write(b: ByteArray, off: Int, len: Int) {}
+                            override fun close() {
+                                Config.updateChannel = Config.Value.STABLE_CHANNEL
+                                closed = true
+                            }
+                        }
+                    }
+                }
+            }
+            assertTrue(closed)
             assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
             val stable = fetchUpdateMetadata(manager)
             assertEquals(manager.metadataBase + "stable.json", requests.last())
@@ -335,6 +358,44 @@ class UpdateServiceTest : BaseTest {
         }
     }
 
+    @Test fun failedNotificationAttachmentLeavesManagerDownloadRetryable() {
+        val before = Notifications.mgr.activeNotifications.map { it.id }.toSet()
+        val session = Session(isolated)
+        val failure = IllegalStateException("Notification unavailable")
+        val engine = DownloadEngine(object : DownloadSession by session {
+            var first = true
+            override fun attachNotification(id: Int, builder: Notification.Builder) {
+                if (first) {
+                    first = false
+                    throw failure
+                }
+                session.attachNotification(id, builder)
+            }
+        })
+        // The retry must reach verification but must never download or install an APK.
+        val subject = Subject.App(UpdateInfo(signedMetadata = "{}", channel = "beta"))
+        try {
+            try {
+                engine.download(subject)
+                fail("Failed attachment was accepted")
+            } catch (e: IllegalStateException) {
+                assertSame(failure, e)
+            }
+            assertTrue(engine.isIdle)
+            assertEquals(0, session.attached.get())
+            assertEquals(1L, session.finished.count)
+            assertTrue("A stale claim blocked the retry", engine.download(subject))
+            assertTrue("Rejected metadata left the session running", session.finished.await(5, TimeUnit.SECONDS))
+            assertTrue(engine.isIdle)
+            assertEquals(1, session.attached.get())
+            assertNull(subject.intent)
+        } finally {
+            engine.cancel()
+            Notifications.mgr.activeNotifications.filter { it.id !in before }
+                .forEach { Notifications.mgr.cancel(it.id) }
+        }
+    }
+
     @Test fun stoppedDownloadSessionCannotRestart() {
         val session = Session(isolated)
         val engine = DownloadEngine(session)
@@ -370,21 +431,75 @@ class UpdateServiceTest : BaseTest {
         }
     }
 
-    @Test fun interruptedInstallAbandonsSession() {
+    private fun assertInstallAbandoned(attempt: () -> Unit) {
         val installer = appContext.packageManager.packageInstaller
         val before = installer.mySessions.map { it.sessionId }.toSet()
-        val stream = APKInstall.startSession(appContext).openStream(appContext)
-        stream.write(byteArrayOf(1, 2, 3))
-        try {
-            Thread.currentThread().interrupt()
-            rejects { stream.close() }
-        } finally {
-            Thread.interrupted()
-        }
+        attempt()
         val deadline = android.os.SystemClock.elapsedRealtime() + 2000
         while (installer.mySessions.any { it.sessionId !in before } &&
             android.os.SystemClock.elapsedRealtime() < deadline) android.os.SystemClock.sleep(20)
         assertEquals(before, installer.mySessions.map { it.sessionId }.toSet())
+    }
+
+    @Test fun interruptedInstallAbandonsSession() = assertInstallAbandoned {
+        try {
+            APKInstall.install(appContext) { stream ->
+                stream.write(byteArrayOf(1, 2, 3))
+                Thread.currentThread().interrupt()
+            }
+            fail("An interrupted writer reached commit")
+        } catch (_: InterruptedIOException) {
+            assertTrue("Cancellation lost the thread interrupt", Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test fun failedApkReadOrCloseNeverCommitsThePrefix() {
+        for (failRead in listOf(true, false)) {
+            val failure = IOException(if (failRead) "read failed" else "close failed")
+            var closed = false
+            val source = object : ByteArrayInputStream(byteArrayOf(1, 2, 3)) {
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    if (failRead && available() == 0) throw failure
+                    return super.read(b, off, len)
+                }
+
+                override fun close() {
+                    closed = true
+                    if (!failRead) throw failure
+                }
+            }
+            assertInstallAbandoned {
+                try {
+                    APKInstall.install(appContext) { out ->
+                        source.use { APKInstall.transfer(it, out) }
+                    }
+                    fail("Incomplete APK was submitted")
+                } catch (e: IOException) {
+                    assertSame(failure, e)
+                }
+                assertTrue(closed)
+            }
+        }
+    }
+
+    @Test fun packageInstallerResultsRequireAnExplicitStatusAndValidConfirmation() {
+        fun result(status: Int) = Intent().putExtra(PackageInstaller.EXTRA_STATUS, status)
+        val success = APKInstall.Result.fromStatus(result(PackageInstaller.STATUS_SUCCESS))
+        assertTrue(success.isInstalled)
+        assertNull(success.userAction)
+        val pending = result(PackageInstaller.STATUS_PENDING_USER_ACTION)
+        rejects { APKInstall.Result.fromStatus(pending) }
+        val action = Intent(Intent.ACTION_VIEW)
+        val confirmation = APKInstall.Result.fromStatus(pending.putExtra(Intent.EXTRA_INTENT, action))
+        assertFalse(confirmation.isInstalled)
+        assertEquals(action.action, confirmation.userAction.action)
+        rejects { APKInstall.Result.fromStatus(Intent()) }
+        for (status in listOf(PackageInstaller.STATUS_FAILURE, PackageInstaller.STATUS_FAILURE_ABORTED,
+            PackageInstaller.STATUS_FAILURE_STORAGE, Int.MAX_VALUE)) {
+            rejects { APKInstall.Result.fromStatus(result(status)) }
+        }
     }
 
     @Test fun corruptStateIsNotReset() {
