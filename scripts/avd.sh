@@ -828,21 +828,34 @@ def display_owners(events):
     return sf, hal
 
 
+def startup(events):
+    return [e for e in events if e[3:] == ("I SurfaceFlinger", "SurfaceFlinger is starting")]
+
+
 def graphics_identity(cold_log, continuous, boot):
-    sf, hal = display_owners(graphics_events(cold_log.read_text(errors="replace")))
-    if len(sf) == 1 and not hal and continuous:
-        # The guest ring buffer can lose both registration and EmuHWC2 records.
+    cold = graphics_events(cold_log.read_text(errors="replace"))
+    sf, hal = display_owners(cold)
+    if continuous and ((len(sf) == 1 and not hal) or (not sf and len(hal) == 1)):
         # launch_emulator starts a fresh stream per boot. Match the complete
-        # pre-stop SurfaceFlinger event before trusting an earlier registration.
+        # event retained by both sources before recovering the missing one.
         if cold_log.with_suffix(".id").read_text().strip() != boot:
             raise SystemExit("Stock boot changed before composer capture")
         events = graphics_events(Path(continuous).read_text(errors="replace"))
         recorded, owners = display_owners(events)
         registrations = [event for event in events if registration(event[3], event[4])]
-        if (recorded != sf or len(owners) != 1 or sf[0][1] in owners or len(registrations) != 1 or
-                registrations[0][0] >= sf[0][0] or registrations[0][1] != registrations[0][2]):
+        if (len(recorded) != 1 or len(owners) != 1 or recorded[0][1] in owners or len(registrations) != 1 or
+                registrations[0][0] >= recorded[0][0] or registrations[0][1] != registrations[0][2]):
             raise SystemExit("Unmatched stock composer registration")
-        hal = owners
+        if sf:
+            if recorded != sf:
+                raise SystemExit("Unmatched SurfaceFlinger boot completion")
+        else:
+            starts = startup(cold)
+            if (owners != hal or registrations != [e for e in cold if registration(e[3], e[4])] or
+                    len(starts) != 1 or starts != startup(events) or starts[0][1] != recorded[0][1] or
+                    starts[0][0] >= recorded[0][0]):
+                raise SystemExit("Unmatched SurfaceFlinger startup")
+        sf, hal = recorded, owners
         print(f"Stock boot {boot} matched SurfaceFlinger {sf[0][1]} at {sf[0][0]} "
               f"to composer {registrations[0][1]} at {registrations[0][0]} in the emulator log")
     if len(sf) != 1 or len(hal) != 1 or sf[0][1] in hal:

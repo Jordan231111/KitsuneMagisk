@@ -677,6 +677,19 @@ create_transaction_fixture_dir "$1"
             run([full.replace("1736", "1740")], cold=sf, stream=hal + sf)
         with self.assertRaises(SystemExit):
             run([full], cold=sf + hal + fallback.replace("1736", "1777"), stream=hal + sf)
+        # The retry kept registration and startup, but lost the boot finish line.
+        start = "12-15 16:34:53.105  1750  1750 I SurfaceFlinger: SurfaceFlinger is starting\n"
+        stream = hal + start + sf
+        self.assertEqual(run([full], cold=hal + start, stream=stream).count("logcat"), 1)
+        for cold in (hal, start, hal + start + start, hal + start.replace("1750", "1751"),
+                     hal + start.replace("53.105", "53.106"), fallback + start,
+                     hal.replace("53.047", "53.046") + start):
+            with self.subTest(cold=cold), self.assertRaises(SystemExit):
+                run([full], cold=cold, stream=stream)
+        for bad_stream in (hal + sf, stream + start, stream + sf, hal + start,
+                           hal + start + sf.replace("1750", "1752"), hal + start + sf.replace("59.069", "53.102")):
+            with self.subTest(stream=bad_stream), self.assertRaises(SystemExit):
+                run([full], cold=hal + start, stream=bad_stream)
         for bad in ("", stop + begin, stop + done, done + full, full + done, stop + full,
                     signal + begin + done, request + begin + done, request + full,
                     full.replace("1750", "1751"), full.replace("1736", "1740"),
