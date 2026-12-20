@@ -457,7 +457,7 @@ abstract class MagiskInstallImpl protected constructor(
         progress: TransferProgress,
         write: suspend (OutputStream) -> Boolean
     ): Boolean {
-        val pending = MediaStoreUtils.stageImage("$destName.$extension", outputDirectory)
+        val pending = MediaStoreUtils.stageOutput("$destName.$extension", outputDirectory)
         val file: MediaStoreUtils.UriFile
         try {
             progress.output(pending.staging.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {

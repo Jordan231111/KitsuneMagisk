@@ -49,13 +49,11 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
                 throw IOException("App updates require authenticated metadata")
             }
             is Subject.Module -> {
-                val saved = packageModule(stream, context.cacheDir, ::openInstaller,
-                    create = { MediaStoreUtils.createOutput(subject.title) },
-                    open = { it.uri.outputStream() },
-                    discard = {
-                        if (!it.delete()) throw IOException("Could not remove incomplete module download")
+                val saved = withDownloadedModule(stream, context.cacheDir) { archive ->
+                    MediaStoreUtils.writeOutput(subject.title) { file ->
+                        packageModule(archive, ::openInstaller) { file.uri.outputStream() }
                     }
-                )
+                }
                 subject.file = saved.uri
             }
             else -> stream.use { input -> subject.file.outputStream().use { input.copyAll(it) } }
@@ -120,17 +118,16 @@ class DownloadProcessor(notifier: DownloadNotifier) : DownloadNotifier by notifi
 
     suspend fun handleModule(src: InputStream, file: Uri) {
         // Instrumentation supplies and owns this destination.
-        packageModule(src, context.cacheDir, ::openInstaller,
-            create = { file }, open = { it.outputStream() }, discard = {})
+        withDownloadedModule(src, context.cacheDir) { archive ->
+            packageModule(archive, ::openInstaller) { file.outputStream() }
+        }
     }
 }
 
-internal suspend fun <T : Any> packageModule(
-    source: InputStream, cacheDir: File, installer: () -> InputStream,
-    create: () -> T, open: (T) -> OutputStream, discard: (T) -> Unit
+internal suspend fun <T> withDownloadedModule(
+    source: InputStream, cacheDir: File, save: suspend (File) -> T
 ): T {
     var staged: File? = null
-    var destination: T? = null
     try {
         // Transfers can overlap. Close the entire response before creating public output.
         val archive = source.use { input ->
@@ -139,39 +136,34 @@ internal suspend fun <T : Any> packageModule(
             file.outputStream().use { input.copyAll(it) }
             file
         }
-        val coroutine = currentCoroutineContext()
-        coroutine.ensureActive()
-        val saved = ZipFile.Builder().setFile(archive).get().use { zin ->
-            val file = create()
-            destination = file
-            ZipArchiveOutputStream(open(file)).use { zout ->
-                for (dir in listOf("META-INF/", "META-INF/com/", "META-INF/com/google/", "META-INF/com/google/android/")) {
-                    zout.putArchiveEntry(ZipArchiveEntry(dir))
-                    zout.closeArchiveEntry()
-                }
-                zout.putArchiveEntry(ZipArchiveEntry("META-INF/com/google/android/update-binary"))
-                installer().use { it.copyAll(zout) }
-                zout.closeArchiveEntry()
-
-                zout.putArchiveEntry(ZipArchiveEntry("META-INF/com/google/android/updater-script"))
-                zout.write("#MAGISK\n".toByteArray())
-                zout.closeArchiveEntry()
-
-                zin.copyRawEntries(zout) { entry ->
-                    coroutine.ensureActive()
-                    !entry.name.startsWith("META-INF")
-                }
-            }
-            file
-        }
-        coroutine.ensureActive()
-        return saved
-    } catch (failure: Throwable) {
-        destination?.let { file ->
-            runCatching { discard(file) }.onFailure { failure.addSuppressed(it) }
-        }
-        throw failure
+        currentCoroutineContext().ensureActive()
+        return save(archive)
     } finally {
         if (staged?.delete() == false) Timber.w("Could not remove module download cache")
     }
+}
+
+internal suspend fun packageModule(archive: File, installer: () -> InputStream, open: () -> OutputStream) {
+    val coroutine = currentCoroutineContext()
+    ZipFile.Builder().setFile(archive).get().use { zin ->
+        ZipArchiveOutputStream(open()).use { zout ->
+            for (dir in listOf("META-INF/", "META-INF/com/", "META-INF/com/google/", "META-INF/com/google/android/")) {
+                zout.putArchiveEntry(ZipArchiveEntry(dir))
+                zout.closeArchiveEntry()
+            }
+            zout.putArchiveEntry(ZipArchiveEntry("META-INF/com/google/android/update-binary"))
+            installer().use { it.copyAll(zout) }
+            zout.closeArchiveEntry()
+
+            zout.putArchiveEntry(ZipArchiveEntry("META-INF/com/google/android/updater-script"))
+            zout.write("#MAGISK\n".toByteArray())
+            zout.closeArchiveEntry()
+
+            zin.copyRawEntries(zout) { entry ->
+                coroutine.ensureActive()
+                !entry.name.startsWith("META-INF")
+            }
+        }
+    }
+    coroutine.ensureActive()
 }

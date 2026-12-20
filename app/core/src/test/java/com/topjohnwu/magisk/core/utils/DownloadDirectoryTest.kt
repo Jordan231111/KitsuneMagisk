@@ -25,8 +25,8 @@ class DownloadDirectoryTest {
     @Test
     fun imagePublicationReservesTheFinalNameOnlyAfterWriting() {
         val folder = downloads.resolve("firmware")
-        val first = MediaStoreUtils.stageLocalImage(downloads, "image.tar", "firmware")
-        val second = MediaStoreUtils.stageLocalImage(downloads, "image.tar", "firmware")
+        val first = MediaStoreUtils.stageLocalOutput(downloads, "image.tar", "firmware")
+        val second = MediaStoreUtils.stageLocalOutput(downloads, "image.tar", "firmware")
         val partial = File(first.staging.toString())
         val other = File(second.staging.toString())
         assertTrue(partial != other && partial.name.endsWith(".partial") && other.name.endsWith(".partial"))
@@ -49,7 +49,7 @@ class DownloadDirectoryTest {
 
     @Test
     fun failedImagePublicationRemovesOnlyTheNewReservation() {
-        val pending = MediaStoreUtils.stageLocalImage(downloads, "image.img", "")
+        val pending = MediaStoreUtils.stageLocalOutput(downloads, "image.img", "")
         val previous = downloads.resolve("image.img").apply { writeText("do not replace") }
         assertTrue(File(pending.staging.toString()).delete())
         assertThrows(IOException::class.java) { pending.publish() }
@@ -68,7 +68,7 @@ class DownloadDirectoryTest {
         val mismatch = MediaStoreUtils.PublicationStateMismatch()
         for (failure in listOf(IOException(), SecurityException(), CancellationException(), mismatch)) {
             var lookedUp = false
-            val pending = MediaStoreUtils.PendingImage(staging, lookup = {
+            val pending = MediaStoreUtils.PendingOutput(staging, lookup = {
                 lookedUp = true
                 throw failure
             }) { image }
@@ -90,7 +90,7 @@ class DownloadDirectoryTest {
     @Test
     fun rejectedPublicationStillDiscardsStagingWithoutLookingUpThePath() {
         val staging = MediaStoreUtils.createLocalOutput(downloads, ".pending-image.tar")
-        val pending = MediaStoreUtils.PendingImage(staging, lookup = { throw AssertionError("Not published") }) {
+        val pending = MediaStoreUtils.PendingOutput(staging, lookup = { throw AssertionError("Not published") }) {
             throw IOException("Publication failed")
         }
         assertThrows(IOException::class.java) { pending.publish() }
