@@ -229,7 +229,9 @@ class ManagerContractTest : BaseTest {
             val caller = AutoCloseInputStream(uiAutomation.executeShellCommand("id -u")).reader().use { it.readText().trim() }
             val command = if (caller == "0") "$binary -s $binary 2000 -c id" else "$binary -c id"
             AutoCloseInputStream(uiAutomation.executeShellCommand(command)).reader().use {
-                assertTrue("Authenticated auto-allow must show consent", device.wait(Until.hasObject(By.text(appContext.getString(CoreR.string.su_warning))), 30000))
+                assertTrue("Authenticated auto-allow must show consent", uiAutomation.awaitActiveText(
+                    appContext.packageName, appContext.getString(CoreR.string.su_warning), 30000
+                ))
                 assertFalse("Timed-out request granted root", it.readText().contains("uid=0"))
             }
             assertEquals("Timeout cannot create a remembered grant", SuPolicy.QUERY, ServiceLocator.policyDB.fetch(2000)?.policy)
@@ -340,6 +342,28 @@ class ManagerContractTest : BaseTest {
         runBlocking { assertEquals(SuPolicy.QUERY, ServiceLocator.policyDB.fetch(2000)?.policy) }
     }
 
+    @Test fun testSavedGrantCannotOutliveExpiryInCache() = withConsentPolicy {
+        Config.suAutoResponse = Config.Value.SU_AUTO_DENY
+        val until = System.currentTimeMillis() / 1000 + 2
+        runBlocking {
+            ServiceLocator.policyDB.replace(SuPolicy(2000, SuPolicy.ALLOW, until,
+                logging = false, notification = false))
+        }
+        shellRequest().reader().use {
+            assertTrue("The temporary grant must work before expiry", it.readText().contains("uid=0"))
+        }
+        // A database read here would invalidate the daemon cache and hide stale grants.
+        val remaining = until * 1000 - System.currentTimeMillis()
+        if (remaining > 0) android.os.SystemClock.sleep(remaining)
+        shellRequest().reader().use {
+            assertFalse("A cached grant survived its expiry", it.readText().contains("uid=0"))
+        }
+        runBlocking {
+            assertEquals("The expired request must return to consent",
+                SuPolicy.DENY, ServiceLocator.policyDB.fetch(2000)?.policy)
+        }
+    }
+
     @Test fun testSavedGrantRevocationInvalidatesCache() = withConsentPolicy {
         repeat(5) {
             runBlocking {
@@ -374,7 +398,9 @@ class ManagerContractTest : BaseTest {
 
     @Test fun testAccessChangeRejectsPendingGrant() = withConsentPolicy {
         shellRequest().reader().use {
-            assertTrue(device.wait(Until.hasObject(By.text(appContext.getString(CoreR.string.su_warning))), 15000))
+            assertTrue(uiAutomation.awaitActiveText(
+                appContext.packageName, appContext.getString(CoreR.string.su_warning), 15000
+            ))
             runBlocking { ServiceLocator.settingsDB.put(Config.Key.ROOT_ACCESS, Config.Value.ROOT_ACCESS_DISABLED) }
             grantVisibleRequest()
             assertFalse(it.readText().contains("uid=0"))
