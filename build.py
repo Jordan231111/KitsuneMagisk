@@ -636,20 +636,19 @@ def build_host():
         if not os.environ.get(variable) and not os.environ.get("AR"):
             os.environ[variable] = subprocess.check_output(["xcrun", "--find", "ar"], text=True).strip()
     profile = "release" if args.release else "debug"
+    profile_args = ["--release"] if args.release else []
     header(f"* Building MagiskBoot for {host} ({profile})")
     command = [
         "cargo", "build", "--locked", "-p", "magiskboot", "--bin", "magiskboot",
-        "--target", host, "--target-dir", "../out/rust",
+        "--target", host, "--target-dir", "../out/rust", *profile_args,
     ]
-    if args.release:
-        command.append("--release")
     try:
         os.chdir(Path("native", "src"))
         execv(command)
         if args.test:
-            # The test harness and shipped binary use different build-std profiles.
+            # Keep the test harness's build-std artifacts separate from the binary.
             execv(["cargo", "test", "--locked", "--lib", "-p", "magiskboot", "--target", host,
-                   "--target-dir", "../out/host-tests", "-Zpanic-abort-tests"])
+                   "--target-dir", "../out/host-tests", "-Zpanic-abort-tests", *profile_args])
     finally:
         os.chdir(repo_root)
     result = config["outdir"] / "magiskboot"
@@ -1010,7 +1009,7 @@ def parse_args():
         "--abi", action="append", help="target ABI(s) to run clippy"
     )
     clippy_parser.add_argument(
-        "-r", "--release", action="store_true", help="run clippy as release"
+        "-r", "--release", action="store_true", default=argparse.SUPPRESS, help="run clippy as release"
     )
     clippy_parser.add_argument(
         "-d", "--debug", action="store_true", help="run clippy as debug"

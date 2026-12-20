@@ -227,6 +227,47 @@ class BuildEnvironmentTest(unittest.TestCase):
         self.assertEqual(env.ondk_version, (ndk / "ONDK_VERSION").read_text())
         self.assertEqual([ndk], list(ndk.parent.iterdir()))
 
+    def test_clippy_respects_global_and_local_profile_flags(self):
+        for flags, profiles in (
+            (["clippy"], [False, True]),
+            (["clippy", "-d"], [False]),
+            (["clippy", "-r"], [True]),
+            (["-r", "clippy"], [True]),
+            (["-r", "clippy", "-d"], [False, True]),
+        ):
+            with self.subTest(flags=flags), mock.patch.object(build.sys, "argv", ["build.py", *flags, "--abi", "x64"]), \
+                    mock.patch.object(build, "build_abis", create=True), mock.patch.object(build, "force_out"), \
+                    mock.patch.object(build, "ensure_cargo"), mock.patch.object(build.os, "chdir"), \
+                    mock.patch.object(build, "execv") as run:
+                build.args = build.parse_args()
+                build.args.func()
+                expected = ["cargo", "clippy", "--locked", "--no-deps", "--target", "x86_64-linux-android"]
+                self.assertEqual(run.call_args_list, [
+                    mock.call(expected + (["--release"] if release else [])) for release in profiles
+                ])
+
+    def test_host_library_tests_match_the_binary_profile(self):
+        host = "x86_64-unknown-linux-gnu"
+        for release in (False, True):
+            cmd = ["build.py", *(["-r"] if release else []), "host", "--test"]
+            with self.subTest(release=release), mock.patch.object(build.sys, "argv", cmd), \
+                    mock.patch.object(build, "os_name", "linux"), mock.patch.object(build, "ensure_cargo"), \
+                    mock.patch.object(build, "dump_flags_native"), mock.patch.object(build.os, "chdir"), \
+                    mock.patch.object(subprocess, "check_output", return_value=f"host: {host}"), \
+                    mock.patch.dict(build.config, outdir=self.root), mock.patch.object(build, "execv") as run, \
+                    mock.patch.object(build.shutil, "copy2", side_effect=lambda src, dst: dst.touch()):
+                build.args = build.parse_args()
+                build.args.func()
+                binary, tests = (call.args[0] for call in run.call_args_list)
+                self.assertEqual(binary[:2], ["cargo", "build"])
+                self.assertEqual(tests[:2], ["cargo", "test"])
+                self.assertIn("--lib", tests)
+                self.assertIn("-Zpanic-abort-tests", tests)
+                for command in (binary, tests):
+                    self.assertEqual("--release" in command, release)
+                    self.assertIn("--locked", command)
+                    self.assertEqual(command[command.index("--target") + 1], host)
+
     def test_progress_reports_known_and_unknown_sizes_only_on_terminals(self):
         for size, tty, expected in (("4", True, "100.0%"), ("", True, "MiB"), ("4", False, "")):
             stream = io.BytesIO(b"data")
