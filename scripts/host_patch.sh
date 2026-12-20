@@ -1,11 +1,11 @@
 #####################################################################
-#   AVD MagiskInit Setup
+#   Android and AVD image file preparation
 #####################################################################
 #
-# Support API level: 23 - 36
+# ./build.py patch path/to/boot.img output.img
 #
 # With an emulator booted and accessible via ADB, usage:
-# ./build.py avd_patch path/to/booted/avd-image/ramdisk.img
+# ./build.py patch --avd path/to/booted/avd-image/ramdisk.img output.img
 #
 # The purpose of this script is to patch AVD ramdisk.img and do a
 # full integration test of magiskinit under several circumstances.
@@ -23,41 +23,58 @@
 
 if [ ! -f /system/build.prop ]; then
   # Running on PC
-  echo 'Please run `./build.py avd_patch` instead of directly executing the script!'
+  echo 'Please run `./build.py patch` instead of directly executing the script!'
   exit 1
 fi
 
-cd /data/local/tmp
-chmod 755 busybox
+cd "${0%/*}" || exit 1
+chmod 755 busybox || exit 1
 
 if [ -z "$FIRST_STAGE" ]; then
   export FIRST_STAGE=1
   export ASH_STANDALONE=1
   # Re-exec script with busybox
-  exec ./busybox sh $0 "$@"
+  exec ./busybox sh "$0" "$@"
 fi
 
 TARGET_FILE="$1"
-OUTPUT_FILE="$1.magisk"
-
-if echo "$TARGET_FILE" | grep -q 'ramdisk'; then
-  IS_RAMDISK=true
-else
-  IS_RAMDISK=false
-fi
+OUTPUT_FILE=result.img
+[ -s "$TARGET_FILE" ] && [ -f "$TARGET_FILE" ] || exit 1
+case "$2" in
+  avd) IS_RAMDISK=true ;;
+  auto) case "${TARGET_FILE##*/}" in *ramdisk*) IS_RAMDISK=true ;; *) IS_RAMDISK=false ;; esac ;;
+  boot) IS_RAMDISK=false ;;
+  *) exit 1 ;;
+esac
 
 # Extract files from APK
-unzip -oj magisk.apk 'assets/util_functions.sh' 'assets/stub.apk'
+unzip -oj magisk.apk 'assets/util_functions.sh' 'assets/stub.apk' || exit 1
 . ./util_functions.sh
 
 api_level_arch_detect
 
-unzip -oj magisk.apk "lib/$ABI/*" -x "lib/$ABI/libbusybox.so"
+unzip -oj magisk.apk "lib/$ABI/*" -x "lib/$ABI/libbusybox.so" || exit 1
 for file in lib*.so; do
-  chmod 755 $file
-  mv "$file" "${file:3:${#file}-6}"
+  chmod 755 "$file" || exit 1
+  mv "$file" "${file:3:${#file}-6}" || exit 1
 done
 
+# Use the manager's ordinary file preparation without the emulator overrides.
+if [ "$2" = boot ]; then
+  unzip -oj magisk.apk 'assets/app_functions.sh' 'assets/boot_patch.sh' || exit 1
+  unzip -o magisk.apk 'assets/chromeos/*' || exit 1
+  mv assets/chromeos chromeos || exit 1
+  . ./app_functions.sh
+  mount_partitions
+  get_flags
+  export KEEPVERITY KEEPFORCEENCRYPT PATCHVBMETAFLAG LEGACYSAR
+  sh boot_patch.sh "$TARGET_FILE" || exit 1
+  [ -s new-boot.img ] && mv new-boot.img "$OUTPUT_FILE" || exit 1
+  sha256sum "$OUTPUT_FILE" > result.sha256
+  exit $?
+fi
+
+set -e
 if $IS_RAMDISK; then
   ./magiskboot decompress "$TARGET_FILE" ramdisk.cpio
 else
@@ -99,3 +116,5 @@ else
   ./magiskboot repack "$TARGET_FILE" "$OUTPUT_FILE"
   ./magiskboot cleanup
 fi
+[ -s "$OUTPUT_FILE" ] || exit 1
+sha256sum "$OUTPUT_FILE" > result.sha256

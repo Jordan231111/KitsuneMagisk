@@ -1,3 +1,4 @@
+import hashlib
 import io
 import os
 import re
@@ -36,27 +37,152 @@ class BuildEnvironmentTest(unittest.TestCase):
                 self.assertEqual(args.config, "riscv.prop")
                 self.assertEqual(args.targets, ["magiskboot", "magiskinit"])
 
+    @staticmethod
+    def fake_transfer(cmd, **kwargs):
+        if cmd[1] == "get-serialno":
+            return SimpleNamespace(returncode=0, stdout="fixture")
+        cmd = [cmd[0], *cmd[3:]]
+        if cmd[1] == "shell" and cmd[2].startswith("umask "):
+            return SimpleNamespace(returncode=0, stdout=cmd[2].split()[-1].encode() + b"\r\n")
+        if cmd[1] == "pull":
+            digest = hashlib.sha256(b"prepared").hexdigest().encode()
+            cmd[3].write_bytes(digest + b"  result.img\n" if cmd[3].suffix == ".sha256" else b"prepared")
+        return SimpleNamespace(returncode=0)
+
     def test_avd_image_name_stays_one_argument_on_the_guest(self):
         for windows in (False, True):
             for name in ("ramdisk.img", "Sam's boot (2).img", "試験版 & update.img", "OTA $5.img"):
                 with self.subTest(windows=windows, name=name):
                     source, output = self.root / name, self.root / "updated image.img"
                     adb = Path("adb.exe" if windows else "adb")
-                    args = SimpleNamespace(image=source, output=output, verbose=0)
-                    with mock.patch.object(build, "args", args), mock.patch.object(build, "is_windows", windows), \
+                    source.write_bytes(b"original")
+                    (self.root / "app.apk").touch()
+                    args = SimpleNamespace(image=source, output=output, verbose=0, command="avd_patch", build=False)
+                    with mock.patch.dict(os.environ, ANDROID_SERIAL=""), \
+                            mock.patch.object(build, "args", args), mock.patch.object(build, "is_windows", windows), \
                             mock.patch.object(build, "adb_path", return_value=adb), \
-                            mock.patch.object(build, "push_files"), mock.patch.object(build, "header"), \
-                            mock.patch.object(subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run:
+                            mock.patch.object(build, "push_files"), mock.patch.object(build, "manager_apk", return_value=self.root / "app.apk"), \
+                            mock.patch.object(subprocess, "run", side_effect=self.fake_transfer) as run:
                         build.patch_avd_file()
-                    push, invoke, pull = run.call_args_list
-                    remote = f"/data/local/tmp/{name}"
-                    self.assertEqual(push.args[0], [adb, "push", source, "/data/local/tmp"])
-                    self.assertEqual(invoke.args[0][:2], [adb, "shell"])
-                    self.assertEqual(shlex.split(" ".join(invoke.args[0][2:])),
-                                     ["sh", "/data/local/tmp/host_patch.sh", remote])
-                    self.assertEqual(pull.args[0], [adb, "pull", remote + ".magisk", output])
+                    select, create, mkdir, push, invoke, digest, pull, cleanup = run.call_args_list
+                    self.assertEqual(select.args[0], [adb, "get-serialno"])
+                    target = [adb, "-s", "fixture"]
+                    for call in run.call_args_list[1:]:
+                        self.assertEqual(call.args[0][:3], target)
+                    folder = create.args[0][4].split()[-1]
+                    self.assertRegex(folder, r"^/data/local/tmp/kitsune-[a-f0-9]{32}$")
+                    self.assertEqual(mkdir.args[0], [*target, "shell", "mkdir", folder + "/input"])
+                    remote = f"{folder}/input/{name}"
+                    self.assertEqual(push.args[0], [*target, "push", source, remote])
+                    self.assertEqual(invoke.args[0][:4], [*target, "shell"])
+                    self.assertEqual(shlex.split(" ".join(invoke.args[0][4:])),
+                                     ["sh", folder + "/host_patch.sh", remote, "auto"])
+                    self.assertEqual(digest.args[0][:5], [*target, "pull", folder + "/result.sha256"])
+                    self.assertEqual(pull.args[0][:5], [*target, "pull", folder + "/result.img"])
+                    self.assertEqual(cleanup.args[0], [*target, "shell", "rm", "-rf", folder])
+                    self.assertEqual(source.read_bytes(), b"original")
+                    self.assertEqual(output.read_bytes(), b"prepared")
                     for call in run.call_args_list:
                         self.assertFalse(call.kwargs.get("shell", False))
+
+    def test_patch_mode_is_explicit_and_failures_preserve_existing_files(self):
+        source = self.root / "not-a-ramdisk.img"
+        source.write_bytes(b"original")
+        output = self.root / "image.img"
+        output.write_bytes(b"previous")
+        for flags, mode in (([], "boot"), (["--avd"], "avd")):
+            cmd = ["build.py", "patch", *flags, str(source), str(output)]
+            for failure in ("setup", "command", "corrupt", "incomplete", "no-digest", "cleanup"):
+                def transfer(command, **kwargs):
+                    if failure == "setup":
+                        return SimpleNamespace(returncode=0, stdout=b"")
+                    if command[4] == "sh":
+                        self.assertEqual(command[-1], mode)
+                        if failure in ("command", "cleanup"):
+                            return SimpleNamespace(returncode=1)
+                    if command[4] == "rm" and failure == "cleanup":
+                        raise FileNotFoundError("adb")
+                    result = self.fake_transfer(command, **kwargs)
+                    if command[3] == "pull" and command[5].suffix == ".sha256" and failure == "no-digest":
+                        command[5].unlink()
+                    if command[3] == "pull" and command[5].suffix == ".img":
+                        command[5].write_bytes(b"broken")
+                        result.returncode = int(failure == "incomplete")
+                    return result
+
+                with self.subTest(mode=mode, failure=failure), mock.patch.object(build.sys, "argv", cmd), \
+                        mock.patch.object(build, "selected_adb", return_value=["adb", "-s", "fixture"]), \
+                        mock.patch.object(build, "manager_apk", return_value=source), \
+                        mock.patch.object(build, "push_files"), mock.patch.object(subprocess, "run", side_effect=transfer) as run:
+                    build.args = build.parse_args()
+                    with self.assertRaises(SystemExit):
+                        build.args.func()
+                    if failure == "setup":
+                        run.assert_called_once()
+                    else:
+                        self.assertEqual(run.call_args.args[0][3:6], ["shell", "rm", "-rf"])
+                    self.assertEqual(output.read_bytes(), b"previous")
+                    self.assertEqual(source.read_bytes(), b"original")
+                    self.assertEqual(set(self.root.iterdir()), {source, output})
+
+    def test_rejects_image_aliases_before_contacting_the_guest(self):
+        source = self.root / "image.img"
+        source.write_bytes(b"original")
+        alias = self.root / "copy.img"
+        os.link(source, alias)
+        for destination in (source, alias, self.root):
+            build.args.image, build.args.output = source, destination
+            with mock.patch.object(subprocess, "run") as run, self.assertRaises(SystemExit):
+                build.patch_avd_file()
+            run.assert_not_called()
+
+    def test_selected_device_must_match_the_requested_serial(self):
+        for serial, code in (("other", 0), ("chosen", 1), ("", 0), ("chosen", 0)):
+            with self.subTest(serial=serial, code=code), mock.patch.dict(os.environ, ANDROID_SERIAL="chosen"), \
+                    mock.patch.object(build, "adb_path", return_value="adb"), \
+                    mock.patch.object(subprocess, "run", return_value=SimpleNamespace(
+                        returncode=code, stdout=serial + "\n")) as run:
+                if code or serial != "chosen":
+                    with self.assertRaises(SystemExit):
+                        build.selected_adb()
+                else:
+                    self.assertEqual(["adb", "-s", "chosen"], build.selected_adb())
+                self.assertEqual(run.call_args.args[0], ["adb", "-s", "chosen", "get-serialno"])
+
+    def test_build_before_patch_never_replaces_an_image_with_an_apk(self):
+        for name in ("app-debug.apk", "test-debug.apk", "stub-debug.apk", "test.apk"):
+            generated = self.root / name
+            image = self.root / "image.img"
+            generated.write_bytes(b"existing")
+            image.write_bytes(b"original")
+            for source, output in ((generated, image), (image, generated)):
+                args = SimpleNamespace(image=source, output=output, release=False, build=True)
+                with mock.patch.object(build, "args", args), mock.patch.dict(build.config, outdir=self.root), \
+                        mock.patch.object(build, "build_all") as compile_all, self.assertRaises(SystemExit):
+                    build.patch_avd_file()
+                compile_all.assert_not_called()
+                self.assertEqual(generated.read_bytes(), b"existing")
+                self.assertEqual(image.read_bytes(), b"original")
+
+    def test_apk_extraction_owns_only_its_temporary_busybox(self):
+        retained = self.root / "busybox"
+        retained.write_bytes(b"other work")
+        apk = self.root / "test.apk"
+        args = SimpleNamespace(build=False, apk=apk, verbose=0)
+        with mock.patch.object(build, "args", args), mock.patch.dict(build.config, outdir=self.root), \
+                mock.patch.object(build, "adb_path", return_value=Path("adb")), \
+                mock.patch.object(subprocess, "check_output", return_value="arm64-v8a") as detect, \
+                mock.patch.object(build, "execv", return_value=SimpleNamespace(returncode=1)) as push:
+            with self.assertRaises(SystemExit):
+                build.manager_apk()
+            detect.assert_not_called()
+            with build.ZipFile(apk, "w") as archive:
+                archive.writestr("lib/arm64-v8a/libbusybox.so", b"test")
+            with self.assertRaises(SystemExit):
+                build.push_files(["adb"], build.manager_apk(), Path("host_patch.sh"))
+            busybox = push.call_args.args[0][2]
+            self.assertFalse(busybox.exists())
+            self.assertEqual(retained.read_bytes(), b"other work")
 
     def test_single_manager_build_commands(self):
         for action, handler in (("app", build.build_app), ("stub", build.build_stub),

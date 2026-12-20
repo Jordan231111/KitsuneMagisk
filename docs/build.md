@@ -101,6 +101,20 @@ Windows checks must pass before device testing.
   :core:lintDebug :stub-res:lintDebug :apk:lintDebug :shared:lintDebug :stub:lintDebug
 ```
 
+## Prepare an image file with ADB
+
+Select the intended test device with `ANDROID_SERIAL` and verify it in `adb devices`.
+Use an image from that exact build and choose a separate output path.
+
+- `./build.py patch boot.img prepared.img` uses the normal file patcher from the APK.
+- `./build.py patch --avd ramdisk.img prepared.img` uses the AVD ramdisk procedure.
+- `./build.py avd_patch init_boot.img prepared.img` retains the existing emulator
+  selection by filename for the integration scripts.
+
+Pass `--apk` to select an existing manager or `--build` to build first. The command
+checks the transferred result before replacing the output. It never flashes a
+partition. Preserve the original image and keep unrelated files outside the output path.
+
 ## IDE Support
 
 - Kotlin, Java, C++, and C code in the project should be supported in Android Studio out of the box. This repository can be directly opened with Android Studio as a project.
