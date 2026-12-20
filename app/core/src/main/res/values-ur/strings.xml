@@ -80,6 +80,7 @@
     <string name="sixtymin">60 منٹ</string>
     <string name="su_allow_toast">%1$s کو سپر یوزر کے حقوق دیئے گئے</string>
     <string name="su_deny_toast">%1$s کو سپر یوزر کے حقوق سے انکار کر دیا گیا</string>
+    <string name="su_legacy_cmd">کمانڈ کا ایسا سنٹیکس ملا جو سپورٹ نہیں ہوتا</string>
     <string name="su_snack_grant">%1$s کے سپر یوزر حقوق دیئے گئے</string>
     <string name="su_snack_deny">%1$s کے سپر یوزر حقوق سے انکار کر دیا گیا</string>
     <string name="su_snack_notif_on">%1$s کی اطلاعات فعال ہیں</string>

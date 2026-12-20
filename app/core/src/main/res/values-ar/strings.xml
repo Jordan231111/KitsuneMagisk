@@ -55,6 +55,7 @@
     <string name="sixtymin">60 دقيقة</string>
     <string name="su_allow_toast">تم منح %1$s صلاحيات الروت</string>
     <string name="su_deny_toast">تم رفض صلاحيات الروت لـ %1$s</string>
+    <string name="su_legacy_cmd">تم اكتشاف صيغة أمر غير مدعومة</string>
     <string name="su_snack_grant">تم منح صلاحيات الروت لـ %1$s</string>
     <string name="su_snack_deny">تم رفض صلاحيات الروت لـ %1$s</string>
     <string name="su_snack_notif_on">تم تفعيل إشعارات %1$s</string>

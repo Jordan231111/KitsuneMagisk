@@ -75,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s otrzymał uprawnienia Superusera</string>
     <string name="su_deny_toast">%1$s odmówiono uprawnień Superusera</string>
+    <string name="su_legacy_cmd">Wykryto nieobsługiwaną składnię polecenia</string>
     <string name="su_snack_grant">Przyznano uprawnienia Superusera dla %1$s</string>
     <string name="su_snack_deny">Unieważniono uprawnienia Superusera dla %1$s</string>
     <string name="su_snack_notif_on">Włączono powiadomienia dla %1$s</string>

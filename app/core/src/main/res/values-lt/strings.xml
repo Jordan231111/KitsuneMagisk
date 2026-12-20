@@ -75,6 +75,7 @@
     <string name="sixtymin">60 minučių</string>
     <string name="su_allow_toast">%1$s suteiktos supernaudotojo teisės</string>
     <string name="su_deny_toast">%1$s atmestos supernaudotojo teisės</string>
+    <string name="su_legacy_cmd">Aptikta nepalaikoma komandos sintaksė</string>
     <string name="su_snack_grant">%1$s supernaudotojo teisės yra suteiktos</string>
     <string name="su_snack_deny">%1$s supernaudotojo teisės yra atmestos</string>
     <string name="su_snack_notif_on">%1$s pranešimai yra įjungti</string>

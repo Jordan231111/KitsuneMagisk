@@ -75,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">Rakendusele %1$s anti superkasutaja õigused</string>
     <string name="su_deny_toast">Rakendusel %1$s keelati superkasutaja õigused</string>
+    <string name="su_legacy_cmd">Tuvastati toetamata käsusüntaks</string>
     <string name="su_snack_grant">Superkasutaja õigused antud rakendusele %1$s</string>
     <string name="su_snack_deny">Superkasutaja õigused keelatud rakendusele %1$s</string>
     <string name="su_snack_notif_on">Teavitused lubatud rakendusele %1$s</string>

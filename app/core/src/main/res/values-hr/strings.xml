@@ -74,6 +74,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s su dodijeljena Superuser prava</string>
     <string name="su_deny_toast">%1$s su odbijena Superuser prava</string>
+    <string name="su_legacy_cmd">Otkrivena je nepodržana sintaksa naredbe</string>
     <string name="su_snack_grant">Superuser prava su dodijeljena za %1$s</string>
     <string name="su_snack_deny">Superuser prava su odbijena za %1$s</string>
     <string name="su_snack_notif_on">Obavijesti za %1$s su odobrene</string>

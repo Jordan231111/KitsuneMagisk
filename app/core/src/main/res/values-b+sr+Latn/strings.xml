@@ -56,6 +56,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s je dobio prava na super-korisnika</string>
     <string name="su_deny_toast">%1$s nije dobio prava na super-korisnika</string>
+    <string name="su_legacy_cmd">Otkrivena je nepodržana sintaksa komande</string>
     <string name="su_snack_grant">Super-korisnička prava od %1$s su pružena</string>
     <string name="su_snack_deny">Super-korisnička prava od %1$s su odbijena</string>
     <string name="su_snack_notif_on">Notifikacije od %1$s su omogućene</string>

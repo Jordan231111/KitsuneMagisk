@@ -57,6 +57,7 @@
     <string name="sixtymin">60 dəqiqəlik</string>
     <string name="su_allow_toast">%1$s Super İstifadəçi icazəsi aldı</string>
     <string name="su_deny_toast">%1$s Super İstifadəçi icazəsi ala bilmədi</string>
+    <string name="su_legacy_cmd">Dəstəklənməyən əmr sintaksisi aşkarlandı</string>
     <string name="su_snack_grant">%1$s üçün Super İstifadəçi haqları verilib</string>
     <string name="su_snack_deny">%1$s üçün Super İstifadəçi haqları verilməyib</string>
     <string name="su_snack_notif_on">%1$s üçün bildirişlər açıqdır</string>

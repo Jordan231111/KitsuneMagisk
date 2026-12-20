@@ -60,6 +60,7 @@
     <string name="sixtymin">60 分钟</string>
     <string name="su_allow_toast">%1$s 已被授予超级用户权限</string>
     <string name="su_deny_toast">%1$s 已被拒绝超级用户权限</string>
+    <string name="su_legacy_cmd">检测到不支持的命令行语法</string>
     <string name="su_snack_grant">已授予 %1$s 超级用户权限</string>
     <string name="su_snack_deny">已拒绝 %1$s 超级用户权限</string>
     <string name="su_snack_notif_on">已启用 %1$s 的通知</string>

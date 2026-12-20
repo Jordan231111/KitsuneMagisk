@@ -83,6 +83,7 @@
     <string name="sixtymin">60 mins</string>
     <string name="su_allow_toast">%1$s ko ROOT access de diya gaya</string>
     <string name="su_deny_toast">%1$s ko ROOT access nahi diya gaya</string>
+    <string name="su_legacy_cmd">Aisa command syntax mila jo supported nahi hai</string>
     <string name="su_snack_grant">%1$s ko ROOT access mila</string>
     <string name="su_snack_deny">%1$s ka ROOT access deny hua</string>
     <string name="su_snack_notif_on">%1$s ke notifications ON hain</string>

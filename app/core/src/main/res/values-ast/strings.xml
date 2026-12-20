@@ -53,6 +53,7 @@
     <string name="sixtymin">60 minutos</string>
     <string name="su_allow_toast">A %1$s concediéronse-y los derechos de superusuariu</string>
     <string name="su_deny_toast">A %1$s negáronse-y los derechos de superusuariu</string>
+    <string name="su_legacy_cmd">Detectóse una sintaxis de comandu non compatible</string>
     <string name="su_snack_grant">Concediéronse los derechos de superusuariu a %1$s</string>
     <string name="su_snack_deny">Negáronse los derechos de superusuariu a %1$s</string>
     <string name="su_snack_notif_on">Activáronse los avisos de: %1$s</string>

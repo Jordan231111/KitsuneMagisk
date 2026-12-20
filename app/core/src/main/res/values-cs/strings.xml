@@ -69,6 +69,7 @@
     <string name="sixtymin">60 minut</string>
     <string name="su_allow_toast">Pro %1$s bylo oprávnění SuperUsera povoleno</string>
     <string name="su_deny_toast">Pro %1$s bylo oprávnění SuperUsera zakázáno</string>
+    <string name="su_legacy_cmd">Zjištěna nepodporovaná syntaxe příkazu</string>
     <string name="su_snack_grant">Oprávnění SuperUsera pro %1$s je povoleno</string>
     <string name="su_snack_deny">Oprávnění SuperUsera pro %1$s je zakázáno</string>
     <string name="su_snack_notif_on">Oznámení pro %1$s jsou povolena</string>

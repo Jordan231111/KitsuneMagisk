@@ -75,6 +75,7 @@
     <string name="sixtymin">Dakika 60</string>
     <string name="su_allow_toast">%1$s imepewa ruhusa za mtumiaji mkuu</string>
     <string name="su_deny_toast">%1$s imenyimwa ruhusa za mtumiaji mkuu</string>
+    <string name="su_legacy_cmd">Muundo wa amri usioauniwa umegunduliwa</string>
     <string name="su_snack_grant">Ruhusa za mtumiaji mkuu zimetolewa kwa %1$s</string>
     <string name="su_snack_deny">Ruhusa za mtumiaji mkuu zimekataliwa kwa %1$s</string>
     <string name="su_snack_notif_on">Arifa za %1$s zimewashwa</string>

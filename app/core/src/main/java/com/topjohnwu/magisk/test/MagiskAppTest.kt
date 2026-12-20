@@ -15,6 +15,7 @@ import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.magisk.core.model.su.SuPolicy
+import com.topjohnwu.magisk.core.su.SuCallbackHandler
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
@@ -135,8 +136,13 @@ class MagiskAppTest : BaseTest {
     @Test
     fun testSuNotifications() {
         // Exercise both notifications on every API, including pre-O builders.
-        Notifications.suNotification(true, "Kitsune test")
-        Notifications.suNotification(false, "Kitsune test")
+        val normal = SuCallbackHandler.message(AppContext, true, "Kitsune test", false)
+        val denied = SuCallbackHandler.message(AppContext, false, "Kitsune test", false)
+        val warning = SuCallbackHandler.message(AppContext, false, "Kitsune test", true)
+        assertTrue(normal.contains("Kitsune test"))
+        assertTrue(warning.startsWith("$denied\n") && warning.length > denied.length + 1)
+        Notifications.suNotification(true, normal)
+        Notifications.suNotification(false, warning)
     }
 
     @Test

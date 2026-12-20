@@ -75,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s boli udelené práva Superužívateľa</string>
     <string name="su_deny_toast">%1$s boli zamietnuté práva Superužívateľa</string>
+    <string name="su_legacy_cmd">Zistila sa nepodporovaná syntax príkazu</string>
     <string name="su_snack_grant">Práva Superužívateľa pre %1$s sú udelené</string>
     <string name="su_snack_deny">Práva Superužívateľa pre %1$s sú zamietnuté</string>
     <string name="su_snack_notif_on">Upozornenia pre %1$s sú povolené</string>

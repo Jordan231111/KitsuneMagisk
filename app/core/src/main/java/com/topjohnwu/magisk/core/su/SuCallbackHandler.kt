@@ -3,7 +3,6 @@ package com.topjohnwu.magisk.core.su
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
-import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.di.ServiceLocator
@@ -14,7 +13,6 @@ import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.model.su.createSuLog
 import com.topjohnwu.magisk.view.Notifications
 import kotlinx.coroutines.runBlocking
-import timber.log.Timber
 
 object SuCallbackHandler {
 
@@ -22,84 +20,77 @@ object SuCallbackHandler {
     const val LOG = "log"
     const val NOTIFY = "notify"
 
+    internal data class Usage(
+        val uid: Int, val pid: Int, val policy: Int,
+        val log: Boolean, val notify: Boolean, val legacyCommand: Boolean
+    )
+
+    // Android's content command can deliver integers as Longs.
+    private fun Any?.intValue(): Int? = when (this) {
+        is Int -> this
+        is Long -> toInt().takeIf { it.toLong() == this }
+        else -> null
+    }
+
+    internal fun usage(action: String?, extra: (String) -> Any?): Usage? {
+        val log = when (action) {
+            LOG -> true
+            NOTIFY -> extra("log") == true
+            else -> return null
+        }
+        val notify = extra("notify") != false
+        if (!log && !notify) return null
+        val uid = extra("from.uid").intValue()?.takeIf { it >= 0 } ?: return null
+        val policy = extra("policy").intValue() ?: return null
+        if (policy != SuPolicy.DENY && policy != SuPolicy.ALLOW && policy != SuPolicy.RESTRICT) return null
+        return Usage(uid, extra("pid").intValue() ?: -1, policy, log, notify, extra("legacy_cmd") == true)
+    }
+
+    @Suppress("DEPRECATION")
     fun run(context: Context, action: String?, data: Bundle?) {
         data ?: return
-
-        // Debug messages
-        if (BuildConfig.DEBUG) {
-            Timber.d(action)
-            data.let { bundle ->
-                bundle.keySet().forEach {
-                    Timber.d("[%s]=[%s]", it, bundle[it])
-                }
+        val event = usage(action) { data[it] } ?: return
+        val pm = context.packageManager
+        val app = runCatching { pm.getPackageInfo(event.uid, event.pid)?.applicationInfo }.getOrNull()
+        val log = if (event.log) {
+            val toUid = data["to.uid"].intValue() ?: -1
+            val command = data.getString("command", "")
+            val target = data["target"].intValue() ?: -1
+            val seContext = data.getString("context", "")
+            val gids = data.getString("gids", "")
+            runCatching {
+                app?.let { pm.createSuLog(it, toUid, event.pid, command, event.policy, target, seContext, gids) }
+            }.getOrNull() ?: createSuLog(event.uid, toUid, event.pid, command, event.policy, target, seContext, gids)
+        } else null
+        try {
+            if (event.notify) {
+                val label = log?.appName ?: runCatching { app?.getLabel(pm) }.getOrNull() ?: "[UID] ${event.uid}"
+                notify(context, event, label)
+            }
+        } finally {
+            if (log != null) {
+                runBlocking { ServiceLocator.logRepo.insert(log) }
+                SuEvents.notifyLogUpdated()
             }
         }
-
-        when (action) {
-            LOG -> handleLogging(context, data)
-            NOTIFY -> handleNotify(context, data)
-        }
     }
 
-    // https://android.googlesource.com/platform/frameworks/base/+/547bf5487d52b93c9fe183aa6d56459c170b17a4
-    private fun Bundle.getIntComp(key: String, defaultValue: Int): Int {
-        val value = get(key) ?: return defaultValue
-        return when (value) {
-            is Int -> value
-            is Long -> value.toInt()
-            else -> defaultValue
-        }
-    }
-
-    private fun handleLogging(context: Context, data: Bundle) {
-        val fromUid = data.getIntComp("from.uid", -1)
-        val notify = data.getBoolean("notify", true)
-        val policy = data.getIntComp("policy", SuPolicy.ALLOW)
-        val toUid = data.getIntComp("to.uid", -1)
-        val pid = data.getIntComp("pid", -1)
-        val command = data.getString("command", "")
-        val target = data.getIntComp("target", -1)
-        val seContext = data.getString("context", "")
-        val gids = data.getString("gids", "")
-
-        val pm = context.packageManager
-
-        val log = runCatching {
-            pm.getPackageInfo(fromUid, pid)?.applicationInfo?.let {
-                pm.createSuLog(it, toUid, pid, command, policy, target, seContext, gids)
-            }
-        }.getOrNull() ?: createSuLog(fromUid, toUid, pid, command, policy, target, seContext, gids)
-
-        if (notify)
-            notify(context, log.action >= SuPolicy.ALLOW, log.appName)
-
-        runBlocking { ServiceLocator.logRepo.insert(log) }
-        SuEvents.notifyLogUpdated()
-    }
-
-    private fun handleNotify(context: Context, data: Bundle) {
-        val uid = data.getIntComp("from.uid", -1)
-        val pid = data.getIntComp("pid", -1)
-        val policy = data.getIntComp("policy", SuPolicy.ALLOW)
-
-        val pm = context.packageManager
-
-        val appName = runCatching {
-            pm.getPackageInfo(uid, pid)?.applicationInfo?.getLabel(pm)
-        }.getOrNull() ?: "[UID] $uid"
-
-        notify(context, policy >= SuPolicy.ALLOW, appName)
-    }
-
-    private fun notify(context: Context, granted: Boolean, appName: String) {
+    private fun notify(context: Context, event: Usage, appName: String) {
+        val granted = event.policy != SuPolicy.DENY
+        val text = message(context, granted, appName, event.legacyCommand)
         when (Config.suNotification) {
             Config.Value.NOTIFICATION_TOAST -> {
-                val resId = if (granted) R.string.su_allow_toast else R.string.su_deny_toast
-                context.toast(context.getString(resId, appName), Toast.LENGTH_SHORT)
+                context.toast(text, Toast.LENGTH_SHORT)
             }
             Config.Value.NOTIFICATION_STATUS_BAR -> {
-                Notifications.suNotification(granted, appName)
+                Notifications.suNotification(granted, text)
             }
         }
+    }
+
+    internal fun message(context: Context, granted: Boolean, appName: String, legacyCommand: Boolean): String {
+        val id = if (granted) R.string.su_allow_toast else R.string.su_deny_toast
+        val text = context.getString(id, appName)
+        return if (legacyCommand) "$text\n${context.getString(R.string.su_legacy_cmd)}" else text
     }
 }

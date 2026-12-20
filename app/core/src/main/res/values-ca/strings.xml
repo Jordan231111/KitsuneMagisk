@@ -57,6 +57,7 @@
     <string name="sixtymin">60 mins</string>
     <string name="su_allow_toast">Permesos els drets de superusuari de %1$s</string>
     <string name="su_deny_toast">Denegats els drets de superusuari de %1$s</string>
+    <string name="su_legacy_cmd">S’ha detectat una sintaxi d’ordre no admesa</string>
     <string name="su_snack_grant">Drets de superusuari de %1$s permesos</string>
     <string name="su_snack_deny">Drets de superusuari de %1$s denegats</string>
     <string name="su_snack_notif_on">Notificacions de %1$s habilitades</string>

@@ -122,6 +122,7 @@
     <string name="sixtymin">60 นาที</string>
     <string name="su_allow_toast">%1$s ถูกอนุญาตสิทธิ์ Superuser</string>
     <string name="su_deny_toast">%1$s ถูกปฏิเสธสิทธิ์ Superuser</string>
+    <string name="su_legacy_cmd">พบรูปแบบคำสั่งที่ไม่รองรับ</string>
     <string name="su_snack_grant">สิทธิ์ Superuser ของ %1$s ถูกอนุญาต</string>
     <string name="su_snack_deny">สิทธิ์ Superuser ของ %1$s ถูกปฏิเสธ</string>
     <string name="su_snack_notif_on">การแจ้งเตือนของ %1$s ถูกเปิด</string>

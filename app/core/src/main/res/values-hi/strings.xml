@@ -84,6 +84,7 @@
     <string name="sixtymin">60 मिनट</string>
     <string name="su_allow_toast"> %1$s को सुपरयूज़र अधिकार प्रदान किया गया</string>
     <string name="su_deny_toast"> %1$s को सुपरयूज़र अधिकार से इंकार किया गया</string>
+    <string name="su_legacy_cmd">असमर्थित कमांड सिंटैक्स का पता चला</string>
     <string name="su_snack_grant"> %1$s को सुपरयूज़र अधिकार प्रदान किए गए </string>
     <string name="su_snack_deny"> %1$s के सुपरयूज़र अधिकारों को अस्वीकार कर दिया गया है</string>
     <string name="su_snack_notif_on"> %1$s की सूचनाएं सक्षम हैं</string>

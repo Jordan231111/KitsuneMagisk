@@ -57,6 +57,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s a obtenu les droits de super‑utilisateur</string>
     <string name="su_deny_toast">%1$s s’est vu refuser les droits de super‑utilisateur</string>
+    <string name="su_legacy_cmd">Syntaxe de commande non prise en charge détectée</string>
     <string name="su_snack_grant">Les droits de super‑utilisateur sont accordés à %1$s</string>
     <string name="su_snack_deny">Les droits de super‑utilisateur sont refusés à %1$s</string>
     <string name="su_snack_notif_on">Les notifications sont activées pour %1$s</string>

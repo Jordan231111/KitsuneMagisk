@@ -52,6 +52,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s iu dhanë të drejtat e Superpërdoruesit</string>
     <string name="su_deny_toast">%1$s iu mohuan të drejtat e Superpërdoruesit</string>
+    <string name="su_legacy_cmd">U zbulua një sintaksë komande e pambështetur</string>
     <string name="su_snack_grant">Të drejtat e Superpërdoruesit për %1$s u lejuan</string>
     <string name="su_snack_deny">Të drejtat e Superpërdoruesit për %1$s u mohuan</string>
     <string name="su_snack_notif_on">Njoftimet për %1$s janë aktivizuar</string>

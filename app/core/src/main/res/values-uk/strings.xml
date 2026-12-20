@@ -69,6 +69,7 @@
     <string name="sixtymin">60 хв.</string>
     <string name="su_allow_toast">%1$s надані права суперкористувача</string>
     <string name="su_deny_toast">%1$s відмовлено в правах суперкористувача</string>
+    <string name="su_legacy_cmd">Виявлено непідтримуваний синтаксис команди</string>
     <string name="su_snack_grant">%1$s надані права суперкористувача</string>
     <string name="su_snack_deny">%1$s відмовлено в правах суперкористувача</string>
     <string name="su_snack_notif_on">Сповіщення для %1$s увімкнено</string>

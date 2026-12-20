@@ -74,6 +74,7 @@
     <string name="sixtymin">60 menit</string>
     <string name="su_allow_toast">%1$s diberi hak akses superuser</string>
     <string name="su_deny_toast">%1$s ditolak hak akses superuser</string>
+    <string name="su_legacy_cmd">Terdeteksi sintaks perintah yang tidak didukung</string>
     <string name="su_snack_grant">Hak akses superuser %1$s diberikan</string>
     <string name="su_snack_deny">Hak akses superuser %1$s ditolak</string>
     <string name="su_snack_notif_on">Notifikasi %1$s diaktifkan</string>

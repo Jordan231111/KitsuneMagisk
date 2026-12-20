@@ -75,6 +75,7 @@
     <string name="sixtymin">60 Minuten</string>
     <string name="su_allow_toast">%1$s wurden Superuser-Rechte gewährt</string>
     <string name="su_deny_toast">%1$s wurden Superuser-Rechte verweigert</string>
+    <string name="su_legacy_cmd">Nicht unterstützte Befehlssyntax erkannt</string>
     <string name="su_snack_grant">Superuser-Rechte für %1$s gewährt</string>
     <string name="su_snack_deny">Superuser-Rechte für %1$s verweigert</string>
     <string name="su_snack_notif_on">Benachrichtigungen für %1$s sind an</string>

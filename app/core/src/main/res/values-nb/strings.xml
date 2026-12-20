@@ -75,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s ble innvilget superbruker-rettigheter</string>
     <string name="su_deny_toast">%1$s ble nektet superbruker-rettigheter</string>
+    <string name="su_legacy_cmd">Oppdaget kommandosyntaks som ikke støttes</string>
     <string name="su_snack_grant">Superbruker-rettigheter for %1$s ble innvilget</string>
     <string name="su_snack_deny">Superbruker-rettigheter for %1$s ble nektet</string>
     <string name="su_snack_notif_on">Merknader for %1$s er påskrudd</string>

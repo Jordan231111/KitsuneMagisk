@@ -74,6 +74,7 @@
     <string name="sixtymin">60 minuter</string>
     <string name="su_allow_toast">%1$s beviljades Superuser-rättigheter</string>
     <string name="su_deny_toast">%1$s nekades Superuser-rättigheter</string>
+    <string name="su_legacy_cmd">Kommandosyntax som inte stöds upptäcktes</string>
     <string name="su_snack_grant">Superuser-rättigheter till %1$s är beviljade</string>
     <string name="su_snack_deny">Superuser-rättigheter of %1$s är nekade</string>
     <string name="su_snack_notif_on">Aviseringar för %1$s är aktiverade</string>

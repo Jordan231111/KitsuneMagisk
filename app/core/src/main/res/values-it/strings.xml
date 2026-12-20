@@ -55,6 +55,7 @@
     <string name="sixtymin">60 minuti</string>
     <string name="su_allow_toast">%1$s ha ottenuto i permessi di root</string>
     <string name="su_deny_toast">%1$s non ha ottenuto i permessi di root</string>
+    <string name="su_legacy_cmd">Rilevata una sintassi di comando non supportata</string>
     <string name="su_snack_grant">%1$s potrà ottenere i permessi di root</string>
     <string name="su_snack_deny">%1$s non potrà più ottenere i permessi di root</string>
     <string name="su_snack_notif_on">Notifiche per %1$s abilitate</string>

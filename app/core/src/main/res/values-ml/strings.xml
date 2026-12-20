@@ -84,6 +84,7 @@
     <string name="sixtymin">60 മിനിറ്റ്</string>
     <string name="su_allow_toast">%1$s-ന് സൂപ്പർയൂസർ അവകാശം ലഭിച്ചു</string>
     <string name="su_deny_toast">%1$s-ന് സൂപ്പർയൂസർ അവകാശം നിഷേധിച്ചു </string>
+    <string name="su_legacy_cmd">പിന്തുണയ്ക്കാത്ത കമാൻഡ് സിന്റാക്സ് കണ്ടെത്തി</string>
     <string name="su_snack_grant">%1$s-ന്റെ സൂപ്പർയൂസർ അവകാശം അനുവദിച്ചിരിക്കുന്നു </string>
     <string name="su_snack_deny">%1$s-ന്റെ സൂപ്പർയൂസർ അവകാശം നിഷേധിച്ചു</string>
     <string name="su_snack_notif_on">%1$s-ന്റെ അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കി</string>

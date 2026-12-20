@@ -71,6 +71,7 @@
     <string name="sixtymin">60 хвіл</string>
     <string name="su_allow_toast">Праграме \"%1$s\" дадзеныя правы суперкарыстальніка</string>
     <string name="su_deny_toast">Праграме \"%1$s\" было адмоўлена ў правах суперкарыстальніка</string>
+    <string name="su_legacy_cmd">Выяўлены сінтаксіс загаду, які не падтрымліваецца</string>
     <string name="su_snack_grant">Праграме \"%1$s\" дадзеныя правы суперкарыстальніка</string>
     <string name="su_snack_deny">Праграме \"%1$s\" адмоўлена ў правах суперкарыстальніка</string>
     <string name="su_snack_notif_on">Апавяшчэнні для \"%1$s\" уключаныя</string>

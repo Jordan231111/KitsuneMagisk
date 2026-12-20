@@ -56,6 +56,7 @@
     <string name="sixtymin">60 分鐘</string>
     <string name="su_allow_toast">已授予 %1$s 使用超級使用者的權限</string>
     <string name="su_deny_toast">已拒絕 %1$s 使用超級使用者的權限</string>
+    <string name="su_legacy_cmd">偵測到不支援的命令列語法</string>
     <string name="su_snack_grant">已授予 %1$s 使用超級使用者的權限</string>
     <string name="su_snack_deny">已拒絕 %1$s 使用超級使用者的權限</string>
     <string name="su_snack_notif_on">已啟用 %1$s 通知</string>

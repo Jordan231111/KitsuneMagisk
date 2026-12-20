@@ -74,6 +74,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s beschikt nu over superuserrechten</string>
     <string name="su_deny_toast">Superuserrecht van %1$s geweigerd</string>
+    <string name="su_legacy_cmd">Niet-ondersteunde opdrachtsyntaxis gedetecteerd</string>
     <string name="su_snack_grant">%1$s beschikt nu over superuserrechten</string>
     <string name="su_snack_deny">Superuserrecht van %1$s geweigerd</string>
     <string name="su_snack_notif_on">%1$s-meldingen ingeschakeld</string>

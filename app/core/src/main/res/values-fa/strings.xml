@@ -56,6 +56,7 @@
     <string name="sixtymin">60 دقیقه</string>
     <string name="su_allow_toast">%1$s اجازه دسترسی به روت داده شد</string>
     <string name="su_deny_toast">%1$s اجازه دسترسی به روت رد شد</string>
+    <string name="su_legacy_cmd">قالب پشتیبانی‌نشده‌ای برای دستور شناسایی شد</string>
     <string name="su_snack_grant">دسترسی روت به %1$s داده شده است</string>
     <string name="su_snack_deny">دسترسی روت به %1$s داده نشده است</string>
     <string name="su_snack_notif_on">اعلان های %1$s فعال است</string>

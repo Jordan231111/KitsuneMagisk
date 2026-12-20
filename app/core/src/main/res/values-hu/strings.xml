@@ -75,6 +75,7 @@
     <string name="sixtymin">60 perc</string>
     <string name="su_allow_toast">%1$s - Superuser jogokat kapott</string>
     <string name="su_deny_toast">%1$s - Superuser jogok megtagadva</string>
+    <string name="su_legacy_cmd">Nem támogatott parancsszintaxis észlelve</string>
     <string name="su_snack_grant">%1$s - Superuser jogok megadva</string>
     <string name="su_snack_deny">%1$s - Superuser jogok megtagadva</string>
     <string name="su_snack_notif_on">%1$s értesítései bekapcsolva</string>

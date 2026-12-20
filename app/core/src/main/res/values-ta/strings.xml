@@ -84,6 +84,7 @@
     <string name="sixtymin">ஒரு மணி நேரம்</string>
     <string name="su_allow_toast">%1$s க்கு சூப்பர் யூசர் உரிமைகள் வழங்கப்பட்டன</string>
     <string name="su_deny_toast">%1$s க்கு சூப்பர் யூசர் உரிமைகள் மறுக்கப்பட்டன</string>
+    <string name="su_legacy_cmd">ஆதரிக்கப்படாத கட்டளைத் தொடரியல் கண்டறியப்பட்டது</string>
     <string name="su_snack_grant">%1$s இன் சூப்பர் யூசர் உரிமைகள் வழங்கப்படுகின்றன</string>
     <string name="su_snack_deny">%1$s இன் சூப்பர் யூசர் உரிமைகள் மறுக்கப்படுகின்றன</string>
     <string name="su_snack_notif_on">%1$s இன் அறிவிப்புகள் இயக்கப்பட்டன</string>

@@ -56,6 +56,7 @@
     <string name="sixtymin">1 hora</string>
     <string name="su_allow_toast">Le concediste privilegios de superusuario a %1$s</string>
     <string name="su_deny_toast">Le denegaste privilegios de superusuario a %1$s</string>
+    <string name="su_legacy_cmd">Se detectó una sintaxis de comando no compatible</string>
     <string name="su_snack_grant">Privilegios de superusuario para %1$s concedidos</string>
     <string name="su_snack_deny">Privilegios de superusuario para %1$s denegados</string>
     <string name="su_snack_notif_on">Notificaciones de %1$s habilitadas</string>
