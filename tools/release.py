@@ -248,6 +248,12 @@ def stable_history_passes(info: dict, ledger: dict, policy: dict) -> bool:
                               for gap in gaps)
 
 
+def stable_candidate(info: dict, ledger: dict, policy: dict, trust: dict) -> bool:
+    return (trust.get("default_channel") == "stable"
+            and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"]) is not None
+            and stable_history_passes(info, ledger, policy))
+
+
 def production_blockers(policy: dict, certificate_sha256: str | None) -> list[str]:
     issues = list(policy["production_blockers"])
     if (not certificate_sha256 or
@@ -268,10 +274,10 @@ def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: st
     if receipt.get("single_guest_milestone") != single_guest_milestone(info, policy):
         raise ValueError("Release receipt differs from the approved device scope")
     if channel == "stable":
+        trust = json.loads((ROOT / "updates/trust.json").read_text())
         if (receipt.get("production_blockers") or
                 production_blockers(policy, receipt["artifacts"]["release"].get("certificate_sha256")) or
-                not stable_history_passes(info, receipt.get("historical_gate", {}), policy) or
-                not re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
+                not stable_candidate(info, receipt.get("historical_gate", {}), policy, trust)):
             raise ValueError("Stable promotion still has unresolved gates")
     for name, path in (("release", apk), ("stub_release", stub)):
         if baseline.sha256(path) != receipt["artifacts"][name]["sha256"]:
@@ -302,8 +308,7 @@ def verify(args) -> None:
     ledger = port_ledger.audit(ROOT, port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
     blockers = production_blockers(policy, artifacts["release"]["certificate_sha256"])
     eligible = ["beta", "canary"]
-    if (not blockers and stable_history_passes(info, ledger, policy)
-            and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
+    if not blockers and stable_candidate(info, ledger, policy, trust):
         eligible.append("stable")
     # The public receipt identifies each tested APK by filename and digest.
     for artifact in artifacts.values():

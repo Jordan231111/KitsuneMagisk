@@ -346,10 +346,29 @@ class ReleaseQualificationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "scope"):
                 release.verify_receipt(receipt, self.info, apk, stub, channel)
         receipt["single_guest_milestone"] = scope
-        release.verify_receipt(receipt, self.info, apk, stub, "stable")
+        (self.root / "docs").mkdir()
+        (self.root / "updates").mkdir()
+        self.save("docs/release-policy.json", self.policy)
+        with mock.patch.object(release, "ROOT", self.root):
+            for trust in ({}, {"default_channel": "beta"}, {"default_channel": "canary"}):
+                self.save("updates/trust.json", trust)
+                with self.subTest(trust=trust), self.assertRaisesRegex(ValueError, "unresolved"):
+                    release.verify_receipt(receipt, self.info, apk, stub, "stable")
+                release.verify_receipt(receipt, self.info, apk, stub, "beta")
+            self.save("updates/trust.json", {"default_channel": "stable"})
+            release.verify_receipt(receipt, self.info, apk, stub, "stable")
         receipt["single_guest_milestone"] = dict(scope, unverified_physical_features=[])
         with self.assertRaisesRegex(ValueError, "scope"):
             release.verify_receipt(receipt, self.info, apk, stub, "stable")
+
+    def test_stable_candidate_needs_a_final_version_and_default(self):
+        ledger = {"passed": True}
+        stable = {"default_channel": "stable"}
+        final = dict(self.info, product_version="0.1.0")
+        self.assertTrue(release.stable_candidate(final, ledger, self.policy, stable))
+        self.assertFalse(release.stable_candidate(self.info, ledger, self.policy, stable))
+        self.assertFalse(release.stable_candidate(final, ledger, self.policy, {"default_channel": "beta"}))
+        self.assertFalse(release.stable_candidate(final, {"passed": False}, self.policy, stable))
 
     def test_recovery_evidence_is_specific_to_the_production_certificate(self):
         policy = {"production_blockers": [], "signing_recovery": {"certificate_sha256": "1" * 64}}

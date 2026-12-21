@@ -47,6 +47,11 @@ records remain available. Candidate releases claim only their exact tested targe
 
 1. Use an Android upgrade code above 31026 in `kitsune-build.json`, update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
+   Preserve the exact clean final PR head for qualification. CI must test that head
+   or its merge with the reviewed base and the identical tree. A new merge commit
+   with identical contents still has a different build ID. For a final Stable
+   candidate, set the fresh-install channel to Stable before building. Existing
+   installations keep their saved choice.
 2. Build both variants with `./build.py all` and
    `./build.py -r -c "$ANDROID_SIGNING_PROFILE" all`. Set `ANDROID_SIGNING_PROFILE` to the external shared Android JSON profile.
    Its private keystore and password file stay outside the checkout. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
@@ -90,8 +95,17 @@ and toolchain pins. It is not a complete Android or operating-system SBOM.
 Use `mumu-debug` and `mumu-release` in `runtime`. The mapped historical target IDs describe
 API 32 ARM64, 4 KiB pages and permissive SELinux. Never select a permanent instance by
 those names. Follow the [MuMu procedure](device-qualification.md#mumu) and keep the
-CLI and ADB observations with the private evidence. Preserve these additional fields
-in the hashed lifecycle record.
+CLI and ADB observations with the private evidence. Use one disposable integer
+`instance_id` of 2 or higher, with an identical guest description including
+fingerprint and kernel in both records. Capture at least three distinct boots per
+variant. The phases are `setup`, one or more `cold-boot` and finally `accepted`.
+Use increasing timestamps with a time zone. All six or more UUIDs must be unique.
+
+The hashed `mumu_lifecycle` file identifies the exact `source_commit` and
+production `apk_sha256`. It must record a verified positive outcome for
+`suite_passed`, `upgrade_preserved_data`, `vendor_root_disabled`,
+`uninstall_passed`, `original_disks_restored` and `original_settings_restored`.
+Include these additional fields.
 
 - Record the disposable `instance_id`, `disposable: true` and `original` SHA-256 values
   for `system.qcow2`, `data.qcow2` and `setting/vm.json` while stopped.
@@ -106,6 +120,7 @@ in the hashed lifecycle record.
   Beta and Fraxure (Legacy), then upgrade in place and cold-launch the candidate.
   Capture `before` and `after` with `application_id`, `uid`, `app_version_code`,
   APK `sha256`, `certificate_sha256`, `channel` (`beta`) and `theme` (`FRAXURE`).
+  The production signer and integer Android app UID (at least 10000) must match.
   A preference reset to the new Stable default must fail the check.
 
 ## Publish the tested bytes
@@ -126,7 +141,8 @@ reinstallation as described in [namespace migration](build-info.md#pr15-namespac
 Never disable certificate checks to make an upgrade succeed.
 
 Stable metadata additionally requires an empty production-blocker list, a passing historical audit for the
-declared device scope, and a final semantic product version. Closing an issue alone does not qualify a target.
+declared device scope, a final semantic product version and a Stable default for fresh installations.
+Closing an issue alone does not qualify a target.
 Known intermittent lab failures remain tracked in [#43](https://github.com/Jordan231111/KitsuneMagisk/issues/43).
 
 The Android 16.1 acceptance used an explicit temporary `-kernel` override matching the official
