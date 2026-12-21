@@ -54,31 +54,43 @@ fun rememberExternalStoragePermissionLauncher(
     } else null
     fun afterStorage(permission: String?) {
         if (permission == REQUEST_INSTALL_PACKAGES && install != null) {
-            try {
-                install.launch(Unit)
-            } catch (_: ActivityNotFoundException) {
-                finish(permission)
-            } catch (_: SecurityException) {
-                finish(permission)
-            }
+            if (!launchSystemDialog { install.launch(Unit) }) finish(permission)
         } else finish(permission)
     }
-    val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val storage = rememberPermissionRequest { granted ->
         if (granted) afterStorage(missing()) else finish(WRITE_EXTERNAL_STORAGE)
     }
     return {
         val permission = missing()
-        if (permission == WRITE_EXTERNAL_STORAGE) storage.launch(permission) else afterStorage(permission)
+        if (permission == WRITE_EXTERNAL_STORAGE) storage(permission) else afterStorage(permission)
     }
 }
 
-internal fun launchPicker(launch: () -> Unit): Boolean = try {
+internal fun launchSystemDialog(launch: () -> Unit): Boolean = try {
     launch()
     true
 } catch (_: ActivityNotFoundException) {
     false
 } catch (_: SecurityException) {
     false
+}
+
+// An unavailable permission controller cannot deliver a result. Use the same
+// denial path as the system dialog and leave a successful launch to Android.
+internal fun guardedPermissionRequest(
+    launch: (String) -> Unit,
+    onResult: (Boolean) -> Unit,
+): (String) -> Unit = { permission ->
+    if (!launchSystemDialog { launch(permission) }) onResult(false)
+}
+
+@Composable
+internal fun rememberPermissionRequest(onResult: (Boolean) -> Unit): (String) -> Unit {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), onResult)
+    val callback = rememberUpdatedState(onResult)
+    return remember(launcher) {
+        guardedPermissionRequest({ launcher.launch(it) }) { callback.value(it) }
+    }
 }
 
 @Composable
@@ -88,7 +100,7 @@ internal fun rememberFilePicker(type: String, onResult: (Uri?) -> Unit): () -> U
     val callback = rememberUpdatedState(onResult)
     return remember(context, picker, type) {
         {
-            if (!launchPicker { picker.launch(type) }) {
+            if (!launchSystemDialog { picker.launch(type) }) {
                 context.toast(R.string.app_not_found, Toast.LENGTH_SHORT)
                 callback.value(null)
             }
