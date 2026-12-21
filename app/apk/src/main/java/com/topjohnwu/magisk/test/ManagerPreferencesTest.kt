@@ -63,6 +63,7 @@ import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.settings.updateFeedUrl
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
+import java.io.Closeable
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -351,7 +352,8 @@ class ManagerPreferencesTest {
         val label = appContext.getString(CoreR.string.settings_color_mode)
         val dismiss = appContext.getString(android.R.string.cancel)
         returnToLauncher(device, automation)
-        try {
+        // Launcher cleanup can fail independently of a foreground dialog assertion.
+        Closeable { returnToLauncher(device, automation) }.use {
             val launch = AutoCloseInputStream(automation.executeShellCommand(
                 "am start -W -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
@@ -378,8 +380,6 @@ class ManagerPreferencesTest {
                 device.wait(Until.gone(By.text(dismiss)), 5000))
             assertEquals(current, ThemeState.mode)
             assertHomeLabel(device, automation, pkg, label)
-        } finally {
-            returnToLauncher(device, automation)
         }
     }
 
@@ -614,10 +614,15 @@ class ManagerPreferencesTest {
         for (value in listOf("file:///sdcard/Download/image", "content://picker/image", "content://provider")) {
             assertTrue(value, Uri.parse(value).isLocalPatchInput())
         }
-        for (value in listOf("https://example.org/image", "http://example.org/image", "content:///image",
-            "file://host/image", "file:relative", "image")) {
+        fun rejected(value: String) {
             assertFalse(value, Uri.parse(value).isLocalPatchInput())
         }
+        rejected("https://example.org/image")
+        rejected("http://example.org/image")
+        rejected("content:///image")
+        rejected("file://host/image")
+        rejected("file:relative")
+        rejected("image")
         val limit = "content://picker/".padEnd(MAX_URL_LENGTH, 'a')
         assertTrue(Uri.parse(limit).isLocalPatchInput())
         assertFalse(Uri.parse(limit + "b").isLocalPatchInput())

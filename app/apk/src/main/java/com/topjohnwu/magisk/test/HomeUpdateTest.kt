@@ -1,6 +1,8 @@
 package com.topjohnwu.magisk.test
 
 import android.content.Intent
+import android.graphics.Point
+import android.os.SystemClock
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import android.view.ViewGroup
 import androidx.annotation.Keep
@@ -12,6 +14,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
@@ -153,6 +156,24 @@ class HomeUpdateTest : BaseTest {
             appContext.runtimeWarning(Info.Env(code = code, identity = newer))?.second)
     }
 
+    private fun tabCenter(pkg: String, label: String): Point {
+        val deadline = SystemClock.uptimeMillis() + 10000
+        val selector = By.text(label).pkg(pkg)
+        while (true) {
+            val remaining = deadline - SystemClock.uptimeMillis()
+            check(remaining > 0) { "No stable tab for $label" }
+            val tab = checkNotNull(device.wait(Until.findObject(selector), remaining)) { "Missing tab $label" }
+            try {
+                return tab.visibleCenter
+            } catch (stale: StaleObjectException) {
+                // Compose can replace the tab on return to Home. Only retry
+                // the lookup, never a tap that could already have been sent.
+                if (SystemClock.uptimeMillis() >= deadline) throw stale
+                uiAutomation.refreshWindow()
+            }
+        }
+    }
+
     @Test fun backReturnsToHomeBeforeLeavingTheManager() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
@@ -167,7 +188,8 @@ class HomeUpdateTest : BaseTest {
             device.pressBack()
             assertTrue("Back from Settings did not select Home", device.wait(Until.hasObject(home), 10000))
             val logs = appContext.getString(CoreR.string.logs)
-            checkNotNull(device.wait(Until.findObject(By.text(logs)), 10000)) { "Missing Logs tab" }.click()
+            val point = tabCenter(pkg, logs)
+            assertTrue("Logs tab tap was rejected", device.click(point.x, point.y))
             assertTrue("Logs did not open", device.wait(Until.hasObject(
                 By.selected(true).hasDescendant(By.text(logs))), 10000))
             device.pressBack()
