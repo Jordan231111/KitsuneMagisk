@@ -36,8 +36,9 @@
     <string name="direct_install">نصب مستقیم (توصیه می شود)</string>
     <string name="install_inactive_slot">نصب در حافظه غیر فعال (بعد OTA)</string>
     <string name="install_inactive_slot_msg">بعد از راه اندازی مجدد دستگاه شما مجبور به راه اندازی در حافظه غیرفعال فعلی می شود! \nفقط پس از انجام OTA از این گزینه استفاده کنید. \nادامه می دهید؟</string>
+    <string name="patch_format_outputs">از ایمیج‌های بوت، payload.bin، فایل‌های ZIP به‌روزرسانی کامل OTA و ZIP کارخانه، فایل ‎.img ساخته می‌شود. خروجی بایگانی‌های Samsung AP یک فایل ‎.tar است.</string>
     <string name="select_patch_file">یک فایل را انتخاب و پچ کنید</string>
-    <string name="patch_file_msg">یک تصویر خام (*.img) یا یک فایل (ODIN (*.tar انتخاب کنید</string>
+    <string name="patch_file_msg">ایمیج، payload.bin، فایل ZIP به‌روزرسانی کامل OTA، فایل ZIP کارخانه یا فایل Samsung AP TAR را انتخاب کنید</string>
     <string name="reboot_delay_toast">راه اندازی مجدد در 5 ثانیه…</string>
     <string name="flash_screen_title">نصب و راه اندازی</string>
 
@@ -55,6 +56,7 @@
     <string name="sixtymin">60 دقیقه</string>
     <string name="su_allow_toast">%1$s اجازه دسترسی به روت داده شد</string>
     <string name="su_deny_toast">%1$s اجازه دسترسی به روت رد شد</string>
+    <string name="su_legacy_cmd">قالب پشتیبانی‌نشده‌ای برای دستور شناسایی شد</string>
     <string name="su_snack_grant">دسترسی روت به %1$s داده شده است</string>
     <string name="su_snack_deny">دسترسی روت به %1$s داده نشده است</string>
     <string name="su_snack_notif_on">اعلان های %1$s فعال است</string>
@@ -230,6 +232,7 @@
     <string name="not_installed">نصب نشده</string>
     <string name="reinstall">نصب مجدد</string>
     <string name="update_unavailable">به‌روزرسانی تأییدشده‌ای در دسترس نیست. اتصال شبکه و ساعت دستگاه را بررسی کنید یا نسخهٔ امضاشدهٔ سازگار را دستی نصب کنید.</string>
+    <string name="update_review_required">اطلاعات به‌روزرسانی تغییر کرده یا اعتبار آن به پایان رسیده است. دوباره وجود به‌روزرسانی را بررسی کنید.</string>
     <string name="update_feed_hint">از خوراک به‌روزرسانی HTTPS با امضای پروژه استفاده کنید که نشانی آن به stable.json، beta.json یا canary.json ختم شود.</string>
     <string name="finish_current_operation">پیش از باز کردن ماژولی دیگر، عملیات فعلی را تمام کنید و به صفحهٔ قبل برگردید.</string>
     <string name="direct_install_system_mode">حالت سیستم</string>
@@ -240,7 +243,7 @@
     <string name="system_mode_recovery_msg">نصب ناتمام در حالت سیستم را با استفاده از سابقهٔ تراکنش ذخیره‌شده بازیابی کنید. پس از پایان کار، دستگاه را دوباره راه‌اندازی کنید.</string>
     <string name="download_patch_file">دانلود و وصله کردن فایل</string>
     <string name="download_dialog_title">نشانی اینترنتی ایمیج را وارد کنید</string>
-    <string name="download_dialog_msg">ایمیج از طریق HTTPS، فایل ZIP به‌روزرسانی OTA، فایل ZIP کارخانه یا فایل TAR مربوط به AP</string>
+    <string name="download_dialog_msg">نشانی HTTPS ایمیج، payload.bin، فایل ZIP به‌روزرسانی کامل OTA، فایل ZIP کارخانه یا فایل Samsung AP TAR</string>
     <string name="notification">اعلان</string>
     <string name="back">بازگشت</string>
     <string name="granted">مجاز</string>

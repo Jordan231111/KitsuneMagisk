@@ -37,8 +37,9 @@
     <string name="direct_install">აქვე დაინსტალირება (რეკომენდირებულია)</string>
     <string name="install_inactive_slot">არააქტიურ სლოტში დაყენება (სისტემის განახლების შემდეგ)</string>
     <string name="install_inactive_slot_msg">თქვენი მოწყობილობა გადაიტვირთება არააქატიურ სლოტში!\nგამოიყენეთ ეს ოფცია მხოლოდ სისტემის განახლების დროს.\nგავაგრძელოთ?</string>
+    <string name="patch_format_outputs">ჩატვირთვის ასლებიდან, payload.bin ფაილიდან, სრული OTA ZIP-ებიდან და ქარხნული ZIP-ებიდან იქმნება .img ფაილი. Samsung AP არქივებიდან იქმნება .tar ფაილი.</string>
     <string name="select_patch_file">ფაილის დაპატჩვა</string>
-    <string name="patch_file_msg">აირჩიეთ (*.img) ფაილი ან ODIN tarfile-ი (*.tar)</string>
+    <string name="patch_file_msg">აირჩიეთ დისკის ასლი, payload.bin, სრული OTA ZIP, ქარხნული ასლის ZIP ან Samsung AP TAR</string>
     <string name="reboot_delay_toast">გადატვირთვა 5 წამში…</string>
     <string name="flash_screen_title">ინსტალაცია</string>
 
@@ -56,6 +57,7 @@
     <string name="sixtymin">60 წუთში</string>
     <string name="su_allow_toast">%1$s-ს მიენიჭა სუპერმომხმარებლის ნებართვები</string>
     <string name="su_deny_toast">%1$s-ს აეკრძალა სუპერმომხმარებლის ნებართვები</string>
+    <string name="su_legacy_cmd">აღმოჩენილია ბრძანების მხარდაუჭერელი სინტაქსი</string>
     <string name="su_snack_grant">%1$s-ის ნებართვები იქნა მინიჭებული</string>
     <string name="su_snack_deny">%1$s-ის ნებართვები იქნა აკრძალული</string>
     <string name="su_snack_notif_on">%1$s-ის შეტყობინებები ჩართულია</string>
@@ -205,6 +207,7 @@
     <string name="not_installed">არ არის დაყენებული</string>
     <string name="reinstall">ხელახლა დაყენება</string>
     <string name="update_unavailable">დადასტურებული განახლება ხელმისაწვდომი არ არის. შეამოწმეთ კავშირი და მოწყობილობის დრო ან ხელით დააინსტალირეთ შესაბამისი ხელმოწერილი ვერსია.</string>
+    <string name="update_review_required">განახლების მონაცემები შეიცვალა ან მათი მოქმედების ვადა ამოიწურა. ხელახლა შეამოწმეთ განახლებები.</string>
     <string name="update_feed_hint">გამოიყენეთ პროექტის მიერ ხელმოწერილი განახლებების HTTPS წყარო, რომლის მისამართიც მთავრდება stable.json-ით, beta.json-ით ან canary.json-ით.</string>
     <string name="finish_current_operation">სხვა მოდულის გახსნამდე დაასრულეთ მიმდინარე მოქმედება და დაბრუნდით წინა ეკრანზე.</string>
     <string name="direct_install_system_mode">სისტემური რეჟიმი</string>
@@ -215,7 +218,7 @@
     <string name="system_mode_recovery_msg">აღადგინეთ სისტემური რეჟიმის შეწყვეტილი ინსტალაცია შენახული ოპერაციის ჩანაწერით. დასრულების შემდეგ გადატვირთეთ მოწყობილობა.</string>
     <string name="download_patch_file">ფაილის ჩამოტვირთვა და პატჩის გამოყენება</string>
     <string name="download_dialog_title">შეიყვანეთ დისკის ასლის URL</string>
-    <string name="download_dialog_msg">ასლი HTTPS-ით, OTA ZIP, ქარხნული ასლის ZIP ან AP TAR</string>
+    <string name="download_dialog_msg">დისკის ასლის, payload.bin ფაილის, სრული OTA ZIP-ის, ქარხნული ასლის ZIP-ის ან Samsung AP TAR-ის HTTPS მისამართი</string>
     <string name="notification">შეტყობინება</string>
     <string name="back">უკან</string>
     <string name="target_pid">სამიზნე პროცესის PID: %s</string>

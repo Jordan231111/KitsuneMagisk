@@ -33,11 +33,12 @@
     <string name="recovery_mode">Режим опоравка</string>
     <string name="manager_download_install">Притисни да преузмеш и инсталираш</string>
     <string name="direct_install">Директна инсталација (Препоручено)</string>    <string name="install_inactive_slot">Инсталација на неактиван слот (Након OTA)</string>    <string name="install_inactive_slot_msg">Ваш уређај ће бити ФОРСИРАН да се покрене на тренутно неактивном слоту након поновног покретања!\nКористите опцију само кад се OTA заврши.\nНастави?</string>
+    <string name="patch_format_outputs">Од слика за покретање, датотеке payload.bin, потпуних OTA ZIP архива и фабричких ZIP архива добија се .img датотека. Од Samsung AP архива добија се .tar датотека.</string>
     <string name="select_patch_file">Изабери фајл</string>
-    <string name="patch_file_msg">Изабери слику (*.img) или ODIN tarfile (*.tar) или payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Изабери слику, payload.bin, ZIP са потпуним OTA ажурирањем, ZIP са фабричком сликом или Samsung AP TAR</string>
     <string name="download_patch_file">Преузми и patch-уј фајл</string>
     <string name="download_dialog_title">Унеси URL слике</string>
-    <string name="download_dialog_msg">Потпуна OTA слика или фабричка слика</string>
+    <string name="download_dialog_msg">HTTPS адреса за слику, payload.bin, ZIP са потпуним OTA ажурирањем, ZIP са фабричком сликом или Samsung AP TAR</string>
     <string name="reboot_delay_toast">Поново покретање за 5 секунди…</string>
     <string name="flash_screen_title">Инсталација</string>
 
@@ -55,6 +56,7 @@
     <string name="sixtymin">60 мин</string>
     <string name="su_allow_toast">%1$s је добио права на супер-корисника</string>
     <string name="su_deny_toast">%1$s није добио права на супер-корисника</string>
+    <string name="su_legacy_cmd">Откривена је неподржана синтакса команде</string>
     <string name="su_snack_grant">Супер-корисничка права од %1$s су пружена</string>
     <string name="su_snack_deny">Супер-корисничка права од %1$s су одбијена</string>
     <string name="su_snack_notif_on">Нотификације од %1$s су омогућене</string>
@@ -242,6 +244,7 @@
     <string name="su_access_named">Приступ суперкорисника за %1$s</string>
     <string name="not_installed">Није инсталирано</string>
     <string name="update_unavailable">Нема провереног ажурирања. Проверите везу и време на уређају или ручно инсталирајте одговарајуће потписано издање.</string>
+    <string name="update_review_required">Подаци о ажурирању су се променили или више не важе. Поново проверите да ли има ажурирања.</string>
     <string name="update_feed_hint">Користите HTTPS извор ажурирања који је потписао пројекат и чија се адреса завршава на stable.json, beta.json или canary.json.</string>
     <string name="finish_current_operation">Завршите текућу радњу и вратите се пре него што отворите други модул.</string>
     <string name="direct_install_system_mode">Системски режим</string>

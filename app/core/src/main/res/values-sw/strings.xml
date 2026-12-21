@@ -32,6 +32,7 @@
     <string name="home_latest_version">Toleo la hivi karibuni</string>
     <string name="invalid_update_channel">Njia ya masasisho si sahihi</string>
     <string name="update_unavailable">Hakuna sasisho lililothibitishwa. Kagua muunganisho wako na saa ya kifaa, au usakinishe mwenyewe toleo linalolingana lenye sahihi ya kidijitali.</string>
+    <string name="update_review_required">Maelezo ya sasisho yamebadilika au muda wake wa matumizi umeisha. Angalia tena kama kuna masasisho.</string>
     <string name="update_feed_hint">Tumia chanzo cha masasisho cha HTTPS kilichotiwa sahihi na mradi. Anwani yake iishie kwa stable.json, beta.json au canary.json.</string>
     <string name="uninstall_magisk_title">Ondoa Magisk</string>
     <string name="uninstall_magisk_msg">Moduli zote zitazimwa au kuondolewa!\nRuhusa za root zitaondolewa!\nHifadhi yoyote ya ndani ambayo haikuwa na usimbaji fiche kwa sababu ya Magisk itasimbwa kwa njia fiche tena!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Tumia rekodi ya shughuli iliyohifadhiwa kurejesha usakinishaji wa Hali ya Mfumo uliokatizwa. Anzisha kifaa upya ukimaliza.</string>
     <string name="install_inactive_slot">Sakinisha kwenye nafasi isiyotumika (baada ya OTA)</string>
     <string name="install_inactive_slot_msg">Baada ya kuanzishwa upya, kifaa chako KITALAZIMIKA kuwaka kutoka kwenye nafasi ambayo haitumiki kwa sasa!\nTumia chaguo hili tu baada ya sasisho la OTA kukamilika.\nUngependa kuendelea?</string>
+    <string name="patch_format_outputs">Taswira za kuwasha kifaa, payload.bin, ZIP za sasisho kamili la OTA na ZIP za kiwandani hutoa faili ya .img. Kumbukumbu za AP za Samsung hutoa faili ya .tar.</string>
     <string name="select_patch_file">Chagua faili na utie kiraka</string>
     <string name="patch_file_msg">Chagua taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
     <string name="download_patch_file">Pakua faili na utie kiraka</string>
     <string name="download_dialog_title">Weka URL ya faili ya taswira</string>
-    <string name="download_dialog_msg">Taswira inayopatikana kupitia HTTPS, ZIP ya OTA, ZIP ya kiwandani au TAR ya AP</string>
+    <string name="download_dialog_msg">Kiungo cha HTTPS cha taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
     <string name="reboot_delay_toast">Kifaa kitaanza upya baada ya sekunde 5…</string>
     <string name="flash_screen_title">Usakinishaji</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">Dakika 60</string>
     <string name="su_allow_toast">%1$s imepewa ruhusa za mtumiaji mkuu</string>
     <string name="su_deny_toast">%1$s imenyimwa ruhusa za mtumiaji mkuu</string>
+    <string name="su_legacy_cmd">Muundo wa amri usioauniwa umegunduliwa</string>
     <string name="su_snack_grant">Ruhusa za mtumiaji mkuu zimetolewa kwa %1$s</string>
     <string name="su_snack_deny">Ruhusa za mtumiaji mkuu zimekataliwa kwa %1$s</string>
     <string name="su_snack_notif_on">Arifa za %1$s zimewashwa</string>

@@ -34,8 +34,9 @@
     <string name="direct_install">Instalación direuta (aconséyase)</string>
     <string name="install_inactive_slot">Instalar na ralura inactiva (darréu del OTA)</string>
     <string name="install_inactive_slot_msg">¡El preséu va arrincar OBLIGATORIAMENTE na ralura inactiva dempués de reaniciar!\nUsa esta opción namás dempués d\'acabar l\'anovamientu per OTA.\n¿Quies siguir?</string>
+    <string name="patch_format_outputs">Les imáxenes d’arranque, payload.bin, los ZIP d’anovamientu OTA completu y los ZIP de fábrica xeneren un ficheru .img. Los archivos AP de Samsung xeneren un ficheru .tar.</string>
     <string name="select_patch_file">Seleicionar y parchiar un ficheru</string>
-    <string name="patch_file_msg">Seleiciona una imaxe en bruto (*.img), un archivu d\'ODIN (*.tar) o un ficheru payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Seleiciona una imaxe, payload.bin, un ZIP d’anovamientu OTA completu, un ZIP de fábrica o un TAR d’AP de Samsung</string>
     <string name="reboot_delay_toast">Reaniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
     <!--Superuser-->
@@ -52,6 +53,7 @@
     <string name="sixtymin">60 minutos</string>
     <string name="su_allow_toast">A %1$s concediéronse-y los derechos de superusuariu</string>
     <string name="su_deny_toast">A %1$s negáronse-y los derechos de superusuariu</string>
+    <string name="su_legacy_cmd">Detectóse una sintaxis de comandu non compatible</string>
     <string name="su_snack_grant">Concediéronse los derechos de superusuariu a %1$s</string>
     <string name="su_snack_deny">Negáronse los derechos de superusuariu a %1$s</string>
     <string name="su_snack_notif_on">Activáronse los avisos de: %1$s</string>
@@ -219,6 +221,7 @@
     <string name="not_installed">Nun ta instaláu</string>
     <string name="reinstall">Volver instalar</string>
     <string name="update_unavailable">Nun hai nengún anovamientu verificáu disponible. Comprueba la conexón y la hora del preséu o instala a mano la versión roblada que correspuenda.</string>
+    <string name="update_review_required">Los datos del anovamientu cambiaron o caducaron. Vuelve comprobar si hai anovamientos.</string>
     <string name="update_feed_hint">Usa una canal HTTPS roblada pol proyeutu con una URL que fine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acaba la operación actual y vuelve atrás enantes d’abrir otru módulu.</string>
     <string name="direct_install_system_mode">Mou de sistema</string>
@@ -229,7 +232,7 @@
     <string name="system_mode_recovery_msg">Va recuperase la instalación atayada en mou de sistema cola transaición guardada. Reanicia’l preséu al acabar.</string>
     <string name="download_patch_file">Baxar y parchiar un ficheru</string>
     <string name="download_dialog_title">Introduz la URL de la imaxe</string>
-    <string name="download_dialog_msg">Imaxe per HTTPS, ZIP d’anovamientu OTA, ZIP de fábrica o TAR d’AP</string>
+    <string name="download_dialog_msg">URL HTTPS d’una imaxe, payload.bin, un ZIP d’anovamientu OTA completu, un ZIP de fábrica o un TAR d’AP de Samsung</string>
     <string name="notification">Avisu</string>
     <string name="back">Atrás</string>
     <string name="granted">Concedíu</string>

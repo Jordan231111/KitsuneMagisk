@@ -19,16 +19,17 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.cmp
-import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.download.Subject
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.model.module.OnlineModule
 import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
+import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
@@ -46,17 +47,20 @@ import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.launchPicker
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
-import com.topjohnwu.magisk.ui.install.FirmwareUrlDraft
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
+import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.install.InstallChoices
 import com.topjohnwu.magisk.ui.install.InstallViewModel
-import com.topjohnwu.magisk.ui.install.MAX_FIRMWARE_URL_LENGTH
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
+import com.topjohnwu.magisk.ui.install.firmwareUri
 import com.topjohnwu.magisk.ui.install.isLocalPatchInput
 import com.topjohnwu.magisk.ui.install.loadInstallNotes
+import com.topjohnwu.magisk.ui.log.LogViewModel
 import com.topjohnwu.magisk.ui.navigation.Navigator
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.readColorMode
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
+import com.topjohnwu.magisk.ui.settings.updateFeedUrl
 import com.topjohnwu.magisk.ui.superuser.changedAccess
 import com.topjohnwu.magisk.ui.superuser.changedRestriction
 import java.io.Closeable
@@ -65,9 +69,11 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -493,33 +499,57 @@ class ManagerPreferencesTest {
         assertEquals(Route.Main, Navigator.Saver.restore(emptyList<Route>())?.current())
     }
 
-    @Test
-    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
-        val original = "https://example.org/image?signature=abc"
-        val valid = FirmwareUrlDraft().edit(original)
-        assertEquals(original, valid.parse().toString())
-        val limit = original.padEnd(MAX_FIRMWARE_URL_LENGTH, 'x')
-        assertEquals(limit, valid.edit(limit).parse().toString())
-        val rejected = valid.edit(limit + "y")
-        assertTrue(rejected.overflow)
-        assertEquals(original, rejected.text)
-        assertNull(rejected.parse())
+    private fun recreateDraft(draft: UrlDraft): UrlDraft {
         val parcel = Parcel.obtain()
-        val restored = try {
-            parcel.writeBundle(Bundle().apply { putParcelable("draft", rejected) })
+        return try {
+            parcel.writeBundle(Bundle().apply { putParcelable("draft", draft) })
             parcel.setDataPosition(0)
-            val state = checkNotNull(parcel.readBundle(FirmwareUrlDraft::class.java.classLoader))
+            val state = checkNotNull(parcel.readBundle(UrlDraft::class.java.classLoader))
             @Suppress("DEPRECATION")
-            checkNotNull(state.getParcelable<FirmwareUrlDraft>("draft"))
+            checkNotNull(state.getParcelable<UrlDraft>("draft"))
         } finally {
             parcel.recycle()
         }
+    }
+
+    @Test
+    fun testOversizedUpdateFeedCannotSubmitAPreviousChoiceOrATruncatedPrefix() {
+        val original = "https://example.org/beta.json"
+        val valid = UrlDraft().edit(original)
+        assertEquals(original, valid.updateFeedUrl())
+        val limit = "https://example.org/".padEnd(MAX_URL_LENGTH - "/stable.json".length, 'a') + "/stable.json"
+        assertEquals(limit, valid.edit(limit).updateFeedUrl())
+        val rejected = valid.edit(limit + "x")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.updateFeedUrl())
+        val restored = recreateDraft(rejected)
+        assertEquals(rejected, restored)
+        assertNull(restored.updateFeedUrl())
+        assertNull(UrlDraft().edit(limit + "x").updateFeedUrl())
+        assertNull(rejected.edit("http://example.org/beta.json").updateFeedUrl())
+        assertNull(rejected.edit("https://example.org/unknown.json").updateFeedUrl())
+        assertEquals(original, rejected.edit(" $original ").updateFeedUrl())
+    }
+
+    @Test
+    fun testOversizedFirmwareUrlCannotSubmitThePreviousDraftAfterRecreation() {
+        val original = "https://example.org/image?signature=abc"
+        val valid = UrlDraft().edit(original)
+        assertEquals(original, valid.firmwareUri().toString())
+        val limit = original.padEnd(MAX_URL_LENGTH, 'x')
+        assertEquals(limit, valid.edit(limit).firmwareUri().toString())
+        val rejected = valid.edit(limit + "y")
+        assertTrue(rejected.overflow)
+        assertEquals(original, rejected.text)
+        assertNull(rejected.firmwareUri())
+        val restored = recreateDraft(rejected)
         assertTrue(restored.overflow)
-        assertNull(restored.parse())
-        assertNull(restored.edit("http://example.org/image").parse())
-        assertNull(restored.edit("https://example.org").parse())
+        assertNull(restored.firmwareUri())
+        assertNull(restored.edit("http://example.org/image").firmwareUri())
+        assertNull(restored.edit("https://example.org").firmwareUri())
         val retry = "https://example.org/other"
-        assertEquals(retry, restored.edit(" $retry ").parse().toString())
+        assertEquals(retry, restored.edit(" $retry ").firmwareUri().toString())
     }
 
     @Test
@@ -593,14 +623,56 @@ class ManagerPreferencesTest {
         rejected("file://host/image")
         rejected("file:relative")
         rejected("image")
-        val limit = "content://picker/".padEnd(MAX_FIRMWARE_URL_LENGTH, 'a')
+        val limit = "content://picker/".padEnd(MAX_URL_LENGTH, 'a')
         assertTrue(Uri.parse(limit).isLocalPatchInput())
         assertFalse(Uri.parse(limit + "b").isLocalPatchInput())
     }
 
     @Test
+    fun testInstallNotesFollowHomeAndRemainAvailableOffline() = runBlocking {
+        val cache = File.createTempFile("home-notes", ".md", appContext.cacheDir)
+        try {
+            val vm = InstallViewModel { cache }
+            val verified = UpdateInfo(versionCode = BuildConfig.APP_VERSION_CODE, note = "Current notes",
+                signedMetadata = "fixture", expiresAt = Long.MAX_VALUE)
+            for (unavailable in listOf(null, verified.copy(versionCode = verified.versionCode + 1),
+                verified.copy(signedMetadata = ""), verified.copy(expiresAt = 1))) {
+                vm.loadNotes(unavailable)
+                assertEquals("", vm.uiState.value.notes)
+                assertEquals("", cache.readText())
+            }
+            vm.loadNotes(verified)
+            assertEquals(verified.note, vm.uiState.value.notes)
+            val offline = InstallViewModel { cache }
+            offline.loadNotes(null)
+            assertEquals(verified.note, offline.uiState.value.notes)
+            val corrected = verified.copy(note = "Corrected notes", signedMetadata = "new fixture")
+            for (invalid in listOf(corrected.copy(versionCode = verified.versionCode + 1),
+                corrected.copy(signedMetadata = ""), corrected.copy(expiresAt = 1))) {
+                offline.loadNotes(invalid)
+                assertEquals(verified.note, offline.uiState.value.notes)
+                assertEquals(verified.note, cache.readText())
+            }
+            offline.loadNotes(corrected)
+            assertEquals(corrected.note, offline.uiState.value.notes)
+            assertEquals(corrected.note, cache.readText())
+            val restored = InstallViewModel { cache }
+            restored.loadNotes(null)
+            assertEquals(corrected.note, restored.uiState.value.notes)
+            // A cold start with an old disk entry must prefer the live response too.
+            cache.writeText(verified.note)
+            val fresh = InstallViewModel { cache }
+            fresh.loadNotes(corrected)
+            assertEquals(corrected.note, fresh.uiState.value.notes)
+            assertEquals(corrected.note, cache.readText())
+        } finally {
+            cache.delete()
+        }
+    }
+
+    @Test
     fun testPickerResultSurvivesRecreationBeforeNavigationCollection() = runBlocking {
-        val vm = InstallViewModel(ServiceLocator.networkService)
+        val vm = InstallViewModel()
         val local = Uri.parse("content://fixture/image")
         val remote = Uri.parse("https://example.org/image")
         vm.onPatchFileSelected(local)
@@ -619,6 +691,73 @@ class ManagerPreferencesTest {
         assertEquals("test.zip (missing.example)", missing.moduleLabel())
         assertEquals("module.zip (missing.example)", Uri.parse("content://missing.example/").moduleLabel())
         assertEquals("a (2).zip", Uri.parse("file:///Download/a%20(2).zip").moduleLabel())
+    }
+
+    @Test
+    fun testClearSupersedesAnOlderLogRefresh() = runBlocking {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        val history = listOf(SuLog(0, 0, 0, "", "", "", 0, 0, "", "", 0))
+        for (file in listOf(true, false)) {
+            val reading = CompletableDeferred<Job>()
+            val releaseOld = CompletableDeferred<Unit>()
+            val refreshing = CompletableDeferred<Unit>()
+            val releaseNew = CompletableDeferred<Unit>()
+            var reads = 0
+            var canClear = false
+            val vm = LogViewModel(
+                readLogs = {
+                    when (++reads) {
+                        1 -> "visible" to history
+                        2 -> {
+                            reading.complete(checkNotNull(currentCoroutineContext()[Job]))
+                            // Simulate blocking work that finishes even after cancellation.
+                            withContext(NonCancellable) { releaseOld.await() }
+                            "stale" to history
+                        }
+                        else -> {
+                            refreshing.complete(Unit)
+                            releaseNew.await()
+                            "fresh" to if (file) history else emptyList()
+                        }
+                    }
+                },
+                clearFile = { done -> done(canClear) },
+                clearHistory = { check(canClear) },
+            )
+            fun clear() {
+                if (file) vm.clearMagiskLog() else vm.clearLog()
+            }
+            try {
+                withTimeout(5000) {
+                    runner.runOnMainSync { vm.startLoading() }
+                    val shown = vm.uiState.first { !it.loading }
+                    runner.runOnMainSync { vm.startLoading() }
+                    val old = reading.await()
+                    runner.runOnMainSync { clear() }
+                    assertEquals(shown, vm.uiState.value)
+                    assertTrue(old.isActive)
+                    runner.runOnMainSync {
+                        canClear = true
+                        clear()
+                    }
+                    refreshing.await()
+                    val cleared = if (file) shown.copy(magiskLog = "", magiskLogEntries = emptyList())
+                        else shown.copy(suLogs = emptyList())
+                    assertEquals(cleared, vm.uiState.value)
+                    releaseNew.complete(Unit)
+                    val latest = vm.uiState.first { it.magiskLog == "fresh" }
+                    releaseOld.complete(Unit)
+                    old.join()
+                    assertTrue(old.isCancelled)
+                    assertEquals(latest, vm.uiState.value)
+                    assertEquals(listOf("fresh"), latest.magiskLogEntries.map { it.message })
+                    assertEquals(cleared.suLogs, latest.suLogs)
+                }
+            } finally {
+                releaseNew.complete(Unit)
+                releaseOld.complete(Unit)
+            }
+        }
     }
 
     @Test

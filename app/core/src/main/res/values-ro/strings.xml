@@ -37,8 +37,9 @@
     <string name="direct_install">Instalează direct (Recomandat)</string>
     <string name="install_inactive_slot">Instalează în slotul inactiv (După OTA)</string>
     <string name="install_inactive_slot_msg">Dispozitivul va fi FORȚAT să booteze în slotul actual inactiv după repornire!\nFolosește această opțiune numai după terminarea OTA.\nContinui?</string>
+    <string name="patch_format_outputs">Imaginile de pornire, payload.bin, arhivele ZIP cu actualizări OTA complete și arhivele ZIP din fabrică generează un fișier .img. Arhivele Samsung AP generează un fișier .tar.</string>
     <string name="select_patch_file">Selectează și patchuiește un fișier</string>
-    <string name="patch_file_msg">Selectează o imagine brută (*.img) sau un fișier tar ODIN (*.tar)</string>
+    <string name="patch_file_msg">Selectează o imagine, payload.bin, un ZIP cu actualizarea OTA completă, un ZIP cu imaginea din fabrică sau Samsung AP TAR</string>
     <string name="reboot_delay_toast">Repornire în 5 secunde…</string>
     <string name="flash_screen_title">Instalare</string>
 
@@ -56,6 +57,7 @@
     <string name="sixtymin">60 de minute</string>
     <string name="su_allow_toast">Aplicației %1$s i-au fost acordate drepturi de superutilizator</string>
     <string name="su_deny_toast">Aplicației %1$s i-au fost refuzate drepturi de superutilizator</string>
+    <string name="su_legacy_cmd">S-a detectat o sintaxă de comandă neacceptată</string>
     <string name="su_snack_grant">Drepturile de superutilizator pentru %1$s au fost acordate</string>
     <string name="su_snack_deny">Drepturile de superutilizator pentru %1$s au fost refuzate</string>
     <string name="su_snack_notif_on">Notificările pentru %1$s au fost activate</string>
@@ -233,6 +235,7 @@
     <string name="not_installed">Neinstalat</string>
     <string name="reinstall">Reinstalează</string>
     <string name="update_unavailable">Nu există actualizări verificate disponibile. Verifică conexiunea și ora dispozitivului sau instalează manual versiunea semnată corespunzătoare.</string>
+    <string name="update_review_required">Informațiile despre actualizare s-au schimbat sau au expirat. Caută din nou actualizări.</string>
     <string name="update_feed_hint">Folosește un flux HTTPS semnat de echipa proiectului, cu o adresă care se termină în stable.json, beta.json sau canary.json.</string>
     <string name="finish_current_operation">Finalizează operația în curs și revino la ecranul anterior înainte de a deschide alt modul.</string>
     <string name="direct_install_system_mode">Mod sistem</string>
@@ -243,7 +246,7 @@
     <string name="system_mode_recovery_msg">Instalarea întreruptă în modul sistem va fi recuperată folosind tranzacția salvată. La final, repornește dispozitivul.</string>
     <string name="download_patch_file">Descarcă un fișier și aplică un patch</string>
     <string name="download_dialog_title">Introdu adresa URL a imaginii</string>
-    <string name="download_dialog_msg">Imagine prin HTTPS, arhivă ZIP cu actualizarea OTA sau imaginea din fabrică ori arhivă TAR AP</string>
+    <string name="download_dialog_msg">Adresa HTTPS pentru o imagine, payload.bin, un ZIP cu actualizarea OTA completă, un ZIP cu imaginea din fabrică sau Samsung AP TAR</string>
     <string name="notification">Notificare</string>
     <string name="back">Înapoi</string>
     <string name="granted">Acordat</string>

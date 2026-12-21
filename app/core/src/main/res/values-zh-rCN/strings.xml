@@ -37,11 +37,12 @@
     <string name="direct_install">直接安装（推荐）</string>
     <string name="install_inactive_slot">安装到未使用的槽位（OTA 后）</string>
     <string name="install_inactive_slot_msg">将在重启后强制切换到另一个槽位！注意只能在 OTA 更新完成后的重启之前使用。</string>
+    <string name="patch_format_outputs">启动映像、payload.bin、完整 OTA ZIP 包和出厂映像 ZIP 包会生成 .img 文件。三星 AP 压缩包会生成 .tar 文件。</string>
     <string name="select_patch_file">选择并修补文件</string>
     <string name="patch_file_msg">选择映像文件、payload.bin、完整 OTA ZIP 包、出厂映像 ZIP 包或三星 AP TAR 包</string>
     <string name="download_patch_file">下载并修补映像</string>
     <string name="download_dialog_title">输入映像链接</string>
-    <string name="download_dialog_msg">HTTPS 映像、OTA ZIP、出厂映像 ZIP 或 AP TAR</string>
+    <string name="download_dialog_msg">映像文件、payload.bin、完整 OTA ZIP 包、出厂映像 ZIP 包或三星 AP TAR 包的 HTTPS 链接</string>
     <string name="reboot_delay_toast">设备将在 5 秒后重启</string>
     <string name="flash_screen_title">安装</string>
 
@@ -59,6 +60,7 @@
     <string name="sixtymin">60 分钟</string>
     <string name="su_allow_toast">%1$s 已被授予超级用户权限</string>
     <string name="su_deny_toast">%1$s 已被拒绝超级用户权限</string>
+    <string name="su_legacy_cmd">检测到不支持的命令行语法</string>
     <string name="su_snack_grant">已授予 %1$s 超级用户权限</string>
     <string name="su_snack_deny">已拒绝 %1$s 超级用户权限</string>
     <string name="su_snack_notif_on">已启用 %1$s 的通知</string>

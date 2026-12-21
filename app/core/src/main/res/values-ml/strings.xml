@@ -41,6 +41,7 @@
     <string name="home_latest_version">പുതിയ പതിപ്പ്</string>
     <string name="invalid_update_channel">അപ്‌ഡേറ്റ് ചാനൽ അസാധുവാണ്</string>
     <string name="update_unavailable">സ്ഥിരീകരിച്ച അപ്‌ഡേറ്റുകളൊന്നും ലഭ്യമല്ല. ഇന്റർനെറ്റ് കണക്ഷനും ഉപകരണത്തിലെ സമയവും പരിശോധിക്കുക. അല്ലെങ്കിൽ അനുയോജ്യമായ, ഡിജിറ്റൽ ഒപ്പുള്ള റിലീസ് സ്വയം ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
+    <string name="update_review_required">അപ്‌ഡേറ്റിന്റെ വിവരങ്ങൾ മാറിയിരിക്കുന്നു അല്ലെങ്കിൽ അവയുടെ കാലാവധി കഴിഞ്ഞിരിക്കുന്നു. അപ്‌ഡേറ്റുകൾക്കായി വീണ്ടും പരിശോധിക്കുക.</string>
     <string name="update_feed_hint">പ്രോജക്റ്റിന്റെ ഡിജിറ്റൽ ഒപ്പുള്ള HTTPS ഫീഡ് ഉപയോഗിക്കുക. URL അവസാനിക്കേണ്ടത് stable.json, beta.json അല്ലെങ്കിൽ canary.json എന്നായിരിക്കണം.</string>
     <string name="uninstall_magisk_title">മജിസ്‌ക് അൺഇൻസ്റ്റാൾ ചെയ്യുക</string>
     <string name="uninstall_magisk_msg">എല്ലാ മൊഡ്യൂളുകളും പ്രവർത്തനരഹിതമാക്കും/നീക്കം ചെയ്യപ്പെടും!\nറൂട്ട് നീക്കം ചെയ്യപ്പെടും!\nമജിസ്‌ക് വഴി  അൺഎൻക്രിപ്റ്റ്  ചെയ്യപ്പെട്ട ഇന്റെര്ണല് സ്റ്റോറേജുകൾ വീണ്ടും എൻക്രിപ്റ്റ് ചെയ്യപ്പെടും!!</string>
@@ -60,11 +61,12 @@
     <string name="system_mode_recovery_msg">സംരക്ഷിച്ച ഇടപാട് രേഖ ഉപയോഗിച്ച് ഇടയ്ക്കു നിലച്ച സിസ്റ്റം മോഡ് ഇൻസ്റ്റാളേഷൻ വീണ്ടെടുക്കുക. പൂർത്തിയായ ശേഷം ഉപകരണം റീസ്റ്റാർട്ട് ചെയ്യുക.</string>
     <string name="install_inactive_slot">നിഷ്ക്രിയ സ്ലോട്ടിലേക്ക് ഇൻസ്‌റ്റാൾ ചെയ്യുക (OTA-ന് ശേഷം)</string>
     <string name="install_inactive_slot_msg">റീബൂട്ടിന് ശേഷം നിങ്ങളുടെ ഉപകരണം നിലവിലെ നിഷ്‌ക്രിയ സ്ലോട്ടിലേക്ക് ബൂട്ട് ചെയ്യാൻ നിർബന്ധിതരാകും!\nOTA പൂർത്തിയാക്കിയതിന് ശേഷം മാത്രം ഈ ഓപ്ഷൻ ഉപയോഗിക്കുക.\nതുടരണോ?</string>
+    <string name="patch_format_outputs">ബൂട്ട് ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP എന്നിവയിൽ നിന്ന് .img ഫയൽ ലഭിക്കും. Samsung AP ആർക്കൈവുകളിൽ നിന്ന് .tar ഫയൽ ലഭിക്കും.</string>
     <string name="select_patch_file">ഒരു ഫയൽ തിരഞ്ഞെടുത്ത് പാച്ച് ചെയ്യുക</string>
-    <string name="patch_file_msg">ഒരു റോ ഇമേജ് (*.img) അല്ലെങ്കിൽ ഒരു ODIN ടാർ ഫയൽ (*.tar) തിരഞ്ഞെടുക്കുക</string>
+    <string name="patch_file_msg">ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP അല്ലെങ്കിൽ Samsung AP TAR തിരഞ്ഞെടുക്കുക</string>
     <string name="download_patch_file">ഫയൽ ഡൗൺലോഡ് ചെയ്ത് പാച്ച് ചെയ്യുക</string>
     <string name="download_dialog_title">ഇമേജിന്റെ URL നൽകുക</string>
-    <string name="download_dialog_msg">HTTPS ഇമേജ്, OTA ZIP, ഫാക്ടറി ZIP അല്ലെങ്കിൽ AP TAR</string>
+    <string name="download_dialog_msg">ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP അല്ലെങ്കിൽ Samsung AP TAR എന്നിവയുടെ HTTPS ലിങ്ക്</string>
     <string name="reboot_delay_toast">5 സെക്കൻഡിൽ റീബൂട്ട് ചെയ്യുന്നു…</string>
     <string name="flash_screen_title">ഇൻസ്റ്റലേഷൻ</string>
 
@@ -82,6 +84,7 @@
     <string name="sixtymin">60 മിനിറ്റ്</string>
     <string name="su_allow_toast">%1$s-ന് സൂപ്പർയൂസർ അവകാശം ലഭിച്ചു</string>
     <string name="su_deny_toast">%1$s-ന് സൂപ്പർയൂസർ അവകാശം നിഷേധിച്ചു </string>
+    <string name="su_legacy_cmd">പിന്തുണയ്ക്കാത്ത കമാൻഡ് സിന്റാക്സ് കണ്ടെത്തി</string>
     <string name="su_snack_grant">%1$s-ന്റെ സൂപ്പർയൂസർ അവകാശം അനുവദിച്ചിരിക്കുന്നു </string>
     <string name="su_snack_deny">%1$s-ന്റെ സൂപ്പർയൂസർ അവകാശം നിഷേധിച്ചു</string>
     <string name="su_snack_notif_on">%1$s-ന്റെ അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കി</string>

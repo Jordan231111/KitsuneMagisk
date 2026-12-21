@@ -36,8 +36,9 @@
     <string name="direct_install">התקנה ישירה (מומלץ)</string>
     <string name="install_inactive_slot">התקנה לסלוט לא פעיל (לאחר OTA)</string>
     <string name="install_inactive_slot_msg">ההתקן שלך ייאלץ אתחול לסלוט הלא פעיל הנוכחי שלך לאחר הפעלה מחדש!\nיש להשתמש באפשרות זו רק לאחר ביצוע OTA בלבד.\nלהמשיך?</string>
+    <string name="patch_format_outputs">מתמונות אתחול, מקובץ payload.bin, מקובצי ZIP של עדכוני OTA מלאים ומתמונות יצרן בפורמט ZIP נוצר קובץ ‎.img. מארכיוני Samsung AP נוצר קובץ ‎.tar.</string>
     <string name="select_patch_file">בחירה והתקנת קובץ</string>
-    <string name="patch_file_msg">בחירת קובץ גולמי (*.img) או ODIN tarfile (*.tar) או payload.bin (*.bin)</string>
+    <string name="patch_file_msg">יש לבחור קובץ תמונה, payload.bin, קובץ ZIP לעדכון OTA מלא, קובץ ZIP של תמונת יצרן או קובץ Samsung AP TAR</string>
     <string name="reboot_delay_toast">מאתחל בעוד 5 שניות…</string>
     <string name="flash_screen_title">התקנה</string>
 
@@ -55,6 +56,7 @@
     <string name="sixtymin">שעה</string>
     <string name="su_allow_toast">%1$s קיבל הרשאות משתמש על</string>
     <string name="su_deny_toast">%1$s נשללו הרשאות משתמש על</string>
+    <string name="su_legacy_cmd">זוהה תחביר פקודה שאינו נתמך</string>
     <string name="su_snack_grant">הרשאות משתמש על עבור %1$s הוענקו</string>
     <string name="su_snack_deny">הרשאות משתמש על עבור %1$s נשללו</string>
     <string name="su_snack_notif_on">התראות של %1$s מופעלות</string>
@@ -245,12 +247,13 @@
     <string name="su_notification_denied_title">נדחו הרשאות משתמש על</string>
     <string name="enabled">מופעל</string>
     <string name="disabled">מושבת</string>
-    <string name="download_dialog_msg">תמונה דרך HTTPS, קובץ ZIP של OTA או של תמונת יצרן, או ארכיון AP בפורמט TAR</string>
+    <string name="download_dialog_msg">כתובת HTTPS לקובץ תמונה, לקובץ payload.bin, לקובץ ZIP לעדכון OTA מלא, לקובץ ZIP של תמונת יצרן או לקובץ Samsung AP TAR</string>
 
     <string name="theme_system_colors">צבעי המערכת</string>
     <string name="module_enable_named">הפעלת %1$s</string>
     <string name="su_access_named">הרשאת משתמש על עבור %1$s</string>
     <string name="update_unavailable">אין עדכון מאומת זמין. יש לבדוק את החיבור לרשת ואת השעה במכשיר, או להתקין ידנית את הגרסה החתומה המתאימה.</string>
+    <string name="update_review_required">פרטי העדכון השתנו או שתוקפם פג. יש לבדוק שוב אם יש עדכונים.</string>
     <string name="update_feed_hint">יש להשתמש בהזנת עדכונים ב־HTTPS החתומה על ידי המיזם, שכתובתה מסתיימת ב־stable.json, ב־beta.json או ב־canary.json.</string>
     <string name="finish_current_operation">יש לסיים את הפעולה הנוכחית ולחזור למסך הקודם לפני פתיחת מודול נוסף.</string>
     <string name="direct_install_system_mode">מצב מערכת</string>

@@ -32,6 +32,7 @@
     <string name="home_latest_version">최신</string>
     <string name="invalid_update_channel">잘못된 업데이트 채널</string>
     <string name="update_unavailable">확인된 업데이트가 없습니다. 네트워크 연결과 기기 시간을 확인하거나 서명이 된 해당 버전을 직접 설치하세요.</string>
+    <string name="update_review_required">업데이트 정보가 변경되었거나 만료되었습니다. 업데이트를 다시 확인하세요.</string>
     <string name="update_feed_hint">프로젝트에서 서명한 HTTPS 업데이트 피드를 사용하세요. 주소는 stable.json, beta.json 또는 canary.json으로 끝나야 합니다.</string>
     <string name="uninstall_magisk_title">Magisk 제거</string>
     <string name="uninstall_magisk_msg">모든 모듈이 비활성화/제거됩니다. 루트도 제거될 것이며, 데이터도 암호화 되어있지 않으면 암호화될 수도 있습니다.</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">저장된 작업 기록으로 중단된 시스템 모드 설치를 복구합니다. 완료되면 기기를 다시 시작하세요.</string>
     <string name="install_inactive_slot">비활성 슬롯에 설치 (OTA 이후)</string>
     <string name="install_inactive_slot_msg">기기를 다시 시작한 후에는 현재 비활성 상태인 슬롯으로 강제로 부팅됩니다!\nOTA 업데이트 후에만 이 옵션을 사용하십시오.\n계속하시겠습니까?</string>
+    <string name="patch_format_outputs">부팅 이미지, payload.bin, 전체 OTA ZIP 및 팩토리 이미지 ZIP에서는 .img 파일이 생성됩니다. Samsung AP 압축 파일에서는 .tar 파일이 생성됩니다.</string>
     <string name="select_patch_file">파일 선택 및 패치</string>
-    <string name="patch_file_msg">raw 이미지 (*.img) 또는 ODIN tar 파일 (*.tar) 선택</string>
+    <string name="patch_file_msg">이미지, payload.bin, 전체 OTA ZIP, 팩토리 이미지 ZIP 또는 Samsung AP TAR을 선택하세요</string>
     <string name="download_patch_file">파일 다운로드 및 패치</string>
     <string name="download_dialog_title">이미지 URL 입력</string>
-    <string name="download_dialog_msg">HTTPS로 제공되는 이미지, OTA ZIP, 팩토리 이미지 ZIP 또는 AP TAR</string>
+    <string name="download_dialog_msg">이미지, payload.bin, 전체 OTA ZIP, 팩토리 이미지 ZIP 또는 Samsung AP TAR의 HTTPS URL</string>
     <string name="reboot_delay_toast">5초 후 다시 시작합니다…</string>
     <string name="flash_screen_title">설치과정</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60분</string>
     <string name="su_allow_toast">%1$s에 슈퍼유저 권한이 허용됨</string>
     <string name="su_deny_toast">%1$s에 슈퍼유저 권한이 거부됨</string>
+    <string name="su_legacy_cmd">지원되지 않는 명령어 구문이 감지됨</string>
     <string name="su_snack_grant">%1$s의 슈퍼유저 권한이 허용됨</string>
     <string name="su_snack_deny">%1$s의 슈퍼유저 권한이 거부됨</string>
     <string name="su_snack_notif_on">%1$s의 알림이 활성화됨</string>

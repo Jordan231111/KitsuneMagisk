@@ -31,6 +31,7 @@
     <string name="home_latest_version">Terbaru</string>
     <string name="invalid_update_channel">Saluran pembaruan tidak valid</string>
     <string name="update_unavailable">Tidak ada pembaruan terverifikasi yang tersedia. Periksa koneksi dan waktu perangkat, atau pasang secara manual rilis bertanda tangan yang sesuai.</string>
+    <string name="update_review_required">Informasi pembaruan telah berubah atau kedaluwarsa. Periksa pembaruan lagi.</string>
     <string name="update_feed_hint">Gunakan sumber pembaruan HTTPS yang ditandatangani oleh pengelola proyek. Alamatnya harus diakhiri dengan stable.json, beta.json, atau canary.json.</string>
     <string name="uninstall_magisk_title">Copot Magisk</string>
     <string name="uninstall_magisk_msg">Semua modul akan dinonaktifkan/dihapus!\nRoot akan dihapus!\nSemua data internal yang tidak dienkripsi melalui penggunaan Magisk akan dienkripsi ulang!</string>
@@ -50,11 +51,12 @@
     <string name="system_mode_recovery_msg">Pulihkan pemasangan Mode Sistem yang terhenti menggunakan catatan transaksi yang tersimpan. Mulai ulang perangkat setelah selesai.</string>
     <string name="install_inactive_slot">Pasang ke slot tidak aktif (Setelah OTA)</string>
     <string name="install_inactive_slot_msg">Perangkat Anda akan DIPAKSA untuk boot ke slot tidak aktif saat ini setelah dimulai ulang!\nGunakan opsi ini hanya setelah OTA selesai.\nLanjutkan?</string>
+    <string name="patch_format_outputs">Image boot, payload.bin, ZIP OTA lengkap, dan ZIP image pabrik menghasilkan berkas .img. Arsip AP Samsung menghasilkan berkas .tar.</string>
     <string name="select_patch_file">Pilih dan tambal berkas</string>
     <string name="patch_file_msg">Pilih image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
     <string name="download_patch_file">Unduh dan tambal berkas</string>
     <string name="download_dialog_title">Masukkan URL image</string>
-    <string name="download_dialog_msg">HTTPS untuk image, ZIP OTA, ZIP image pabrik, atau TAR AP</string>
+    <string name="download_dialog_msg">URL HTTPS untuk image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
     <string name="reboot_delay_toast">Memulai ulang dalam 5 detik…</string>
     <string name="flash_screen_title">Pemasangan</string>
 
@@ -72,6 +74,7 @@
     <string name="sixtymin">60 menit</string>
     <string name="su_allow_toast">%1$s diberi hak akses superuser</string>
     <string name="su_deny_toast">%1$s ditolak hak akses superuser</string>
+    <string name="su_legacy_cmd">Terdeteksi sintaks perintah yang tidak didukung</string>
     <string name="su_snack_grant">Hak akses superuser %1$s diberikan</string>
     <string name="su_snack_deny">Hak akses superuser %1$s ditolak</string>
     <string name="su_snack_notif_on">Notifikasi %1$s diaktifkan</string>

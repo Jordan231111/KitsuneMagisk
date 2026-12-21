@@ -32,6 +32,7 @@
     <string name="home_latest_version">Posledná</string>
     <string name="invalid_update_channel">Neplatný aktualizačný kanál</string>
     <string name="update_unavailable">Nie je k dispozícii žiadna overená aktualizácia. Skontrolujte pripojenie a čas na zariadení alebo ručne nainštalujte zodpovedajúce podpísané vydanie.</string>
+    <string name="update_review_required">Údaje o aktualizácii sa zmenili alebo už neplatia. Znova vyhľadajte aktualizácie.</string>
     <string name="update_feed_hint">Použite zdroj aktualizácií podpísaný projektom. Jeho adresa HTTPS sa musí končiť na stable.json, beta.json alebo canary.json.</string>
     <string name="uninstall_magisk_title">Odinštalovať Magisk</string>
     <string name="uninstall_magisk_msg">Všetky moduly budú zakázané/odstránené!\nRoot bude odstránený!\nAkékoľvek interné úložisko nešifrované pomocou Magisku bude znovu zašifrované!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Obnoviť prerušenú inštaláciu v systémovom režime pomocou uloženej transakcie. Po dokončení reštartujte zariadenie.</string>
     <string name="install_inactive_slot">Inštalovať na neaktívny slot (Po OTA)</string>
     <string name="install_inactive_slot_msg">Vaše zariadenie bude po reštarte PRINÚTENÉ nabootovať do aktuálne neaktívneho slotu!\nTúto voľbu použite iba po skončení OTA.\nPokračovať?</string>
+    <string name="patch_format_outputs">Zo zavádzacích obrazov, súboru payload.bin, úplných OTA ZIP a výrobných ZIP vznikne súbor .img. Z archívov Samsung AP vznikne súbor .tar.</string>
     <string name="select_patch_file">Vybrať a zaplátať súbor</string>
-    <string name="patch_file_msg">Vyberte raw súbor (*.img) alebo tar súbor ODIN (*.tar) alebo payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Vyberte obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
     <string name="download_patch_file">Stiahnuť a zaplátať súbor</string>
     <string name="download_dialog_title">Zadajte adresu URL obrazu</string>
-    <string name="download_dialog_msg">Obraz cez HTTPS, archív ZIP s aktualizáciou OTA alebo výrobným obrazom či súbor AP TAR</string>
+    <string name="download_dialog_msg">Adresa HTTPS pre obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
     <string name="reboot_delay_toast">Reštart o 5 sekúnd…</string>
     <string name="flash_screen_title">Inštalácia</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s boli udelené práva Superužívateľa</string>
     <string name="su_deny_toast">%1$s boli zamietnuté práva Superužívateľa</string>
+    <string name="su_legacy_cmd">Zistila sa nepodporovaná syntax príkazu</string>
     <string name="su_snack_grant">Práva Superužívateľa pre %1$s sú udelené</string>
     <string name="su_snack_deny">Práva Superužívateľa pre %1$s sú zamietnuté</string>
     <string name="su_snack_notif_on">Upozornenia pre %1$s sú povolené</string>

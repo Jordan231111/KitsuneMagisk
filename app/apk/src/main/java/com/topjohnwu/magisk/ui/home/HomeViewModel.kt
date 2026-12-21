@@ -15,7 +15,6 @@ import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
-import com.topjohnwu.magisk.utils.asFlow
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -63,6 +62,28 @@ internal class SafeModeSelection(
                 onFailure()
             }
         }
+    }
+}
+
+// Replacing a slow stale request must not wait for its network timeout.
+// Returning from another page may reuse an active check. Recreating the
+// same page must not retry a completed rejection.
+internal class HomeRefresh(private val start: () -> Unit, private val replace: () -> Unit) {
+    private var lastRevision: Long? = null
+    private var returning = false
+
+    fun visible(revision: Long) {
+        if (lastRevision != revision) {
+            lastRevision = revision
+            replace()
+        } else if (returning) {
+            start()
+        }
+        returning = false
+    }
+
+    fun hidden(recreating: Boolean) {
+        returning = !recreating
     }
 }
 
@@ -125,12 +146,10 @@ class HomeViewModel(
                 if (BuildConfig.DEBUG) " (D)" else ""
     }
 
-    init {
-        viewModelScope.launch {
-            Info.isConnected.asFlow().collect {
-                startLoading()
-            }
-        }
+    internal val refresh = HomeRefresh(::startLoading, ::reload)
+
+    suspend fun loadWhileVisible() {
+        Info.updateRevision.collect { refresh.visible(it) }
     }
 
     override suspend fun doLoadWork() {
@@ -145,7 +164,10 @@ class HomeViewModel(
         if (!checkedEnv && magiskState != State.INVALID && envCheckJob?.isActive != true) {
             envCheckJob = viewModelScope.launch { ensureEnv() }
         }
-        Info.fetchUpdate(svc)?.apply {
+        val revision = Info.updateRevision.value
+        val update = Info.fetchUpdate(svc, expectedRevision = revision)
+        if (revision != Info.updateRevision.value) return
+        update?.apply {
             val isDebug = Config.updateChannel == Config.Value.DEBUG_CHANNEL
             _uiState.update {
                 it.copy(

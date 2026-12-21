@@ -29,6 +29,7 @@
     <string name="home_latest_version">Найновіша</string>
     <string name="invalid_update_channel">Невірний канал оновлення</string>    <string name="uninstall_magisk_title">Видалити Magisk</string>
     <string name="update_unavailable">Немає перевіреного оновлення. Перевірте підключення до мережі й час на пристрої або вручну встановіть відповідний підписаний випуск.</string>
+    <string name="update_review_required">Дані про оновлення змінилися або втратили чинність. Перевірте наявність оновлень ще раз.</string>
     <string name="update_feed_hint">Використовуйте підписаний проєктом канал оновлень HTTPS, адреса якого закінчується на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_msg">Ця дія призведе до вимкнення/видалення всіх модулів! Рут буде повністю видалено!\nВаші дані можуть зашифруватися, якщо вони не зашифровані!\nВпевнені, що бажаєте продовжити?</string>
     <string name="finish_current_operation">Перш ніж відкрити інший модуль, завершіть поточну операцію та поверніться назад.</string>
@@ -45,11 +46,12 @@
     <string name="system_mode_uninstall_msg">Видалити Magisk, встановлений у системному режимі. Модулі користувача, правила root-доступу та скрипти збережуться. Після завершення перезавантажте пристрій.</string>
     <string name="system_mode_recovery">Відновити системний режим</string>
     <string name="system_mode_recovery_msg">Відновити перерване встановлення в системному режимі за даними збереженої транзакції. Після завершення перезавантажте пристрій.</string>
+    <string name="patch_format_outputs">Із завантажувальних образів, payload.bin, ZIP із повним OTA-оновленням і ZIP із заводським образом створюється файл .img. З архівів Samsung AP створюється файл .tar.</string>
     <string name="select_patch_file">Вибрати і пропатчити файл</string>
-    <string name="patch_file_msg">Виберіть необроблений образ (*.img) або стиснутий файл ODIN (*.tar)</string>
+    <string name="patch_file_msg">Виберіть образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
     <string name="download_patch_file">Завантажити і пропатчити файл</string>
     <string name="download_dialog_title">Введіть URL образу</string>
-    <string name="download_dialog_msg">Повний OTA-образ або заводський образ</string>
+    <string name="download_dialog_msg">HTTPS-посилання на образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
     <string name="reboot_delay_toast">Перезавантаження через 5 секунд…</string>
     <string name="flash_screen_title">Встановлення</string>
 
@@ -67,6 +69,7 @@
     <string name="sixtymin">60 хв.</string>
     <string name="su_allow_toast">%1$s надані права суперкористувача</string>
     <string name="su_deny_toast">%1$s відмовлено в правах суперкористувача</string>
+    <string name="su_legacy_cmd">Виявлено непідтримуваний синтаксис команди</string>
     <string name="su_snack_grant">%1$s надані права суперкористувача</string>
     <string name="su_snack_deny">%1$s відмовлено в правах суперкористувача</string>
     <string name="su_snack_notif_on">Сповіщення для %1$s увімкнено</string>

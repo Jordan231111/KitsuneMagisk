@@ -32,8 +32,9 @@
     <string name="recovery_mode">Mënyra Recovery</string>
     <string name="manager_download_install">Shtypni për të shkarkuar dhe instaluar</string>
     <string name="direct_install">Instalim direkt (I rekomanduar)</string>    <string name="install_inactive_slot">Instalo në slotin joaktiv (Pas OTA)</string>    <string name="install_inactive_slot_msg">Pajisja juaj do të DETYROHET të ndizet në slotin aktual joaktiv pas rinisjes!\nPërdoreni këtë opsion vetëm pasi të ketë përfunduar OTA.\nVazhdoni?</string>
+    <string name="patch_format_outputs">Nga imazhet e nisjes, payload.bin, skedarët ZIP të përditësimit të plotë OTA dhe skedarët ZIP të fabrikës krijohet një skedar .img. Nga arkivat Samsung AP krijohet një skedar .tar.</string>
     <string name="select_patch_file">Zgjidhni dhe arnoni një skedar</string>
-    <string name="patch_file_msg">Zgjidhni një imazh raw (*.img), një ODIN tarfile (*.tar) ose një payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Zgjidhni një imazh, payload.bin, ZIP të përditësimit të plotë OTA, ZIP të fabrikës ose Samsung AP TAR</string>
     <string name="reboot_delay_toast">Duke u rinisur pas 5 sekondave…</string>
     <string name="flash_screen_title">Instalimi</string>
 
@@ -51,6 +52,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s iu dhanë të drejtat e Superpërdoruesit</string>
     <string name="su_deny_toast">%1$s iu mohuan të drejtat e Superpërdoruesit</string>
+    <string name="su_legacy_cmd">U zbulua një sintaksë komande e pambështetur</string>
     <string name="su_snack_grant">Të drejtat e Superpërdoruesit për %1$s u lejuan</string>
     <string name="su_snack_deny">Të drejtat e Superpërdoruesit për %1$s u mohuan</string>
     <string name="su_snack_notif_on">Njoftimet për %1$s janë aktivizuar</string>
@@ -237,6 +239,7 @@
     <string name="su_access_named">Qasje si superpërdorues për %1$s</string>
     <string name="not_installed">I painstaluar</string>
     <string name="update_unavailable">Nuk ka përditësim të verifikuar. Kontrolloni lidhjen dhe orën e pajisjes ose instaloni manualisht versionin përkatës të nënshkruar.</string>
+    <string name="update_review_required">Të dhënat e përditësimit kanë ndryshuar ose kanë skaduar. Kontrolloni përsëri për përditësime.</string>
     <string name="update_feed_hint">Përdorni një burim HTTPS të nënshkruar nga projekti që mbaron me stable.json, beta.json ose canary.json.</string>
     <string name="finish_current_operation">Përfundoni veprimin aktual dhe kthehuni pas para se të hapni një modul tjetër.</string>
     <string name="direct_install_system_mode">Mënyra e sistemit</string>
@@ -247,7 +250,7 @@
     <string name="system_mode_recovery_msg">Ta riktheni instalimin e ndërprerë në mënyrën e sistemit duke përdorur transaksionin e ruajtur? Riniseni pajisjen pasi të përfundojë rikthimi.</string>
     <string name="download_patch_file">Shkarko dhe arno një skedar</string>
     <string name="download_dialog_title">Vendosni adresën e imazhit</string>
-    <string name="download_dialog_msg">Imazh përmes HTTPS, ZIP i përditësimit OTA, ZIP i fabrikës ose TAR i paketës AP</string>
+    <string name="download_dialog_msg">Adresa HTTPS për një imazh, payload.bin, ZIP të përditësimit të plotë OTA, ZIP të fabrikës ose Samsung AP TAR</string>
     <string name="granted">Lejuar</string>
     <string name="denied">Refuzuar</string>
     <string name="zygisk_external_notice">Zygisk i integruar është çaktivizuar. Ky modul kërkon një ofrues të jashtëm të Zygisk.</string>

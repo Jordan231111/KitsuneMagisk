@@ -3,22 +3,22 @@ package com.topjohnwu.magisk.ui.install
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
-import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig.APP_VERSION_CODE
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.toast
-import com.topjohnwu.magisk.core.repository.NetworkService
+import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.tasks.SystemModeConsent
+import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.navigation.Route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
@@ -30,7 +30,7 @@ internal val allowSystemMode get() = Info.isRooted && Build.VERSION.SDK_INT >= 2
 // Keep the local picker distinct from an explicit HTTPS request. A picker URI
 // also enters the saved navigation stack, just like the bounded URL draft.
 internal fun Uri.isLocalPatchInput(): Boolean {
-    if (toString().length > MAX_FIRMWARE_URL_LENGTH) return false
+    if (toString().length > MAX_URL_LENGTH) return false
     return when (scheme) {
         "content" -> !authority.isNullOrBlank()
         "file" -> authority.isNullOrEmpty() && path?.startsWith('/') == true
@@ -63,14 +63,21 @@ internal fun cacheReleaseNotes(file: File, notes: String): String {
     return notes
 }
 
-internal suspend fun loadInstallNotes(file: File, fetch: suspend () -> String?): String? {
+internal suspend fun loadInstallNotes(
+    file: File,
+    refresh: Boolean = false,
+    fetch: suspend () -> String?
+): String? {
     val cached = withNotesCache { if (file.isFile) file.readText() else null }
-    if (!cached.isNullOrEmpty()) return cached
-    val notes = fetch()
-    return if (notes.isNullOrEmpty()) null else cacheReleaseNotes(file, notes)
+        ?.takeIf { it.isNotEmpty() }
+    if (!refresh && cached != null) return cached
+    val notes = fetch()?.takeIf { it.isNotEmpty() } ?: return cached
+    return if (notes == cached) cached else cacheReleaseNotes(file, notes)
 }
 
-class InstallViewModel(svc: NetworkService) : BaseViewModel() {
+class InstallViewModel(
+    private val notesFile: () -> File = { File(AppContext.cacheDir, "${APP_VERSION_CODE}.md") }
+) : BaseViewModel() {
 
     enum class Method { NONE, PATCH, DIRECT, INACTIVE_SLOT, DOWNLOAD, SYSTEM_MODE, SYSTEM_MODE_RECOVERY }
 
@@ -91,12 +98,20 @@ class InstallViewModel(svc: NetworkService) : BaseViewModel() {
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            val noteFile = File(AppContext.cacheDir, "${APP_VERSION_CODE}.md")
-            val notes = loadInstallNotes(noteFile) { svc.fetchUpdate(APP_VERSION_CODE)?.note }
-            if (notes != null) _uiState.update { it.copy(notes = notes) }
+    // Home owns the verified lookup. Notes can also be read offline without
+    // starting another request after Home has already rejected the envelope.
+    suspend fun loadNotes(update: UpdateInfo?) {
+        // A new signed envelope may correct the text for the same APK.
+        val current = update?.takeIf {
+            it.versionCode == APP_VERSION_CODE && it.signedMetadata.isNotBlank() &&
+                it.expiresAt > System.currentTimeMillis() / 1000 && it.note.isNotEmpty()
+        }?.note
+        val shown = _uiState.value.notes
+        if (shown.isNotEmpty() && (current == null || shown == current)) return
+        val notes = withContext(Dispatchers.IO) {
+            loadInstallNotes(notesFile(), refresh = current != null) { current }
         }
+        if (notes != null) _uiState.update { it.copy(notes = notes) }
     }
 
     fun selectMethod(method: Method) {

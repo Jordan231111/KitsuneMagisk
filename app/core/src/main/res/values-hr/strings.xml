@@ -31,6 +31,7 @@
     <string name="home_latest_version">Najnovija</string>
     <string name="invalid_update_channel">Nevažeći kanal ažuriranja</string>
     <string name="update_unavailable">Nema dostupnog provjerenog ažuriranja. Provjerite vezu i vrijeme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_review_required">Podaci o ažuriranju su se promijenili ili više ne vrijede. Ponovno provjerite ima li ažuriranja.</string>
     <string name="update_feed_hint">Upotrijebite izvor ažuriranja s potpisom projekta čija HTTPS adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="uninstall_magisk_title">Deinstaliraj Magisk</string>
     <string name="uninstall_magisk_msg">Svi će moduli biti onemogućeni/uklonjeni!\nRoot će biti uklonjen!\nVaši su podaci potencijalno šifrirani, ako već nisu!</string>
@@ -50,11 +51,12 @@
     <string name="system_mode_recovery_msg">Obnovite prekinutu instalaciju u sistemskom načinu rada s pomoću spremljene transakcije. Nakon završetka ponovno pokrenite uređaj.</string>
     <string name="install_inactive_slot">Instaliraj u neaktivni utor (Nakon OTA)</string>
     <string name="install_inactive_slot_msg">Vaš će se uređaj prisiliti pokrenuti s trenutnog neaktivnog mjesta nakon ponovnog pokretanja!\nKoristite tu opciju samo nakon što je OTA dovršena.\nContinue?</string>
+    <string name="patch_format_outputs">Od slika za pokretanje, datoteke payload.bin, potpunih OTA ZIP arhiva i tvorničkih ZIP arhiva nastaje .img datoteka. Od Samsung AP arhiva nastaje .tar datoteka.</string>
     <string name="select_patch_file">Odaberite patch datoteku</string>
-    <string name="patch_file_msg">Odaberite raw (*.img) ili ODIN tarfile (*.tar)</string>
+    <string name="patch_file_msg">Odaberite sliku, payload.bin, ZIP s potpunim OTA ažuriranjem, ZIP s tvorničkom slikom ili Samsung AP TAR</string>
     <string name="download_patch_file">Preuzmi i zakrpaj datoteku</string>
     <string name="download_dialog_title">Unesite URL slike</string>
-    <string name="download_dialog_msg">Slika putem HTTPS-a, ZIP arhiva s OTA ažuriranjem ili tvorničkom slikom ili AP TAR datoteka</string>
+    <string name="download_dialog_msg">HTTPS adresa za sliku, payload.bin, ZIP s potpunim OTA ažuriranjem, ZIP s tvorničkom slikom ili Samsung AP TAR</string>
     <string name="reboot_delay_toast">Ponovno pokretanje za 5 sekundi…</string>
     <string name="flash_screen_title">Instalacija</string>
     <string name="touch_filtered_warning">Druga aplikacija prekriva zahtjev za ovlasti superkorisnika pa Magisk ne može provjeriti vaš odgovor.</string>
@@ -72,6 +74,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s su dodijeljena Superuser prava</string>
     <string name="su_deny_toast">%1$s su odbijena Superuser prava</string>
+    <string name="su_legacy_cmd">Otkrivena je nepodržana sintaksa naredbe</string>
     <string name="su_snack_grant">Superuser prava su dodijeljena za %1$s</string>
     <string name="su_snack_deny">Superuser prava su odbijena za %1$s</string>
     <string name="su_snack_notif_on">Obavijesti za %1$s su odobrene</string>

@@ -37,8 +37,9 @@
     <string name="direct_install">داگرتنی ڕاستەوخۆ(پێشنیارکراوە)</string>
     <string name="install_inactive_slot">دایبگرە بۆ خانەی ناچالاک(پاش OTA)</string>
     <string name="install_inactive_slot_msg">ئێستا ئامێرەکەت دەچێتە خانە ناچالاکەکە، ئەمە بەکاربهێنە تەنها دوای ئەپدەیت کردن لە ڕێگەی OTA، بەردەوام دەبیت؟</string>
+    <string name="patch_format_outputs">لە ئیمەیجی بووت، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA و ZIPی کارگە فایلێکی ‎.img دروست دەکرێت. لە ئەرشیفەکانی Samsung AP فایلێکی ‎.tar دروست دەکرێت.</string>
     <string name="select_patch_file">فایلێک هەڵبژێرە و پینەی بکە</string>
-    <string name="patch_file_msg">تکایە فایلێکی Tar یان img یان payload.bin هەڵبژێرە</string>
+    <string name="patch_file_msg">ئیمەیج، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA، فایلی ZIPی کارگە یان فایلی Samsung AP TAR هەڵبژێرە</string>
     <string name="reboot_delay_toast">ڕێستارت کردنەوە لە ماوەی ٥ چرکە…</string>
     <string name="flash_screen_title">ڕێکخستن</string>
 
@@ -56,6 +57,7 @@
     <string name="sixtymin">بۆ ٦٠ خولەک</string>
     <string name="su_allow_toast">%1$s ڕێگەپێدانی سوپەریوسەری بۆ زیادکرا</string>
     <string name="su_deny_toast">%1$s ڕێگەپێدانی سوپەریوسەر ڕەتکرایەوە</string>
+    <string name="su_legacy_cmd">شێوازێکی پشتگیرینەکراوی نووسینی فەرمان دۆزرایەوە</string>
     <string name="su_snack_grant">ڕێگەپێدانی سوپەریوسەری %1$s بۆ درا</string>
     <string name="su_snack_deny">ڕێگەپێدانی سوپەریوسەر %1$s ڕەتکرایەوە</string>
     <string name="su_snack_notif_on">ئاگەدارکردنەوەکانی %1$s کارا کراوە</string>
@@ -234,6 +236,7 @@
     <string name="not_installed">دانەمەزراوە</string>
     <string name="reinstall">دامەزراندنەوە</string>
     <string name="update_unavailable">هیچ نوێکردنەوەیەکی پشتڕاستکراو بەردەست نییە. پەیوەندیی ئینتەرنێت و کاتی ئامێرەکەت بپشکنە، یان وەشانی گونجاوی واژۆکراو بە دەستی دابمەزرێنە.</string>
+    <string name="update_review_required">زانیارییەکانی نوێکردنەوە گۆڕاون یان ماوەی کارپێکردنیان بەسەرچووە. دووبارە بۆ نوێکردنەوە بپشکنە.</string>
     <string name="update_feed_hint">سەرچاوەیەکی نوێکردنەوەی HTTPS بەکاربهێنە کە پڕۆژەکە واژۆی کردبێت و ناونیشانەکەی بە stable.json یان beta.json یان canary.json کۆتایی بێت.</string>
     <string name="finish_current_operation">پێش کردنەوەی زیادکراوێکی تر، کارەکەی ئێستا تەواو بکە و بگەڕێوە.</string>
     <string name="direct_install_system_mode">دۆخی سیستەم</string>
@@ -244,7 +247,7 @@
     <string name="system_mode_recovery_msg">بە تۆماری هەڵگیراوی کارەکە، دامەزراندنی ناتەواوی دۆخی سیستەم بگەڕێنەوە. لە کۆتاییدا ئامێرەکە ڕێستارت بکە.</string>
     <string name="download_patch_file">داگرتن و پەچەکردنی فایلێک</string>
     <string name="download_dialog_title">ناونیشانی URLی وێنەکە بنووسە</string>
-    <string name="download_dialog_msg">وێنەیەک بە HTTPS، فایلی ZIPی OTA، فایلی ZIPی کارگە یان فایلی TARی AP</string>
+    <string name="download_dialog_msg">بەستەری HTTPS بۆ ئیمەیج، payload.bin، فایلی ZIPی نوێکردنەوەی تەواوی OTA، فایلی ZIPی کارگە یان فایلی Samsung AP TAR</string>
     <string name="notification">ئاگادارکردنەوە</string>
     <string name="back">گەڕانەوە</string>
     <string name="granted">ڕێگە درا</string>

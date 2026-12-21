@@ -11,6 +11,22 @@ from tools import check_translations
 
 
 class PackagedTranslationsTest(unittest.TestCase):
+    def test_firmware_guidance_keeps_local_and_remote_formats_in_sync(self):
+        root = Path(__file__).resolve().parents[1]
+        for locale, strings in check_translations.read_catalog(root, "core", None).items():
+            with self.subTest(locale=locale):
+                # These file names and extensions are literal even when the
+                # surrounding text or the Samsung brand name is localized.
+                for name in ("patch_file_msg", "download_dialog_msg", "patch_format_outputs"):
+                    text = strings[name]
+                    for token in ("payload.bin", "OTA", "ZIP", "AP"):
+                        self.assertIn(token, text)
+                for name in ("patch_file_msg", "download_dialog_msg"):
+                    self.assertIn("TAR", strings[name])
+                self.assertIn("HTTPS", strings["download_dialog_msg"])
+                for extension in (".img", ".tar"):
+                    self.assertIn(extension, strings["patch_format_outputs"])
+
     def test_language_picker_matches_manager_catalogs(self):
         root = Path(__file__).resolve().parents[1]
         catalog = check_translations.read_catalog(root, "core", None)

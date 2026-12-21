@@ -30,6 +30,7 @@
     <string name="home_latest_version">ਨਵੀਨਤਮ</string>
     <string name="invalid_update_channel">ਅਵੈਧ ਅਪਡੇਟ ਚੈਨਲ</string>
     <string name="update_unavailable">ਕੋਈ ਪ੍ਰਮਾਣਿਤ ਅੱਪਡੇਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਅਤੇ ਡਿਵਾਈਸ ਦਾ ਸਮਾਂ ਚੈੱਕ ਕਰੋ ਜਾਂ ਮੇਲ ਖਾਂਦੀ, ਡਿਜੀਟਲ ਦਸਤਖ਼ਤਾਂ ਵਾਲੀ ਰਿਲੀਜ਼ ਖ਼ੁਦ ਇੰਸਟਾਲ ਕਰੋ।</string>
+    <string name="update_review_required">ਅੱਪਡੇਟ ਦੀ ਜਾਣਕਾਰੀ ਬਦਲ ਗਈ ਹੈ ਜਾਂ ਇਸ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ ਹੈ। ਅੱਪਡੇਟਾਂ ਲਈ ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ।</string>
     <string name="update_feed_hint">ਪ੍ਰੋਜੈਕਟ ਦੇ ਦਸਤਖ਼ਤਾਂ ਵਾਲੀ HTTPS ਫੀਡ ਵਰਤੋ ਜਿਸ ਦੇ URL ਦੇ ਅਖੀਰ ਵਿੱਚ stable.json, beta.json ਜਾਂ canary.json ਹੋਵੇ।</string>
     <string name="uninstall_magisk_title">ਮੈਜਿਸਕ ਨੂੰ ਅਣਇੰਸਟੌਲ ਕਰੋ</string>
     <string name="uninstall_magisk_msg">ਸਾਰੇ ਮੋਡੀਊਲ ਅਯੋਗ/ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ!\n ਰੂਟ ਨੂੰ ਹਟਾਇਆ ਜਾਏਗਾ!\n ਤੁਹਾਡਾ ਡਾਟਾ ਸੰਭਾਵਤ ਤੌਰ ਤੇ ਐਨਕ੍ਰਿਪਟ ਕੀਤਾ ਗਿਆ ਹੈ ਜੇ ਪਹਿਲਾਂ ਹੀ ਨਹੀਂ!</string>
@@ -49,11 +50,12 @@
     <string name="system_mode_recovery_msg">ਸੁਰੱਖਿਅਤ ਕੀਤੇ ਲੈਣ-ਦੇਣ ਦੇ ਰਿਕਾਰਡ ਰਾਹੀਂ ਸਿਸਟਮ ਮੋਡ ਦੀ ਅਧੂਰੀ ਇੰਸਟਾਲੇਸ਼ਨ ਬਹਾਲ ਕਰੋ। ਕੰਮ ਪੂਰਾ ਹੋਣ ’ਤੇ ਡਿਵਾਈਸ ਮੁੜ ਚਾਲੂ ਕਰੋ।</string>
     <string name="install_inactive_slot">ਨਾ-ਸਰਗਰਮ ਸਲਾਟ ਵਿੱਚ ਇੰਸਟਾਲ ਕਰੋ (OTA ਤੋਂ ਬਾਅਦ)</string>
     <string name="install_inactive_slot_msg">ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਨੂੰ ਮੁੜ ਚਾਲੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਮੌਜੂਦਾ ਨਿਸ਼ਕਿਰਿਆ ਨੰਬਰ ਤੇ ਬੂਟ ਕਰਨ ਲਈ ਮਜਬੂਰ ਕੀਤਾ ਜਾਏਗਾ!\n OTA ਪੂਰਾ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਇਸ ਵਿਕਲਪ ਦੀ ਵਰਤੋਂ ਕਰੋ।\n ਜਾਰੀ ਰੱਖਣਾ ਹੈ?</string>
+    <string name="patch_format_outputs">ਬੂਟ ਇਮੇਜ, payload.bin, ਪੂਰੇ OTA ZIP ਅਤੇ ਫੈਕਟਰੀ ZIP ਤੋਂ .img ਫ਼ਾਈਲ ਬਣਦੀ ਹੈ। Samsung AP ਆਰਕਾਈਵ ਤੋਂ .tar ਫ਼ਾਈਲ ਬਣਦੀ ਹੈ।</string>
     <string name="select_patch_file">ਇੱਕ ਫਾਈਲ ਚੁਣੋ ਅਤੇ ਪੈਚ ਕਰੋ</string>
-    <string name="patch_file_msg">ਇੱਕ ਰੋ ਛੱਞੀ ਨੂੰ (* .img) ਜਾਂ ਇੱਕ Odin tarfile (* .tar) ਦੀ ਚੋਣ ਕਰੋ</string>
+    <string name="patch_file_msg">ਇਮੇਜ, payload.bin, ਪੂਰਾ OTA ZIP, ਫੈਕਟਰੀ ZIP ਜਾਂ Samsung AP TAR ਚੁਣੋ</string>
     <string name="download_patch_file">ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ ਕਰ ਕੇ ਪੈਚ ਕਰੋ</string>
     <string name="download_dialog_title">ਇਮੇਜ ਦਾ URL ਦਾਖ਼ਲ ਕਰੋ</string>
-    <string name="download_dialog_msg">HTTPS ਇਮੇਜ, OTA ZIP, ਫੈਕਟਰੀ ZIP ਜਾਂ AP TAR</string>
+    <string name="download_dialog_msg">ਇਮੇਜ, payload.bin, ਪੂਰੇ OTA ZIP, ਫੈਕਟਰੀ ZIP ਜਾਂ Samsung AP TAR ਦਾ HTTPS ਲਿੰਕ</string>
     <string name="reboot_delay_toast">5 ਸਕਿੰਟਾਂ ਵਿੱਚ ਰੀਬੂਟ ਹੋ ਰਿਹਾ ਹੈ …</string>
     <string name="flash_screen_title">ਇੰਸਟਾਲੇਸ਼ਨ</string>
     <string name="touch_filtered_warning">ਇੱਕ ਐਪ ਸੁਪਰਯੂਜ਼ਰ ਦੀ ਬੇਨਤੀ ਨੂੰ ਢੱਕ ਰਹੀ ਹੈ, ਇਸ ਲਈ Magisk ਤੁਹਾਡੇ ਜਵਾਬ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰ ਸਕਦਾ।</string>
@@ -71,6 +73,7 @@
     <string name="sixtymin">60 ਮਿੰਟ</string>
     <string name="su_allow_toast"> %1$s ਨੂੰ ਸੁਪਰਯੂਜ਼ਰ ਅਧਿਕਾਰ ਦਿੱਤੇ ਗਏ ਸਨ</string>
     <string name="su_deny_toast"> %1$s ਸੁਪਰਯੂਜ਼ਰ ਅਧਿਕਾਰਾਂ ਤੋਂ ਇਨਕਾਰ ਕੀਤਾ ਗਿਆ ਸੀ</string>
+    <string name="su_legacy_cmd">ਕਮਾਂਡ ਲਿਖਣ ਦਾ ਅਜਿਹਾ ਢੰਗ ਮਿਲਿਆ ਜਿਸ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ</string>
     <string name="su_snack_grant"> %1$s ਨੂੰ ਸੁਪਰਯੂਜ਼ਰ ਅਧਿਕਾਰ ਦਿੱਤੇ ਗਏ ਸਨ</string>
     <string name="su_snack_deny"> %1$s ਸੁਪਰ ਯੂਜ਼ਰ ਅਧਿਕਾਰਾਂ ਤੋਂ ਇਨਕਾਰ ਕੀਤਾ ਗਿਆ ਹੈ</string>
     <string name="su_snack_notif_on"> %1$s ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਯੋਗ ਹਨ</string>

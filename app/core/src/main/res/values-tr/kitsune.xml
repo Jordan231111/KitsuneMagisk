@@ -49,6 +49,7 @@
     <string name="system_mode_unverified_files">Sistem Modu dosyaları mevcut. Kurulum kaydını denetlemek için yöneticinin root erişimine ihtiyacı var. Güncelleme yarıda kaldıysa cihazı bir kez yeniden başlatıp bu ekranı yenileyin. Emülatör kullanıyorsanız tamamen kapatıp yeniden açın. Kullanıcı verileri sıfırlandıysa yeniden kurmadan önce cihazla eşleşen orijinal sistem imajını geri yükleyin.</string>
     <string name="system_mode_missing_receipt">Sistem Modu dosyaları mevcut ancak kurulum kaydı eksik. Kullanıcı verileri sıfırlandıysa Sistem Modunu yeniden kurmadan önce cihazla eşleşen orijinal sistem imajını geri yükleyin.</string>
     <string name="update_unavailable">Doğrulanmış bir güncelleme yok. Bağlantınızı ve cihaz saatini denetleyin veya uygun imzalı sürümü elle yükleyin.</string>
+    <string name="update_review_required">Güncelleme bilgileri değişti veya geçerliliğini yitirdi. Güncellemeleri yeniden denetleyin.</string>
     <string name="system_mode_recovery_help">Kurtarmadan sonra yeniden başlatın. Emülatör örneğini tamamen kapatıp yeniden açın.</string>
     <string name="theme_system_colors">Sistem renkleri</string>
     <string name="module_enable_named">%1$s modülünü etkinleştir</string>

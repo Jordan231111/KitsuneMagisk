@@ -36,8 +36,9 @@
     <string name="direct_install">Instalação direta (recomendada)</string>
     <string name="install_inactive_slot">Instalar no slot inativo (após o OTA)</string>
     <string name="install_inactive_slot_msg">O seu dispositivo será FORÇADO a inicializar no slot inativo atual após um reinício!\nSó use esta opção após a conclusão do OTA.\nDeseja continuar?</string>
+    <string name="patch_format_outputs">As imagens de arranque, o payload.bin, os ZIP de atualização OTA completa e os ZIP de fábrica geram um ficheiro .img. Os arquivos AP da Samsung geram um ficheiro .tar.</string>
     <string name="select_patch_file">Selecione e corrija um ficheiro</string>
-    <string name="patch_file_msg">Selecione um ficheiro de imagem (*.img) ou um ficheiro tar (*.tar) ou um ficheiro payload.bin (*.bin)</string>
+    <string name="patch_file_msg">Selecione uma imagem, payload.bin, um ZIP de atualização OTA completa, um ZIP de fábrica ou um TAR AP da Samsung</string>
     <string name="reboot_delay_toast">A reiniciar em 5 segundos…</string>
     <string name="flash_screen_title">Instalação</string>
 
@@ -55,6 +56,7 @@
     <string name="sixtymin">60 mins</string>
     <string name="su_allow_toast">%1$s foi permitido o acesso de SuperUsuário</string>
     <string name="su_deny_toast">%1$s foi negado o acesso de SuperUsuário</string>
+    <string name="su_legacy_cmd">Detetada sintaxe de comando não suportada</string>
     <string name="su_snack_grant">Os acessos de SuperUsuário de %1$s foram permitidos</string>
     <string name="su_snack_deny">Os acessos de SuperUsuário de %1$s foram negados</string>
     <string name="su_snack_notif_on">As notificações de %1$s foram ativadas</string>
@@ -230,6 +232,7 @@
     <string name="not_installed">Não instalado</string>
     <string name="reinstall">Reinstalar</string>
     <string name="update_unavailable">Não há atualizações verificadas disponíveis. Verifique a ligação e a hora do dispositivo ou instale manualmente a versão assinada correspondente.</string>
+    <string name="update_review_required">Os dados da atualização foram alterados ou perderam a validade. Volte a procurar atualizações.</string>
     <string name="update_feed_hint">Utilize um feed HTTPS assinado pelo projeto cujo endereço termine em stable.json, beta.json ou canary.json.</string>
     <string name="finish_current_operation">Conclua a operação em curso e volte atrás antes de abrir outro módulo.</string>
     <string name="direct_install_system_mode">Modo de sistema</string>
@@ -240,7 +243,7 @@
     <string name="system_mode_recovery_msg">A instalação interrompida em modo de sistema será recuperada a partir da transação guardada. Reinicie o dispositivo no final.</string>
     <string name="download_patch_file">Transferir e aplicar uma correção a um ficheiro</string>
     <string name="download_dialog_title">Introduza o URL da imagem</string>
-    <string name="download_dialog_msg">Imagem por HTTPS, ZIP de atualização OTA, ZIP de fábrica ou TAR AP</string>
+    <string name="download_dialog_msg">URL HTTPS de uma imagem, de payload.bin, de um ZIP de atualização OTA completa, de um ZIP de fábrica ou de um TAR AP da Samsung</string>
     <string name="notification">Notificação</string>
     <string name="back">Voltar</string>
     <string name="granted">Concedido</string>

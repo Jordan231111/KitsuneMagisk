@@ -37,8 +37,9 @@
     <string name="direct_install">Instal·lació directa (Recomanat)</string>
     <string name="install_inactive_slot">Instal·la a la ranura inactiva (Després d\'una OTA)</string>
     <string name="install_inactive_slot_msg">El teu dispositiu serà FORÇAT a arrancar en l\'actual ranura inactiva després del reinici!\nUtilitza aquesta opció NOMÉS quan l\'OTA s\'hagi fet.\nContinuar?</string>
+    <string name="patch_format_outputs">Les imatges d’arrencada, payload.bin, els ZIP d’actualització OTA completa i els ZIP de fàbrica generen un fitxer .img. Els arxius AP de Samsung generen un fitxer .tar.</string>
     <string name="select_patch_file">Selecciona i arranja un arxiu</string>
-    <string name="patch_file_msg">Selecciona una imatge crua (*.img) o un ODIN tarfile (*.tar)</string>
+    <string name="patch_file_msg">Seleccioneu una imatge, payload.bin, un ZIP d’actualització OTA completa, un ZIP de fàbrica o un TAR d’AP de Samsung</string>
     <string name="reboot_delay_toast">Reinici en 5 segons…</string>
     <string name="flash_screen_title">Instal·lació</string>
 
@@ -56,6 +57,7 @@
     <string name="sixtymin">60 mins</string>
     <string name="su_allow_toast">Permesos els drets de superusuari de %1$s</string>
     <string name="su_deny_toast">Denegats els drets de superusuari de %1$s</string>
+    <string name="su_legacy_cmd">S’ha detectat una sintaxi d’ordre no admesa</string>
     <string name="su_snack_grant">Drets de superusuari de %1$s permesos</string>
     <string name="su_snack_deny">Drets de superusuari de %1$s denegats</string>
     <string name="su_snack_notif_on">Notificacions de %1$s habilitades</string>
@@ -206,6 +208,7 @@
     <string name="not_installed">No instal·lat</string>
     <string name="reinstall">Torna a instal·lar</string>
     <string name="update_unavailable">No hi ha cap actualització verificada disponible. Comproveu la connexió i l’hora del dispositiu o instal·leu manualment la versió signada corresponent.</string>
+    <string name="update_review_required">Les dades de l’actualització han canviat o han caducat. Torneu a cercar actualitzacions.</string>
     <string name="update_feed_hint">Feu servir un canal HTTPS signat pel projecte amb un URL que acabi en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acabeu l’operació actual i torneu enrere abans d’obrir un altre mòdul.</string>
     <string name="direct_install_system_mode">Mode de sistema</string>
@@ -216,7 +219,7 @@
     <string name="system_mode_recovery_msg">Es recuperarà la instal·lació interrompuda en mode de sistema a partir de la transacció desada. Reinicieu el dispositiu quan s’acabi l’operació.</string>
     <string name="download_patch_file">Baixa i aplica un pedaç a un fitxer</string>
     <string name="download_dialog_title">Introduïu l’URL de la imatge</string>
-    <string name="download_dialog_msg">Imatge per HTTPS, ZIP d’actualització OTA, ZIP de fàbrica o TAR d’AP</string>
+    <string name="download_dialog_msg">URL HTTPS d’una imatge, de payload.bin, d’un ZIP d’actualització OTA completa, d’un ZIP de fàbrica o d’un TAR d’AP de Samsung</string>
     <string name="notification">Notificació</string>
     <string name="back">Enrere</string>
     <string name="target_pid">PID de destinació: %s</string>

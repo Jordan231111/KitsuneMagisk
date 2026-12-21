@@ -36,8 +36,9 @@
     <string name="direct_install">Instalación directa (recomendado)</string>
     <string name="install_inactive_slot">Instalar en el slot inactivo (tras una OTA)</string>
     <string name="install_inactive_slot_msg">Tu dispositivo será forzado a bootear en el slot inactivo actual después de un reinicio\nUsa esta opción solo después de que la actualización OTA se complete.\n¿Quieres continuar?</string>
+    <string name="patch_format_outputs">Las imágenes de arranque, payload.bin, los ZIP de actualización OTA completa y los ZIP de fábrica generan un archivo .img. Los archivos AP de Samsung generan un archivo .tar.</string>
     <string name="select_patch_file">Seleccionar y parchar un archivo</string>
-    <string name="patch_file_msg">Selecciona una imagen raw (.img) o un archivo comprimido que la contenga (.tar), en caso de que quieras usar Odin (Samsung)</string>
+    <string name="patch_file_msg">Selecciona una imagen, payload.bin, un ZIP de actualización OTA completa, un ZIP de fábrica o un TAR de AP de Samsung</string>
     <string name="reboot_delay_toast">Reiniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
 
@@ -55,6 +56,7 @@
     <string name="sixtymin">1 hora</string>
     <string name="su_allow_toast">Le concediste privilegios de superusuario a %1$s</string>
     <string name="su_deny_toast">Le denegaste privilegios de superusuario a %1$s</string>
+    <string name="su_legacy_cmd">Se detectó una sintaxis de comando no compatible</string>
     <string name="su_snack_grant">Privilegios de superusuario para %1$s concedidos</string>
     <string name="su_snack_deny">Privilegios de superusuario para %1$s denegados</string>
     <string name="su_snack_notif_on">Notificaciones de %1$s habilitadas</string>
@@ -244,12 +246,13 @@
     <string name="enabled">Habilitado</string>
     <string name="disabled">Deshabilitado</string>
     <string name="close">Cerrar</string>
-    <string name="download_dialog_msg">Imagen por HTTPS, ZIP de actualización OTA, ZIP de fábrica o TAR de AP</string>
+    <string name="download_dialog_msg">URL HTTPS de una imagen, de payload.bin, de un ZIP de actualización OTA completa, de un ZIP de fábrica o de un TAR de AP de Samsung</string>
 
     <string name="theme_system_colors">Colores del sistema</string>
     <string name="module_enable_named">Activar %1$s</string>
     <string name="su_access_named">Acceso de superusuario para %1$s</string>
     <string name="update_unavailable">No hay ninguna actualización verificada disponible. Comprueba la conexión y la hora del dispositivo o instala manualmente la versión firmada correspondiente.</string>
+    <string name="update_review_required">Los datos de la actualización han cambiado o han caducado. Vuelve a buscar actualizaciones.</string>
     <string name="update_feed_hint">Usa una fuente de actualizaciones HTTPS firmada por el proyecto cuya URL termine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Finaliza la operación actual y vuelve atrás antes de abrir otro módulo.</string>
     <string name="direct_install_system_mode">Modo de sistema</string>

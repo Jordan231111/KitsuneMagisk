@@ -62,7 +62,7 @@ object AppContext : ContextWrapper(null),
     }
 
     override fun onActivityStarted(activity: Activity) {
-        networkObserver.postCurrentState()
+        networkObserver.onActivityStarted()
     }
 
     override fun onActivityResumed(activity: Activity) {
@@ -131,7 +131,9 @@ object AppContext : ContextWrapper(null),
     }
 
     override fun onActivityCreated(activity: Activity, bundle: Bundle?) {}
-    override fun onActivityStopped(activity: Activity) {}
+    override fun onActivityStopped(activity: Activity) {
+        networkObserver.onActivityStopped(activity.isChangingConfigurations)
+    }
     override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
     override fun onActivityDestroyed(activity: Activity) {}
     override fun onLowMemory() {}

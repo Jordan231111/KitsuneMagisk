@@ -27,6 +27,7 @@
     <string name="home_item_source">Изворен код</string>
     <string name="home_latest_version">Најнова верзија</string>
     <string name="update_unavailable">Нема достапно потврдено ажурирање. Проверете ги врската и времето на уредот или рачно инсталирајте го соодветното потпишано издание.</string>
+    <string name="update_review_required">Податоците за ажурирањето се променети или повеќе не важат. Проверете повторно дали има ажурирања.</string>
     <string name="update_feed_hint">Користете извор на ажурирања потпишан од проектот. HTTPS-адресата треба да завршува на stable.json, beta.json или canary.json.</string>
     <string name="invalid_update_channel">Невалиден канал за ажурирања</string>
     <string name="keep_force_encryption">Задржи ја присилната енкрипција</string>
@@ -98,7 +99,7 @@
     <string name="system_mode_recovery_msg">Обновете ја прекинатата инсталација во системски режим со зачуваната трансакција. Потоа рестартирајте го уредот.</string>
     <string name="download_patch_file">Преземи и измени датотека</string>
     <string name="download_dialog_title">Внесете ја URL-адресата на сликата</string>
-    <string name="download_dialog_msg">Слика преку HTTPS, OTA ZIP, фабрички ZIP или AP TAR</string>
+    <string name="download_dialog_msg">HTTPS-адреса за системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR</string>
     <string name="flash_screen_title">Инсталација</string>
     <string name="ota_restart">Инсталацијата заврши. За да го завршите ажурирањето, изберете „Рестартирај“ во поставките за системски ажурирања на Android.</string>
     <string name="emulator_update_runtime">Ажурирај ги извршните датотеки на емулаторот</string>
@@ -107,6 +108,7 @@
     <string name="direct_install">Директна инсталација (Препорачано)</string>
     <string name="install_inactive_slot">Инсталирај во неактивен слот (по ОТА)</string>
     <string name="install_inactive_slot_msg">Вашиот уред ќе биде ПРИНУДЕН да се подигне на тековниот неактивен слот по рестартирањето!\nОваа опција користете ја само откако OTA ажурирање е направено.\nПродолжи?</string>
+    <string name="patch_format_outputs">Од сликите за подигнување, payload.bin, целосните OTA ZIP-архиви и фабричките ZIP-архиви се добива датотека .img. Од архивите Samsung AP се добива датотека .tar.</string>
     <string name="select_patch_file">Избери и измени датотека</string>
     <string name="patch_file_msg">Избери системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR.</string>
     <string name="reboot_delay_toast">Рестартирање за 5 секунди…</string>
@@ -245,6 +247,7 @@
     <string name="sixtymin">60 минути</string>
     <string name="su_allow_toast">На %1$s се доделени правата на супер-корисник</string>
     <string name="su_deny_toast">На %1$s се одбиени правата на супер-корисник</string>
+    <string name="su_legacy_cmd">Откриена е неподдржана синтакса на наредбата</string>
     <string name="su_snack_grant">Правата за супер-корисник од %1$s се одобрени</string>
     <string name="su_snack_deny">Правата за супер-корисник од %1$s се одбиени</string>
     <string name="su_snack_notif_on">Известувањата од %1$s се овозможени</string>

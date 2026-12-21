@@ -32,6 +32,7 @@
     <string name="home_latest_version">Legújabb</string>
     <string name="invalid_update_channel">Érvénytelen frissítési csatorna</string>
     <string name="update_unavailable">Nincs elérhető ellenőrzött frissítés. Ellenőrizd a hálózati kapcsolatot és az eszköz óráját, vagy telepítsd kézzel a megfelelő, aláírt kiadást.</string>
+    <string name="update_review_required">A frissítés adatai megváltoztak vagy érvényüket vesztették. Keress újra frissítéseket.</string>
     <string name="update_feed_hint">A projekt által aláírt HTTPS-frissítési forrást használj. A cím végén a stable.json, a beta.json vagy a canary.json fájlnévnek kell állnia.</string>
     <string name="uninstall_magisk_title">A Magisk eltávolítása</string>
     <string name="uninstall_magisk_msg">Az összes modul le lesz tiltva/eltávolítva!\nA root eltávolításra kerül!\nA Magisk használatával titkosítatlan belső tárhely újra titkosításra kerül!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">A megszakadt rendszermódú telepítés helyreállítása a mentett tranzakció alapján. A művelet után indítsd újra az eszközt.</string>
     <string name="install_inactive_slot">Telepítés inaktív slot-ba (OTA után)</string>
     <string name="install_inactive_slot_msg">Eszközöd újraindítás után KÉNYSZERÍTVE az aktuális inaktív slot-ból indulásra!\nEzt az opciót csak az OTA befejezése után használd.\nFolytatod?</string>
+    <string name="patch_format_outputs">A rendszerindító lemezképekből, a payload.bin fájlból, a teljes OTA ZIP-ekből és a gyári ZIP-ekből .img fájl készül. A Samsung AP archívumokból .tar fájl készül.</string>
     <string name="select_patch_file">Fájl kiválasztás és módosítása</string>
-    <string name="patch_file_msg">Válassz ki egy raw image-et (*.img) vagy egy ODIN tar fájlt (*.tar)</string>
+    <string name="patch_file_msg">Válassz lemezképet, payload.bin fájlt, teljes OTA ZIP-et, gyári ZIP-et vagy Samsung AP TAR-t</string>
     <string name="download_patch_file">Fájl letöltése és módosítása</string>
     <string name="download_dialog_title">Add meg a lemezképfájl URL-címét</string>
-    <string name="download_dialog_msg">Lemezkép, OTA ZIP, gyári ZIP vagy AP TAR HTTPS-en keresztül</string>
+    <string name="download_dialog_msg">Lemezkép, payload.bin, teljes OTA ZIP, gyári ZIP vagy Samsung AP TAR HTTPS-címe</string>
     <string name="reboot_delay_toast">Újraindítás 5 másodpercen belül…</string>
     <string name="flash_screen_title">Telepítés</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 perc</string>
     <string name="su_allow_toast">%1$s - Superuser jogokat kapott</string>
     <string name="su_deny_toast">%1$s - Superuser jogok megtagadva</string>
+    <string name="su_legacy_cmd">Nem támogatott parancsszintaxis észlelve</string>
     <string name="su_snack_grant">%1$s - Superuser jogok megadva</string>
     <string name="su_snack_deny">%1$s - Superuser jogok megtagadva</string>
     <string name="su_snack_notif_on">%1$s értesítései bekapcsolva</string>

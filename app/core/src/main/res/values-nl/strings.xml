@@ -30,6 +30,7 @@
     <string name="home_latest_version">Actueel</string>
     <string name="invalid_update_channel">Ongeldig updatekanaal</string>
     <string name="update_unavailable">Er is geen geverifieerde update beschikbaar. Controleer je verbinding en de tijd op je apparaat of installeer handmatig de juiste ondertekende versie.</string>
+    <string name="update_review_required">De updategegevens zijn gewijzigd of verlopen. Controleer opnieuw op updates.</string>
     <string name="update_feed_hint">Gebruik een door het project ondertekende HTTPS-feed met een adres dat eindigt op stable.json, beta.json of canary.json.</string>
     <string name="uninstall_magisk_title">Magisk deïnstalleren</string>
     <string name="uninstall_magisk_msg">Alle modules worden uitgeschakeld/verwijderd!\nRoot wordt verwijderd!\nJe gegevens worden, als ze dat nog niet waren, mogelijk versleuteld!</string>
@@ -50,11 +51,12 @@
     <string name="system_mode_recovery_msg">Herstel een onderbroken installatie in de systeemmodus met behulp van de opgeslagen transactie. Start je apparaat daarna opnieuw op.</string>
     <string name="install_inactive_slot">Installeren in inactieve sleuf (na OTA)</string>
     <string name="install_inactive_slot_msg">Je apparaat wordt GEDWONGEN opgestart in de huidige inactieve sleuf na het herstarten!\nGebruik deze optie alleen NA het installeren van een OTA-update.\nWil je doorgaan?</string>
+    <string name="patch_format_outputs">Opstartimages, payload.bin, volledige OTA-ZIP’s en ZIP’s met fabrieksimages leveren een .img-bestand op. Samsung AP-archieven leveren een .tar-bestand op.</string>
     <string name="select_patch_file">Kies en patch een bestand</string>
-    <string name="patch_file_msg">Kies een schijfkopie (*.img) of ODIN-tarbestand (*.tar)</string>
+    <string name="patch_file_msg">Kies een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
     <string name="download_patch_file">Een bestand downloaden en patchen</string>
     <string name="download_dialog_title">Voer de URL van de schijfkopie in</string>
-    <string name="download_dialog_msg">Schijfkopie, OTA-zipbestand, fabrieksimage in zipformaat of AP-tarbestand via HTTPS</string>
+    <string name="download_dialog_msg">HTTPS-URL voor een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
     <string name="reboot_delay_toast">Je apparaat wordt over 5 seconden herstart…</string>
     <string name="flash_screen_title">Installatie</string>
 
@@ -72,6 +74,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s beschikt nu over superuserrechten</string>
     <string name="su_deny_toast">Superuserrecht van %1$s geweigerd</string>
+    <string name="su_legacy_cmd">Niet-ondersteunde opdrachtsyntaxis gedetecteerd</string>
     <string name="su_snack_grant">%1$s beschikt nu over superuserrechten</string>
     <string name="su_snack_deny">Superuserrecht van %1$s geweigerd</string>
     <string name="su_snack_notif_on">%1$s-meldingen ingeschakeld</string>

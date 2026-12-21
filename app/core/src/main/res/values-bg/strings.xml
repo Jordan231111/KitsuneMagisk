@@ -32,6 +32,7 @@
     <string name="home_latest_version">Последно</string>
     <string name="invalid_update_channel">Каналът за обновяване е недействителен</string>
     <string name="update_unavailable">Няма налична проверена актуализация. Проверете връзката и часа на устройството или инсталирайте ръчно съответното подписано издание.</string>
+    <string name="update_review_required">Данните за актуализацията са променени или вече не са валидни. Проверете отново за актуализации.</string>
     <string name="update_feed_hint">Използвайте подписан от проекта канал за актуализации с HTTPS адрес, завършващ на stable.json, beta.json или canary.json.</string>
     <string name="uninstall_magisk_title">Премахване на Magisk</string>
     <string name="uninstall_magisk_msg">Всички модули ще бъдат изключени/премахнати. Достъпът до правата на суперпотребителя ще бъде премахнат!\nАко вътрешното хранилище е разшифровано с Magisk, то ще бъде шифровано отново!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Възстановяване на прекъсната инсталация в системен режим чрез запазената транзакция. След приключване рестартирайте устройството.</string>
     <string name="install_inactive_slot">Инсталиране в неактивен дял (след OTA)</string>
     <string name="install_inactive_slot_msg">Устройство ЗАДЪЛЖИТЕЛНО ще зареди от текущия неактивен дял при следващия рестарт.\nИзползвайте само при приключила инсталация на OTA.\nПродължаване?</string>
+    <string name="patch_format_outputs">От образи за зареждане, payload.bin, ZIP с пълна OTA актуализация и фабрични ZIP архиви се създава файл .img. От архиви Samsung AP се създава файл .tar.</string>
     <string name="select_patch_file">Избор и закърпване на файл</string>
-    <string name="patch_file_msg">Изберете образ (*.img) или архив на ODIN (*.tar)</string>
+    <string name="patch_file_msg">Изберете образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
     <string name="download_patch_file">Изтегляне и закърпване на файл</string>
     <string name="download_dialog_title">Въведете URL адреса на образа</string>
-    <string name="download_dialog_msg">Образ през HTTPS, ZIP архив с OTA актуализация, ZIP архив с фабричен образ или файл AP TAR</string>
+    <string name="download_dialog_msg">HTTPS адрес за образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
     <string name="reboot_delay_toast">Рестартиране след 5 секунди…</string>
     <string name="flash_screen_title">Инсталиране</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 мин.</string>
     <string name="su_allow_toast">%1$s получи достъп до суперпотребителя</string>
     <string name="su_deny_toast">%1$s не получи достъп до суперпотребителя</string>
+    <string name="su_legacy_cmd">Открит е неподдържан синтаксис на команда</string>
     <string name="su_snack_grant">Достъп до суперпотребителя е разрешен на %1$s</string>
     <string name="su_snack_deny">Достъп до суперпотребителя е отказан на %1$s</string>
     <string name="su_snack_notif_on">Известията за %1$s са включени</string>

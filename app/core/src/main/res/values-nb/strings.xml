@@ -32,6 +32,7 @@
     <string name="home_latest_version">Seneste</string>
     <string name="invalid_update_channel">Ugyldig installasjonskanal</string>
     <string name="update_unavailable">Ingen bekreftet oppdatering er tilgjengelig. Sjekk tilkoblingen og klokken på enheten, eller installer den riktige signerte utgaven manuelt.</string>
+    <string name="update_review_required">Opplysningene om oppdateringen er endret eller ikke lenger gyldige. Se etter oppdateringer på nytt.</string>
     <string name="update_feed_hint">Bruk en HTTPS-kilde signert av prosjektet. Adressen må slutte på stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstaller Magisk</string>
     <string name="uninstall_magisk_msg">Alle moduler vil bli avskrudd/fjernet.\nRot-tigang vil bli fjernet!\nKrypter din data hvis den ikke er det allerede.</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Gjenopprett en avbrutt installasjon i systemmodus ved hjelp av den lagrede transaksjonen. Start enheten på nytt etterpå.</string>
     <string name="install_inactive_slot">Installer til inaktiv plass (etter OTA)</string>
     <string name="install_inactive_slot_msg">Din enhet vil bli tvunget til å starte opp i inaktiv plass etter omstart!\nKun bruk dette etter at OTA er ferdig.\Fortsett?</string>
+    <string name="patch_format_outputs">Oppstartsavbildninger, payload.bin, fullstendige OTA-ZIP-filer og ZIP-filer med fabrikkavbildninger gir en .img-fil. Samsung AP-arkiver gir en .tar-fil.</string>
     <string name="select_patch_file">Velg og utfør programfiks av en fil</string>
-    <string name="patch_file_msg">Velg et rå-avtrykk (*.img) eller en ODIN-tjæreballfil (*.tar)</string>
+    <string name="patch_file_msg">Velg en avbildning, payload.bin, en fullstendig OTA-ZIP, en ZIP med fabrikkavbildning eller en Samsung AP TAR-fil</string>
     <string name="download_patch_file">Last ned og patch en fil</string>
     <string name="download_dialog_title">Skriv inn nettadressen til avbildningen</string>
-    <string name="download_dialog_msg">Avbildning, OTA-ZIP, ZIP med fabrikkavbildning eller AP-TAR via HTTPS</string>
+    <string name="download_dialog_msg">HTTPS-adresse til en avbildning, payload.bin, en fullstendig OTA-ZIP, en ZIP med fabrikkavbildning eller en Samsung AP TAR-fil</string>
     <string name="reboot_delay_toast">Starter på ny om 5 sek …</string>
     <string name="flash_screen_title">Installasjon</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">%1$s ble innvilget superbruker-rettigheter</string>
     <string name="su_deny_toast">%1$s ble nektet superbruker-rettigheter</string>
+    <string name="su_legacy_cmd">Oppdaget kommandosyntaks som ikke støttes</string>
     <string name="su_snack_grant">Superbruker-rettigheter for %1$s ble innvilget</string>
     <string name="su_snack_deny">Superbruker-rettigheter for %1$s ble nektet</string>
     <string name="su_snack_notif_on">Merknader for %1$s er påskrudd</string>

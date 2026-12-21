@@ -7,7 +7,6 @@ import com.topjohnwu.magisk.core.Config.Value.DEBUG_CHANNEL
 import com.topjohnwu.magisk.core.Config.Value.DEFAULT_CHANNEL
 import com.topjohnwu.magisk.core.Config.Value.STABLE_CHANNEL
 import com.topjohnwu.magisk.core.Const
-import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.data.RawUrl
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.update.UpdateClient
@@ -49,11 +48,6 @@ class NetworkService(
         Timber.e(e)
         null
     }
-
-    // Home and the install dialog start together. Both need the same signed
-    // envelope, even when the installed signer makes that envelope ineligible.
-    suspend fun fetchUpdate(version: Int): UpdateInfo? =
-        Info.fetchUpdate(this)?.takeIf { it.versionCode == version }
 
     private inline fun <T> wrap(factory: () -> T): T {
         return try {

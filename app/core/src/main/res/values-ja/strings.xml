@@ -32,6 +32,7 @@
     <string name="home_latest_version">最新版</string>
     <string name="invalid_update_channel">不正な更新チャンネルです</string>
     <string name="update_unavailable">検証済みの更新はありません。ネットワーク接続と端末の時刻を確認するか、対応する署名済みリリースを手動でインストールしてください。</string>
+    <string name="update_review_required">更新情報が変更されたか、有効期限が切れました。もう一度更新を確認してください。</string>
     <string name="update_feed_hint">プロジェクトが署名した HTTPS 更新フィードを指定してください。URL の末尾は stable.json、beta.json、canary.json のいずれかにしてください。</string>
     <string name="uninstall_magisk_title">Magisk のアンインストール</string>
     <string name="uninstall_magisk_msg">すべてのモジュールが無効化/削除されます。\nアンインストール後は root が削除され､ストレージが暗号化されていない場合は暗号化される場合があります。</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">保存済みの処理記録を使って、中断されたシステムモードのインストールを復旧します。完了後に端末を再起動してください。</string>
     <string name="install_inactive_slot">別のスロットにインストール (OTA 後)</string>
     <string name="install_inactive_slot_msg">お使いのデバイスは再起動後に現在とは別のスロットで強制的に起動されます！\nこのオプションは OTA の完了後にのみ使用してください。\n続行しますか？</string>
+    <string name="patch_format_outputs">ブートイメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP からは .img ファイルが生成されます。Samsung AP アーカイブからは .tar ファイルが生成されます。</string>
     <string name="select_patch_file">パッチするファイルの選択</string>
-    <string name="patch_file_msg">イメージファイル (*.img) または ODIN tar ファイル (*.tar) を選択してください</string>
+    <string name="patch_file_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR を選択してください</string>
     <string name="download_patch_file">ファイルをダウンロードしてパッチを適用</string>
     <string name="download_dialog_title">イメージの URL を入力</string>
-    <string name="download_dialog_msg">HTTPS で取得できるイメージ、OTA ZIP、ファクトリーイメージの ZIP、または AP TAR</string>
+    <string name="download_dialog_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR の HTTPS URL</string>
     <string name="reboot_delay_toast">5秒後に再起動します…</string>
     <string name="flash_screen_title">インストール</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 分</string>
     <string name="su_allow_toast">%1$s のスーパーユーザー権限を許可しました</string>
     <string name="su_deny_toast">%1$s のスーパーユーザー権限を拒否しました</string>
+    <string name="su_legacy_cmd">サポートされていないコマンド構文を検出しました</string>
     <string name="su_snack_grant">%1$s のスーパーユーザー権限を許可しました</string>
     <string name="su_snack_deny">%1$s のスーパーユーザー権限を拒否しました</string>
     <string name="su_snack_notif_on">%1$s の通知は有効です</string>

@@ -39,6 +39,7 @@
     <string name="home_latest_version">تازہ ترین</string>
     <string name="invalid_update_channel">غلط اپ ڈیٹ چینل</string>
     <string name="update_unavailable">کوئی تصدیق شدہ اپ ڈیٹ دستیاب نہیں ہے۔ انٹرنیٹ کنکشن اور آلے کا وقت چیک کریں یا اپنے آلے سے مطابقت رکھنے والی دستخط شدہ ریلیز خود انسٹال کریں۔</string>
+    <string name="update_review_required">اپ ڈیٹ کی تفصیلات بدل گئی ہیں یا ان کی میعاد ختم ہو گئی ہے۔ اپ ڈیٹس کے لیے دوبارہ چیک کریں۔</string>
     <string name="update_feed_hint">پروجیکٹ کی دستخط شدہ HTTPS فیڈ استعمال کریں جس کے URL کے آخر میں stable.json، beta.json یا canary.json ہو۔</string>
     <string name="uninstall_magisk_title">Magisk اَن انسٹال کریں</string>
     <string name="uninstall_magisk_msg">تمام ماڈیولز غیر فعال/ہٹا دیے جائیں گے!\nروٹ ہٹا دیا جائے گا!\nMagisk کے استعمال کے ذریعے غیر اینکرپٹ کی گئی کوئی بھی اندرونی اسٹوریج دوبارہ اینکرپٹ ہو جائے گی!</string>
@@ -57,11 +58,12 @@
     <string name="system_mode_recovery_msg">محفوظ شدہ ٹرانزیکشن کی مدد سے سسٹم موڈ کی ادھوری انسٹالیشن بحال کریں۔ کام مکمل ہونے پر آلہ ری اسٹارٹ کریں۔</string>
     <string name="install_inactive_slot">غیر فعال سلاٹ میں انسٹال کریں (OTA کے بعد)</string>
     <string name="install_inactive_slot_msg">ریبوٹ کے بعد آپ کا آلہ زبردستی موجودہ غیر فعال سلاٹ میں بوٹ ہو جائے گا!\nیہ آپشن صرف OTA مکمل ہونے کے بعد استعمال کریں۔\nجاری رکھیں؟</string>
+    <string name="patch_format_outputs">بوٹ امیج، payload.bin، مکمل OTA ZIP اور فیکٹری ZIP سے ‎.img فائل بنتی ہے۔ Samsung AP آرکائیو سے ‎.tar فائل بنتی ہے۔</string>
     <string name="select_patch_file">پیچ فائل منتخب اور پیچ کریں</string>
-    <string name="patch_file_msg">ایک خام امیج (*.img) یا ایک ODIN ٹار فائل (*.tar) یا ایک payload.bin (*.bin) منتخب کریں</string>
+    <string name="patch_file_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR منتخب کریں</string>
     <string name="download_patch_file">فائل ڈاؤن لوڈ کر کے پیچ کریں</string>
     <string name="download_dialog_title">امیج کا URL درج کریں</string>
-    <string name="download_dialog_msg">HTTPS امیج، OTA ZIP، فیکٹری ZIP یا AP TAR</string>
+    <string name="download_dialog_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR کا HTTPS لنک</string>
     <string name="reboot_delay_toast">5 سیکنڈ میں ریبوٹ ہو رہا ہے…</string>
     <string name="flash_screen_title">انسٹالیشن</string>
 
@@ -78,6 +80,7 @@
     <string name="sixtymin">60 منٹ</string>
     <string name="su_allow_toast">%1$s کو سپر یوزر کے حقوق دیئے گئے</string>
     <string name="su_deny_toast">%1$s کو سپر یوزر کے حقوق سے انکار کر دیا گیا</string>
+    <string name="su_legacy_cmd">کمانڈ کا ایسا سنٹیکس ملا جو سپورٹ نہیں ہوتا</string>
     <string name="su_snack_grant">%1$s کے سپر یوزر حقوق دیئے گئے</string>
     <string name="su_snack_deny">%1$s کے سپر یوزر حقوق سے انکار کر دیا گیا</string>
     <string name="su_snack_notif_on">%1$s کی اطلاعات فعال ہیں</string>

@@ -37,8 +37,9 @@
     <string name="direct_install">Тікелей орнату (ұсынылады)</string>
     <string name="install_inactive_slot">Белсенді емес слотқа орнату (OTA-дан кейін)</string>
     <string name="install_inactive_slot_msg">Құрылғыңыз белсенді емес слотқа МӘЖБҮРЛІ ТҮРДЕ қайта жүктеледі!\nБұл тәсілді тек OTA жаңартуынан кейін қолданыңыз.\nЖалғастырасыз ба?</string>
+    <string name="patch_format_outputs">Жүктеу образдарынан, payload.bin файлынан, толық OTA ZIP және зауыттық ZIP мұрағаттарынан .img файлы жасалады. Samsung AP мұрағаттарынан .tar файлы жасалады.</string>
     <string name="select_patch_file">Файл таңдап, патчтау</string>
-    <string name="patch_file_msg">Жад бөлімінің бейнесін (*.img), ODIN мұрағатын (*.tar) немесе payload.bin (*.bin) файлын таңдаңыз</string>
+    <string name="patch_file_msg">Образды, payload.bin файлын, толық OTA ZIP мұрағатын, зауыттық образдың ZIP мұрағатын немесе Samsung AP TAR файлын таңдаңыз</string>
     <string name="reboot_delay_toast">5 секундтан кейін қайта жүктеледі…</string>
     <string name="flash_screen_title">Орнату</string>
 
@@ -56,6 +57,7 @@
     <string name="sixtymin">60 минут</string>
     <string name="su_allow_toast">%1$s Superuser құқығын алды</string>
     <string name="su_deny_toast">%1$s Superuser құқығын алмады</string>
+    <string name="su_legacy_cmd">Қолдау көрсетілмейтін пәрмен синтаксисі анықталды</string>
     <string name="su_snack_grant">%1$s қолданбасына Superuser құқығы берілді</string>
     <string name="su_snack_deny">%1$s қолданбасы Superuser құқығынан айырылды</string>
     <string name="su_snack_notif_on">%1$s жайлы мәлімдемелер қосулы</string>
@@ -231,6 +233,7 @@
     <string name="not_installed">Орнатылмаған</string>
     <string name="reinstall">Қайта орнату</string>
     <string name="update_unavailable">Расталған жаңарту жоқ. Желі байланысын және құрылғыдағы уақытты тексеріңіз немесе қолтаңбасы бар сәйкес нұсқаны қолмен орнатыңыз.</string>
+    <string name="update_review_required">Жаңарту туралы мәліметтер өзгерді немесе олардың жарамдылық мерзімі аяқталды. Жаңартуларды қайта тексеріңіз.</string>
     <string name="update_feed_hint">Жоба қол қойған, мекенжайы stable.json, beta.json немесе canary.json деп аяқталатын HTTPS жаңарту көзін пайдаланыңыз.</string>
     <string name="finish_current_operation">Басқа модульді ашпас бұрын ағымдағы әрекетті аяқтап, артқа қайтыңыз.</string>
     <string name="direct_install_system_mode">Жүйелік режим</string>
@@ -241,7 +244,7 @@
     <string name="system_mode_recovery_msg">Сақталған операция жазбасын пайдаланып, Жүйелік режимнің аяқталмай қалған орнатылымын қалпына келтіріңіз. Аяқталған соң құрылғыны қайта іске қосыңыз.</string>
     <string name="download_patch_file">Файлды жүктеп алып, патч қолдану</string>
     <string name="download_dialog_title">Образдың URL мекенжайын енгізіңіз</string>
-    <string name="download_dialog_msg">HTTPS арқылы берілетін образ, OTA ZIP, зауыттық образдың ZIP мұрағаты немесе AP TAR</string>
+    <string name="download_dialog_msg">Образға, payload.bin файлына, толық OTA ZIP мұрағатына, зауыттық образдың ZIP мұрағатына немесе Samsung AP TAR файлына арналған HTTPS сілтемесі</string>
     <string name="notification">Хабарландыру</string>
     <string name="back">Артқа</string>
     <string name="granted">Рұқсат берілді</string>

@@ -32,6 +32,7 @@
     <string name="home_latest_version">Viimatine</string>
     <string name="invalid_update_channel">Sobimatu uuenduste kanal</string>
     <string name="update_unavailable">Kontrollitud uuendust pole saadaval. Kontrolli võrguühendust ja seadme kellaaega või installi sobiv allkirjastatud versioon käsitsi.</string>
+    <string name="update_review_required">Uuenduse andmed on muutunud või aegunud. Otsi uuendusi uuesti.</string>
     <string name="update_feed_hint">Kasuta projekti digiallkirjaga HTTPS-voogu, mille aadressi lõpus on stable.json, beta.json või canary.json.</string>
     <string name="uninstall_magisk_title">Eemalda Magisk</string>
     <string name="uninstall_magisk_msg">Kõik moodulid keelatakse/eemaldatakse!\nJuurkasutaja eemaldatakse!\nMistahes sisemälu failid, millelt eemaldati Magiski tarbeks krüpteering, krüpteeritakse taas!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Taasta süsteemirežiimi katkenud install salvestatud tehingu abil. Pärast taastamist taaskäivita seade.</string>
     <string name="install_inactive_slot">Installi ebaaktiivsesse lahtrisse (pärast üle-õhu uuendust)</string>
     <string name="install_inactive_slot_msg">Pärast taaskäivitust SUNNITAKSE sinu seade käivituma praegusesse ebaaktiivsesse lahtrisse!\nKasuta seda valikut vaid peale üle-õhu uuenduse teostamist.\nJätkad?</string>
+    <string name="patch_format_outputs">Alglaadimistõmmistest, payload.bin-failist, täieliku OTA-uuenduse ZIP-ist ja tehasetõmmise ZIP-ist luuakse .img-fail. Samsung AP arhiividest luuakse .tar-fail.</string>
     <string name="select_patch_file">Vali ja paika fail</string>
-    <string name="patch_file_msg">Vali toortõmmis (*.img) või ODIN tar-fail (*.tar)</string>
+    <string name="patch_file_msg">Vali tõmmis, payload.bin, täieliku OTA-uuenduse ZIP, tehasetõmmise ZIP või Samsung AP TAR</string>
     <string name="download_patch_file">Laadi fail alla ja paika see</string>
     <string name="download_dialog_title">Sisesta tõmmise URL</string>
-    <string name="download_dialog_msg">Tõmmis, OTA ZIP, tehaseversiooni ZIP või AP TAR HTTPS-i kaudu</string>
+    <string name="download_dialog_msg">Tõmmise, payload.bin-faili, täieliku OTA-uuenduse ZIP-i, tehasetõmmise ZIP-i või Samsung AP TAR-i HTTPS-aadress</string>
     <string name="reboot_delay_toast">Taaskäivitamine 5 sekundi pärast…</string>
     <string name="flash_screen_title">Installimine</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 min</string>
     <string name="su_allow_toast">Rakendusele %1$s anti superkasutaja õigused</string>
     <string name="su_deny_toast">Rakendusel %1$s keelati superkasutaja õigused</string>
+    <string name="su_legacy_cmd">Tuvastati toetamata käsusüntaks</string>
     <string name="su_snack_grant">Superkasutaja õigused antud rakendusele %1$s</string>
     <string name="su_snack_deny">Superkasutaja õigused keelatud rakendusele %1$s</string>
     <string name="su_snack_notif_on">Teavitused lubatud rakendusele %1$s</string>

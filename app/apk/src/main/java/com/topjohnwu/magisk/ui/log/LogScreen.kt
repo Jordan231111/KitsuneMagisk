@@ -74,6 +74,7 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.timeDateFormat
 import com.topjohnwu.magisk.core.ktx.toTime
 import com.topjohnwu.magisk.core.model.su.SuLog
+import com.topjohnwu.magisk.ui.PagerPage
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import kotlinx.coroutines.launch
@@ -191,7 +192,8 @@ fun LogScreen(
                 beyondViewportPageCount = 0,
             ) { page ->
                 val isCurrentLogPage = pagerState.currentPage == page
-                Box(
+                PagerPage(
+                    isCurrentPage = isCurrentLogPage,
                     modifier = Modifier
                         .fillMaxSize()
                         .focusProperties {

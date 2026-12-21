@@ -41,6 +41,7 @@
     <string name="home_latest_version">அண்மை</string>
     <string name="invalid_update_channel">புதுப்பிப்பு சேனல் தவறானது</string>
     <string name="update_unavailable">சரிபார்க்கப்பட்ட புதுப்பிப்பு எதுவும் கிடைக்கவில்லை. இணைய இணைப்பையும் சாதனத்தின் நேரத்தையும் சரிபார்க்கவும். அல்லது பொருத்தமான, டிஜிட்டல் கையொப்பமிட்ட வெளியீட்டை நீங்களே நிறுவவும்.</string>
+    <string name="update_review_required">புதுப்பிப்பு விவரங்கள் மாறிவிட்டன அல்லது காலாவதியாகிவிட்டன. புதுப்பிப்புகள் உள்ளனவா என மீண்டும் சரிபார்க்கவும்.</string>
     <string name="update_feed_hint">திட்டத்தின் டிஜிட்டல் கையொப்பமிட்ட HTTPS ஊட்டத்தைப் பயன்படுத்தவும். அதன் URL, stable.json, beta.json அல்லது canary.json என முடிவடைய வேண்டும்.</string>
     <string name="uninstall_magisk_title">மேஜிஸ்க் நிறுவலை நீக்கு</string>
     <string name="uninstall_magisk_msg">அனைத்து தொகுதிகள் முடக்கப்படும்/அகற்றப்படும்!\nரூட் அகற்றப்படும்!\nஏற்கனவே இல்லையென்றால் உங்கள் தரவு குறியாக்கம் செய்யப்படலாம்!</string>
@@ -60,11 +61,12 @@
     <string name="system_mode_recovery_msg">சேமித்த பரிவர்த்தனைப் பதிவைப் பயன்படுத்தி இடையில் நின்ற சிஸ்டம் பயன்முறை நிறுவலை மீட்டெடுக்கவும். பணி முடிந்ததும் சாதனத்தை மறுதொடக்கம் செய்யவும்.</string>
     <string name="install_inactive_slot">செயலற்ற ஸ்லாட்டுக்கு நிறுவவும் (OTA க்குப் பிறகு)</string>
     <string name="install_inactive_slot_msg">மறுதொடக்கம் செய்தபின் தற்போதைய செயலற்ற ஸ்லாட்டுக்கு துவக்க உங்கள் சாதனம் கட்டாயப்படுத்தப்படும்!\nOTA முடிந்தபின் மட்டுமே இந்த விருப்பத்தைப் பயன்படுத்தவும்.\nதொடரவா?</string>
+    <string name="patch_format_outputs">பூட் இமேஜ், payload.bin, முழு OTA ZIP மற்றும் தொழிற்சாலை ZIP கோப்புகளிலிருந்து .img கோப்பு உருவாகும். Samsung AP காப்பகங்களிலிருந்து .tar கோப்பு உருவாகும்.</string>
     <string name="select_patch_file">ஒரு கோப்பைத் தேர்ந்தெடுத்து ஒட்டவும்</string>
-    <string name="patch_file_msg">மூல படம் (* .img) அல்லது ODIN டார்ஃபைல் (* .tar) ஐத் தேர்ந்தெடுக்கவும்</string>
+    <string name="patch_file_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்பைத் தேர்ந்தெடுக்கவும்</string>
     <string name="download_patch_file">கோப்பைப் பதிவிறக்கிப் பேட்ச் செய்யவும்</string>
     <string name="download_dialog_title">இமேஜின் URL-ஐ உள்ளிடவும்</string>
-    <string name="download_dialog_msg">HTTPS இமேஜ், OTA ZIP, தொழிற்சாலை ZIP அல்லது AP TAR</string>
+    <string name="download_dialog_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்புக்கான HTTPS இணைப்பு</string>
     <string name="reboot_delay_toast">5 வினாடிகளில் மீண்டும் துவக்குகிறது…</string>
     <string name="flash_screen_title">நிறுவல்</string>
 
@@ -82,6 +84,7 @@
     <string name="sixtymin">ஒரு மணி நேரம்</string>
     <string name="su_allow_toast">%1$s க்கு சூப்பர் யூசர் உரிமைகள் வழங்கப்பட்டன</string>
     <string name="su_deny_toast">%1$s க்கு சூப்பர் யூசர் உரிமைகள் மறுக்கப்பட்டன</string>
+    <string name="su_legacy_cmd">ஆதரிக்கப்படாத கட்டளைத் தொடரியல் கண்டறியப்பட்டது</string>
     <string name="su_snack_grant">%1$s இன் சூப்பர் யூசர் உரிமைகள் வழங்கப்படுகின்றன</string>
     <string name="su_snack_deny">%1$s இன் சூப்பர் யூசர் உரிமைகள் மறுக்கப்படுகின்றன</string>
     <string name="su_snack_notif_on">%1$s இன் அறிவிப்புகள் இயக்கப்பட்டன</string>

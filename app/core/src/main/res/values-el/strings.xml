@@ -32,6 +32,7 @@
     <string name="home_latest_version">Διαθέσιμη έκδοση</string>
     <string name="invalid_update_channel">Λανθασμένο κανάλι ενημέρωσης</string>
     <string name="update_unavailable">Δεν υπάρχει διαθέσιμη επαληθευμένη ενημέρωση. Ελέγξτε τη σύνδεση και την ώρα της συσκευής ή εγκαταστήστε χειροκίνητα την κατάλληλη υπογεγραμμένη έκδοση.</string>
+    <string name="update_review_required">Τα στοιχεία της ενημέρωσης άλλαξαν ή έπαψαν να ισχύουν. Ελέγξτε ξανά για ενημερώσεις.</string>
     <string name="update_feed_hint">Χρησιμοποιήστε ροή HTTPS υπογεγραμμένη από το έργο, με διεύθυνση που τελειώνει σε stable.json, beta.json ή canary.json.</string>
     <string name="uninstall_magisk_title">Απεγκατάσταση Magisk</string>
     <string name="uninstall_magisk_msg">Όλα τα modules θα απενεργοποιηθούν/αφαιρεθούν. Το root θα αφαιρεθεί και ενδέχεται να κρυπτογραφηθούν τα δεδομένα σας, εάν δεν είναι κρυπτογραφημένα!</string>
@@ -51,11 +52,12 @@
     <string name="system_mode_recovery_msg">Ανάκτηση μιας εγκατάστασης σε λειτουργία συστήματος που διακόπηκε, με χρήση της αποθηκευμένης συναλλαγής. Στο τέλος επανεκκινήστε τη συσκευή.</string>
     <string name="install_inactive_slot">Εγκατάσταση στο ανενεργό Slot (Μετά από OTA)</string>
     <string name="install_inactive_slot_msg">Η συσκευή σας θα αναγκαστεί να εκκινήσει στο τρέχον ανενεργό Slot μετά από επανεκκίνηση!\nΧρησιμοποιήστε αυτήν την επιλογή μόνο αφού ολοκληρωθεί το OTA.\nΣυνέχεια;</string>
+    <string name="patch_format_outputs">Από εικόνες εκκίνησης, payload.bin, ZIP πλήρους ενημέρωσης OTA και εργοστασιακά ZIP δημιουργείται αρχείο .img. Από αρχεία Samsung AP δημιουργείται αρχείο .tar.</string>
     <string name="select_patch_file">Επέλεξε και κάνε Patch ένα αρχείο</string>
-    <string name="patch_file_msg">Επέλεξε μία raw εικόνα (*.img) ή ένα ODIN tarfile (*.tar)</string>
+    <string name="patch_file_msg">Επιλέξτε αρχείο εικόνας, payload.bin, ZIP πλήρους ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή Samsung AP TAR</string>
     <string name="download_patch_file">Λήψη και τροποποίηση αρχείου</string>
     <string name="download_dialog_title">Εισαγάγετε το URL του αρχείου εικόνας</string>
-    <string name="download_dialog_msg">Αρχείο εικόνας, ZIP ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή AP TAR μέσω HTTPS</string>
+    <string name="download_dialog_msg">Διεύθυνση HTTPS για αρχείο εικόνας, payload.bin, ZIP πλήρους ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή Samsung AP TAR</string>
     <string name="reboot_delay_toast">Επανεκκίνηση σε 5 δευτερόλεπτα…</string>
     <string name="flash_screen_title">Εγκατάσταση</string>
 
@@ -73,6 +75,7 @@
     <string name="sixtymin">60 λεπτά</string>
     <string name="su_allow_toast">Παραχωρήθηκαν δικαιώματα υπερχρήστη στο %1$s</string>
     <string name="su_deny_toast">Απορρίφθηκαν τα δικαιώματα υπερχρήστη του %1$s</string>
+    <string name="su_legacy_cmd">Εντοπίστηκε μη υποστηριζόμενη σύνταξη εντολής</string>
     <string name="su_snack_grant">Παραχορούνται δικαιώματα υπερχρήστη στο %1$s</string>
     <string name="su_snack_deny">Δεν παραχορούνται δικαιώματα υπερχρήστη στο %1$s</string>
     <string name="su_snack_notif_on">Οι ειδοποιήσεις του %1$s είναι ενεργοποιημένες</string>
