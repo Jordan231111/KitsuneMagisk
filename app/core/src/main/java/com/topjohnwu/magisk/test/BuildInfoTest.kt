@@ -1,9 +1,15 @@
 package com.topjohnwu.magisk.test
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.UserManager
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topjohnwu.magisk.core.BuildConfig
@@ -11,13 +17,18 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.RuntimeIdentity
 import com.topjohnwu.magisk.core.ktx.browserLink
+import com.topjohnwu.magisk.core.ktx.toastContext
 import com.topjohnwu.magisk.core.su.canAnswerRequest
 import com.topjohnwu.magisk.core.utils.LocaleSetting
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +37,49 @@ import java.util.Locale
 @Keep
 @RunWith(AndroidJUnit4::class)
 class BuildInfoTest : BaseTest {
+    @Test
+    @Suppress("DEPRECATION")
+    fun onlyExpiredToastWindowsAreRetiredOnAndroid71() {
+        if (Build.VERSION.SDK_INT != Build.VERSION_CODES.N_MR1) {
+            assertSame(appContext, appContext.toastContext())
+            return
+        }
+        runBlocking(Dispatchers.Main) {
+            var attempts = 0
+            val failure = WindowManager.BadTokenException("Retired window")
+            val windows = object : WindowManager by appContext.getSystemService(WindowManager::class.java)!! {
+                override fun addView(view: View, params: ViewGroup.LayoutParams) {
+                    when (++attempts) {
+                        1, 2 -> throw failure
+                        3 -> throw SecurityException("Restricted window")
+                    }
+                }
+            }
+            val caller = object : ContextWrapper(appContext) {
+                override fun getApplicationContext(): Context = this
+                override fun getSystemService(name: String): Any? =
+                    if (name == WINDOW_SERVICE) windows else super.getSystemService(name)
+            }
+            // Follow Toast.TN through the real inflated view, without adding a system window.
+            val context = caller.toastContext()
+            val toast = Toast.makeText(context, R.string.settings, Toast.LENGTH_SHORT)
+            val view = checkNotNull(toast.view)
+            assertSame(context.applicationContext, view.context.applicationContext)
+            val manager = view.context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val params = WindowManager.LayoutParams(WindowManager.LayoutParams.TYPE_TOAST)
+            manager.addView(view, params)
+            assertEquals(1, attempts)
+            params.type = WindowManager.LayoutParams.TYPE_APPLICATION
+            assertSame(failure, assertThrows(WindowManager.BadTokenException::class.java) {
+                manager.addView(view, params)
+            })
+            params.type = WindowManager.LayoutParams.TYPE_TOAST
+            assertThrows(SecurityException::class.java) { manager.addView(view, params) }
+            manager.addView(view, params)
+            assertEquals(4, attempts)
+        }
+    }
+
     @Test
     fun homeLinksCannotResolveToThePrivateRequestActivity() {
         val link = checkNotNull(browserLink("https://github.com/Jordan231111/KitsuneMagisk"))

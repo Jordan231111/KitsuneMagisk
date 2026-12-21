@@ -18,6 +18,10 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Process
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.topjohnwu.magisk.core.R
@@ -25,6 +29,7 @@ import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.utils.APKInstall
 import com.topjohnwu.superuser.internal.UiThreadHandler
+import timber.log.Timber
 import java.io.File
 
 fun Context.getBitmap(id: Int): Bitmap {
@@ -144,10 +149,40 @@ fun Context.openWebLink(link: String) {
     toast(R.string.open_link_failed_toast, Toast.LENGTH_SHORT)
 }
 
+private class ToastWindows(private val windows: WindowManager) : WindowManager by windows {
+    override fun addView(view: View, params: ViewGroup.LayoutParams) {
+        try {
+            windows.addView(view, params)
+        } catch (expired: WindowManager.BadTokenException) {
+            if ((params as? WindowManager.LayoutParams)?.type != WindowManager.LayoutParams.TYPE_TOAST) {
+                throw expired
+            }
+            Timber.w("Android discarded an expired toast before it could be displayed")
+        }
+    }
+}
+
+// Android 7.1 can dispatch a toast after the system has retired its window token.
+// Like Android 8, handle expiry at addView. The callback runs after show() returns
+// and obtains the window manager from the inflated view's application context.
+internal fun Context.toastContext(): Context {
+    if (SDK_INT != Build.VERSION_CODES.N_MR1) return this
+    val app = applicationContext ?: this
+    val guarded = object : ContextWrapper(app) {
+        override fun getSystemService(name: String): Any? {
+            val service = super.getSystemService(name)
+            return if (name == WINDOW_SERVICE && service is WindowManager) ToastWindows(service) else service
+        }
+    }
+    return object : ContextThemeWrapper(this, theme) {
+        override fun getApplicationContext(): Context = guarded
+    }
+}
+
 fun Context.toast(msg: CharSequence, duration: Int) {
-    UiThreadHandler.run { Toast.makeText(this, msg, duration).show() }
+    UiThreadHandler.run { Toast.makeText(toastContext(), msg, duration).show() }
 }
 
 fun Context.toast(resId: Int, duration: Int) {
-    UiThreadHandler.run { Toast.makeText(this, resId, duration).show() }
+    UiThreadHandler.run { Toast.makeText(toastContext(), resId, duration).show() }
 }
