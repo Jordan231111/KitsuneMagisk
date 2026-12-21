@@ -42,8 +42,10 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.Proxy
 import java.net.ServerSocket
@@ -348,44 +350,67 @@ class FirmwareInputTest {
         fun pending() = checkNotNull(cache.listFiles()).filter { it.name.startsWith("archive-metadata-") }.toSet()
         val baseline = pending()
         try {
-            val metadata = ByteArray(1_048_591) { (it * 31).toByte() }
+            // The Android 10 CI guest has a 16 MiB heap. Keep the full, unaligned
+            // member but never hold two TAR files and their copies in that heap.
+            val size = 1_048_591
+            val pattern = ByteArray(8192) { (it * 31).toByte() }
+            fun writePattern(output: OutputStream) {
+                for (offset in 0 until size step pattern.size) {
+                    output.write(pattern, 0, minOf(pattern.size, size - offset))
+                }
+            }
             val packed = ByteArrayOutputStream().also { bytes ->
-                FramedLZ4CompressorOutputStream(bytes).use { it.write(metadata) }
+                FramedLZ4CompressorOutputStream(bytes).use(::writePattern)
             }.toByteArray()
             for (mode in listOf("plain", "compressed", "truncated")) {
-                val data = when (mode) {
-                    "plain" -> metadata
-                    "compressed" -> packed
-                    else -> packed.copyOf(packed.size / 2)
+                val length = when (mode) {
+                    "plain" -> size
+                    "compressed" -> packed.size
+                    else -> packed.size / 2
                 }
                 val member = if (mode == "plain") "vbmeta.img" else "vbmeta.img.lz4"
-                val source = ByteArrayOutputStream()
-                TarArchiveOutputStream(source).use { writer ->
-                    for ((name, bytes) in listOf(member to data, "boot.img" to byteArrayOf(42))) {
-                        writer.putArchiveEntry(TarArchiveEntry(name).also { it.size = bytes.size.toLong() })
-                        writer.write(bytes)
-                        writer.closeArchiveEntry()
+                val source = File(dir, "source.tar")
+                TarArchiveOutputStream(source.outputStream().buffered()).use { writer ->
+                    writer.putArchiveEntry(TarArchiveEntry(member).also { it.size = length.toLong() })
+                    if (mode == "plain") writePattern(writer) else writer.write(packed, 0, length)
+                    writer.closeArchiveEntry()
+                    writer.putArchiveEntry(TarArchiveEntry("boot.img").also { it.size = 1L })
+                    writer.write(byteArrayOf(42))
+                    writer.closeArchiveEntry()
+                }
+                val result = File(dir, "result.tar")
+                result.outputStream().buffered().use { out ->
+                    val tar = TarProcessor(working, out, mutableListOf(), mutableListOf())
+                    source.inputStream().buffered().use { input ->
+                        if (mode == "truncated") {
+                            try {
+                                tar.start(input)
+                                fail("Accepted a truncated compressed metadata entry")
+                            } catch (_: IOException) {
+                                assertEquals(baseline, pending())
+                            }
+                        } else {
+                            val selected = tar.start(input)
+                            assertEquals(baseline, pending())
+                            tar.finish(selected)
+                        }
                     }
                 }
-                val out = ByteArrayOutputStream()
-                val tar = TarProcessor(working, out, mutableListOf(), mutableListOf())
-                if (mode == "truncated") {
-                    try {
-                        tar.start(source.toByteArray().inputStream())
-                        fail("Accepted a truncated compressed metadata entry")
-                    } catch (_: IOException) {
-                        assertEquals(baseline, pending())
+                if (mode == "truncated") continue
+                TarArchiveInputStream(result.inputStream().buffered()).use { reader ->
+                    val entry = reader.nextEntry
+                    assertEquals("vbmeta.img", entry.name)
+                    assertEquals(size.toLong(), entry.size)
+                    val stream = DataInputStream(reader)
+                    val buffer = ByteArray(pattern.size)
+                    for (offset in 0 until size step buffer.size) {
+                        val count = minOf(buffer.size, size - offset)
+                        stream.readFully(buffer, 0, count)
+                        for (i in maxOf(0, 256 - offset) until count) {
+                            if (buffer[i] != pattern[i]) fail("Metadata mismatch at byte ${offset + i}")
+                        }
                     }
-                    continue
-                }
-                val selected = tar.start(source.toByteArray().inputStream())
-                assertEquals(baseline, pending())
-                tar.finish(selected)
-                TarArchiveInputStream(out.toByteArray().inputStream()).use { reader ->
-                    assertEquals("vbmeta.img", reader.nextEntry.name)
-                    val result = reader.readBytes()
-                    assertEquals(metadata.size, result.size)
-                    assertArrayEquals(metadata.copyOfRange(256, metadata.size), result.copyOfRange(256, result.size))
+                    assertEquals(-1, reader.read())
                     assertEquals("boot.img", reader.nextEntry.name)
                     assertArrayEquals(byteArrayOf(42), reader.readBytes())
                 }
