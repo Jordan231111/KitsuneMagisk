@@ -243,8 +243,18 @@ object MediaStoreUtils {
         validateOutputName(name)
         val stem = name.substringBeforeLast('.')
         val extension = name.removePrefix(stem)
+        val encoded = stem.toByteArray()
+        val budget = MAX_COMPONENT_BYTES - extension.toByteArray().size
         for (i in 0..999) {
-            val candidate = if (i == 0) name else "$stem ($i)$extension"
+            val suffix = if (i == 0) "" else " ($i)"
+            // The suffix is ASCII. Reserve its bytes and never split a UTF-8 code point.
+            var end = budget - suffix.length
+            val prefix = if (end >= encoded.size) stem else {
+                while (end > 0 && (encoded[end].toInt() and 0xc0) == 0x80) end--
+                if (end <= 0) throw IOException("Output filename extension is too long")
+                encoded.decodeToString(endIndex = end)
+            }
+            val candidate = "$prefix$suffix$extension"
             reserve(candidate)?.let { return it }
         }
         throw IOException("No unused output filename available")

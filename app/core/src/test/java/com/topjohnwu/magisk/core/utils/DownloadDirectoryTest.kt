@@ -48,6 +48,40 @@ class DownloadDirectoryTest {
     }
 
     @Test
+    fun repeatedDownloadsKeepTheExtensionAndTheOriginalAtTheByteLimit() {
+        val name = "a".repeat(251) + ".zip"
+        val original = MediaStoreUtils.createLocalOutput(downloads, name).file
+        assertEquals(name, original.name)
+        original.writeText("previous")
+        for (i in 1..10) {
+            val pending = MediaStoreUtils.stageLocalOutput(downloads, name, "")
+            val temporary = File(pending.staging.toString())
+            temporary.writeText("completed $i")
+            val published = File(pending.publish().toString())
+            val suffix = " ($i).zip"
+            assertEquals("a".repeat(255 - suffix.length) + suffix, published.name)
+            assertEquals("completed $i", published.readText())
+            assertFalse(temporary.exists())
+        }
+        assertEquals("previous", original.readText())
+        assertEquals(11, downloads.listFiles()!!.size)
+    }
+
+    @Test
+    fun longNamesKeepWholeCodePointsAndBudgetForTheEncodedExtension() {
+        val prefix = "界".repeat(82)
+        val name = prefix + "🦊" + "x".repeat(20) + ".图"
+        val first = MediaStoreUtils.createLocalOutput(downloads, name).file
+        val second = MediaStoreUtils.createLocalOutput(downloads, name).file
+        assertEquals(prefix + "🦊x.图", first.name)
+        assertEquals("$prefix (1).图", second.name)
+        assertThrows(IOException::class.java) {
+            MediaStoreUtils.createLocalOutput(downloads, "x." + "界".repeat(85))
+        }
+        assertEquals(setOf(first, second), downloads.listFiles()!!.toSet())
+    }
+
+    @Test
     fun failedImagePublicationRemovesOnlyTheNewReservation() {
         val pending = MediaStoreUtils.stageLocalOutput(downloads, "image.img", "")
         val previous = downloads.resolve("image.img").apply { writeText("do not replace") }
