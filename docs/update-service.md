@@ -10,8 +10,9 @@ Stable promotion remains subject to the [release gates](release.md).
 
 The package remains `io.github.jordan231111.magisk`. Starting with candidate 31025,
 the maintainer's shared Android signing identity signs both the manager/stub and metadata.
-The new feed namespace includes the complete certificate SHA-256. Its first publication
-requires a qualified candidate.
+The feed namespace includes the complete certificate SHA-256. The public
+[31026 prerelease](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+uses this identity and defaults to Beta. Code 31025 was never published.
 
 ```
 https://raw.githubusercontent.com/Jordan231111/KitsuneMagisk/update-feed/v1/io.github.jordan231111.magisk/5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1/{stable,beta,canary}.json
@@ -39,6 +40,23 @@ The repository and release APKs contain public certificate data. The APK verifie
 checks the installed package and signer, and a restored manager must satisfy its existing
 signer checks. The [release gate](https://github.com/Jordan231111/KitsuneMagisk/issues/41)
 tracks independent, access-controlled recovery of the active signing identity.
+
+## If the manager cannot verify an update
+
+Check the clock, connection and selected channel, then press **Refresh**. A higher
+installed version will reject an older public download. If your Android version
+lacks a required HTTPS root certificate, the app may be unable to reach the
+signed metadata at all. The [Android 7.0 and Android 10 comparison](https://github.com/Jordan231111/KitsuneMagisk/issues/57#issuecomment-7695685161)
+records this difference for the public Beta. [Let's Encrypt](https://letsencrypt.org/docs/certificate-compatibility/)
+lists Android 7.1.1 as the starting version for ISRG Root X1 in stock trust stores.
+
+Use an up-to-date device to download the **full manager APK** from
+[project releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
+[Verify its identity](build-info.md#production-signer-transition) against the
+published release before copying it to the older device. Use an in-place update
+only with the same package, matching signer and a newer Android version code.
+If the signatures differ, follow the clean reinstall procedure below. Never
+disable certificate or signature verification to get past a download error.
 
 ## Signer transition
 
@@ -168,14 +186,18 @@ and confirm that its installed manager matches the published APK.
 
 Verify the public metadata and immutable APKs for the release's default channel with
 `verify-published --channel beta` for this RC or `--channel stable` for a Stable release.
-Start each check on a fresh unrooted guest.
+Start each check on a fresh unrooted guest. For the single-guest 31031 milestone,
+restore and verify the same disposable MuMu guest's clean baseline before each check.
+Verify both Beta and Stable metadata and compare the downloaded manager and stub
+digests across channels. Public 31026 should receive the final manager on Beta.
+The fresh final stub should use Stable.
 
 1. Install a lower-code full manager with the same signer and channel default. A lab-only
    predecessor may exercise the first release under a new signer. Set a non-channel app
    preference, leave the channel untouched and open Home. Confirm the offered version
    exceeds the installed code. Accept the update through the Android package installer,
    then verify the installed APK SHA-256, version, retained preference and displayed channel.
-2. On the second guest, install only the published stock stub, open it and accept its
+2. From a clean baseline, install only the published stock stub, open it and accept its
    download and Android installation prompts. Confirm the installed package, signer,
    version and APK SHA-256 match the full manager in the signed channel metadata.
 

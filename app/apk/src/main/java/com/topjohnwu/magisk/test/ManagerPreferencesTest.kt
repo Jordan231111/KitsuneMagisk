@@ -45,7 +45,8 @@ import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
-import com.topjohnwu.magisk.ui.component.launchPicker
+import com.topjohnwu.magisk.ui.component.guardedPermissionRequest
+import com.topjohnwu.magisk.ui.component.launchSystemDialog
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.UrlDraft
@@ -81,6 +82,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -219,11 +221,38 @@ class ManagerPreferencesTest {
 
     @Test
     fun testUnavailableFilePickerDoesNotPreventRetry() {
-        assertTrue(!launchPicker { throw ActivityNotFoundException() })
-        assertTrue(!launchPicker { throw SecurityException() })
+        assertFalse(launchSystemDialog { throw ActivityNotFoundException() })
+        assertFalse(launchSystemDialog { throw SecurityException() })
         var launches = 0
-        assertTrue(launchPicker { launches++ })
+        assertTrue(launchSystemDialog { launches++ })
         assertEquals(1, launches)
+    }
+
+    @Test
+    fun testUnavailablePermissionPromptDeniesOnceAndAllowsRetry() {
+        for (permission in listOf(WRITE_EXTERNAL_STORAGE, "android.permission.POST_NOTIFICATIONS")) {
+            val results = mutableListOf<Boolean>()
+            var attempts = 0
+            val request = guardedPermissionRequest({ requested ->
+                assertEquals(permission, requested)
+                when (++attempts) {
+                    1 -> throw ActivityNotFoundException()
+                    2 -> throw SecurityException()
+                    3 -> Unit
+                    else -> error("Unexpected launcher failure")
+                }
+            }) { results.add(it) }
+            request(permission)
+            assertEquals(listOf(false), results)
+            request(permission)
+            assertEquals(listOf(false, false), results)
+            request(permission)
+            assertEquals(3, attempts)
+            // A successful launch must wait for the system's permission result.
+            assertEquals(listOf(false, false), results)
+            assertThrows(IllegalStateException::class.java) { request(permission) }
+            assertEquals(listOf(false, false), results)
+        }
     }
 
     @Test

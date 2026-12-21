@@ -7,6 +7,25 @@ The PR15 audit covers the earlier candidate and its additional virtual targets.
 These are experimental results. Physical-phone qualification remains
 [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
+## User and package identity
+
+The instrumentation driver defaults to user 0. On an HSUM guest, confirm headless mode
+with `adb -s "$ANDROID_SERIAL" shell cmd user is-headless-system-user-mode` and check
+`am get-current-user` on the same serial. Install the matching manager and instrumentation
+APKs for that user. Set `AVD_INSTRUMENT_USER` explicitly for `run_instrumentation`.
+The driver rejects a stale foreground user and checks every requested selector. Confirm
+the installed paths and hashes with `pm path --user` and retain the user, boot ID and
+crash buffer for each run. User 0 and a human profile are different test targets.
+
+Use independent fresh guests to compare differently signed debug and production APKs.
+For the [31031 milestone](release.md#single-guest-evidence), restore and verify the
+clean unrooted snapshot on one disposable MuMu instance between signers instead.
+A rapid uninstall and reinstall under a different UID can race pending broadcasts on
+API 35. The [observed failures](https://github.com/Jordan231111/KitsuneMagisk/issues/43#issuecomment-7694070570)
+remain open. A clean run does not resolve that transition. Verify a same-signer upgrade
+without uninstalling. Keep the native crash gate and reject manager crashes even when
+instrumentation reports success.
+
 ## What a virtual device proves
 
 For the 31025 milestone, disposable AVDs and Cuttlefish are accepted as simulated
@@ -15,6 +34,10 @@ For example, patching an SDK ramdisk and completing Direct Install against a vir
 `init_boot` exercise different workflows. A real OTA or recovery test requires that
 workflow to run on the recorded target. MuMu’s writable System Mode has its own
 acceptance record. [Runtime matrix](release-policy.json)
+
+For 0.1.0 (31031) on v31.1 only, the complete hosted matrix covers AVDs and
+Cuttlefish. One disposable local MuMu guest covers both manager variants,
+the public 31026 upgrade and System Mode recovery. Report these routes separately.
 
 An AVD profile changes simulated hardware settings. A profile named Pixel or Samsung still uses
 an emulator kernel and SDK image; it does not reproduce that phone's bootloader, partition layout,
@@ -25,6 +48,60 @@ Record the exact source, APK hash, image, ABI, page size, SELinux state and dist
 Builds, synthetic image fixtures and repeated observations from one boot cannot replace runtime
 qualification. Module installation alone does not prove hiding, audio, charging or attestation;
 those results belong in the [module matrix](module-compatibility.md).
+
+## Firmware archive checks
+
+Install the candidate manager and its matching instrumentation APK on a disposable
+online guest. Check the serial, current Android user and installed APK hashes first.
+Run `ANDROID_SERIAL=emulator-5576 scripts/env.py bash scripts/avd.sh app-test`
+with your guest’s actual serial. This command keeps the installed packages intact.
+It runs the small TAR round trip and the [external firmware fixtures](../app/core/src/main/java/com/topjohnwu/magisk/test/FirmwareArchiveTest.kt)
+from upstream v31.1. The tests use HTTP ranges for the factory and full OTA ZIPs and
+stream a trimmed Samsung AP archive. They compare the extracted image size and
+SHA-256 with fixed references. Use the clean baseline for each signer. Record network
+failures separately and keep all failed attempts. These checks require access to
+the upstream test files. CI also runs the offline archive tests.
+
+Exercise **Cancel** during a file-only transfer with a stalled provider and a
+stalled HTTP range. Confirm that the terminal shows **Cancelled** after cleanup,
+no partial output remains, the original and any previous output still match
+their hashes, and a second read can start immediately. Repeat after activity
+recreation. Confirm the action disappears before patching and is absent for
+direct installation, module operations, uninstall and recovery.
+
+On disposable guests, also check these process boundaries in each variant.
+
+1. Use a local TAR containing two inert `boot.img` entries. Open the system
+   picker, allow Android to reclaim the background manager and verify the
+   old process is gone. Select the archive. Check for a different manager PID,
+   the duplicate-image error and unchanged Downloads contents. Open the picker
+   again and cancel. On devices that expose image options, check that edits
+   survive the round trip and hidden settings keep their device defaults.
+2. Hold a test HTTPS response open. After the cancel control appears, background
+   the manager, reclaim the process and resume the same task. Verify **Failed!**,
+   no second request at the test server and an unchanged output directory.
+   Repeat after an explicit cancellation. The restored result must be **Cancelled**.
+3. While that terminal is open, request Install, then Settings, then an ordinary
+   launcher resume. Back should reveal Settings. Returning to Home must leave
+   the Install dialog closed.
+
+For a successful image, compare the output after closing the stream and verify
+the displayed destination. During writing, check the pending MediaStore row on
+Android 11 and later or the separate partial file on older releases. Repeat with
+an existing destination. Preserve that file and verify its digest on every path.
+
+Run `ANDROID_SERIAL=emulator-5576 scripts/env.py bash scripts/avd.sh recovery-test`
+separately on an unmetered connection. This reads the upstream Mica recovery ZIP
+(build 16471258, 7.60 GB) and streams 19,230,966,272 bytes to a digest sink.
+Check both partition tables, the two upstream partition hashes and whole-image
+equality. It uses a separate 30-minute budget for the large transfer. It never
+writes a USB device. This checks archive integrity only. The manager currently
+checks the primary table and stops before creating an unsupported recovery disk.
+Hardware recovery and a confirmed, verified USB write remain open.
+The transport rechecks capacity, inquiry data and the first two sectors before
+writing. This catches changes such as a different GPT disk ID in the same reader.
+Identical samples cannot prove that a removable card is the original. Keep
+ambiguous targets unavailable and test physical removal before enabling output.
 
 ## Reproducing the checks
 
@@ -81,8 +158,29 @@ same image, boot route and host workload. Collect separate boot IDs for repeated
 `screen_enable_ms` is the guest uptime when Android requests screen enablement after boot.
 `mount_test_boot_completed_ms` times the repository's `mount_test/boot-completed.sh` hook
 from its logged start through successful exit by the same worker. Missing or ambiguous
-markers produce `null`. Module mounting, asynchronous service scripts and the project's
-package rescan lack paired start and completion markers for separate duration measurements.
+markers produce `null`.
+
+Two additional durations use the daemon’s monotonic clock in microseconds. Both
+require a matching clean manager and backend. The records must all belong to
+one daemon PID, confirmed again at the end of sampling. The daemon repeats each completed
+duration at boot completion in case both early log entries have rotated out.
+When early markers remain, require one ordered pair from the same process and
+thread. Any later record must have the same PID and duration. A missing scan,
+failed scan, partial pair or conflicting records produce `null`. A measured zero
+is distinct from a missing measurement.
+
+- `module_apply_us` covers the combined filesystem pass after module discovery
+  and post-fs-data scripts, through return from the final mount operation.
+  It excludes earlier staging, scripts and asynchronous services. The elapsed
+  time alone cannot establish that every mount succeeded.
+- `app_inventory_us` covers the complete installed-app directory scan used to
+  check saved authorization records. Empty policy tables can skip this scan.
+  The value excludes database reads, deletions, later rescans and unrelated package lookups.
+
+Compare fresh boots using an empty configuration and an inert test module.
+Record the configuration separately, without package lists, file paths or
+commands in the samples. Check for boot errors independently.
+
 [Android boot event](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/wm/ActivityTaskManagerService.java) ·
 [Module hook implementation](../native/src/core/scripting.cpp)
 
@@ -95,9 +193,13 @@ with APK SHA-256 `9f24954880349edba7b1bbf8b740ad5c0cdba148e3b73391f24170d4869649
 
 ### MuMu
 
-Use `mumutool`, Android Device-1 and an explicit ADB serial. Back up both stopped-instance disks,
-verify their restore bytes, and cold start by fully closing and reopening the instance.
-Do not use `adb reboot`. Restore the user's original instance after testing.
+Create a disposable instance with `mumutool`. Leave Android Device-1 and all other
+permanent instances untouched. Record the new instance ID and its explicit ADB
+serial. Confirm that they match before changing the guest. Back up both disks
+while the disposable instance is stopped and verify their restore bytes.
+For each cold start, fully close the disposable instance with `mumutool`, wait
+until it stops and launch it again. Never use `adb reboot` on MuMu. Record the
+new boot identity, verify restoration and remove only the disposable guest.
 [System Mode installation](system-mode/pr7-machine-qualification.md) runs directly in the app
 from code 31024. Host qualification is a development test, not an installation prerequisite.
 Qualify the actual production-signed APK before publishing it.
@@ -136,7 +238,7 @@ Ordinary Magisk recovery and `addon.d` remain separate routes.
 
 Physical GrapheneOS (`ZYG-003-device`), legacy Sony (`BOOT-006`), A/B OTA (`ORD-003`) and recovery
 ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) tracks
-these physical claims separately from the code 31025 simulated-device qualification. A Mac host reboot and commercial-emulator
+these physical claims separately from the local qualification of codes 31025 and 31031. A Mac host reboot and commercial-emulator
 version upgrade also remain unqualified.
 
 ## CI controls and unresolved failures

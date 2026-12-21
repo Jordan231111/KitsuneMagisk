@@ -3,8 +3,6 @@ package com.topjohnwu.magisk.ui.settings
 import android.Manifest
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +65,7 @@ import com.topjohnwu.magisk.ui.component.SettingsDropdown
 import com.topjohnwu.magisk.ui.component.SettingsSwitch
 import com.topjohnwu.magisk.ui.component.SmallTitle
 import com.topjohnwu.magisk.ui.component.UrlDraft
+import com.topjohnwu.magisk.ui.component.rememberPermissionRequest
 import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.core.R as CoreR
@@ -99,7 +98,7 @@ fun SettingsScreen(
         onPauseOrDispose {}
     }
     val context = LocalContext.current
-    val requestNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val requestNotifications = rememberPermissionRequest { granted ->
         viewModel.setUpdateChecks(granted)
         if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
     }
@@ -144,7 +143,7 @@ fun SettingsScreen(
                         onEditPath = { showDownloadDialog = true },
                         onUpdateChecks = { enabled ->
                             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                requestNotifications(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
                                 viewModel.setUpdateChecks(enabled)
                             }

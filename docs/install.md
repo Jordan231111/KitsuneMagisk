@@ -9,9 +9,10 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 ## Updating an existing installation
 
 If you use release 31024, its signed beta and canary metadata expired on 2026-11-02.
-The full manager APK remains available from that release. Code 31025 changes
-the production signing certificate. When migrating, back up and follow the clean
-manager reinstall procedure for your existing installation route.
+The public [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+uses a different certificate. Back up and follow the clean manager reinstall
+procedure for your existing installation route. If you already use 31026,
+keep the Beta channel selected to receive signed Beta updates.
 [Signer transition](update-service.md#signer-transition)
 
 For an ordinary boot-image installation already using this Kitsune line, open the app,
@@ -21,6 +22,10 @@ Switching from official Magisk, an older Kitsune package or a debug APK is a sep
 Follow the [package and signing transition](build-info.md#pr15-namespace-migration);
 do not treat another root implementation as an ordinary in-place update.
 
+For an Android system update, see [Updating Android](ota.md). The inactive-slot
+option is reserved for an already installed OTA awaiting restart. Physical
+inactive-slot qualification is still open.
+
 ## First installation on a phone
 
 1. Back up your data. Check that your exact model supports bootloader unlocking and follow its
@@ -29,8 +34,9 @@ do not treat another root implementation as an ordinary in-place update.
    untouched copy for recovery. Confirm which image your device uses: usually `init_boot.img`
    on newer devices, otherwise `boot.img`. Devices without a boot ramdisk may use recovery.
 3. Install this project's APK on the phone and copy the original image to it.
-4. In the app, choose **Install → Select and Patch a File**. Select the image, wait for completion
-   and copy `magisk_patched_….img` from Download back to your computer.
+4. In the app, choose **Install → Select and patch a file**. Select the image and
+   wait for success. Copy the exact `.img` file shown in the result to your computer.
+   The name and folder depend on your settings.
 5. Flash that patched image to the matching partition using your model's flashing instructions.
    Start the phone, open KitsuneMagisk and complete any additional setup it requests.
 
@@ -39,12 +45,56 @@ or guess the partition. The
 [upstream installation guide](https://topjohnwu.github.io/Magisk/install.html)
 explains fastboot, recovery and boot-layout differences; use the Kitsune APK for this fork.
 
+### Image inputs on the development branch
+
+Use **Select and patch a file** for a local image. **Download and patch a file** reads a
+direct firmware URL. The server must support byte ranges. If it does not, download the
+original file first and use the local option. Check the exact device and build before
+starting. Existing public APKs may accept fewer formats.
+
+Both routes recognize raw images, supported full OTA payloads, factory ZIPs and Samsung
+AP TAR files. The reader prefers `init_boot.img` to `boot.img`. Random access to an inner
+factory ZIP or `payload.bin` requires an uncompressed archive entry. Incremental OTAs that
+need the old partition are unsupported. Allow space for the working copy and output.
+The manager uses a new filename if the destination exists. Wait for the success
+message and use the output location shown there. After an interruption, keep
+the original firmware and avoid using any leftover `.partial` file. Check free
+space before retrying. If a TAR contains duplicate boot images or a damaged
+header, download a fresh archive for the same model and build. A recovery GPT
+is recognized but cannot be written as an ordinary boot image.
+
+On eligible Pixels and Googlebooks, the URL dialog can also show an official
+firmware source. Check the model and build before using it. If Google requires
+[acknowledgment of the factory-image terms](https://developers.google.com/android/images),
+open the Google page and review them yourself. A matching URL is only filled
+when you choose it. You can still paste a direct HTTPS URL or use a local file
+if the catalog is unavailable. Googlebook discovery alone does not qualify
+writing a recovery disk. The current manager reads the primary GPT for diagnosis
+and stops before creating output. Keep a recovery ZIP separate from ordinary
+boot images and follow your manufacturer's recovery instructions.
+
+While the manager reads a local file or a firmware URL, choose **Cancel** (×)
+to stop. Wait for **Cancelled** before leaving the screen or trying again.
+The button disappears when patching starts. Device installation, slot updates
+and recovery operations have separate completion and recovery steps.
+
+If the archive has multiple matching images, the server changes the file, or
+storage fills up, save the log and check the source and free space. Retry with
+an intact original file. Never install a partial download or output.
+
 ### Samsung phones
 
-Samsung uses an **AP firmware archive** and its own flashing procedure.
-Follow the [Samsung instructions](https://topjohnwu.github.io/Magisk/install.html#samsung-devices)
-with this project's APK. First installation wipes data and permanently trips Knox.
-Do not apply the generic fastboot procedure or restore individual stock partitions afterward.
+Back up your data first. Initial installation wipes the phone and permanently
+trips the Knox Warranty Bit. Check that your exact model and region support
+the procedure before you start.
+
+Samsung devices use the **AP firmware archive** from a matching Samsung firmware
+package. Keep the complete original package for recovery. The
+[upstream Samsung guide](https://github.com/topjohnwu/Magisk/blob/v31.1/docs/install.md#samsung-devices)
+describes the third-party `samloader-rs` tool and distinguishes first installation
+from an OS upgrade. Follow the section for your situation and use the Kitsune
+APK. Do not use the generic fastboot steps above or restore individual stock
+partitions afterward.
 
 ### Custom recovery
 
@@ -57,7 +107,8 @@ for its restrictions.
 
 From code **31024**, enable the emulator’s built-in root, install KitsuneMagisk, grant root,
 then choose **Install → System Mode**. Wait for completion and fully close and reopen the emulator.
-The app performs its checks automatically; no host authorization command or backup setup is needed.
+The app checks compatibility automatically. If the option is missing after a permission
+prompt, check the current session and the emulator’s writable system setting.
 See [System Mode installation](system-mode/pr7-machine-qualification.md) for supported layouts.
 
 For MuMu testing, use the CLI to close and reopen the instance; do not use `adb reboot`.

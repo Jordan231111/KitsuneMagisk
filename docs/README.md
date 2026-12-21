@@ -3,6 +3,7 @@
 ## Using KitsuneMagisk
 
 - [Installation](install.md).
+- [Preparing for an Android system update](ota.md).
 - [Shamiko installation and workaround](https://github.com/Jordan231111/KitsuneMagisk/issues/48).
 - [Frequently asked questions](faq.md).
 - [Tested devices and installation routes](../compatibility/TESTED.md).

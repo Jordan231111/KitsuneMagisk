@@ -8,6 +8,14 @@ No computer, doctor report, authorization command or external backup is required
 3. Choose **Install → System Mode**, confirm, and wait for completion.
 4. Fully close and reopen the emulator. KitsuneMagisk should show the installed version.
 
+If **System Mode** is missing, check that the emulator supports a writable system
+image and that the manager has root access in the current session.
+The development manager waits up to ten seconds for the initial connection.
+Public build 31026 waits two seconds. If you approved the request after the
+Home screen loaded, close the manager and reopen it, then check the
+installation choices again. A one-time permission might need to be granted again.
+Leave the image unchanged if the option stays unavailable.
+
 Use the same System Mode action to update. Use **Uninstall** in the app to remove it.
 The installer checks the system filesystem, boot layout, policy and available space itself.
 A protected or read-only image that cannot be remounted needs a different installation route;

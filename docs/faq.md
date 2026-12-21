@@ -1,16 +1,29 @@
 # Frequently Asked Questions
 
-### Q: I installed a module and it bootlooped my device. Help!
+### What should I do if Android keeps restarting after a module change?
 
-If you have USB debugging enabled in developer options, connect your phone to the PC. If your device is detected (check by `adb devices`), enter ADB shell and run the command `magisk --remove-modules`. This will remove all your modules and automatically reboot the device.
+A restart after a module update is a clue. It does not establish which change caused
+the failure. Keep your backups and avoid deleting the whole module collection.
 
-If unfortunately you do not have USB debugging enabled you can boot using the Safe Mode key combo to cause Magisk to create an empty file named 'disable' in modules directories which disables modules when next booted with Magisk. Most modern Android devices support such a special key combo at boot to enter system Safe Mode as an emergency option, but **please note** that Magisk's key combo detection occurs _earlier_ than system detection so the key combo timing indicated by many online guides may need to be altered to activate Magisk's Safe Mode. (It's possible to activate system Safe Mode but not Magisk Safe Mode and vice versa.)
+1. If the manager opens, disable the recent change in **Modules**. If several changes
+   are involved, open **Home → Reboot → Safe mode** when available. Wait for the
+   selection to be saved, then restart. If the state is unknown, reopen the menu
+   to check it before relying on it. On MuMu, close and relaunch the guest completely.
+2. If Android cannot finish starting, consult your device maker’s Safe Mode instructions.
+   Kitsune can also detect volume-down early in startup on devices with a working
+   input driver at that stage. Timing varies. Reaching Android Safe Mode alone
+   cannot confirm that an [early module change](module-contract.md) was bypassed.
+3. After a successful start, check **Modules** and the logs. Kitsune Safe Mode can
+   disable modules and turn off Zygisk. Leave suspect changes disabled while you
+   check compatibility. Re-enable known working changes individually and verify
+   each restart.
+4. If the device cannot reach recovery, use your verified original images and
+   the manufacturer’s recovery procedure for the exact model and build. For an
+   emulator, restore a known working backup of that guest. Follow the separate
+   [System Mode recovery guidance](install.md#emulators) where applicable.
 
-The following details should ensure that modules are properly disabled:
-
-1. Many online guides for entering Safe Mode say 'When the animated logo appears, press and hold the volume down button until the system boots' or similar. This may actually be _too late_ for Magisk detection however and result in activating system Safe Mode but modules are not disabled.
-2. By pressing the volume down button some seconds before the animation and releasing it as soon as the boot animation appears, Magisk's Safe Mode should be activated without activating system Safe Mode (thus avoiding disabling other device and app settings) and the device should then simply boot to normal system with modules disabled.
-3. By pressing the volume down button some seconds before the animation and holding it until the system boots, both Magisk's Safe Mode and system Safe Mode should be activated. Next, after booting back to normal system, modules will be disabled.
+Removing every module is destructive and can discard configuration. Reserve it
+for cases where you understand the loss and have a recovery plan.
 
 ### Q: Why is X app detecting root?
 
@@ -30,8 +43,13 @@ When hiding the Magisk app, it will install a "stub" APK that has nothing in it.
 
 When you open the hidden Magisk app, it will offer you the option to create a shortcut in the homescreen (which has both the correct app name and icon) for your convenience. You can also manually ask the app to create the icon in app settings.
 
-### Q: How to use Magisk in the emulator?
+### Which emulator setup should I use?
 
-With the emulator running and accessible via ADB, run `./build.py emulator <path to Magisk APK>` to temporarily install Magisk on to the emulator. The patch is not persistent, meaning Magisk will be lost after a reboot, so re-execute the script to emulate a reboot if required.
+For development with a disposable Android Studio AVD, see the
+[build guide](build.md) and [device checks](device-qualification.md).
+The live setup is temporary. A cold-boot test needs a separate image and a
+matching manager and backend. Preserve the original SDK image. Check
+`./build.py emulator -h` and `./build.py avd_patch -h` for the respective inputs.
 
-The script is only tested on the official Android Virtual Device (AVD) shipped alongside Android Studio; other emulators may work, but the emulator must have SELinux enabled.
+For a supported emulator that uses System Mode, follow the
+[emulator installation guide](install.md#emulators) and make a backup first.

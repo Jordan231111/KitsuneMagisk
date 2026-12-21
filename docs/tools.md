@@ -1,6 +1,7 @@
 # Magisk Tools
 
-Magisk comes with a huge collections of tools for installation, daemons, and utilities for developers. This documentation covers the 4 binaries and all included applets. The binaries and applets are shown below:
+This reference covers the four Magisk binaries and their applets in KitsuneMagisk Next.
+Use the help bundled with your installed version when working with older releases.
 
 ```
 magiskboot                 /* binary */
@@ -192,6 +193,7 @@ Options:
    --apply FILE      apply rules from FILE, read and parsed
                      line by line as policy statements
                      (multiple --apply are allowed)
+   --print-rules     print the rules in the loaded policy
 
 If neither --load, --load-split, nor --compile-split is specified,
 it will load from current live policies (/sys/fs/selinux/policy)
@@ -250,7 +252,11 @@ Supported policy statements:
 
 ### magisk
 
-When the magisk binary is called with the name `magisk`, it works as a utility tool with many helper functions and the entry points for several Magisk services.
+Compare the build IDs from `magisk --version-json` and `magisk --daemon-version-json`
+to check whether the invoked binary and running daemon match. Check the manager
+version separately. Updating the app can leave an older daemon running.
+The [build identity guide](build-info.md) explains the version fields. A compiled
+feature may still require a particular [installation route](module-contract.md#early-mounting).
 
 ```
 Usage: magisk [applet [arguments]...]
@@ -260,6 +266,9 @@ Options:
    -c                        print current binary version
    -v                        print running daemon version
    -V                        print running daemon version code
+   --version-json            print this binary's build identity
+   --daemon-version-json     print the running daemon's build identity
+   --features                list this binary's compiled Kitsune capabilities
    --list                    list all available applets
    --remove-modules [-n]     remove all modules, reboot if -n is not provided
    --install-module ZIP      install a module zip file
@@ -277,6 +286,7 @@ Advanced Options (Internal APIs):
    --path                    print Magisk tmpfs mount path
    --denylist ARGS           denylist config CLI
    --preinit-device          resolve a device to store preinit files
+   --early-mount-status      report early-mount route eligibility (root)
 
 Available applets:
     su, resetprop
@@ -295,19 +305,22 @@ Actions:
 
 ### su
 
-An applet of `magisk`, the MagiskSU entry point. Good old `su` command.
+The `su` applet requests access through the installed daemon. The
+[authorization policy](manager-contract.md#su-consent-and-authentication) applies to each request.
 
 ```
 Usage: su [options] [-] [user [argument...]]
 
 Options:
   -c, --command COMMAND         Pass COMMAND to the invoked shell
+  -i, --interactive             Force pseudo-terminal allocation when using -c
   -g, --group GROUP             Specify the primary group
   -G, --supp-group GROUP        Specify a supplementary group.
                                 The first specified supplementary group is also used
                                 as a primary group if the option -g is not specified.
   -Z, --context CONTEXT         Change SELinux context
   -t, --target PID              PID to take mount namespace from
+  -d, --drop-cap                Drop all Linux capabilities
   -h, --help                    Display this help message and exit
   -, -l, --login                Pretend the shell to be a login shell
   -m, -p,
@@ -321,23 +334,35 @@ Options:
 
 ### resetprop
 
-An applet of `magisk`. An advanced system property manipulation utility. Check the [Resetprop Details](details.md#resetprop) for more background information.
+The `resetprop` applet reads Android system properties and can wait for a value
+to change. For example, `resetprop sys.boot_completed` reads the current value.
+Wait mode has no timeout and does not print the value. Avoid it in blocking
+[boot scripts](guides.md#boot-scripts).
 
 ```
-Usage: resetprop [flags] [options...]
+Usage: resetprop [flags] [arguments...]
 
-Options:
-   -h, --help        show this message
-   (no arguments)    print all properties
-   NAME              get property
-   NAME VALUE        set property entry NAME with VALUE
-   --file FILE       load props from FILE
-   --delete NAME     delete property
+Read and wait:
+   (no arguments)       print all properties
+   NAME                 print one property value
+   -p                   also read persistent properties from storage
+   -P                   read only persistent properties from storage
+   -Z                   print the property context instead of its value
+   -w NAME              wait for the property to exist
+   -w NAME OLD_VALUE    wait until the property exists and differs from OLD_VALUE
 
-Flags:
-   -v      print verbose output to stderr
-   -n      set props without going through property_service
-           (this flag only affects setprop)
-   -p      read/write props from/to persistent storage
-           (this flag only affects getprop and delprop)
+Maintenance:
+   NAME VALUE           set a property
+   -f, --file FILE      load property assignments from FILE
+   -d, --delete NAME    delete a property
+   -n                   select direct write mode
+   -p                   include persistent storage when updating persistent properties
+   -c, --compact        compact the property area, optionally for one context label
+
+General:
+   -h, --help           show the full option list
+   -v, --verbose        print verbose output to stderr
 ```
+
+Choose one operation per invocation. The [property storage notes](details.md#resetprop)
+explain the difference between a live value and its saved copy.

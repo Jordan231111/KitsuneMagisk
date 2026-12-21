@@ -10,7 +10,71 @@
       "ORD-004"
     ]
   },
+  "single_guest_milestone": {
+    "identity": {
+      "application_id": "io.github.jordan231111.magisk",
+      "product_version": "0.1.0",
+      "app_version_code": 31031,
+      "upstream_version": "31.1",
+      "upstream_commit": "0972f67d97f9b6302b67c5171283330c74114b4a",
+      "compat_version_code": 31100
+    },
+    "runtime": {
+      "mumu-debug": "mumu-device-1-debug",
+      "mumu-release": "mumu-device-1-release"
+    },
+    "upgrade_from": {
+      "app_version_code": 31026,
+      "sha256": "5c2d185fd5cbe68bb22bcc504db634efdf9feb24c2a30843b8c513a6116c2448"
+    },
+    "physical_validation_issue": "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
+    "unverified_physical_features": [
+      "ZYG-003-device",
+      "BOOT-006",
+      "ORD-003",
+      "ORD-004"
+    ]
+  },
   "production_blockers": [],
+  "required_ci_jobs": [
+    "Audit historical Kitsune inventory",
+    "Test privileged host and transaction contracts",
+    "Audit Rust dependencies",
+    "Test native contracts and run Clippy",
+    "Build release APKs",
+    "Build debug APKs",
+    "Build Magisk artifacts",
+    "Test building on windows-2025",
+    "Test building on ubuntu-24.04",
+    "Test aosp_cf_x86_64_only_phone",
+    "Test API 23 (x86_64)",
+    "Test API 24 (x86_64)",
+    "Test API 25 (x86_64)",
+    "Test API 26 (x86_64)",
+    "Test API 27 (x86_64)",
+    "Test API 28 google_apis (x86_64)",
+    "Test API 29 (x86_64)",
+    "Test API 30 (x86_64)",
+    "Test API 31 (x86_64)",
+    "Test API 32 (x86_64)",
+    "Test API 33 (x86_64)",
+    "Test API 34 (x86_64)",
+    "Test API 35 (x86_64)",
+    "Test API 36 (x86_64)",
+    "Test API 36.1 google_apis (x86_64)",
+    "Test API 37.0 google_apis (x86_64)",
+    "Test API 37.0 google_apis_ps16k (x86_64)",
+    "Test API 37.1 google_apis_ps16k (x86_64)",
+    "Test API 23 (x86)",
+    "Test API 24 (x86)",
+    "Test API 25 (x86)",
+    "Test API 26 (x86)",
+    "Test API 27 (x86)",
+    "Test API 28 (x86)",
+    "Test API 29 (x86)",
+    "Test API 30 (x86)",
+    "Product gate"
+  ],
   "runtime": {
     "avd-29-4k-debug": {
       "variant": "debug",

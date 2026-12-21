@@ -39,6 +39,81 @@ def read_evidence(entry: dict, directory: Path) -> bytes:
     return data
 
 
+def single_guest_milestone(info: dict, policy: dict) -> dict | None:
+    scope = policy.get("single_guest_milestone")
+    if scope is None:
+        return None
+    fields = {"application_id", "product_version", "app_version_code",
+              "upstream_version", "upstream_commit", "compat_version_code"}
+    if set(scope["identity"]) != fields:
+        raise ValueError("Incomplete single-guest release identity")
+    if info.get("source_dirty") is False and all(info.get(k) == scope["identity"][k] for k in fields):
+        return scope
+    return None
+
+
+def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifacts: dict, scope: dict) -> None:
+    """Join the two installed builds and the public RC upgrade to one disposable guest."""
+    instance = lifecycle.get("instance_id")
+    if type(instance) is not int or instance < 2 or lifecycle.get("disposable") is not True:
+        raise ValueError("A disposable MuMu instance is required")
+    guest = records["release"]["guest"]
+    if (guest != records["debug"]["guest"] or not guest.get("fingerprint") or not guest.get("kernel")):
+        raise ValueError("MuMu guest identity differs between builds or is incomplete")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    seen = set()
+    original = lifecycle["original"]
+    if (set(original) != {"system.qcow2", "data.qcow2", "setting/vm.json"} or
+            any(not re.fullmatch(r"[a-f0-9]{64}", value) for value in original.values())):
+        raise ValueError("Missing MuMu disk and settings digests")
+    for variant, record in records.items():
+        # The launch log joins each CLI instance to the boot ID observed over ADB.
+        actual = json.loads(read_evidence(lifecycle["runs"][variant], directory))
+        boots = record["boots"]
+        if (actual.get("instance_id") != instance or
+                actual.get("boot_ids") != [boot["id"] for boot in boots]):
+            raise ValueError(f"MuMu launch history differs from the {variant} record")
+        if any(boot["phase"] != "cold-boot" for boot in boots[1:-1]):
+            raise ValueError("Expected intermediate MuMu cold boots")
+        previous = None
+        for boot in boots:
+            boot_id = uuid.UUID(boot["id"])
+            if boot_id in seen or not boot_id.int:
+                raise ValueError("MuMu boot IDs must be distinct across builds")
+            seen.add(boot_id)
+            at = datetime.datetime.fromisoformat(boot["at"])
+            if at.tzinfo is None or not datetime.timedelta(0) <= now - at <= datetime.timedelta(days=7):
+                raise ValueError("MuMu results must be collected within seven days")
+            if previous is not None and at <= previous:
+                raise ValueError("MuMu cold boots are out of order")
+            previous = at
+        if (actual.get("installed_sha256") != artifacts[variant]["sha256"] or
+                json.loads(read_evidence(actual["backend"], directory)) != record["artifact"]["build"]):
+            raise ValueError(f"Installed MuMu manager or backend differs from {variant}")
+        if (actual.get("suite_passed") is not True or actual.get("uninstall_passed") is not True or
+                actual.get("vendor_root_disabled") is not True):
+            raise ValueError(f"Incomplete MuMu lifecycle for {variant}")
+        if actual.get("restored") != original:
+            raise ValueError(f"MuMu baseline was not restored after {variant}")
+
+    upgrade = json.loads(read_evidence(lifecycle["upgrade"], directory))
+    before, after = upgrade["before"], upgrade["after"]
+    if (upgrade.get("instance_id") != instance or
+            upgrade.get("boot_id") != records["release"]["boots"][0]["id"] or
+            before.get("app_version_code") != scope["upgrade_from"]["app_version_code"] or
+            before.get("sha256") != scope["upgrade_from"]["sha256"] or
+            after.get("app_version_code") != scope["identity"]["app_version_code"] or
+            after.get("sha256") != artifacts["release"]["sha256"]):
+        raise ValueError("MuMu upgrade must start from the published RC and install the candidate")
+    for state in (before, after):
+        if (state.get("application_id") != scope["identity"]["application_id"] or
+                state.get("certificate_sha256") != artifacts["release"]["certificate_sha256"] or
+                type(state.get("uid")) is not int or state["uid"] < 10000 or
+                state["uid"] != before["uid"] or state.get("channel") != "beta" or
+                state.get("theme") != "FRAXURE"):
+            raise ValueError("MuMu upgrade did not preserve the signer, package, UID and saved preferences")
+
+
 def verify_acceptance(acceptance: dict, directory: Path, info: dict,
                       artifacts: dict, policy: dict) -> None:
     if acceptance.get("schema") != 1 or acceptance.get("source_commit") != info["source_commit"]:
@@ -51,13 +126,21 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
             raise ValueError(f"Candidate check failed or was not run: {name}")
         if not read_evidence(result["log"], directory).strip():
             raise ValueError(f"Candidate check has no output: {name}")
+    scope = single_guest_milestone(info, policy)
+    matrix = policy["runtime"]
+    if scope:
+        matrix = {name: matrix[target] for name, target in scope["runtime"].items()}
+        if len(matrix) != 2 or {row["variant"] for row in matrix.values()} != {"debug", "release"}:
+            raise ValueError("Single-guest qualification needs both MuMu variants")
     runtime = acceptance.get("runtime", {})
-    if set(runtime) != set(policy["runtime"]):
+    if set(runtime) != set(matrix):
         raise ValueError("Runtime results do not cover the candidate matrix")
+    records = {}
     for name, entry in runtime.items():
         record = json.loads(read_evidence(entry, directory))
-        expected = policy["runtime"][name]
+        expected = matrix[name]
         variant = expected["variant"]
+        records[variant] = record
         if record.get("schema") != device_qualification.SCHEMA:
             raise ValueError(f"Invalid runtime record: {name}")
         if (record["artifact"]["sha256"] != artifacts[variant]["sha256"] or
@@ -81,6 +164,8 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
     missing = [key for key in required if lifecycle.get(key) is not True]
     if missing:
         raise ValueError("MuMu lifecycle is missing passing evidence for " + ", ".join(missing))
+    if scope:
+        verify_single_guest(records, lifecycle, directory, artifacts, scope)
 
 
 def verify_audits(acceptance: dict, directory: Path, root: Path = ROOT) -> None:
@@ -120,8 +205,15 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
         raise ValueError("Incomplete CI job list")
     if any(job["conclusion"] != "success" for job in jobs["jobs"]):
         raise ValueError("The complete CI matrix must pass without skipped jobs")
-    if not any(job["name"] == "Product gate" for job in jobs["jobs"]):
-        raise ValueError("The aggregate product gate is missing")
+    # GitHub leaves two spaces when matrix.type is empty. Preserve API,
+    # architecture and image type while normalizing that display whitespace.
+    names = [" ".join(job["name"].split()) for job in jobs["jobs"]]
+    required = json.loads((ROOT / "docs/release-policy.json").read_text())["required_ci_jobs"]
+    if not required or len(set(required)) != len(required) or "Product gate" not in required:
+        raise ValueError("Invalid release CI matrix")
+    missing = sorted(set(required) - set(names))
+    if missing or len(set(names)) != len(names):
+        raise ValueError(f"Incomplete or duplicate CI matrix jobs. Missing: {missing}")
     # For pull requests head_sha names the contributor's head. Checkout and
     # the APK artifact use github.sha, which can include newer base changes.
     artifacts = get(f"actions/runs/{run_id}/artifacts?per_page=100")
@@ -143,15 +235,23 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
 
 def stable_history_passes(info: dict, ledger: dict, policy: dict) -> bool:
     if ledger.get("passed") is True:
-        return True
-    scope = policy.get("simulated_device_milestone", {})
-    if not scope or scope["app_version_code"] != info.get("app_version_code"):
-        return False
+        return not ledger.get("gaps")
+    scope = single_guest_milestone(info, policy)
+    if scope is None:
+        scope = policy.get("simulated_device_milestone", {})
+        if not scope or scope["app_version_code"] != info.get("app_version_code"):
+            return False
     # These physical support claims stay open in the complete historical ledger.
     gaps = ledger.get("gaps", [])
     return bool(gaps) and all(gap.get("kind") == "unqualified-target"
                               and gap.get("feature") in scope["unverified_physical_features"]
                               for gap in gaps)
+
+
+def stable_candidate(info: dict, ledger: dict, policy: dict, trust: dict) -> bool:
+    return (trust.get("default_channel") == "stable"
+            and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"]) is not None
+            and stable_history_passes(info, ledger, policy))
 
 
 def production_blockers(policy: dict, certificate_sha256: str | None) -> list[str]:
@@ -170,12 +270,14 @@ def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: st
         raise ValueError("Release receipt does not match the clean candidate source")
     if channel not in receipt.get("eligible_channels", []):
         raise ValueError(f"Candidate is not qualified for {channel}")
+    policy = json.loads((ROOT / "docs/release-policy.json").read_text())
+    if receipt.get("single_guest_milestone") != single_guest_milestone(info, policy):
+        raise ValueError("Release receipt differs from the approved device scope")
     if channel == "stable":
-        policy = json.loads((ROOT / "docs/release-policy.json").read_text())
+        trust = json.loads((ROOT / "updates/trust.json").read_text())
         if (receipt.get("production_blockers") or
                 production_blockers(policy, receipt["artifacts"]["release"].get("certificate_sha256")) or
-                not stable_history_passes(info, receipt.get("historical_gate", {}), policy) or
-                not re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
+                not stable_candidate(info, receipt.get("historical_gate", {}), policy, trust)):
             raise ValueError("Stable promotion still has unresolved gates")
     for name, path in (("release", apk), ("stub_release", stub)):
         if baseline.sha256(path) != receipt["artifacts"][name]["sha256"]:
@@ -206,8 +308,7 @@ def verify(args) -> None:
     ledger = port_ledger.audit(ROOT, port_ledger.read_json(ROOT / "docs/port-ledger.json"), release=True)
     blockers = production_blockers(policy, artifacts["release"]["certificate_sha256"])
     eligible = ["beta", "canary"]
-    if (not blockers and stable_history_passes(info, ledger, policy)
-            and re.fullmatch(r"\d+\.\d+\.\d+", info["product_version"])):
+    if not blockers and stable_candidate(info, ledger, policy, trust):
         eligible.append("stable")
     # The public receipt identifies each tested APK by filename and digest.
     for artifact in artifacts.values():
@@ -221,6 +322,8 @@ def verify(args) -> None:
     scope = policy.get("simulated_device_milestone")
     if scope and scope["app_version_code"] == info["app_version_code"]:
         report["simulated_device_milestone"] = scope
+    if guest_scope := single_guest_milestone(info, policy):
+        report["single_guest_milestone"] = guest_scope
     args.output.parent.mkdir(parents=True, exist_ok=True)
     build_info.write_if_changed(args.output, json.dumps(report, indent=2) + "\n")
     print(f"Qualified {info['release_tag']} for {', '.join(eligible)}; receipt: {args.output}")

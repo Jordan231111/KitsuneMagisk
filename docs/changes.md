@@ -1,5 +1,34 @@
 # Magisk Changelog
 
+This page records upstream Magisk history. For KitsuneMagisk builds, consult the
+[release notes](https://github.com/Jordan231111/KitsuneMagisk/releases) and
+[qualification status](../DEVELOPMENT_ROADMAP.md).
+
+### v31.1 (2026.10.24)
+
+[Official release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) ·
+[Upstream changelog by topjohnwu](https://github.com/topjohnwu/Magisk/commit/8c78d913c)
+
+- Android devices with a background-only system user can use the manager from
+  the foreground user’s profile. Upstream raised its minimum to Android 7 and
+  retired the stub, repackaging and automatic manager reinstallation.
+- Upstream moved access approval to the Superuser tab and removed interactive
+  prompts and some authorization settings. It also revised command arguments,
+  group handling and signal behavior.
+- A common reader handles images, full OTA and factory archives, Samsung TARs
+  and Aluminium OS recovery disks from local files and URLs. The manager reports
+  transfer rates, suggests Pixel and Googlebook firmware and supports writing
+  a recovery disk on Googlebooks.
+- MagiskBoot gained Linux and macOS host builds and built-in ChromeOS signing.
+  Repacking preserves Samsung trailers and AVB hash descriptor sizes. The
+  release also corrected AVB1 signature encoding, expanded XZ filtering and
+  improved compressed kernel detection.
+- The core handles missing database strings and failed daemon connections.
+
+Kitsune retains Android 6 compatibility, the signed lightweight installer,
+interactive approval and reauthentication. Googlebook USB output remains
+unavailable in Kitsune pending [device qualification](device-qualification.md).
+
 ### v31.0 (2026.9.4)
 
 - [App] Complete UI overhaul with Jetpack Compose and Material 3, completely removing the legacy View and Fragment architecture

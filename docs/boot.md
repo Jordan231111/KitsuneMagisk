@@ -1,12 +1,32 @@
-# Android Booting Shenanigans
+# Android boot layouts
+
+Use this guide to understand the firmware you have. Confirm the device model,
+software build, partition list and original image names before choosing a file.
+The current Android version alone cannot identify the correct image. See the
+[installation guide](install.md) and [system update guide](ota.md).
+
+## Recent devices
+
+- On the [Android 13 launch layout](https://source.android.com/docs/core/architecture/partitions/generic-boot),
+  `boot` holds the generic kernel and `init_boot` holds the generic first-stage
+  ramdisk. Devices upgraded from older versions may retain the earlier layout.
+- `vendor_boot` can contain vendor ramdisks and recovery resources. Its presence
+  alone does not make it an alternative to `init_boot`. A dedicated `recovery`
+  partition can exist even on an A/B device.
+- [Virtual A/B](https://source.android.com/docs/core/ota/virtual_ab) uses snapshots
+  for dynamic partitions. Two boot slots do not imply that every partition has
+  two full physical copies. Keep a verified backup independent of the slot layout.
+
+The historical categories below explain how Android reaches its root filesystem.
+Use the manufacturer’s recovery instructions if the device does not match a known layout.
 
 ## Terminologies
 
 - **rootdir**: the root directory (`/`). All files/folders/filesystems are stored in or mounted under rootdir. On Android, the filesystem may be either `rootfs` or the `system` partition.
 - **`initramfs`**: a section in Android's boot image that the Linux kernel will use as `rootfs`. People also use the term **ramdisk** interchangeably
-- **`recovery` and `boot` partition**: these 2 are actually very similar: both are Android boot images containing ramdisk and Linux kernel (plus some other stuff). The only difference is that booting `boot` partition will bring us to Android, while `recovery` has a minimalist self contained Linux environment for repairing and upgrading the device.
+- **Boot and recovery images** contain components for normal startup and repair. Their contents depend on the device layout.
 - **SAR**: System-as-root. That is, the device uses `system` as rootdir instead of `rootfs`
-- **A/B, A-only**: For devices supporting [Seamless System Updates](https://source.android.com/devices/tech/ota/ab), it will have 2 slots of all read-only partitions; we call these **A/B devices**. To differentiate, non A/B devices will be called **A-only**
+- **A/B devices** can switch between two boot slots during [seamless updates](https://source.android.com/docs/core/ota/ab). **A-only devices** have a single slot.
 - **2SI**: Two Stage Init. The way Android 10+ boots. More info later.
 
 Here are a few parameters to more precisely define a device's Android version:
@@ -44,12 +64,9 @@ From documents online, Google's definition of SAR only considers how the kernel 
 
 However for Magisk, the real difference lies in what the device ends up using when fully booted (**Final rootdir** in the table above), meaning that **as far as Magisk's concern, both Method B and C is a form of SAR**, but just implemented differently. Every instance of SAR later mentioned in this document will refer to **Magisk's definition** unless specifically says otherwise.
 
-The criteria for Method C is a little complicated, in layman's words: either your device is modern enough to launch with Android 10+, or you are running an Android 10+ custom ROM on a device that was using Method A.
-
-- Any Method A device running Android 10+ will automatically be using Method C
-- **Method B devices are stuck with Method B**, with the only exception being Pixel 3 and 3a, which Google retrofitted the device to adapt the new method.
-
-SAR is a very important part of [Project Treble](https://source.android.com/devices/architecture#hidl) as rootdir should be tied to the platform. This is also the reason why Method B and C comes with `(LV >= ver)` criterion as Google has enforced all OEMs to comply with updated requirements every year.
+Method C became common with devices launching on Android 10. Some older devices
+also changed layouts on upgrade. The Pixel 3 and 3a moved from Method B to C.
+Vendor customizations can differ, so verify the actual images before selecting one.
 
 ## Some History
 
@@ -63,22 +80,21 @@ Some modern devices using A/B with 2SI also comes with `recovery_a/_b` partition
 
 ## Piecing Things Together
 
-With all the knowledge above, now we can categorize all Android devices into these different types:
+The following patterns describe common historical devices.
 
-Type | Boot Method | Partition | 2SI | Ramdisk in `boot`
+Type | Boot Method | Partition | 2SI | Ramdisk role
 :---: | :---: | :---: | :---: | :---:
 **I** | A | A-only | No | `boot` ramdisk
 **II** | B | A/B | Any | `recovery` ramdisk
 **III** | B | A-only | Any | ***N/A***
-**IV** | C | Any | Yes | Hybrid ramdisk
+**IV** | C | Any | Yes | First-stage init, optionally shared with recovery
 
 These types are ordered chronologically by the time they were first available.
 
 - **Type I**: Good old legacy ramdisk boot
 - **Type II**: Legacy A/B devices. Pixel 1 is the first device of this type, being both the first A/B and SAR device
-- **Type III**: Late 2018 - 2019 devices that are A-only. **The worst type of device to ever exist as far as Magisk is concerned.**
-- **Type IV**: All devices using Boot Method C are Type IV. A/B Type IV ramdisk can boot into either Android or recovery based on info from bootloader; A-only Type IV ramdisk can only boot into Android.
-
-Further details on Type III devices: Magisk is always installed in the ramdisk of a boot image. For all other device types, because their `boot` partition have ramdisk included, Magisk can be easily installed by patching boot image through the Magisk app or flash zip in custom recovery. However for Type III devices, they are **limited to install Magisk into the `recovery` partition**. Magisk will not function when booted normally; instead Type III device owners have to always reboot to recovery to maintain Magisk access.
-
-Some Type III devices' bootloader will still accept and provide `initramfs` that was manually added to the `boot` image to the kernel (e.g. some Xiaomi phones), but many device don't (e.g. Samsung S10, Note 10). It solely depends on how the OEM implements its bootloader.
+- **Type III** covers some A-only devices from 2018 and 2019. They can lack a
+  boot ramdisk and require a device-specific recovery route. Do not assume the
+  bootloader will accept a ramdisk added to an image that did not contain one.
+- **Type IV** uses two-stage init. The bootloader can load components from more
+  than one image. Recovery may use a shared ramdisk or a dedicated image.

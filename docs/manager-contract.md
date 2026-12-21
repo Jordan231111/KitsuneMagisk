@@ -50,6 +50,62 @@ This setting does not grant access, change the timer on Kitsune’s request dial
 or extend existing permissions. If the provider responds too late, close and
 reopen the manager and check the available installation choices.
 
+## Update checks and confirmations
+
+Home observes channel and network changes while the page is active. A channel
+change can start a check even if the previous server is still responding.
+Rotate during a check and verify that the same connection and channel do not
+trigger a second request. Returning from the background, switching networks
+and choosing Refresh after a failure are separate cases.
+
+Install can read saved notes for the installed version offline. A corrected
+signed response for the same version takes precedence. Opening Install must
+not start a second lookup. Never use cached notes to approve a download.
+
+Review an update and leave its permission prompt open. If the offer changes
+or expires, the user must review the new details. Never apply a previous
+confirmation to a different download. Check the original signed response again
+in the download service, including after a process restart.
+
+For a custom feed, paste an oversized URL over a valid draft, rotate and try
+to confirm. The editor must reject the whole paste. Cancel leaves the existing
+feed intact. Editing the text again must run the normal HTTPS and channel checks.
+
+Test cold starts with a stable connection and a network handoff separately.
+Record request and response times for debug. A rejected signer must leave the
+new notes unavailable and a later explicit retry must still work. Check the
+visible notes on the matching production build without enabling request logging.
+Preserve the crash buffer even when instrumentation reports success.
+
+## Navigation and log refresh
+
+Back from another top-level tab returns to Home. Back from Home leaves the
+manager. Check both the bar and the rail. A cancelled gesture must leave the
+page selected. A dialog or child screen handles its own Back action first.
+Background pages must not consume events intended for the current tab.
+
+Clear a log while a refresh is in progress. A successful clear removes the
+selected rows and their export text together. A late read must not restore
+them. Keep the other log visible and report a failed clear without discarding
+the previous contents.
+
+## Returning to a file operation
+
+An explicit shortcut replaces the whole pending destination. For example,
+opening Settings after Install while the terminal is visible must leave no
+Install dialog waiting on Home. Tapping the launcher icon alone preserves the
+pending destination.
+
+The local picker accepts file and content URIs. The network dialog takes an
+HTTPS URL. Keep edited, applicable installation choices across the picker,
+storage permission dialog and activity recreation. Hidden options use the
+current device settings. A cancelled picker must leave the installer idle.
+
+If Android reclaims the process, a file operation that had already finished
+retains its recorded result. The full terminal transcript is not saved in
+activity state. An unfinished operation reports failure. Returning to the
+screen never starts the work again or offers a reboot for a file operation.
+
 ## SU consent and authentication
 
 The `kitsune.su-consent.v1` capability identifies a paired manager/core protocol.
@@ -76,6 +132,13 @@ Only permanent decisions can be reused through the three-second cache. CLI
 policy changes invalidate that cache. Manager policy edits and database settings confirm the persisted value
 before reporting success; failed writes reload policy or reset the settings view.
 Legacy fingerprint migration retains its requirement if persistence fails. Root and the verified manager retain their existing recovery paths.
+
+Usage callbacks report an existing decision. They cannot authorize requests.
+The manager accepts the separate `log` and `notify` actions from earlier Kitsune
+builds and the v31.1 combined notification with independent log and notification
+flags. Missing or invalid decisions never display an approval. A legacy syntax
+warning adds only a localized message. Command text stays out of notifications
+and debug callback traces. Local history follows the caller's logging preference.
 
 The policy cache owns its `Arc` references under a mutex and serializes publication
 with CLI invalidation. It never holds that mutex while waiting for consent. Launcher
@@ -114,6 +177,21 @@ per-user behavior remain daemon decisions. Hidden and normal managers use the
 same signer checks and protocol. SELinux-disabled eligibility remains PR12/PR15;
 the manager does not bypass a backend denial.
 
+### Headless system accounts
+
+On an Android system with a headless system account, user 0 runs background
+services. Each interactive user can answer requests for that user's own apps.
+The running daemon uses per-user policy keys and leaves the saved multiuser
+setting intact. A phone without this mode still uses the saved setting.
+The matching Compose manager displays the effective mode as read-only.
+
+A new request cannot be approved from user 0, another user or a locked profile.
+On API 31 and later the manager also asks Android whether its user is in the
+foreground. The manager rechecks eligibility before sending a positive answer.
+If the identity check fails, the manager closes the request. No approval is
+copied between profiles. Test user switching and revocation against the
+installed backend before claiming complete device support.
+
 ## System Mode, recovery and diagnostics
 
 The status screen asks the manager's already-authorized root service for the transaction state.
@@ -125,7 +203,7 @@ user modules, policies and scripts stay in place. Recovery invokes the managed r
 point after confirmation. A stored BOOT_VERIFIED state records a completed boot.
 Emulator guidance calls for fully closing and reopening the player.
 
-Diagnostic export uses an allowlist of build identities, API, provider/Hide state,
+Diagnostic export uses an allowlist of build identities, API, headless system user mode, provider/Hide state,
 transaction state and operation result codes. It excludes package selections,
 serials, app commands, properties, environment variables and raw logs. Operation
 results are session observations, not durable receipts. Raw root logs remain
