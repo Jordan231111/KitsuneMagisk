@@ -754,7 +754,9 @@ migrate_stock_backups() (
     root=/cache
   fi
   umask 077
-  exec 8<"$root" && flock -x 8 || return 1
+  # Compound redirection keeps fd 8 open across external flock in Android mksh.
+  {
+  flock -x 8 || return 1
   # Handle the current capture last so historical companions cannot replace it.
   for dir in /cache/magisk_backup_* "$root" "$@" "$current"; do
     [ -n "$dir" ] || continue
@@ -838,6 +840,7 @@ migrate_stock_backups() (
     return 1
   fi
   return 0
+  } 8<"$root"
 )
 
 run_migrations() {
@@ -878,7 +881,8 @@ copy_preinit_files() (
   fi
   [ ! -L "$STATE" ] || return 1
   mkdir -p "$STATE" || return 1
-  exec 9>"$STATE/lock" || return 1
+  # Compound redirection keeps fd 9 open across external flock in Android mksh.
+  {
   flock -x 9 || return 1
   local CURRENT= PREVIOUS= generation
   if $EARLY; then
@@ -1016,6 +1020,7 @@ copy_preinit_files() (
   for d in "$STATE"/gen.*; do
     [ "${d##*/}" = "$CURRENT" ] || [ "${d##*/}" = "$OLD" ] || rm -rf "$d"
   done
+  } 9>"$STATE/lock"
 )
 
 #################
@@ -1115,8 +1120,11 @@ install_module() {
     ""|.*|*[!a-zA-Z0-9._-]*) abort "! Invalid module ID" ;;
   esac
   mkdir -p "$MODULEROOT" || abort "! Cannot create module directory"
-  exec 8>/data/adb/.module-install.lock || abort "! Cannot lock module installation"
+  local _lock_acquired=0
+  # Compound redirection keeps fd 8 open across external flock in Android mksh.
+  {
   flock -x 8 || abort "! Cannot lock module installation"
+  _lock_acquired=1
   local FINALPATH=$MODULEROOT/$MODID
   local PREVIOUS=$MODULEROOT/.previous-$MODID
   # Recover an interrupted publication before starting another install.
@@ -1191,8 +1199,7 @@ install_module() {
       has_module_runtime "$installer_runtime" || exit 1
       state=$installer_runtime/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
-      exec 9>"$state/lock" || exit 1
-      flock -x 9 && touch "$state/disabled" && sync -f "$state"
+      { flock -x 9 && touch "$state/disabled" && sync -f "$state"; } 9>"$state/lock"
     ) || abort "! Cannot inhibit the previous early snapshot"
   fi
 
@@ -1233,8 +1240,8 @@ install_module() {
   rm -rf $TMPDIR
 
   trap - EXIT
-  exec 8>&-
   ui_print "$completion"
+  } 8>/data/adb/.module-install.lock || { [ "$_lock_acquired" = 1 ] || abort "! Cannot lock module installation"; }
 }
 
 ##########

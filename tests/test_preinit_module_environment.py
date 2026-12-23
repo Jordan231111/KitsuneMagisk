@@ -96,6 +96,58 @@ mkdir() { echo "unexpected mkdir $*"; return 1; }
             runtime.symlink_to(other, target_is_directory=True)
             self.assertTrue(valid_runtime())
 
+    def test_flock_descriptors_avoid_exec_for_mksh(self):
+        for rel in ("scripts/util_functions.sh", "scripts/app_functions.sh"):
+            text = (ROOT / rel).read_text()
+            for fd in ("7", "8", "9"):
+                self.assertNotRegex(
+                    text,
+                    rf"exec\s+{fd}[<>][^\n]*\n?\s*flock\s+-x\s+{fd}\b",
+                    f"{rel} opens fd {fd} via exec before external flock (FD_CLOEXEC in mksh)",
+                )
+                self.assertNotRegex(
+                    text,
+                    rf"exec\s+{fd}[<>][^\n]*&&\s*flock\s+-x\s+{fd}\b",
+                    f"{rel} opens fd {fd} via exec before external flock (FD_CLOEXEC in mksh)",
+                )
+
+    def test_copy_preinit_files_passes_open_lock_fd_to_external_flock(self):
+        source = (ROOT / "scripts/util_functions.sh").read_text()
+        functions = source[source.index("has_module_runtime()"):source.index("set_perm()")]
+        with tempfile.TemporaryDirectory(prefix="kitsune-flock-fd-") as temporary:
+            root = Path(temporary)
+            runtime = root / "debug_ramdisk"
+            preinit_target = root / "preinit"
+            preinit_target.mkdir()
+            (runtime / ".magisk").mkdir(parents=True)
+            (runtime / ".magisk/preinit").symlink_to(preinit_target, target_is_directory=True)
+            (runtime / ".magisk/early-mount-api").write_text("2\n")
+            adb = root / "adb"
+            (adb / "modules").mkdir(parents=True)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            flock_bin = bin_dir / "flock"
+            flock_bin.write_text(
+                f"#!{sys.executable}\n"
+                "import os, sys\n"
+                "fd = int(sys.argv[2])\n"
+                "os.fstat(fd)\n"
+                "print(f'flock_fd_ok:{fd}')\n"
+                "sys.exit(42)\n"
+            )
+            flock_bin.chmod(0o755)
+            script = (functions.replace("/debug_ramdisk", str(runtime))
+                      .replace("/sbin", str(root / "sbin"))
+                      .replace("/data/adb", str(adb)))
+            script += 'ui_print() { printf "%s\\n" "$*"; }\ncopy_preinit_files\n'
+            env = dict(os.environ, MAGISKTMP=str(runtime), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}")
+            result = subprocess.run(
+                [shutil.which("bash") or "/bin/bash", "-c", script],
+                capture_output=True, text=True, env=env, timeout=5,
+            )
+            self.assertIn("flock_fd_ok:9", result.stdout, result.stdout + result.stderr)
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
