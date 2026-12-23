@@ -114,7 +114,9 @@ fix_env() (
   [ ! -L "$parent" ] && [ ! -L "$MAGISKBIN" ] && [ ! -L "$work" ] || return 1
   mkdir -p "$parent" || return 1
   if [ "$parent" = /data/adb ]; then chmod 700 "$parent" || return 1; fi
-  exec 9<"$parent" && flock -x 9 || return 1
+  # Compound redirection keeps fd 9 open across external flock in Android mksh.
+  {
+  flock -x 9 || return 1
   [ -e "$work" ] || mkdir -m 700 "$work" || return 1
   [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
     [ ! -L "$work/format" ] || return 1
@@ -165,6 +167,7 @@ fix_env() (
     return 1
   fi
   sync -f "$parent" && rm -rf "$work" "$1"
+  } 9<"$parent"
 )
 
 # $1 = install dir
@@ -237,7 +240,9 @@ post_ota() (
   check_ota_slot "$ctl" "$1" || return 1
   case "$1" in _a) slot=0 ;; _b) slot=1 ;; *) return 1 ;; esac
   [ ! -L "$dir" ] && mkdir -p "$dir" || return 1
-  exec 9<"$dir" && flock -x 9 || return 1
+  # Compound redirection keeps fd 9 open across external flock in Android mksh.
+  {
+  flock -x 9 || return 1
   [ ! -L "$dest" ] || return 1
   stage=$(mktemp -d /data/adb/.post-ota.XXXXXX) || return 1
   trap 'rm -rf "$stage"' EXIT
@@ -274,6 +279,7 @@ EOF
     fsync "$dir" || return 1
     return 1
   fi
+  } 9<"$dir"
 )
 
 # $1 = APK
