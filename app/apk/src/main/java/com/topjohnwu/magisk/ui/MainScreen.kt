@@ -164,7 +164,6 @@ fun MainScreen(
     }
     val fabFocusRequester = remember { FocusRequester() }
     val navModulesFocusRequester = remember { FocusRequester() }
-    val moduleContentFocusRequester = remember { FocusRequester() }
     var moduleFabAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val isModulesTab = visibleTabs.getOrNull(pagerState.currentPage) == Tab.MODULES
 
@@ -258,7 +257,9 @@ fun MainScreen(
                             Modifier
                                 .focusRequester(fabFocusRequester)
                                 .focusProperties {
-                                    up = moduleContentFocusRequester
+                                    // The last module may be off screen, disabled or absent.
+                                    // Search among the focusable controls that are actually placed.
+                                    up = FocusRequester.Default
                                     down = navModulesFocusRequester
                                     right = FocusRequester.Cancel
                                 }
@@ -373,7 +374,6 @@ fun MainScreen(
                             viewModel = vm,
                             isFabAtBottom = isBar,
                             onRegisterFab = { moduleFabAction = it },
-                            contentFocusRequester = moduleContentFocusRequester,
                         )
                     }
                     Tab.SETTINGS -> {

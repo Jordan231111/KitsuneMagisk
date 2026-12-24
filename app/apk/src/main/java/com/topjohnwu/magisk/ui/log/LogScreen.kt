@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -77,6 +76,7 @@ import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.ui.PagerPage
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import com.topjohnwu.magisk.ui.component.policyColumns
 import kotlinx.coroutines.launch
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -234,6 +234,7 @@ private fun SuLogTab(
     nestedScrollConnection: NestedScrollConnection,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyGridState()
     Column(modifier = modifier.fillMaxSize()) {
         if (logs.isEmpty()) {
             Box(
@@ -251,9 +252,8 @@ private fun SuLogTab(
                 )
             }
         } else {
-            val listState = rememberLazyGridState()
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(320.dp),
+                columns = policyColumns,
                 state = listState,
                 modifier = Modifier
                     .weight(1f)

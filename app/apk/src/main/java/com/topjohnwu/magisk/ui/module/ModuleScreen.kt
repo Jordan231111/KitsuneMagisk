@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,8 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -81,6 +78,7 @@ import com.topjohnwu.magisk.ui.component.MarkdownTextAsync
 import com.topjohnwu.magisk.ui.component.rememberExternalStoragePermissionLauncher
 import com.topjohnwu.magisk.ui.component.rememberFilePicker
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import com.topjohnwu.magisk.ui.component.moduleColumns
 import com.topjohnwu.magisk.utils.textHolder
 import com.topjohnwu.magisk.core.R as CoreR
 
@@ -91,10 +89,11 @@ fun ModuleScreen(
     isFabAtBottom: Boolean,
     modifier: Modifier = Modifier,
     onRegisterFab: (((() -> Unit)?) -> Unit)? = null,
-    contentFocusRequester: FocusRequester? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // Keep the anchor while a refresh temporarily replaces the grid.
+    val gridState = rememberLazyStaggeredGridState()
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
 
@@ -216,10 +215,9 @@ fun ModuleScreen(
             return@Scaffold
         }
 
-        val gridState = rememberLazyStaggeredGridState()
         // Staggered, as cards expand; 360dp leaves room for the action buttons row
         LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(360.dp),
+            columns = moduleColumns,
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
@@ -240,13 +238,9 @@ fun ModuleScreen(
                 key = { it.module.base.name },
                 contentType = { "ModuleCard" }
             ) { item ->
-                val isLast = item == uiState.modules.lastOrNull()
                 ModuleCard(
                     item = item,
                     viewModel = viewModel,
-                    modifier = if (isLast && contentFocusRequester != null) {
-                        Modifier.focusRequester(contentFocusRequester)
-                    } else Modifier,
                     onUpdateClick = { onlineModule ->
                         if (onlineModule != null && Info.isConnected.value == true) {
                             viewModel.pendingOnlineModule.value = onlineModule

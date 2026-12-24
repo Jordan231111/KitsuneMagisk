@@ -11,8 +11,16 @@ import android.os.SystemClock
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -25,6 +33,8 @@ import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.component.MagiskDialog
+import com.topjohnwu.magisk.ui.component.moduleColumns
+import com.topjohnwu.magisk.ui.component.policyColumns
 import java.io.ByteArrayOutputStream
 
 // Android 7 can detach a freshly resumed window during Home. On Android 15+
@@ -310,6 +320,60 @@ internal fun assertSettingsRow(device: UiDevice, automation: UiAutomation, pkg: 
 internal fun assertHomeLabel(device: UiDevice, automation: UiAutomation, pkg: String, label: String, click: Boolean = false) =
     findListItem(device, automation, pkg, label, click = click)
 
+// Exercise both production column policies in a measured Compose hierarchy.
+// Vary constraints locally so even a narrow API 23 guest can exercise a rail width.
+private fun assertGridAnchors() {
+    val runner = InstrumentationRegistry.getInstrumentation()
+    val width = mutableIntStateOf(300)
+    val anchor = 120
+    val policies = LazyGridState(anchor)
+    val modules = LazyStaggeredGridState(anchor)
+    val views = mutableListOf<ComposeView>()
+    try {
+        runner.runOnMainSync {
+            val parent = checkNotNull(AppContext.foregroundActivity)
+                .findViewById<ViewGroup>(android.R.id.content)
+            val view = ComposeView(parent.context)
+            views.add(view)
+            view.setContent {
+                Box {
+                    val size = Modifier.requiredSize(width.intValue.dp, 160.dp)
+                    LazyVerticalGrid(columns = policyColumns, state = policies, modifier = size) {
+                        items(500, key = { it }) { Box(Modifier.height(48.dp)) }
+                    }
+                    LazyVerticalStaggeredGrid(columns = moduleColumns, state = modules, modifier = size) {
+                        items(500, key = { it }) { Box(Modifier.height((44 + it % 3 * 4).dp)) }
+                    }
+                }
+            }
+            parent.addView(view)
+        }
+        for ((dp, columns) in listOf(300 to 1, 800 to 2, 300 to 1)) {
+            runner.runOnMainSync { width.intValue = dp }
+            val deadline = SystemClock.uptimeMillis() + 5000
+            var measured = false
+            do {
+                runner.runOnMainSync {
+                    val rows = policies.layoutInfo.visibleItemsInfo
+                    val cards = modules.layoutInfo.visibleItemsInfo
+                    measured = rows.map { it.column }.distinct().size == columns &&
+                        cards.map { it.lane }.distinct().size == columns &&
+                        rows.any { it.key == anchor } && cards.any { it.key == anchor }
+                }
+                if (!measured) SystemClock.sleep(25)
+            } while (!measured && SystemClock.uptimeMillis() < deadline)
+            check(measured) { "Lost the visible item or wrong column count at $dp dp" }
+        }
+    } finally {
+        runner.runOnMainSync {
+            views.forEach {
+                (it.parent as? ViewGroup)?.removeView(it)
+                it.disposeComposition()
+            }
+        }
+    }
+}
+
 internal fun assertDialogActionWrapping() {
     val runner = InstrumentationRegistry.getInstrumentation()
     val automation = runner.uiAutomation
@@ -330,6 +394,7 @@ internal fun assertDialogActionWrapping() {
         )).reader().use { it.readText() }
         val settings = By.selected(true).hasDescendant(By.text(context.getString(R.string.settings)))
         check(device.wait(Until.hasObject(settings), 10000)) { "Settings did not open: $launch" }
+        assertGridAnchors()
         runner.runOnMainSync {
             val content = AppContext.foregroundActivity?.findViewById<ViewGroup>(android.R.id.content)
                 ?: return@runOnMainSync
