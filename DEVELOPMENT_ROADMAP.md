@@ -40,6 +40,8 @@ The Android 6 [locale](https://github.com/Jordan231111/KitsuneMagisk/issues/43#i
 
 **Installer locks.** Windows MuMu API 32 and LDPlayer API 34 reproduced the bad descriptor reported by [yulong-ge in #115](https://github.com/Jordan231111/KitsuneMagisk/issues/115). Both Android shells passed file and directory contention checks with command-local redirection. A background child held the lock beyond the compound command in a separate MuMu probe. Keep descriptor inheritance limited to each consumer. Verify the complete pre-init refresh and OTA recovery paths separately.
 
+**Local output.** The first Windows JVM run exposed 16 failures in file replacement and directory resolution. Check the existing ancestor before creating missing directories. Keep atomic replacement of reserved downloads and completed OTA outputs on Windows and check the Android rename result. The revised suite passed 134 tests and all five lint tasks on Windows. Repeat the APK, device and hosted checks on the revised head.
+
 **Open work.** Windows MuMu API 32 has a native x86_64 ABI and VDI storage. It cannot satisfy the [existing ARM64 lifecycle contract](docs/release.md#single-guest-evidence). Argument-vector compatibility and full recovery output remain unresolved. A successful fixture or prior manager trial does not qualify the combined product. The four physical claims remain unverified. No follow-on feature gates this milestone.
 
 ### Upstream behavior and evidence

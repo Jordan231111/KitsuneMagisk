@@ -193,6 +193,10 @@ class DataChannelTest {
                 if (nested) server.accept().use {
                     it.readRequest()
                     it.respond(0, 16384, 16384)
+                    // Finish the probe before closing the server socket. An
+                    // immediate close can reset the Windows client mid-body.
+                    it.shutdownOutput()
+                    assertEquals("Completed probe must close its socket", -1, it.getInputStream().read())
                 }
                 server.accept().use {
                     it.readRequest()
