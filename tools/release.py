@@ -7,6 +7,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -289,6 +290,48 @@ def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: st
         raise ValueError("Release qualification must be refreshed within seven days")
 
 
+def candidate(args) -> None:
+    """Build and inspect the APK pair on the signing machine, without publishing."""
+    profile = os.environ.get("ANDROID_SIGNING_PROFILE")
+    if not profile:
+        raise ValueError("Set ANDROID_SIGNING_PROFILE to the external Android signing profile")
+    path = Path(profile).expanduser().resolve(strict=True)
+    if path.suffix.lower() != ".json":
+        raise ValueError("The signing machine requires the production JSON profile")
+    info = build_info.identity()
+    if info["source_dirty"]:
+        raise ValueError("Use the clean source revision tested by the pull request")
+    manifest = baseline.read_manifest(MANIFEST)
+    baseline.verify_source(ROOT, manifest)
+    trust = json.loads((ROOT / "updates/trust.json").read_text())
+    ci = verify_ci(args.ci_run, info, trust["repository"])
+    build_info.signing_profile(path)
+    for flags in ([], ["-r", "-c", str(path)]):
+        if build_info.identity() != info:
+            raise ValueError("Checkout changed before candidate build")
+        subprocess.run([sys.executable, str(ROOT / "build.py"), *flags, "all"],
+                       check=True, cwd=ROOT)
+    output = ROOT / "out"
+    artifacts = baseline.verify_artifacts(ROOT, output, manifest,
+                                          baseline.find_build_tool("aapt", None),
+                                          baseline.find_build_tool("apksigner", None))
+    if artifacts["release"]["certificate_sha256"] != trust["certificate_sha256"]:
+        raise ValueError("Candidate signer differs from the production certificate")
+    if build_info.identity() != info:
+        raise ValueError("Checkout changed during candidate build")
+    inventory(argparse.Namespace(output=output / "rust-sbom.cdx.json"))
+    # A build summary has no channel eligibility and cannot serve as a release receipt.
+    summary = {
+        "schema": "kitsune.candidate-build.v1", "source": info, "ci": ci,
+        "certificate_sha256": trust["certificate_sha256"],
+        "sha256": {Path(a["path"]).name: a["sha256"] for a in artifacts.values()
+                   if isinstance(a, dict) and "path" in a},
+    }
+    build_info.write_if_changed(output / "candidate-build.json", json.dumps(summary, indent=2) + "\n")
+    print(f"Verified {info['version_name']} manager and embedded stub. "
+          "Outputs in out/. Signed-device qualification is still required.")
+
+
 def verify(args) -> None:
     info = build_info.identity()
     if info["source_dirty"]:
@@ -365,6 +408,9 @@ def inventory(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    prepare = commands.add_parser("candidate", help="build and inspect the production-signed candidate")
+    prepare.add_argument("--ci-run", required=True, type=int)
+    prepare.set_defaults(run=candidate)
     check = commands.add_parser("verify")
     check.add_argument("--acceptance", type=Path, required=True)
     check.add_argument("--artifacts", type=Path, default=ROOT / "out")
