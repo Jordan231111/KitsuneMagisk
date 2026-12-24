@@ -78,6 +78,18 @@ ordinary mounts for these operations. The historical early implementation also o
 existing non-symlink targets. Init binaries, linkers and the init/SELinux configuration
 directories cannot be replaced through the early-file interface.
 
+### Recovering an interrupted snapshot
+
+On some Android shells, [issue #115](https://github.com/Jordan231111/KitsuneMagisk/issues/115)
+left only a lock file in `kitsune-v2`. Opening a manager with the fix and granting
+it root access runs the normal startup scan. It rebuilds the snapshot from the
+current module directories, including their disable and removal markers. Leave
+modules disabled by Safe Mode until you have checked them. Re-enable each
+repaired module explicitly. If the refresh fails, keep the recovery files in
+place and check the installer log and available storage before retrying.
+
+### Publishing a snapshot
+
 The publisher builds a private generation with a source hash manifest and module metadata,
 syncs it and atomically switches `current`. A disabled marker is made durable first.
 Failure leaves early modules inhibited and the previous complete generation available. One

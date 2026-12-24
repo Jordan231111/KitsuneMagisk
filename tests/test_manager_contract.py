@@ -116,10 +116,10 @@ hook="$1/post-fs-data.d/post_ota.sh"
 PYTHON="$2"
 mv() { [ "$1" != -fT ] || shift; command mv "$@"; }
 flock() {
-  # Cross an exec boundary just like Android's flock. A shell builtin can
-  # still see a close-on-exec descriptor that the external command lost.
+  # CPython refuses to start with a directory as stdin. Duplicate the
+  # supplied descriptor for the child before restoring ordinary stdin.
   "$PYTHON" -c 'import os, sys
-sys.exit(not os.path.samestat(os.fstat(int(sys.argv[1])), os.stat(sys.argv[2])))' "$2" "$EVENTS/post-fs-data.d"
+sys.exit(not os.path.samestat(os.fstat(3), os.stat(sys.argv[1])))' "$EVENTS/post-fs-data.d" 3<&"$2" </dev/null
 }
 fsync() { [ "${SYNC_ERROR:-0}" = 0 ]; }
 if post_ota _a || (export HAL_ERROR=1; post_ota _b) || (export CURRENT_SLOT=unknown; post_ota _a); then exit 1; fi

@@ -754,9 +754,10 @@ migrate_stock_backups() (
     root=/cache
   fi
   umask 077
-  # mksh marks exec descriptors close-on-exec. Redirect the descriptor to
-  # itself for flock so background children cannot prolong the lock.
-  exec 8<"$root" && flock -x 8 8<&8 || return 1
+  # mksh closes exec descriptors in external commands, even after a self-dup
+  # on a shell function wrapping flock. Pass the open file description via
+  # stdin (directories) or stdout (lock files) only for the lock command.
+  exec 8<"$root" && flock -x 0 0<&8 || return 1
   # Handle the current capture last so historical companions cannot replace it.
   for dir in /cache/magisk_backup_* "$root" "$@" "$current"; do
     [ -n "$dir" ] || continue
@@ -881,7 +882,7 @@ copy_preinit_files() (
   [ ! -L "$STATE" ] || return 1
   mkdir -p "$STATE" || return 1
   exec 9>"$STATE/lock" || return 1
-  flock -x 9 9>&9 || return 1
+  flock -x 1 1>&9 || return 1
   local CURRENT= PREVIOUS= generation
   if $EARLY; then
     [ ! -e "$STATE/current" ] || [ -L "$STATE/current" ] || return 1
@@ -1118,7 +1119,7 @@ install_module() {
   esac
   mkdir -p "$MODULEROOT" || abort "! Cannot create module directory"
   exec 8>/data/adb/.module-install.lock || abort "! Cannot lock module installation"
-  flock -x 8 8>&8 || abort "! Cannot lock module installation"
+  flock -x 1 1>&8 || abort "! Cannot lock module installation"
   local FINALPATH=$MODULEROOT/$MODID
   local PREVIOUS=$MODULEROOT/.previous-$MODID
   # Recover an interrupted publication before starting another install.
@@ -1194,7 +1195,7 @@ install_module() {
       state=$installer_runtime/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
       exec 9>"$state/lock" || exit 1
-      flock -x 9 9>&9 && touch "$state/disabled" && sync -f "$state"
+      flock -x 1 1>&9 && touch "$state/disabled" && sync -f "$state"
     ) || abort "! Cannot inhibit the previous early snapshot"
   fi
 
