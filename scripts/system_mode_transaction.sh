@@ -88,7 +88,7 @@ sm_lock_file_safe() {
 sm_release_lock() {
   local result=0
   [ "$SM_LOCK_HELD" = true ] || return 0
-  "$SM_BB" flock -u 9 || result=1
+  "$SM_BB" flock -u 9 9>&9 || result=1
   exec 9>&-
   SM_LOCK_HELD=false
   SM_LOCK_ACTION=
@@ -122,7 +122,7 @@ sm_acquire_lock() {
   # BusyBox flock has no portable timeout flag. Polling its nonblocking kernel
   # lock gives boot/rescue and app entry points a bounded handoff window while
   # retaining automatic release if the owning shell dies.
-  while ! "$SM_BB" flock -n 9; do
+  while ! "$SM_BB" flock -n 9 9>&9; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge "$SM_LOCK_WAIT_ATTEMPTS" ]; then
       exec 9>&-

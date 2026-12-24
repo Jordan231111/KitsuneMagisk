@@ -22,11 +22,13 @@ system_mode_status() (
     exec 7<"$state/transaction.env" || return 1
     [ -f /proc/self/fd/7 ] && [ ! -L "$state/transaction.env" ] &&
       [ /proc/self/fd/7 -ef "$state/transaction.env" ] || return 1
-    size=$(stat -Lc %s /proc/self/fd/7) || return 1
+    # mksh marks exec descriptors close-on-exec. Inherit the pinned file only
+    # for commands that read it, without reopening the mutable pathname.
+    size=$(stat -Lc %s /proc/self/fd/7 7<&7) || return 1
     [ "$size" -gt 0 ] && [ "$size" -le 65536 ] || return 1
-    tail -c 1 /proc/self/fd/7 | grep -qx '' || return 1
+    tail -c 1 /proc/self/fd/7 7<&7 | grep -qx '' || return 1
     printf 'RECEIPT\n'
-    head -c "$size" <&7 && [ "$(stat -Lc %s /proc/self/fd/7)" = "$size" ]
+    head -c "$size" <&7 && [ "$(stat -Lc %s /proc/self/fd/7 7<&7)" = "$size" ]
     return
   fi
   # Partial state and interrupted setup/rollback markers still need recovery.
@@ -114,7 +116,7 @@ fix_env() (
   [ ! -L "$parent" ] && [ ! -L "$MAGISKBIN" ] && [ ! -L "$work" ] || return 1
   mkdir -p "$parent" || return 1
   if [ "$parent" = /data/adb ]; then chmod 700 "$parent" || return 1; fi
-  exec 9<"$parent" && flock -x 9 || return 1
+  exec 9<"$parent" && flock -x 9 9<&9 || return 1
   [ -e "$work" ] || mkdir -m 700 "$work" || return 1
   [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
     [ ! -L "$work/format" ] || return 1
@@ -237,7 +239,7 @@ post_ota() (
   check_ota_slot "$ctl" "$1" || return 1
   case "$1" in _a) slot=0 ;; _b) slot=1 ;; *) return 1 ;; esac
   [ ! -L "$dir" ] && mkdir -p "$dir" || return 1
-  exec 9<"$dir" && flock -x 9 || return 1
+  exec 9<"$dir" && flock -x 9 9<&9 || return 1
   [ ! -L "$dest" ] || return 1
   stage=$(mktemp -d /data/adb/.post-ota.XXXXXX) || return 1
   trap 'rm -rf "$stage"' EXIT

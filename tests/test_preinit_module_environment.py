@@ -1,7 +1,8 @@
-"""Run the real pre-init budget parser after module installers change IFS."""
+"""Check installer shell descriptors and the pre-init budget parser."""
 
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -13,6 +14,34 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PreinitModuleEnvironmentTest(unittest.TestCase):
+    def test_external_locks_inherit_only_the_selected_descriptor(self):
+        # Bash inherits exec descriptors by default. Android mksh needs an
+        # explicit redirection on the child, scoped to that command alone.
+        for script, expected in (
+            ("app_functions.sh", ["9<&9", "9<&9"]),
+            ("util_functions.sh", ["8<&8", "9>&9", "8>&8", "9>&9"]),
+            ("system_mode_transaction.sh", ["9>&9", "9>&9"]),
+        ):
+            source = (ROOT / "scripts" / script).read_text()
+            calls = re.findall(r"\bflock -[xnu] (\d+)([^\n]*)", source)
+            with self.subTest(script=script):
+                self.assertEqual(len(calls), len(expected))
+                for (fd, arguments), redirect in zip(calls, expected):
+                    self.assertEqual(fd, redirect[0])
+                    self.assertRegex(arguments, rf"^\s+{re.escape(redirect)}(?:[;\s]|$)")
+
+    def test_external_readers_keep_the_pinned_receipt_and_archive(self):
+        app = (ROOT / "scripts/app_functions.sh").read_text()
+        util = (ROOT / "scripts/util_functions.sh").read_text()
+        readers = [line for line in app.splitlines()
+                   if re.search(r"\b(?:stat|tail) .*?/proc/self/fd/7", line)]
+        self.assertEqual(len(readers), 3)
+        archive = [line for line in util.splitlines() if '"$archive"' in line]
+        self.assertEqual(len(archive), 6)
+        for line in readers + archive:
+            with self.subTest(command=line):
+                self.assertIn(" 7<&7", line)
+
     def run_budget(self, size, separator):
         source = (ROOT / "scripts/util_functions.sh").read_text()
         start = source.index("copy_preinit_files() (")
