@@ -1,20 +1,46 @@
 #!/system/bin/sh
 # Run the packaged snapshot writer in a private fixture, under Android mksh.
 set -eu
+exec 2>&1
 ROOT=$1
 BB=$2
+APK=$3
 export ROOT BB
-export PATH="$ROOT/bin:$PATH"
 MAGISKTMP=$ROOT/runtime
 MAGISKBIN=$ROOT/adb/magisk
 export MAGISKTMP
 ui_print() { printf '%s\n' "$*"; }
-. "$ROOT/functions.sh"
 
-mkdir -p "$ROOT/bin" "$ROOT/adb/modules/demo" "$ROOT/storage" "$MAGISKTMP/.magisk"
-ln -s "$BB" "$ROOT/bin/stat"
-ln -s "$BB" "$ROOT/bin/sha256sum"
+# Load the actual manager assets, mapping only the storage roots and boot
+# controller to fixtures. Do not source either script's global initialization.
+"$BB" unzip -p "$APK" assets/util_functions.sh > "$ROOT/util.sh"
+"$BB" unzip -p "$APK" assets/app_functions.sh > "$ROOT/app.sh"
+"$BB" sed -n '/^migrate_stock_backups()/,/^set_perm()/ {
+  /^set_perm()/d
+  s|/debug_ramdisk|$ROOT/runtime|g
+  s|/data|$ROOT|g
+  s|/cache|$ROOT/cache|g
+  p
+}' "$ROOT/util.sh" > "$ROOT/functions.sh"
+"$BB" sed -n '/^check_ota_slot()/,/^adb_pm_install()/ {
+  /^adb_pm_install()/d
+  s|/data/adb|$ROOT/adb|g
+  s|\$MAGISKBIN/bootctl|fixture_bootctl|g
+  p
+}' "$ROOT/app.sh" >> "$ROOT/functions.sh"
+. "$ROOT/functions.sh"
+"$BB" mkdir "$ROOT/bin"
+for cmd in awk cat chmod cmp cp df find fsync grep ln mkdir mktemp mv readlink rm sha256sum stat sync touch; do
+  "$BB" ln -s "$BB" "$ROOT/bin/$cmd"
+done
+export PATH="$ROOT/bin:$PATH"
 command -v flock >/dev/null || ln -s "$BB" "$ROOT/bin/flock"
+case "$4" in
+  direct) ;;
+  wrapped) flock() { "$BB" flock "$@"; } ;;
+  *) exit 1 ;;
+esac
+mkdir -p "$ROOT/adb/modules/demo" "$ROOT/storage" "$MAGISKTMP/.magisk"
 ln -s "$ROOT/storage" "$MAGISKTMP/.magisk/preinit"
 printf '2\n' > "$MAGISKTMP/.magisk/early-mount-api"
 printf '# harmless policy fixture\n' > "$ROOT/adb/modules/demo/sepolicy.rule"
@@ -92,8 +118,7 @@ if post_ota _a; then exit 1; fi
 test ! -e "$ROOT/activated"
 mkdir -p "$ROOT/adb/post-fs-data.d"
 echo 'previous' > "$hook"
-# Android may forbid hard links in the app cache. Explicitly test that
-# losing the rollback link leaves the old hook and active slot intact.
+# Losing the rollback link must leave the old hook and active slot intact.
 if (ln() { return 1; }; post_ota _b); then exit 1; fi
 test "$(cat "$hook")" = previous
 test ! -e "$ROOT/activated"
@@ -116,9 +141,16 @@ test ! -e "$hook"
 exec 9>"$state/lock"
 flock -x 1 1>&9
 if flock -n 0 <"$state/lock"; then exit 1; fi
-sleep 2 &
+# A child still holds all descriptors between fork and exec. Wait until
+# the new shell is running before checking close-on-exec.
+/system/bin/sh -c 'echo ready > "$ROOT/ready"; exec sleep 2' &
 worker=$!
 exec 9>&-
+while [ ! -s "$ROOT/ready" ]; do
+  kill -0 "$worker"
+  "$BB" usleep 20000
+done
 flock -n 0 <"$state/lock"
+kill -0 "$worker"
 wait "$worker"
 echo 'PASS preinit recovery, disabled modules, OTA and lock lifetime'

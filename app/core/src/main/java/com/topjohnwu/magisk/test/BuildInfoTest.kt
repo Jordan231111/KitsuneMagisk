@@ -42,7 +42,7 @@ class BuildInfoTest : BaseTest {
         val pm = appContext.packageManager
         val launch = checkNotNull(pm.getLaunchIntentForPackage(appContext.packageName))
         assertTrue(launch.hasCategory(Intent.CATEGORY_LAUNCHER))
-        val activity = checkNotNull(launch.resolveActivityInfo(pm, 0))
+        val activity = pm.getActivityInfo(checkNotNull(launch.component), 0)
         assertEquals("Kitsune Mask", activity.loadLabel(pm).toString())
         assertEquals("Kitsune Mask", appContext.applicationInfo.loadLabel(pm).toString())
         assertEquals("KitsuneMagisk Next", appContext.getString(R.string.magisk))
