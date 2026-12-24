@@ -308,8 +308,15 @@ Actions:
 The `su` applet requests access through the installed daemon. The
 [authorization policy](manager-contract.md#su-consent-and-authentication) applies to each request.
 
+Kitsune keeps the protocol 1 command format used by the public 31026 client and
+daemon. Pass the complete command as one string. The older multiple-word form
+joins its operands with spaces and cannot convey separate argument boundaries.
+The client rejects unknown options, empty commands, and extra positional arguments
+that could otherwise start an unintended interactive session. The v31.1 upstream
+argument-vector transport would require a negotiated protocol change.
+
 ```
-Usage: su [options] [-] [user [argument...]]
+Usage: su [options] [-] [user] [-c COMMAND]
 
 Options:
   -c, --command COMMAND         Pass COMMAND to the invoked shell

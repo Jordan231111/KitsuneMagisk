@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -11,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SuConsentTest(unittest.TestCase):
+    def test_protocol_one_keeps_the_public_beta_request_layout(self):
+        # The 31026 client and daemon both use this ordered field layout.
+        # An argv vector or field reorder would require a negotiated protocol.
+        source = (ROOT / "native/src/core/lib.rs").read_text()
+        fields = source.split("struct SuRequest {", 1)[1].split("}", 1)[0]
+        self.assertEqual([line.strip() for line in fields.splitlines() if line.strip()], [
+            "target_uid: i32,", "target_pid: i32,", "login: bool,", "keep_env: bool,",
+            "drop_cap: bool,", "shell: String,", "command: String,", "context: String,",
+            "gids: Vec<u32>,",
+        ])
+
     @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
                          "Requires configured ONDK")
     def test_headless_mode_is_effective_only_while_headless(self):
@@ -31,7 +43,7 @@ fn main() {
             path = Path(temp) / 'profiles.rs'
             path.write_text(program)
             exe = path.with_suffix('')
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             str(path), "-o", str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=10)
 
@@ -79,7 +91,7 @@ mod tests {
             source = Path(directory) / "launcher.rs"
             source.write_text(harness)
             binary = Path(directory) / "launcher"
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             "--test", str(source), "-o", str(binary)],
                            check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True, timeout=15)
@@ -134,7 +146,7 @@ mod tests {
             source.write_text("mod consent {\n" +
                               (ROOT / "native/src/core/su/consent.rs").read_text() + "\n}")
             binary = Path(directory) / "consent"
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             "--test", str(source), "-o", str(binary)],
                            check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True, timeout=10)

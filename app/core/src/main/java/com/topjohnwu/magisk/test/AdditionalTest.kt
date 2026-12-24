@@ -64,6 +64,29 @@ class AdditionalTest : BaseTest {
     }
 
     @Test
+    fun testProtocolOneCommandOperands() {
+        fun invoke(vararg args: String): Pair<Int, String> {
+            val process = ProcessBuilder("su", *args).redirectErrorStream(true).start()
+            try {
+                process.outputStream.close()
+                val text = process.inputStream.bufferedReader().use { it.readText() }
+                return process.waitFor() to text.trim()
+            } finally {
+                process.destroy()
+            }
+        }
+        // Alias normalization must stop at the command. Use only inert output.
+        val expected = 0 to "-z|-mm|-cn"
+        val program = "printf '%s|%s|%s' -z -mm -cn"
+        assertEquals(expected, invoke("--command=$program"))
+        assertEquals(expected, invoke("-c", program))
+        assertEquals(expected, invoke("-c", "printf '%s|%s|%s'", "-z", "-mm", "-cn"))
+        assertEquals(2, invoke("-c", "").first)
+        assertEquals(2, invoke("--unknown-option").first)
+        assertEquals(2, invoke("0", "unexpected").first)
+    }
+
+    @Test
     fun testPrimaryGroupOverridesSupplementaryOrder() {
         val result = Shell.cmd("su -G 3002 -g 3001 -c " +
             "'/data/adb/magisk/busybox id -g; /data/adb/magisk/busybox id -G'").exec()
