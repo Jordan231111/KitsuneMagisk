@@ -48,6 +48,19 @@ class DownloadDirectoryTest {
     }
 
     @Test
+    fun failedRenamePreservesThePreviousFileAndReleasesOnlyTheReservation() {
+        val previous = MediaStoreUtils.createLocalOutput(downloads, "boot.img").file
+        previous.writeText("previous")
+        val pending = MediaStoreUtils.stageLocalOutput(downloads, "boot.img", "")
+        val staging = File(pending.staging.toString())
+        assertTrue(staging.delete())
+        assertThrows(IOException::class.java) { staging.publishReplacing(previous) }
+        assertThrows(IOException::class.java) { pending.publish() }
+        assertEquals("previous", previous.readText())
+        assertEquals(listOf(previous), downloads.listFiles()!!.toList())
+    }
+
+    @Test
     fun repeatedDownloadsKeepTheExtensionAndTheOriginalAtTheByteLimit() {
         val name = "a".repeat(251) + ".zip"
         val original = MediaStoreUtils.createLocalOutput(downloads, name).file
@@ -174,10 +187,12 @@ class DownloadDirectoryTest {
         assertTrue(downloads.mkdir())
         Files.createSymbolicLink(nested.toPath(), sibling.toPath())
         try {
-            assertThrows(IOException::class.java) {
-                MediaStoreUtils.createLocalOutput(downloads, "report.log", "redirect/child")
+            for (suffix in listOf("redirect/child", "redirect/child/nested")) {
+                assertThrows(IOException::class.java) {
+                    MediaStoreUtils.createLocalOutput(downloads, "report.log", suffix)
+                }
+                assertFalse(sibling.resolve("child").exists())
             }
-            assertFalse(sibling.resolve("child").exists())
         } finally {
             Files.delete(nested.toPath())
         }

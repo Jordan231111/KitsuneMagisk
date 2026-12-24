@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import uuid
 
 try:
@@ -334,8 +335,11 @@ def inventory(args) -> None:
     components = {}
     for lock in LOCKFILES:
         manifest = ROOT / lock.replace("Cargo.lock", "Cargo.toml")
-        raw = subprocess.check_output([str(ROOT / "scripts/env.py"), "cargo", "metadata", "--locked",
-                                       "--format-version", "1", "--manifest-path", str(manifest)], cwd=ROOT)
+        raw = subprocess.check_output(
+            [sys.executable, str(ROOT / "scripts/env.py"), "cargo", "metadata", "--locked",
+             "--format-version", "1", "--manifest-path", str(manifest)],
+            cwd=ROOT,
+        )
         for package in json.loads(raw)["packages"]:
             reference = f"pkg:cargo/{package['name']}@{package['version']}"
             component = {"type": "library", "bom-ref": reference,

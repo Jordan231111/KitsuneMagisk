@@ -4,6 +4,7 @@
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
+import errno
 import hashlib
 import os
 from pathlib import Path
@@ -33,15 +34,24 @@ def revision(repo, *args):
 @contextmanager
 def publisher_lock(repo):
     # A persistent bare clone remembers the latest verified head, even between cron runs.
-    import fcntl
     if revision(repo, "rev-parse", "--is-bare-repository") != "true" or (
             revision(repo, "rev-parse", "--is-shallow-repository") != "false"):
         raise ValueError("Use a dedicated full bare clone of update-feed")
-    with (repo / "kitsune-renew.lock").open("a") as lock:
+    with (repo / "kitsune-renew.lock").open("ab") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
+            if os.name == "nt":
+                import msvcrt
+                # Always lock byte zero, even if the file already contains data.
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise
             raise ValueError("Another renewal is using this publisher clone") from exc
+        # Closing the file releases either lock, including on exceptions.
         yield
 
 

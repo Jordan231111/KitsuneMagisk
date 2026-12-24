@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.Call
+import okhttp3.Connection
 import okhttp3.EventListener
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -35,6 +36,7 @@ import java.net.InetAddress
 import java.net.Proxy
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketException
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException
 import java.util.concurrent.CountDownLatch
@@ -172,7 +174,12 @@ class DataChannelTest {
             val cancelledOn = CompletableDeferred<Thread>()
             val caller = Thread.currentThread()
             val requests = DataChannel.Http.Requests()
-            val http = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).build()
+            val connections = mutableListOf<Socket>()
+            val http = OkHttpClient.Builder().proxy(Proxy.NO_PROXY).eventListener(object : EventListener() {
+                override fun connectionAcquired(call: Call, connection: Connection) {
+                    connections.add(connection.socket())
+                }
+            }).build()
 
             fun Socket.readRequest() {
                 soTimeout = 10000
@@ -193,12 +200,24 @@ class DataChannelTest {
                 if (nested) server.accept().use {
                     it.readRequest()
                     it.respond(0, 16384, 16384)
+                    // Finish the probe before closing the server socket. An
+                    // immediate close can reset the Windows client mid-body.
+                    it.shutdownOutput()
+                    assertEquals("Completed probe must close its socket", -1, it.getInputStream().read())
                 }
                 server.accept().use {
                     it.readRequest()
                     // Withhold headers on the probe, or the rest of a slice's body.
                     if (nested) it.respond(30001, 10, 1) else blocked.complete(Unit)
-                    assertEquals("Cancelled read must close its socket", -1, it.getInputStream().read())
+                    try {
+                        assertEquals("Cancelled read must close its socket", -1, it.getInputStream().read())
+                    } catch (e: SocketException) {
+                        // Windows can report a reset instead of EOF when the
+                        // reader cancels a pending receive. A reset before
+                        // cancellation or during the completed probe is a failure.
+                        if (File.separatorChar != '\\' || e.message != "Connection reset" ||
+                            !cancelledOn.isCompleted) throw e
+                    }
                 }
             }
             suspend fun read() {
@@ -234,6 +253,8 @@ class DataChannelTest {
                 assertTrue(cancelledOn.await() !== caller)
             }
             assertTrue(reader.isCancelled)
+            assertEquals(if (nested) 2 else 1, connections.size)
+            assertTrue("Every client socket must be closed", connections.all { it.isClosed })
             assertThrows(InterruptedIOException::class.java) { DataChannel.Http(http, url, requests) }
         }
         Unit

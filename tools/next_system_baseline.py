@@ -351,8 +351,11 @@ def find_build_tool(name: str, explicit: Optional[Path]) -> Path:
     sdk_root = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if not sdk_root:
         raise BaselineError(f"set ANDROID_HOME or pass --{name}")
+    filename = name
+    if sys.platform == "win32":
+        filename += ".bat" if name == "apksigner" else ".exe"
     candidates = sorted(
-        (Path(sdk_root) / "build-tools").glob(f"*/{name}"),
+        (tool for tool in (Path(sdk_root) / "build-tools").glob(f"*/{filename}") if tool.is_file()),
         key=lambda item: version_key(item.parent),
         reverse=True,
     )

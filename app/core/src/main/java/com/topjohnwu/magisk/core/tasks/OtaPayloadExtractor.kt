@@ -6,6 +6,7 @@ import chromeos_update_engine.InstallOperation
 import chromeos_update_engine.PartitionUpdate
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.magisk.core.utils.ProgressInputStream
+import com.topjohnwu.magisk.core.utils.publishReplacing
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
@@ -53,7 +54,7 @@ class OtaPayloadExtractor(
             }
             // Finish all reads, closes and integrity checks before publishing.
             currentCoroutineContext().ensureActive()
-            if (!staged.renameTo(outFile)) throw IOException("Could not publish extracted image")
+            staged.publishReplacing(outFile)
             pending = null
         } finally {
             if (pending?.delete() == false) logs.add("Could not remove incomplete OTA image")

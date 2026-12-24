@@ -754,7 +754,9 @@ migrate_stock_backups() (
     root=/cache
   fi
   umask 077
-  exec 8<"$root" && flock -x 8 || return 1
+  # mksh marks exec descriptors close-on-exec. Redirect the descriptor to
+  # itself for flock so background children cannot prolong the lock.
+  exec 8<"$root" && flock -x 8 8<&8 || return 1
   # Handle the current capture last so historical companions cannot replace it.
   for dir in /cache/magisk_backup_* "$root" "$@" "$current"; do
     [ -n "$dir" ] || continue
@@ -879,7 +881,7 @@ copy_preinit_files() (
   [ ! -L "$STATE" ] || return 1
   mkdir -p "$STATE" || return 1
   exec 9>"$STATE/lock" || return 1
-  flock -x 9 || return 1
+  flock -x 9 9>&9 || return 1
   local CURRENT= PREVIOUS= generation
   if $EARLY; then
     [ ! -e "$STATE/current" ] || [ -L "$STATE/current" ] || return 1
@@ -1099,10 +1101,10 @@ install_module() {
   local archive=/proc/self/fd/7
   [ -f "$ZIPFILE" ] || abort "! Module ZIP is not a regular file"
   exec 7<"$ZIPFILE" || abort "! Cannot open module ZIP"
-  "$MAGISKBIN/magiskboot" verify-module-zip "$archive" || abort "! Module ZIP is damaged or unreadable"
+  "$MAGISKBIN/magiskboot" verify-module-zip "$archive" 7<&7 || abort "! Module ZIP is damaged or unreadable"
 
   # Extract prop file
-  unzip -o "$archive" module.prop -d "$TMPDIR" >&2 || abort "! Cannot extract module.prop"
+  unzip -o "$archive" module.prop -d "$TMPDIR" 7<&7 >&2 || abort "! Cannot extract module.prop"
   [ ! -f $TMPDIR/module.prop ] && abort "! This zip is not a Magisk module!"
 
   local MODDIRNAME=modules
@@ -1116,7 +1118,7 @@ install_module() {
   esac
   mkdir -p "$MODULEROOT" || abort "! Cannot create module directory"
   exec 8>/data/adb/.module-install.lock || abort "! Cannot lock module installation"
-  flock -x 8 || abort "! Cannot lock module installation"
+  flock -x 8 8>&8 || abort "! Cannot lock module installation"
   local FINALPATH=$MODULEROOT/$MODID
   local PREVIOUS=$MODULEROOT/.previous-$MODID
   # Recover an interrupted publication before starting another install.
@@ -1128,8 +1130,8 @@ install_module() {
   trap 'rm -rf "$INSTALL_STAGE" "$TMPDIR"' EXIT
   chcon u:object_r:system_file:s0 "$MODPATH"
 
-  if is_legacy_script "$archive"; then
-    unzip -oj "$archive" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR >&2
+  if is_legacy_script "$archive" 7<&7; then
+    unzip -oj "$archive" module.prop install.sh uninstall.sh 'common/*' -d $TMPDIR 7<&7 >&2
     exec 7<&-
 
     # Load install script
@@ -1152,13 +1154,13 @@ install_module() {
     print_title "$MODNAME" "by $MODAUTH"
     print_title "Powered by Magisk"
 
-    if ! unzip -o "$archive" customize.sh -d "$MODPATH" >&2 && [ -f "$MODPATH/customize.sh" ]; then
+    if ! unzip -o "$archive" customize.sh -d "$MODPATH" 7<&7 >&2 && [ -f "$MODPATH/customize.sh" ]; then
       abort "! Cannot extract customize.sh"
     fi
 
     if ! grep -q '^SKIPUNZIP=1$' $MODPATH/customize.sh 2>/dev/null; then
       ui_print "- Extracting module files"
-      unzip -o "$archive" -x 'META-INF/*' -d "$MODPATH" >&2 || abort "! Cannot extract module files"
+      unzip -o "$archive" -x 'META-INF/*' -d "$MODPATH" 7<&7 >&2 || abort "! Cannot extract module files"
       set_default_perm $MODPATH
     fi
 
@@ -1192,7 +1194,7 @@ install_module() {
       state=$installer_runtime/.magisk/preinit/kitsune-v2
       [ ! -L "$state" ] && mkdir -p "$state" || exit 1
       exec 9>"$state/lock" || exit 1
-      flock -x 9 && touch "$state/disabled" && sync -f "$state"
+      flock -x 9 9>&9 && touch "$state/disabled" && sync -f "$state"
     ) || abort "! Cannot inhibit the previous early snapshot"
   fi
 

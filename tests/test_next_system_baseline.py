@@ -26,6 +26,28 @@ from tools.next_system_baseline import (
 
 
 class NextSystemManifestTest(unittest.TestCase):
+    def test_sdk_tools_use_host_launchers_and_numeric_versions(self):
+        with tempfile.TemporaryDirectory(prefix="Android SDK ") as directory:
+            sdk = Path(directory)
+            for version in ("36.0.9", "36.0.10"):
+                folder = sdk / "build-tools" / version
+                folder.mkdir(parents=True)
+                for tool in ("aapt", "aapt.exe", "apksigner", "apksigner.bat"):
+                    (folder / tool).touch()
+            # A partially installed newer component must not mask usable tools.
+            (sdk / "build-tools/37.0.0/aapt.exe").mkdir(parents=True)
+            with mock.patch.dict(os.environ, ANDROID_HOME=directory):
+                for host, aapt, signer in (("win32", "aapt.exe", "apksigner.bat"),
+                                           ("linux", "aapt", "apksigner")):
+                    with self.subTest(host=host), mock.patch.object(sys, "platform", host):
+                        self.assertEqual(baseline.find_build_tool("aapt", None), folder / aapt)
+                        self.assertEqual(baseline.find_build_tool("apksigner", None), folder / signer)
+                override = sdk / "custom launcher"
+                override.touch()
+                self.assertEqual(baseline.find_build_tool("aapt", override), override)
+                with self.assertRaises(BaselineError):
+                    baseline.find_build_tool("aapt", sdk / "missing")
+
     def test_r8_test_symbols_match_dex_and_mapping_body(self):
         with tempfile.TemporaryDirectory() as directory:
             apk, mapping = Path(directory, "test-debug.apk"), Path(directory, "mapping.txt")

@@ -37,6 +37,23 @@ def fixture():
 
 
 class MetadataSchemaTest(unittest.TestCase):
+    def test_publisher_lock_excludes_competitors_and_releases_on_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            renewal.git(repo, "init", "--bare", "-q")
+            path = repo / "kitsune-renew.lock"
+            for content in (b"", b"retained"):
+                path.write_bytes(content)
+                with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                    with renewal.publisher_lock(repo):
+                        with self.assertRaisesRegex(ValueError, "Another renewal"):
+                            with renewal.publisher_lock(repo):
+                                self.fail("a concurrent renewal took the lock")
+                        raise RuntimeError("interrupted")
+                with renewal.publisher_lock(repo):
+                    pass
+                self.assertEqual(path.read_bytes(), content)
+
     def test_api_credential_is_scoped_to_github_api_and_excluded_from_redirects(self):
         for url, expected in (("https://api.github.com/repos/org/project", "Bearer fixture"),
                               ("https://raw.githubusercontent.com/org/project/branch/feed", None),
@@ -212,7 +229,8 @@ class MetadataSignatureTest(unittest.TestCase):
         subprocess.run(["keytool", "-genkeypair", "-noprompt", "-keystore", str(key), "-storepass:env", "KITSUNE_TEST_PASSWORD",
                         "-keypass:env", "KITSUNE_TEST_PASSWORD", "-alias", "test", "-keyalg", "RSA", "-keysize", "3072",
                         "-validity", "2", "-dname", "CN=Disposable metadata test"], env=env, check=True, capture_output=True)
-        cls.config.write_text(f"keyStore={key}\nkeyStorePass=temporary-fixture-only\nkeyAlias=test\nkeyPass=temporary-fixture-only\n")
+        # Java Properties treats Windows path separators as escape characters.
+        cls.config.write_text(f"keyStore={key.as_posix()}\nkeyStorePass=temporary-fixture-only\nkeyAlias=test\nkeyPass=temporary-fixture-only\n")
         cls.config.chmod(0o600)
         cert = subprocess.check_output(["keytool", "-exportcert", "-keystore", str(key), "-storepass:env", "KITSUNE_TEST_PASSWORD", "-alias", "test"], env=env)
         cls.trust, cls.data = fixture()

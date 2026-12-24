@@ -2,7 +2,9 @@
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -81,6 +83,13 @@ test ! -e "$source" && test ! -e "$MAGISKBIN.repair"
             self.assertEqual(0, result.returncode, result.stderr)
 
     def test_ota_slot_switch_and_boot_confirmation(self):
+        for shell in ("sh", "mksh"):
+            if shell == "mksh" and not shutil.which(shell):
+                continue
+            with self.subTest(shell=shell):
+                self.check_ota_slot_switch(shell)
+
+    def check_ota_slot_switch(self, shell):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             runtime = root / 'magisk'
@@ -104,8 +113,14 @@ set -eu
 MAGISKBIN="$1/magisk"
 export EVENTS="$1" CURRENT_SLOT=0
 hook="$1/post-fs-data.d/post_ota.sh"
+PYTHON="$2"
 mv() { [ "$1" != -fT ] || shift; command mv "$@"; }
-flock() { :; }
+flock() {
+  # Cross an exec boundary just like Android's flock. A shell builtin can
+  # still see a close-on-exec descriptor that the external command lost.
+  "$PYTHON" -c 'import os, sys
+sys.exit(not os.path.samestat(os.fstat(int(sys.argv[1])), os.stat(sys.argv[2])))' "$2" "$EVENTS/post-fs-data.d"
+}
 fsync() { [ "${SYNC_ERROR:-0}" = 0 ]; }
 if post_ota _a || (export HAL_ERROR=1; post_ota _b) || (export CURRENT_SLOT=unknown; post_ota _a); then exit 1; fi
 test ! -e "$EVENTS/activated" && test ! -e "$hook"
@@ -135,7 +150,8 @@ test "$(cat "$EVENTS/activated")" = 0
 CURRENT_SLOT=0 sh "$hook"
 test "$(cat "$EVENTS/marked")" = 0 && test ! -e "$hook"
 '''
-            result = subprocess.run(['sh', '-c', script, 'ota', str(root)], capture_output=True, text=True)
+            result = subprocess.run([shell, "-c", script, "ota", str(root), sys.executable],
+                                    capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
 
     def test_inactive_slot_lookup_refuses_unslotted_recovery(self):
