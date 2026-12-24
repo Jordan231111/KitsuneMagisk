@@ -705,6 +705,7 @@
     "native/src/core/resetprop/mod.rs",
     "native/src/core/scripting.cpp",
     "native/src/core/selinux.rs",
+    "native/src/core/socket.rs",
     "native/src/core/sqlite.cpp",
     "native/src/core/su/connect.rs",
     "native/src/core/su/consent.rs",

@@ -12,6 +12,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SuConsentTest(unittest.TestCase):
+    @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
+                         "Requires configured ONDK")
+    def test_request_codec_requires_complete_fields(self):
+        # Exercise the production string and list codecs in memory. Supply only
+        # the native-endian integer primitive used by the Android file wrapper.
+        source = (ROOT / "native/src/core/socket.rs").read_text()
+        program = r'''
+use std::io::{self, ErrorKind, Read, Write};
+''' + source[source.index("pub trait Encodable"):source.index("macro_rules! impl_pod_encodable")] + r'''
+impl Encodable for i32 {
+    fn encode(&self, w: &mut impl Write) -> io::Result<()> {
+        w.write_all(&self.to_ne_bytes())
+    }
+}
+impl Decodable for i32 {
+    fn decode(r: &mut impl Read) -> io::Result<i32> {
+        let mut bytes = [0; 4];
+        r.read_exact(&mut bytes)?;
+        Ok(i32::from_ne_bytes(bytes))
+    }
+}
+''' + source[source.index("macro_rules! impl_encodable_as_ref"):source.index("pub trait IpcRead")] + r'''
+fn main() {
+    let values = vec![String::new(), "two words".to_string(), "quoted 'value'".to_string()];
+    let mut bytes = vec![];
+    values.encode(&mut bytes).unwrap();
+    assert_eq!(Vec::<String>::decode(&mut bytes.as_slice()).unwrap(), values);
+    for cut in 0..bytes.len() {
+        assert!(Vec::<String>::decode(&mut &bytes[..cut]).is_err());
+    }
+    let invalid = (-1i32).to_ne_bytes();
+    assert_eq!(String::decode(&mut invalid.as_slice()).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(Vec::<i32>::decode(&mut invalid.as_slice()).unwrap_err().kind(), ErrorKind::InvalidData);
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="kitsune-request-") as directory:
+            path = Path(directory) / "request.rs"
+            path.write_text(program)
+            binary = path.with_suffix("")
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+                            str(path), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True, timeout=10)
+
     def test_protocol_one_keeps_the_public_beta_request_layout(self):
         # The 31026 client and daemon both use this ordered field layout.
         # An argv vector or field reorder would require a negotiated protocol.
