@@ -273,7 +273,10 @@ run_tests() {
   adb shell mkdir -p /data/local/tmp/kitsune-update-fixtures
   adb push "$MAGISK_OUT_DIR/update-fixtures/." /data/local/tmp/kitsune-update-fixtures/ >/dev/null
   am_instrument '.UpdateServiceTest' $app
-  am_instrument '.MagiskAppTest,.AdditionalTest,.TerminalTest,.TerminalCommandTest,.PolicyEditTest,.FlashIntentTest,.ManagerContractTest,.ManagerPreferencesTest,.HomeUpdateTest,.BuildInfoTest,.FirmwareInputTest,.PreinitShellTest,.ZygiskProviderTest,.HidePolicyTest,.VerifiedUpdatesTest' $app
+  # Give module setup and manager lifecycle checks separate Android runners.
+  # Both exercise real timers. Keep the same deadline and event checks for each.
+  am_instrument '.MagiskAppTest,.AdditionalTest,.TerminalTest,.TerminalCommandTest,.PolicyEditTest,.FlashIntentTest' $app
+  am_instrument '.ManagerContractTest,.ManagerPreferencesTest,.HomeUpdateTest,.BuildInfoTest,.FirmwareInputTest,.PreinitShellTest,.ZygiskProviderTest,.HidePolicyTest,.VerifiedUpdatesTest' $app
   am_instrument '.RootPathTest' $self
   run_transaction_fixtures
 
