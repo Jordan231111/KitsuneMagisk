@@ -5,6 +5,9 @@ exec 2>&1
 ROOT=$1
 BB=$2
 APK=$3
+# Android 7 and 8 mksh writes here-documents to disk. Its default
+# /data/local is not writable by the test shell.
+export TMPDIR="$ROOT"
 export ROOT BB
 MAGISKTMP=$ROOT/runtime
 MAGISKBIN=$ROOT/adb/magisk
