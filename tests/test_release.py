@@ -3,7 +3,9 @@ import datetime
 import hashlib
 import json
 from pathlib import Path
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 import uuid
@@ -12,6 +14,20 @@ from tools import build_info, release
 
 
 class ReleaseQualificationTest(unittest.TestCase):
+    def test_inventory_uses_current_python_for_each_locked_workspace(self):
+        output = self.root / "inventory.json"
+        identity = dict(self.info, product_name="KitsuneMagisk Next", version_name="test")
+        with mock.patch.object(build_info, "identity", return_value=identity), \
+                mock.patch.object(release.subprocess, "check_output", return_value=b'{"packages":[]}') as run:
+            release.inventory(SimpleNamespace(output=output))
+        self.assertEqual(run.call_args_list, [
+            mock.call([sys.executable, str(release.ROOT / "scripts/env.py"), "cargo", "metadata",
+                       "--locked", "--format-version", "1", "--manifest-path",
+                       str((release.ROOT / lock).with_name("Cargo.toml"))], cwd=release.ROOT)
+            for lock in release.LOCKFILES
+        ])
+        self.assertEqual(json.loads(output.read_text())["components"], [])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="kitsune-release-")
         self.addCleanup(self.temporary.cleanup)
