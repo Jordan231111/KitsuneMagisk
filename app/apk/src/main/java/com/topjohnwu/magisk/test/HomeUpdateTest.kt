@@ -174,6 +174,13 @@ class HomeUpdateTest : BaseTest {
         }
     }
 
+    private fun pressBackAfterTransition() {
+        // A newly displayed activity can still be behind a pending app switch
+        // on Android 9. The input dispatcher drops Back during that interval.
+        device.waitForIdle(1500)
+        assertTrue("Android rejected the Back event", device.pressBack())
+    }
+
     @Test fun installDialogSurvivesRecreationButDismissalDoesNotReplayIt() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
@@ -207,7 +214,7 @@ class HomeUpdateTest : BaseTest {
             assertTrue(result, device.wait(Until.hasObject(close), 30000))
             recreate()
             assertTrue("Lost Install dialog", device.wait(Until.hasObject(close), 10000))
-            device.pressBack()
+            pressBackAfterTransition()
             assertTrue(device.wait(Until.gone(close), 10000))
             assertTrue(device.wait(Until.hasObject(home), 10000))
             recreate()
@@ -229,16 +236,16 @@ class HomeUpdateTest : BaseTest {
                 "am start -W -f $flags -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             assertTrue("Could not open Settings: $result", uiAutomation.awaitActiveText(pkg, settings, 30000))
-            device.pressBack()
+            pressBackAfterTransition()
             assertTrue("Back from Settings did not select Home", device.wait(Until.hasObject(home), 10000))
             val logs = appContext.getString(CoreR.string.logs)
             val point = tabCenter(pkg, logs)
             assertTrue("Logs tab tap was rejected", device.click(point.x, point.y))
             assertTrue("Logs did not open", device.wait(Until.hasObject(
                 By.selected(true).hasDescendant(By.text(logs))), 10000))
-            device.pressBack()
+            pressBackAfterTransition()
             assertTrue("Back from Logs did not select Home", device.wait(Until.hasObject(home), 10000))
-            device.pressBack()
+            pressBackAfterTransition()
             assertTrue("Back from Home did not leave the manager", device.wait(Until.gone(By.pkg(pkg)), 10000))
         } finally {
             device.pressHome()
