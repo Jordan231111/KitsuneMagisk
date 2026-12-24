@@ -78,11 +78,18 @@ internal class RecoveryStorage(private val bulk: Bulk) {
             end + 1
         }
         verify(blocks >= 68, "USB storage is too small")
-        // A card reader can stay attached while its medium changes. Include both
-        // the MBR and primary GPT header without retaining user disk contents.
-        val first = ByteArray(1024)
-        exchange(ByteBuffer.allocate(10).put(0, 0x28).putShort(7, 2).array(), true, first)
-        preview = MessageDigest.getInstance("SHA-256").apply { update(inquiry) }.digest(first)
+        // A card reader can stay attached while its medium changes. Bind the
+        // preview to the MBR, GPT header and the usual 128 partition entries.
+        // Keep each read within the Android 6 USB transfer limit.
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+        fingerprint.update(inquiry)
+        for ((start, count) in listOf(0 to 2, 2 to 32)) {
+            val data = ByteArray(count * 512)
+            val read = ByteBuffer.allocate(10).put(0, 0x28).putInt(2, start).putShort(7, count.toShort())
+            exchange(read.array(), true, data)
+            fingerprint.update(data)
+        }
+        preview = fingerprint.digest()
         capacity = blocks * 512
         return blocks
     }

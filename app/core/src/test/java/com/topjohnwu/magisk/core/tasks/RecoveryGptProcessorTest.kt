@@ -114,6 +114,22 @@ class RecoveryGptProcessorTest {
         }
     }
 
+    @Test fun readOnlyInspectionRejectsInvalidBackupsAndLateInputFailures() {
+        val good = fixture()
+        val bad = good.copyOf().apply { this[lastIndex - sector + 1] = 0 }
+        for (bytes in listOf(bad, good.copyOf(size - 1), good.copyOf(size + 1))) {
+            assertThrows(IOException::class.java) {
+                runBlocking { RecoveryGptProcessor(bytes.inputStream(), size.toLong()).inspect() }
+            }
+        }
+        val cancelled = object : ByteArrayInputStream(good) {
+            override fun read(): Int = throw kotlinx.coroutines.CancellationException("late cancellation")
+        }
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            runBlocking { RecoveryGptProcessor(cancelled, size.toLong()).inspect() }
+        }
+    }
+
     @Test fun propagatesCancellationAndFailedWrites() {
         val bytes = fixture()
         assertThrows(CancellationException::class.java) {

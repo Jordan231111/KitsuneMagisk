@@ -568,7 +568,7 @@ test_emu() {
       --output "$AVD_QUALIFICATION_DIR/$avd_name-$variant.json"
   fi
   if [ -n "${AVD_BOOT_FIXTURES:-}" ]; then
-    python3 tools/boot_qualification.py --serial "$ANDROID_SERIAL" \
+    python3 tools/boot_qualification.py --serial "$ANDROID_SERIAL" --ordinary-file \
       --apk "$MAGISK_OUT_DIR/app-$variant.apk" \
       --output "$test_dir/boot-fixtures-$variant.json"
   fi
