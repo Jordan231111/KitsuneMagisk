@@ -150,8 +150,10 @@ class BuildInfoTest : BaseTest {
         assertNotNull(identity)
         assertTrue(identity!!.matchesApp)
         assertEquals(BuildConfig.APP_VERSION_CODE, identity.appVersionCode)
-        assertTrue(BuildConfig.APP_VERSION_CODE > 31000)
-        assertEquals(31000, BuildConfig.MAGISK_COMPAT_VERSION_CODE)
+        assertEquals(31031, BuildConfig.APP_VERSION_CODE)
+        assertEquals(31100, BuildConfig.MAGISK_COMPAT_VERSION_CODE)
+        assertEquals("31.1", JSONObject(json).getString("upstream_version"))
+        assertEquals("0972f67d97f9b6302b67c5171283330c74114b4a", JSONObject(json).getString("upstream_commit"))
     }
 
     @Test

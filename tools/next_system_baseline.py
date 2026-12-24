@@ -283,6 +283,7 @@ def verify_source(root: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     if phase == "PR9" or manifest.get("build_info_schema") == 1:
         spec = build_info.read_spec(root)
         if (spec["app_version_code"] != identity["version_code"] or
+                spec["compat_version_code"] != identity["compat_version_code"] or
                 spec["application_id"] != identity["application_id"] or
                 spec["channel"] != identity["channel"] or
                 spec["product_name"] != identity["display_name"] or

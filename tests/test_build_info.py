@@ -45,7 +45,7 @@ class BuildInfoTest(unittest.TestCase):
             '\nprintf "%s\\n" "$MAGISK_VER_CODE" "$KITSUNE_APP_VERSION_CODE" '
             '"$KITSUNE_PROTOCOL_VERSION" "$KITSUNE_BUILD_ID" "$KITSUNE_SOURCE_DIRTY"',
         ], text=True).splitlines()
-        self.assertEqual(result, ["31000", str(info["app_version_code"]), "1", info["build_id"], "false"])
+        self.assertEqual(result, ["31100", "31031", "1", info["build_id"], "false"])
 
     def test_invalid_specification_is_rejected(self):
         spec = build_info.read_spec()

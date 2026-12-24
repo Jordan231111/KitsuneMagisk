@@ -35,13 +35,6 @@ impl DirEntry<'_> {
         }
     }
 
-    #[cfg(target_os = "android")]
-    pub fn resolve_path(&self, buf: &mut dyn Utf8CStrBuf) -> OsResult<'static, ()> {
-        crate::fd_path(self.dir.as_raw_fd(), buf)?;
-        buf.append_path(self.name());
-        Ok(())
-    }
-
     pub fn get_stat(&self) -> OsResult<'_, libc::stat> {
         nix::sys::stat::fstatat(self.dir, self.name(), AtFlags::AT_SYMLINK_NOFOLLOW)
             .into_os_result("fstatat", Some(self.name()), None)
