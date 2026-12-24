@@ -190,6 +190,24 @@ object Config : PreferenceConfig, DBConfig {
     private const val SU_FINGERPRINT = "su_fingerprint"
     private const val UPDATE_CHANNEL = "update_channel"
 
+    // A restored View-era preference can coexist with a more recent selection.
+    // The two keys have different numeric meanings for Custom and Canary.
+    internal fun migratedChannel(saved: Any?, legacy: Any?): Int? {
+        if (saved is Int && saved in Value.DEFAULT_CHANNEL..Value.CUSTOM_CHANNEL) return saved
+        val old = when (legacy) {
+            is String -> legacy.toIntOrNull()
+            is Int -> legacy
+            else -> null
+        }
+        return when (old) {
+            OldValue.STABLE_CHANNEL -> Value.STABLE_CHANNEL
+            OldValue.CANARY_CHANNEL, OldValue.BETA_CHANNEL -> Value.BETA_CHANNEL
+            OldValue.DEBUG_CHANNEL -> Value.DEBUG_CHANNEL
+            OldValue.CUSTOM_CHANNEL -> Value.CUSTOM_CHANNEL
+            else -> null
+        }
+    }
+
     fun toBundle(): Bundle {
         val map = prefs.all - Key.NO_MIGRATION
         return Bundle().apply {
@@ -235,18 +253,13 @@ object Config : PreferenceConfig, DBConfig {
                 }
             }
 
-            // Migrate update_channel
-            prefs.getString(UPDATE_CHANNEL, null)?.let {
-                val channel = when (it.toInt()) {
-                    OldValue.STABLE_CHANNEL -> Value.STABLE_CHANNEL
-                    OldValue.CANARY_CHANNEL, OldValue.BETA_CHANNEL -> Value.BETA_CHANNEL
-                    OldValue.DEBUG_CHANNEL -> Value.DEBUG_CHANNEL
-                    OldValue.CUSTOM_CHANNEL -> Value.CUSTOM_CHANNEL
-                    else -> Value.DEFAULT_CHANNEL
-                }
-                putInt(Key.RELEASE_CHANNEL, channel)
+            val snapshot = prefs.all
+            val saved = snapshot[Key.RELEASE_CHANNEL]
+            val channel = migratedChannel(saved, snapshot[UPDATE_CHANNEL])
+            if (saved != channel) {
+                if (channel == null) remove(Key.RELEASE_CHANNEL) else putInt(Key.RELEASE_CHANNEL, channel)
             }
-            remove(UPDATE_CHANNEL)
+            if (UPDATE_CHANNEL in snapshot) remove(UPDATE_CHANNEL)
         }
     }
 }

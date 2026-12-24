@@ -32,9 +32,14 @@ internal fun canAnswerRequest(requestUser: Int): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
     val users = AppContext.getSystemService(UserManager::class.java) ?: return false
     val lock = AppContext.getSystemService(KeyguardManager::class.java) ?: return false
-    val unlocked = users.isUserUnlocked && !lock.isDeviceLocked
-    val foreground = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || users.isUserForeground
-    return canAnswerInProfile(requestUser, Const.USER_ID, unlocked, foreground)
+    return try {
+        val unlocked = users.isUserUnlocked && !lock.isDeviceLocked
+        val foreground = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || users.isUserForeground
+        canAnswerInProfile(requestUser, Const.USER_ID, unlocked, foreground)
+    } catch (_: SecurityException) {
+        // A user switch can withdraw access between the two checks.
+        false
+    }
 }
 
 class SuRequestHandler(

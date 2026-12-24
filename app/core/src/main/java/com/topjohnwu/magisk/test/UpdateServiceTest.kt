@@ -167,6 +167,38 @@ class UpdateServiceTest : BaseTest {
         assertEquals(metadata.manager.size, target.length())
     }
 
+    @Test fun explicitChannelWinsOverStaleViewPreferences() {
+        val prefs = Config.prefs
+        val key = Config.Key.RELEASE_CHANNEL
+        val oldKey = "update_channel"
+        val before = prefs.all
+        try {
+            prefs.edit().putInt(key, Config.Value.BETA_CHANNEL).putString(oldKey, "0").commit()
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
+            assertFalse(prefs.contains(oldKey))
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, prefs.getInt(key, -1))
+            prefs.edit().remove(key).putString(oldKey, "3").commit()
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
+            prefs.edit().putString(key, "invalid").putString(oldKey, "bad").commit()
+            Config.init(null)
+            assertFalse(prefs.contains(key))
+            assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
+        } finally {
+            prefs.edit().apply {
+                for (name in listOf(key, oldKey)) {
+                    when (val value = before[name]) {
+                        is Int -> putInt(name, value)
+                        is String -> putString(name, value)
+                        else -> remove(name)
+                    }
+                }
+            }.commit()
+        }
+    }
+
     @Test fun defaultManagerAndStubFetchTheSameVerifiedApk() {
         val prefs = Config.prefs
         val key = Config.Key.RELEASE_CHANNEL
