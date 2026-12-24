@@ -26,6 +26,20 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+// Both callers stage beside the destination. Never delete the previous file
+// or fall back to copying a partial result if an atomic rename fails.
+internal fun File.publishReplacing(target: File) {
+    if (File.separatorChar == '\\') {
+        // The Windows JVM's File.renameTo cannot replace an existing reservation.
+        Files.move(toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } else if (!renameTo(target)) {
+        // Keep checking the rename result on Android, including API 23–25.
+        throw IOException("Cannot publish the completed file")
+    }
+}
 
 @Suppress("DEPRECATION")
 object MediaStoreUtils {
@@ -173,7 +187,7 @@ object MediaStoreUtils {
         return PendingOutput(pending) {
             val target = createLocalOutput(downloads, name, downloadDir)
             try {
-                if (!pending.file.renameTo(target.file)) throw IOException("Cannot publish the completed file")
+                pending.file.publishReplacing(target.file)
             } catch (failure: Throwable) {
                 runCatching {
                     if (!target.delete()) throw IOException("Cannot remove the empty file reservation")
@@ -222,7 +236,13 @@ object MediaStoreUtils {
         val storage = downloads.absoluteFile.parentFile ?: throw IOException("Missing storage directory")
         val root = File(storage.canonicalFile, downloads.name)
         val parent = File(downloads, suffix)
-        val resolved = parent.canonicalFile
+        // Some filesystems resolve a link only when the full path exists.
+        // Check the existing ancestor before mkdirs can follow it out of Download.
+        var existing = parent.absoluteFile
+        while (!existing.exists()) {
+            existing = existing.parentFile ?: throw IOException("Storage unavailable")
+        }
+        val resolved = existing.canonicalFile.resolve(parent.absoluteFile.relativeTo(existing))
         if (resolved != root && !resolved.path.startsWith(root.path + File.separator))
             throw IOException("Output directory is outside Downloads")
         if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory)
