@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Point
 import android.os.SystemClock
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.annotation.Keep
 import androidx.compose.ui.node.RootForTest
@@ -178,7 +179,9 @@ class HomeUpdateTest : BaseTest {
         // A newly displayed activity can still be behind a pending app switch
         // on Android 9. The input dispatcher drops Back during that interval.
         device.waitForIdle(1500)
-        assertTrue("Android rejected the Back event", device.pressBack())
+        // pressBack also requires a window-content event within one second.
+        // Check key delivery here and the actual destination at each call site.
+        assertTrue("Android rejected the Back event", device.pressKeyCode(KeyEvent.KEYCODE_BACK))
     }
 
     @Test fun installDialogSurvivesRecreationButDismissalDoesNotReplayIt() {
