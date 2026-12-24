@@ -6,11 +6,14 @@ Maintained by [Jordan231111](https://github.com/Jordan231111).
 
 KitsuneMagisk provides Magisk root with Kitsune Hide/SuList, early mounting, module compatibility
 and System Mode for writable emulator targets. The maintained source is based on official Magisk
-v31.0 prerelease with selected later fixes. It does not include every change on upstream master;
-[follow-up integration](https://github.com/Jordan231111/KitsuneMagisk/issues/49) is tracked separately.
+[v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1).
+Kitsune retains Android 6 support, the signed loader and interactive access requests.
+The [integration review](docs/v31.1-review.csv) records the remaining device checks and fork differences.
+Googlebook recovery disk patching and USB output are unavailable in this build.
 Ordinary boot-image installation and recovery remain central to the project.
 
-Download the full manager (`app-release.apk`) from [GitHub Releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
+The source targets 0.1.0 (31031). Production qualification is pending. Download published
+managers (`app-release.apk`) from [GitHub Releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
 Each qualified build includes the tested APK digests and platform results. Release 31024 also has an
 [archived acceptance record](docs/release-pr16.json). See the [tested installation routes](compatibility/TESTED.md)
 and the [roadmap](DEVELOPMENT_ROADMAP.md) for device coverage.

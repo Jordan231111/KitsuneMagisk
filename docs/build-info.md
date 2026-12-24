@@ -7,11 +7,11 @@ overrides in `config.prop` or `magisk.versionCode` are rejected.
 
 | Field | Current contract |
 |---|---|
-| Product version | `0.1.0-rc.1`, Android code 31026, public Beta prerelease |
+| Product version | `0.1.0`, Android code 31031, awaiting production qualification |
 | Android app code | Monotonically increasing `app_version_code` in [kitsune-build.json](../kitsune-build.json). Code 31025 introduces the shared production signer. |
 | Package | `io.github.jordan231111.magisk`; see the one-time namespace migration below |
-| Upstream | Official `v31.0`, commit `96221b69fae9910b1c0c75c2f92a4ebb2c2dc698` |
-| Module compatibility epoch | `31000`, matching that actual upstream implementation |
+| Upstream | Official `v31.1`, commit `0972f67d97f9b6302b67c5171283330c74114b4a` |
+| Module compatibility epoch | `31100`, independent of the Android upgrade code |
 | Manager/daemon protocol | `1`; independent of both upgrade and module codes |
 | Build channel | `next-system`. Signed channel metadata determines what the updater offers. |
 | Source | Full commit, dirty flag and content digest; dirty builds carry `-dirty` |
