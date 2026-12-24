@@ -174,6 +174,50 @@ class HomeUpdateTest : BaseTest {
         }
     }
 
+    @Test fun installDialogSurvivesRecreationButDismissalDoesNotReplayIt() {
+        val pkg = appContext.packageName
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val close = By.pkg(pkg).desc(appContext.getString(android.R.string.cancel))
+        val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
+        fun recreate() {
+            var previous: MainActivity? = null
+            instrumentation.runOnMainSync {
+                previous = AppContext.foregroundActivity as? MainActivity
+                previous?.recreate()
+            }
+            checkNotNull(previous)
+            val deadline = SystemClock.uptimeMillis() + 15000
+            do {
+                var replaced = false
+                instrumentation.runOnMainSync {
+                    val current = AppContext.foregroundActivity
+                    replaced = current is MainActivity && current !== previous
+                }
+                if (replaced) return
+                SystemClock.sleep(50)
+            } while (SystemClock.uptimeMillis() < deadline)
+            error("Home did not resume after recreation")
+        }
+        try {
+            val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            val result = AutoCloseInputStream(uiAutomation.executeShellCommand(
+                "am start -W -f $flags -n $component -a ${Intent.ACTION_MAIN} " +
+                    "-c ${Intent.CATEGORY_LAUNCHER} --es ${Const.Key.OPEN_SECTION} ${Const.Nav.INSTALL}"
+            )).reader().use { it.readText() }
+            assertTrue(result, device.wait(Until.hasObject(close), 30000))
+            recreate()
+            assertTrue("Lost Install dialog", device.wait(Until.hasObject(close), 10000))
+            device.pressBack()
+            assertTrue(device.wait(Until.gone(close), 10000))
+            assertTrue(device.wait(Until.hasObject(home), 10000))
+            recreate()
+            assertTrue("Dismissed dialog reopened", device.wait(Until.hasObject(home), 10000))
+            assertNull(device.findObject(close))
+        } finally {
+            device.pressHome()
+        }
+    }
+
     @Test fun backReturnsToHomeBeforeLeavingTheManager() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
