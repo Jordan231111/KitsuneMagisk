@@ -525,7 +525,7 @@ def inspect_apk(
         raise BaselineError(f"unexpected minSdk in {apk}: {sdk_match.group(1)}")
     if target_match.group(1) != str(manifest["android"]["target_sdk"]):
         raise BaselineError(f"unexpected targetSdk in {apk}: {target_match.group(1)}")
-    if label_match.group(1) != identity["display_name"]:
+    if label_match.group(1) != identity.get("launcher_label", identity["display_name"]):
         raise BaselineError(f"unexpected application label in {apk}: {label_match.group(1)}")
 
     expected_mode = "D" if variant == "debug" else "R"
