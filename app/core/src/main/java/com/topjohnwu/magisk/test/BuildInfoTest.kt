@@ -38,6 +38,17 @@ import java.util.Locale
 @RunWith(AndroidJUnit4::class)
 class BuildInfoTest : BaseTest {
     @Test
+    fun launcherUsesTheOriginalKitsuneLabel() {
+        val pm = appContext.packageManager
+        val launch = checkNotNull(pm.getLaunchIntentForPackage(appContext.packageName))
+        assertTrue(launch.hasCategory(Intent.CATEGORY_LAUNCHER))
+        val activity = pm.getActivityInfo(checkNotNull(launch.component), 0)
+        assertEquals("Kitsune Mask", activity.loadLabel(pm).toString())
+        assertEquals("Kitsune Mask", appContext.applicationInfo.loadLabel(pm).toString())
+        assertEquals("KitsuneMagisk Next", appContext.getString(R.string.magisk))
+    }
+
+    @Test
     @Suppress("DEPRECATION")
     fun onlyExpiredToastWindowsAreRetiredOnAndroid71() {
         if (Build.VERSION.SDK_INT != Build.VERSION_CODES.N_MR1) {

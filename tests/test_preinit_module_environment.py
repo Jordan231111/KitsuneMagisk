@@ -18,8 +18,8 @@ class PreinitModuleEnvironmentTest(unittest.TestCase):
         # Bash inherits exec descriptors by default. Android mksh needs an
         # explicit redirection on the child, scoped to that command alone.
         for script, expected in (
-            ("app_functions.sh", ["9<&9", "9<&9"]),
-            ("util_functions.sh", ["8<&8", "9>&9", "8>&8", "9>&9"]),
+            ("app_functions.sh", ["0<&9", "0<&9"]),
+            ("util_functions.sh", ["0<&8", "1>&9", "1>&8", "1>&9"]),
             ("system_mode_transaction.sh", ["9>&9", "9>&9"]),
         ):
             source = (ROOT / "scripts" / script).read_text()

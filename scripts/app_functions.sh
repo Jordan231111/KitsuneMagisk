@@ -116,7 +116,7 @@ fix_env() (
   [ ! -L "$parent" ] && [ ! -L "$MAGISKBIN" ] && [ ! -L "$work" ] || return 1
   mkdir -p "$parent" || return 1
   if [ "$parent" = /data/adb ]; then chmod 700 "$parent" || return 1; fi
-  exec 9<"$parent" && flock -x 9 9<&9 || return 1
+  exec 9<"$parent" && flock -x 0 0<&9 || return 1
   [ -e "$work" ] || mkdir -m 700 "$work" || return 1
   [ -d "$work" ] && [ "$(stat -c '%u:%a' "$work")" = 0:700 ] &&
     [ ! -L "$work/format" ] || return 1
@@ -200,7 +200,12 @@ direct_install() {
 
   rm -f "$1/new-boot.img" "$1/stock_boot.id"
   fix_env "$1" || { echo "! Boot image written, but runtime update failed. Repair the runtime before restarting."; return 1; }
-  copy_preinit_files
+  # Do not activate an OTA slot after a failed update to mapped pre-init
+  # storage. A first install can legitimately have no mapped storage yet.
+  if ! copy_preinit_files && [ -n "${MAGISKTMP:-}" ] && [ -d "$MAGISKTMP/.magisk/preinit" ]; then
+    echo "! Boot image written, but pre-init refresh failed. Repair the snapshot before restarting."
+    return 1
+  fi
 
   return 0
 }
@@ -239,7 +244,7 @@ post_ota() (
   check_ota_slot "$ctl" "$1" || return 1
   case "$1" in _a) slot=0 ;; _b) slot=1 ;; *) return 1 ;; esac
   [ ! -L "$dir" ] && mkdir -p "$dir" || return 1
-  exec 9<"$dir" && flock -x 9 9<&9 || return 1
+  exec 9<"$dir" && flock -x 0 0<&9 || return 1
   [ ! -L "$dest" ] || return 1
   stage=$(mktemp -d /data/adb/.post-ota.XXXXXX) || return 1
   trap 'rm -rf "$stage"' EXIT

@@ -33,7 +33,8 @@ class BootBackupTest(unittest.TestCase):
         program = r'''
 . ./app_functions.sh
 . ./util_functions.sh
-flock() { "$PYTHON" -c 'import fcntl,sys; fcntl.flock(int(sys.argv[1]), fcntl.LOCK_EX)' "$2"; }
+# Pass the directory to Python on fd 3. Its stdin must not be a directory.
+flock() { "$PYTHON" -c 'import fcntl; fcntl.flock(3, fcntl.LOCK_EX)' 3<&"$2" </dev/null; }
 fsync() {
   [ "${FAIL_SYNC:-0}" = 0 ] || return 1
   "$PYTHON" -c 'import os,sys
@@ -198,6 +199,29 @@ flash_image() { command cp "$1" "$2"; }
 fix_env() { migrate_stock_backups --preserve "$MAGISKBIN" "$1" && rm -rf "$MAGISKBIN" "$1"; }
 direct_install "$PWD/install" "$PWD/partition"
 ''', **env)
+
+    def test_direct_install_stops_before_ota_if_mapped_preinit_refresh_fails(self):
+        runtime = self.root / "runtime"
+        for mapped in (False, True):
+            with self.subTest(mapped=mapped):
+                if mapped:
+                    (runtime / ".magisk/preinit").mkdir(parents=True)
+                result = self.shell(r'''
+MAGISKTMP="$PWD/runtime"
+migrate_stock_backups() { return 0; }
+flash_image() { touch image-written; }
+fix_env() { return 0; }
+post_ota() { touch switched; }
+direct_install "$PWD/install" "$PWD/partition" && post_ota _b
+''', PREINIT_STATUS="1")
+                self.assertTrue((self.root / "image-written").exists())
+                self.assertEqual(result.returncode == 0, not mapped)
+                self.assertEqual((self.root / "switched").exists(), not mapped)
+                if mapped:
+                    self.assertIn("pre-init refresh failed", result.stdout)
+                else:
+                    (self.root / "switched").unlink()
+                (self.root / "image-written").unlink()
 
     def test_direct_install_keeps_unrelated_damaged_backups(self):
         incoming = self.root / "install"

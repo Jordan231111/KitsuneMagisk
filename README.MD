@@ -15,7 +15,10 @@ Each qualified build includes the tested APK digests and platform results. Relea
 [archived acceptance record](docs/release-pr16.json). See the [tested installation routes](compatibility/TESTED.md)
 and the [roadmap](DEVELOPMENT_ROADMAP.md) for device coverage.
 
-The manager package is `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
+Current source uses **Kitsune Mask** on the home screen, following the
+[original launcher label](https://github.com/Jordan231111/KitsuneMagisk/commit/ed3ff99f96be08dd4981e64eb94080bbbd506acd).
+The manager still identifies this fork as KitsuneMagisk Next inside the app.
+The package remains `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
 expired on 2026-11-02. Its full manager APK remains available from its release. Code
 31025 uses a different production certificate. Moving to that signer requires a
 clean manager reinstall and the matching backend. [Signing transition](docs/update-service.md#signer-transition) ·
