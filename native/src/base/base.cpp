@@ -95,7 +95,7 @@ int exec_command(exec_t &exec) {
     if (exec.pre_exec)
         exec.pre_exec();
 
-    execve(exec.argv[0], (char **) exec.argv, environ);
+    execve(exec.argv[0], (char **) exec.argv, exec.envp ? exec.envp : environ);
     PLOGE("execve %s", exec.argv[0]);
     exit(-1);
 }
