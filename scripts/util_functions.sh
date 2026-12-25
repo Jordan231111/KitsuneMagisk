@@ -845,7 +845,7 @@ migrate_stock_backups() (
 
 run_migrations() {
   migrate_stock_backups "$@" "$MAGISKBIN" || return 1
-  copy_preinit_files
+  copy_preinit_files "${MAGISKTMP:-}" "${1:-}"
 }
 
 has_module_runtime() (
@@ -903,14 +903,19 @@ copy_preinit_files() (
   fi
   local STAGE=
   trap 'rm -rf "$STAGE"; rm -f "$POLICY" "$STATE/link.$$" "$PREINITDIR/.policy.$$"' EXIT
-  # A failed refresh must never resurrect a just-disabled module/policy. System
-  # Mode owns only sepolicy.rule, so keep its working state in the runtime tmpfs.
-  if $EARLY; then
-    touch "$STATE/disabled" && sync -f "$STATE" || return 1
-  else
+  # A startup scan has made no module changes. Defer inhibition until it can
+  # actually stage a refresh. Mutating callers must inhibit stale policy even
+  # if preflight fails, e.g. after a module was disabled or removed.
+  local scan=false
+  if ! $EARLY; then
+    # System Mode owns only sepolicy.rule. Keep working state in runtime tmpfs.
     POLICY=$(mktemp "$PREINITDIR/.policy.XXXXXXXX") || return 1
     sync -f "$POLICY" && mv -Tf "$POLICY" "$PREINITDIR/sepolicy.rule" || return 1
     sync -f "$PREINITDIR" || return 1
+  elif [ "${2:-}" = --scan ]; then
+    scan=true
+  else
+    touch "$STATE/disabled" && sync -f "$STATE" || return 1
   fi
   # Account for logical file sizes (including sparse files) and directory
   # metadata before allocating a persistent generation. Leave room for Android
@@ -947,14 +952,22 @@ copy_preinit_files() (
   set -- $space
   [ "$#" = 2 ] || return 1
   total=$1 free=$2
-  case "$total:$free" in *[!0-9:]*) return 1 ;; esac
+  case "$total$free" in *[!0-9]*) return 1 ;; esac
+  [ "$total" -gt 0 ] && [ "$free" -le "$total" ] || return 1
+  # Small F2FS metadata volumes can report less than a quarter of their
+  # capacity available even when almost empty (#115). Keep two full copy
+  # budgets and 1–16 MiB of headroom, using an eighth on mapped storage.
   reserve=$((total / 4))
+  if $EARLY; then reserve=$((total / 8)); fi
   [ "$reserve" -le 16384 ] || reserve=16384
   [ "$reserve" -ge 1024 ] || reserve=1024
   needed=$(((bytes + 1023) / 1024 + (entries + 32) * 8))
   [ "$free" -ge $((needed * 2 + reserve)) ] || {
     ui_print "! Insufficient pre-init space; the previous snapshot is preserved"; return 1;
   }
+  if $scan; then
+    touch "$STATE/disabled" && sync -f "$STATE" || return 1
+  fi
   STAGE=$(mktemp -d "$STATE/gen.XXXXXXXX") || return 1
   mkdir "$STAGE/modules" || return 1
   printf '2\n' > "$STAGE/version" || return 1

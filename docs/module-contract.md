@@ -91,11 +91,18 @@ place and check the installer log and available storage before retrying.
 ### Publishing a snapshot
 
 The publisher builds a private generation with a source hash manifest and module metadata,
-syncs it and atomically switches `current`. A disabled marker is made durable first.
-Failure leaves early modules inhibited and the previous complete generation available. One
-previous generation is retained; unpublished generations are removed under the publication
-lock. Preflight accounts for logical file sizes and directories and reserves free space
-for Android, including after an interrupted copy. Native init validates hashes, root
+syncs it and atomically switches `current`. A manager startup scan checks space and input
+limits before creating the disabled marker. If that check fails, the scan leaves the
+current generation and its existing enabled or disabled state intact. An explicit change
+inhibits the old generation before preflight so a failed refresh cannot reactivate a
+removed module or policy. Both paths make inhibition durable before staging.
+
+One previous generation is retained. The publisher removes unpublished generations
+under the lock. It budgets twice the estimated copy size, including directory overhead,
+plus one eighth of a mapped partition or one quarter on the policy-only path. The
+additional reserve stays between 1 and 16 MiB. On the [reported 64 MiB F2FS volume](https://github.com/Jordan231111/KitsuneMagisk/issues/115#issuecomment-8060604147),
+the mapped reserve is 7,936 KiB, leaving room for a small snapshot within the
+14,972 KiB available. Native init validates hashes, root
 ownership, non-writable-to-others files, path types, a 512-file/32-MiB limit and a
 two-second processing budget. A snapshot rejected at this validation stage also suppresses
 its module policy. Global/module conflicts reject the complete plan and name both owners.
