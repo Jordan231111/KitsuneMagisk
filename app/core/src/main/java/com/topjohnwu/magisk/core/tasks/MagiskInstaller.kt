@@ -480,7 +480,7 @@ abstract class MagiskInstallImpl protected constructor(
                     inputControl?.beforePatch()
                     if (!patchBoot()) return@writeOutput false
                     currentCoroutineContext().ensureActive()
-                    tar.finish(installDir.getChildFile("new-boot.img"))
+                    tar.finish(patchedImage())
                     true
                 }
                 PatchFileClassifier.Type.RecoveryGpt -> {
@@ -517,7 +517,7 @@ abstract class MagiskInstallImpl protected constructor(
                     if (!patchBoot()) return false
                     currentCoroutineContext().ensureActive()
                     writeOutput("img", progress) { out ->
-                        val patched = installDir.getChildFile("new-boot.img")
+                        val patched = patchedImage()
                         val written = patched.newInputStream().use { it.copyAll(out, PATCH_BUFFER_SIZE) }
                         if (written <= 0 || written != patched.length()) throw IOException("Short image write")
                         true
@@ -558,7 +558,7 @@ abstract class MagiskInstallImpl protected constructor(
                 if (!patchBoot(recoveryDisk = true)) return false
                 currentCoroutineContext().ensureActive()
                 val patched = File(work, "patched.img")
-                installDir.getChildFile("new-boot.img").newInputStream().use { input ->
+                patchedImage().newInputStream().use { input ->
                     patched.outputStream().use { out -> input.copyAll(out, PATCH_BUFFER_SIZE) }
                 }
                 RecoveryGptProcessor.checkInitBoot(patched, part.length)
@@ -657,10 +657,26 @@ abstract class MagiskInstallImpl protected constructor(
         console.add(" Output file is written to ")
         console.add(" $file ")
         console.add("****************************")
-        installDir.getChildFile("new-boot.img").delete()
+        patchOutput().delete()
         srcBoot.delete()
         if (!isolatedPatch) "cp_readlink $installDir".sh()
         return true
+    }
+
+    // The repacker publishes a new inode by rename. On older Android releases
+    // a root-created inode can lack the manager's app-data categories, even
+    // in a local working directory. Use the writer's filesystem for that one
+    // private result. No permission, ownership or SELinux changes are needed.
+    private fun patchOutput(): ExtendedFile {
+        val directory = if (shell.isRoot) rootFS.getFile(installDir.path) else installDir
+        return directory.getChildFile("new-boot.img")
+    }
+
+    private fun patchedImage(): ExtendedFile {
+        val image = patchOutput()
+        if (image.isSymlink || !image.isFile || image.length() <= 0)
+            throw IOException("Invalid boot patch result")
+        return image
     }
 
     private fun patchBoot(direct: Boolean = false, recoveryDisk: Boolean = false): Boolean {

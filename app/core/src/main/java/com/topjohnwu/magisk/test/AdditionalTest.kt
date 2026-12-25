@@ -21,6 +21,7 @@ import com.topjohnwu.magisk.test.Environment.Companion.UPGRADE_TEST
 import com.topjohnwu.magisk.test.Environment.Companion.VALID_ZYGISK
 import com.topjohnwu.magisk.test.Environment.Companion.WRONG_ABI_ZYGISK
 import com.topjohnwu.magisk.test.Environment.Companion.ZERO_RANGE_ZYGISK
+import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -118,8 +119,10 @@ class AdditionalTest : BaseTest {
 
     @Test
     fun testModuleCount() {
-        var expected = 11
-        if (Environment.mount()) expected++
+        // The lifecycle module is present on every API. Only its overlay
+        // payload depends on the kernel's mounting support.
+        var expected = 12
+        assertTrue("Missing lifecycle module", modules.any { it.id == MOUNT_TEST })
         if (Environment.preinit()) expected++
         if (Environment.lsposed()) expected++
         if (Environment.shamiko()) expected++
@@ -211,11 +214,15 @@ class AdditionalTest : BaseTest {
         val module = modules.first { it.id == SEPOLICY_RULE }
         val file = module.base.getChildFile("early-mount/system/etc/manifest")
         try {
-            file.newOutputStream().use { it.write("hash-me\n".toByteArray()) }
+            val bytes = "hash-me\n".toByteArray()
+            file.newOutputStream().use { it.write(bytes) }
             assertTrue(Shell.cmd("copy_preinit_files").exec().isSuccess)
-            assertTrue(Shell.cmd(
-                "grep -qF /early-mount/system/etc/manifest \"\$MAGISKTMP/.magisk/preinit/kitsune-v2/current/manifest\""
-            ).exec().isSuccess)
+            val digest = UpdateMetadata.sha256(bytes)
+            val manifest = Shell.cmd("cat \"\$MAGISKTMP/.magisk/preinit/kitsune-v2/current/manifest\"").exec()
+            assertTrue("Could not read the published manifest", manifest.isSuccess)
+            assertTrue("Missing nested payload digest", manifest.out.contains(
+                "$digest  ./modules/$SEPOLICY_RULE/early-mount/system/etc/manifest"
+            ))
         } finally {
             file.delete()
             assertTrue(Shell.cmd("copy_preinit_files").exec().isSuccess)

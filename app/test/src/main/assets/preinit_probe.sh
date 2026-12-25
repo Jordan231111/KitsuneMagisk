@@ -33,7 +33,7 @@ ui_print() { printf '%s\n' "$*"; }
 }' "$ROOT/app.sh" >> "$ROOT/functions.sh"
 . "$ROOT/functions.sh"
 "$BB" mkdir "$ROOT/bin"
-for cmd in awk cat chmod cmp cp df find fsync grep ln mkdir mktemp mv readlink rm sha256sum stat sync touch; do
+for cmd in awk cat chmod cmp cp df find fsync grep ln mkdir mktemp mv readlink rm sha256sum stat sync touch xargs; do
   "$BB" ln -s "$BB" "$ROOT/bin/$cmd"
 done
 export PATH="$ROOT/bin:$PATH"
@@ -59,6 +59,26 @@ grep -qF '# harmless policy fixture' "$state/current/sepolicy.rule"
 (cd "$state/current" && sha256sum -c manifest)
 first=$(readlink "$state/current")
 test -s "$ROOT/storage/sepolicy.rule"
+
+# A failed hasher must not publish an empty or partial manifest. Simulate
+# an external executable failure, then use the runtime BusyBox explicitly.
+mv "$ROOT/bin/sha256sum" "$ROOT/bin/working-hasher"
+printf '#!/system/bin/sh\nexit 7\n' > "$ROOT/bin/sha256sum"
+chmod 700 "$ROOT/bin/sha256sum"
+if copy_preinit_files; then
+  echo 'unexpected success after hash failure'
+  exit 1
+fi
+test "$(readlink "$state/current")" = "$first"
+test -f "$state/disabled"
+mkdir -p "$MAGISKTMP/.magisk/busybox"
+ln -s "$BB" "$MAGISKTMP/.magisk/busybox/busybox"
+copy_preinit_files
+rm "$ROOT/bin/sha256sum"
+mv "$ROOT/bin/working-hasher" "$ROOT/bin/sha256sum"
+test -s "$state/current/manifest"
+(cd "$state/current" && sha256sum -c manifest)
+first=$(readlink "$state/current")
 
 # In Safe Mode the old policy is inhibited and the module is disabled.
 touch "$state/disabled" "$ROOT/adb/modules/demo/disable"

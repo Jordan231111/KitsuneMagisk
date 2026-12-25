@@ -997,7 +997,24 @@ copy_preinit_files() (
   fi
   # Every payload is durable before the one-name publication. Interrupted copies
   # are unreachable; the prior complete generation remains available for recovery.
-  (cd "$STAGE" && find . -type f ! -path ./manifest -exec sha256sum '{}' ';' > manifest) || return 1
+  # On older Android, find -exec cannot see shell-only BusyBox applets.
+  # Its exit status also ignores a failed per-file command. Check enumeration
+  # and hashing separately before switching generations. Use NUL separators
+  # so even a filename that will be rejected at boot cannot alter the list.
+  (
+    cd "$STAGE" || exit 1
+    bb="$runtime/.magisk/busybox/busybox"
+    if [ -x "$bb" ]; then
+      "$bb" find . -type f ! -path ./manifest -print0 > manifest || exit 1
+      [ -s manifest ] || exit 1
+      "$bb" xargs -0 "$bb" sha256sum < manifest > .hashes || exit 1
+    else
+      find . -type f ! -path ./manifest -print0 > manifest || exit 1
+      [ -s manifest ] || exit 1
+      xargs -0 sha256sum < manifest > .hashes || exit 1
+    fi
+    [ -s .hashes ] && mv -f .hashes manifest
+  ) || return 1
   sync -f "$STAGE" || return 1
   local OLD=$CURRENT
   if [ -n "$OLD" ]; then
