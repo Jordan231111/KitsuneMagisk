@@ -653,6 +653,7 @@
     "docs/tools.md",
     "docs/update-service-acceptance.json",
     "docs/update-service.md",
+    "docs/v31.1-device-review.md",
     "docs/v31.1-review.csv",
     "docs/zygisk-pr11.json",
     "kitsune-build.json",
