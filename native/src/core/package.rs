@@ -251,10 +251,31 @@ impl Default for ManagerInfo {
     }
 }
 
+#[derive(Default, PartialEq)]
+struct FileIdentity {
+    device: u64,
+    inode: u64,
+    owner: u32,
+    timestamp: Duration,
+}
+
+impl FileIdentity {
+    #[allow(clippy::unnecessary_cast)]
+    fn from_attr(attr: &base::FileAttr) -> Self {
+        let st = &attr.st;
+        Self {
+            device: st.st_dev as u64,
+            inode: st.st_ino as u64,
+            owner: st.st_uid,
+            timestamp: Duration::new(st.st_ctime as u64, st.st_ctime_nsec as u32),
+        }
+    }
+}
+
 #[derive(Default)]
 struct TrackedFile {
     path: Utf8CString,
-    timestamp: Duration,
+    identity: FileIdentity,
 }
 
 impl TrackedFile {
@@ -263,8 +284,10 @@ impl TrackedFile {
             Ok(attr) => attr,
             Err(_) => return TrackedFile::default(),
         };
-        let timestamp = Duration::new(attr.st.st_ctime as u64, attr.st.st_ctime_nsec as u32);
-        TrackedFile { path, timestamp }
+        TrackedFile {
+            path,
+            identity: FileIdentity::from_attr(&attr),
+        }
     }
 
     fn is_same(&self) -> bool {
@@ -275,8 +298,7 @@ impl TrackedFile {
             Ok(attr) => attr,
             Err(_) => return false,
         };
-        let timestamp = Duration::new(attr.st.st_ctime as u64, attr.st.st_ctime_nsec as u32);
-        timestamp == self.timestamp
+        attr.is_file() && FileIdentity::from_attr(&attr) == self.identity
     }
 }
 
@@ -288,12 +310,18 @@ impl ManagerInfo {
             .join_path(pkg)
             .join_path("dyn")
             .join_path("current.apk");
-        let uid: i32;
-        let cert = match apk.open(OFlag::O_RDONLY | OFlag::O_CLOEXEC) {
+        let identity;
+        let cert = match apk
+            .open(OFlag::O_RDONLY | OFlag::O_CLOEXEC | OFlag::O_NOFOLLOW | OFlag::O_NONBLOCK)
+        {
             Ok(mut fd) => {
-                uid = fd_get_attr(fd.as_raw_fd())
-                    .map(|attr| attr.st.st_uid as i32)
-                    .unwrap_or(-1);
+                let Ok(attr) = fd_get_attr(fd.as_raw_fd()) else {
+                    return Status::Unavailable;
+                };
+                if !attr.is_file() {
+                    return Status::Unavailable;
+                }
+                identity = FileIdentity::from_attr(&attr);
                 match read_certificate(&mut fd, APP_VERSION_CODE) {
                     Ok(cert) => cert,
                     Err(e) if e.kind() == io::ErrorKind::Unsupported => {
@@ -314,15 +342,25 @@ impl ManagerInfo {
 
         if cert.is_empty() || cert != self.trusted_cert {
             error!("pkg: dyn APK signature mismatch: {}", apk);
-            #[cfg(all(feature = "check-signature", not(debug_assertions)))]
-            {
-                return Status::CertMismatch;
-            }
+            return Status::CertMismatch;
         }
 
+        // Bind the cached record to the actual file we read. A replacement
+        // between open and publication has never been verified.
+        let uid = daemon.get_package_uid(user, pkg);
+        let tracked = TrackedFile {
+            path: apk.to_owned(),
+            identity,
+        };
+        if uid < 0
+            || to_user_id(uid) != user
+            || uid as u32 != tracked.identity.owner
+            || !tracked.is_same()
+        {
+            return Status::Unavailable;
+        }
         self.repackaged_app_id = to_app_id(uid);
-        self.tracked_files
-            .insert(user, TrackedFile::new(apk.to_owned()));
+        self.tracked_files.insert(user, tracked);
         Status::Installed
     }
 
@@ -430,10 +468,7 @@ impl ManagerInfo {
             }
             // dyn APK is still the same
             if file.path.starts_with(daemon.app_data_dir().as_str()) {
-                return (
-                    user * AID_USER_OFFSET + self.repackaged_app_id,
-                    &self.repackaged_pkg,
-                );
+                return (file.identity.owner as i32, &self.repackaged_pkg);
             }
             // stub APK is still the same
             if !self.repackaged_pkg.is_empty() {

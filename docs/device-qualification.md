@@ -41,8 +41,28 @@ reported 460 unmet assumptions across 13 methods.
 | Module policy rule | 4 | Both API 28 images lacked the normal pre-init route. |
 
 The global file fixture runs last in each disposable Cuttlefish variant,
-after the ordinary suite. Its setup refuses an existing global directory.
+after the ordinary suite. It can also be run on a disposable API 23–29 SDK
+guest with verified mapped v2 storage. Run `.Environment#prepareGlobalEarlyReader`,
+sync and cold-start the same guest with the same image, confirm that the
+boot ID changed, then run `.Environment#testGlobalEarlyApplicationRead`.
+A successful application read after boot does not prove init service timing.
+The setup refuses an existing global directory.
 The next variant starts with fresh userdata. Do not reuse that test guest.
+
+### Bootstrap authorization
+
+On the disposable secondary manager, the runner explicitly requires
+`.BootstrapAuthorizationTest#missingPayloadDeniesNewRequest` and
+`.BootstrapAuthorizationTest#malformedPayloadDeniesNewRequest`. Each checks
+a fresh client before and after the interruption, requires a permission
+denial during it, and restores the original file in a finally block.
+Do not run these destructive fixture steps on a personal installation.
+
+Count these two security cases separately from the historical conditional
+test, which also requires a specific visibility-policy configuration. The
+ordinary installation has no separate bootstrap payload. The guest capability
+check independently verifies the pre-init status, the script-only fixture on
+older kernels, and non-installation of the unsupported module fixture.
 
 Use independent fresh guests to compare differently signed debug and production APKs.
 For the [31031 milestone](release.md#single-guest-evidence), restore and verify the

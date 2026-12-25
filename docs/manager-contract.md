@@ -128,7 +128,13 @@ Android 6 SQLite; [UPSERT requires SQLite 3.24](https://www.sqlite.org/lang_upse
 and failed on the older runtime lane. Only known integer decisions with a valid
 integer expiry qualify. A one-time grant cannot be reused. The daemon checks timed
 policies in SQLite on each request, so repeated use cannot extend their lifetime.
-Only permanent decisions can be reused through the three-second cache. CLI
+Only permanent database decisions can be reused through the three-second cache.
+The automatic manager decision must check the APK identity again on each new
+request. The dynamic payload must be a regular file belonging to the installed
+manager UID in the current profile. A missing or invalid signing record fails
+closed in both build variants. The cached file identity includes the device,
+inode, owner and change time of the file actually read. A failed bootstrap
+decision also expires immediately so that a verified repair can be used. CLI
 policy changes invalidate that cache. Manager policy edits and database settings confirm the persisted value
 before reporting success; failed writes reload policy or reset the settings view.
 Legacy fingerprint migration retains its requirement if persistence fails. Root and the verified manager retain their existing recovery paths.

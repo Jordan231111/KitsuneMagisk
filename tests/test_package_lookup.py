@@ -14,6 +14,85 @@ ROOT = Path(__file__).resolve().parents[1]
 class PackageLookupTest(unittest.TestCase):
     @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
                          "Requires configured ONDK")
+    def test_bootstrap_identity_and_su_cache_lifetime(self):
+        package = (ROOT / "native/src/core/package.rs").read_text()
+        daemon = (ROOT / "native/src/core/su/daemon.rs").read_text()
+        identity = package[package.index("#[derive(Default, PartialEq)]\nstruct FileIdentity"):
+                           package.index("#[derive(Default)]\nstruct TrackedFile")]
+        cache = daemon[daemon.index("        let previous = self.cached_su_info.lock()"):
+                       daemon.index('    #[cfg(feature = "su-check-db")]')]
+        # Hold time fixed inside the reuse window. Only the file attributes,
+        # database decision and mutex adapters are supplied by this harness.
+        program = r'''
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+mod base {
+    #[derive(Default)]
+    pub struct FileAttr { pub st: Stat }
+    #[derive(Default)]
+    pub struct Stat {
+        pub st_dev: u64, pub st_ino: u64, pub st_uid: u32,
+        pub st_ctime: i64, pub st_ctime_nsec: i64,
+    }
+}
+''' + identity + r'''
+struct Lock<T>(Mutex<T>);
+impl<T> Lock<T> { fn lock(&self) -> MutexGuard<'_,T> { self.0.lock().unwrap() } }
+struct Access;
+impl Access { fn is_fresh(&self) -> bool { true } }
+struct Decision { uid: i32, eval_uid: i32, allowed: bool, access: Lock<Access> }
+fn decision(uid: i32, eval_uid: i32, allowed: bool) -> Arc<Decision> {
+    Arc::new(Decision { uid, eval_uid, allowed, access: Lock(Mutex::new(Access)) })
+}
+struct Daemon { cached_su_info: Lock<Arc<Decision>>, manager_present: bool }
+impl Daemon {
+    fn build_su_info(&self, uid: i32) -> Arc<Decision> {
+        decision(uid, -1, self.manager_present)
+    }
+    fn request(&self, uid: i32) -> Arc<Decision> {
+''' + cache + r'''
+}
+fn main() {
+    let mut a = base::FileAttr::default();
+    a.st.st_ino = 71;
+    a.st.st_uid = 10123;
+    let known = FileIdentity::from_attr(&a);
+    for field in 0..5 {
+        let mut changed = base::FileAttr::default();
+        changed.st.st_ino = 71;
+        changed.st.st_uid = 10123;
+        match field {
+            0 => changed.st.st_dev += 1,
+            1 => changed.st.st_ino += 1,
+            2 => changed.st.st_uid += 1,
+            3 => changed.st.st_ctime += 1,
+            _ => changed.st.st_ctime_nsec += 1,
+        }
+        assert!(FileIdentity::from_attr(&changed) != known);
+    }
+    let uid = 10123;
+    let mut d = Daemon { cached_su_info: Lock(Mutex::new(decision(-1,-1,false))), manager_present:true };
+    assert!(d.request(uid).allowed);
+    d.manager_present=false;
+    assert!(!d.request(uid).allowed);
+    d.manager_present=true;
+    assert!(d.request(uid).allowed);
+    // An ordinary explicit denial still takes precedence while fresh.
+    let denial = decision(uid, uid, false);
+    *d.cached_su_info.lock() = denial.clone();
+    assert!(Arc::ptr_eq(&denial, &d.request(uid)));
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="manager-authorization-") as folder:
+            path = Path(folder) / "lifetime.rs"
+            path.write_text(program)
+            binary = path.with_suffix("")
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+                            str(path), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True, timeout=10)
+
+    @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
+                         "Requires configured ONDK")
     def test_package_removal_does_not_hide_another_installed_manager(self):
         source = (ROOT / "native/src/core/package.rs").read_text()
         lookup = source[source.index("fn find_apk_path_in("):source.index("\nenum Status")]

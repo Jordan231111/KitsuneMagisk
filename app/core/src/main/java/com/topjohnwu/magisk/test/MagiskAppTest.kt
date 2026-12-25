@@ -4,9 +4,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import android.system.Os
+import android.system.OsConstants
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.topjohnwu.magisk.StubApk
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
@@ -19,8 +21,10 @@ import com.topjohnwu.magisk.core.su.SuCallbackHandler
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,6 +35,56 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+
+// Only the disposable alternate manager has a separate payload. Exercise
+// authorization directly without modifying visibility settings or UID grants.
+@Keep
+@RunWith(AndroidJUnit4::class)
+class BootstrapAuthorizationTest : BaseTest {
+    @Test fun missingPayloadDeniesNewRequest() = checkDenial(false)
+    @Test fun malformedPayloadDeniesNewRequest() = checkDenial(true)
+
+    private fun request(): Pair<Int, String> {
+        // A new client is essential. An existing shell cannot prove that a
+        // second request rechecked the manager identity.
+        val child = ProcessBuilder("su", "-c", "id -u").start()
+        return try {
+            val result = runBlocking {
+                withTimeoutOrNull(10000L) { runInterruptible(Dispatchers.IO) { child.waitFor() } }
+            }
+            checkNotNull(result) { "Timed out waiting for an authorization decision" }
+            result to child.inputStream.bufferedReader().use { it.readText().trim() }
+        } finally {
+            child.destroy()
+        }
+    }
+
+    private fun checkDenial(malformed: Boolean) {
+        check(Info.isEmulator && appContext.packageName == "repackaged.${BuildConfig.APP_PACKAGE_NAME}")
+        val payload = StubApk.current(appContext)
+        val original = Os.lstat(payload.path)
+        check(OsConstants.S_ISREG(original.st_mode) && original.st_uid == Os.getuid())
+        val saved = File(payload.parentFile, "authorization-${UUID.randomUUID()}.saved")
+        assertEquals(0 to "0", request())
+        Os.rename(payload.path, saved.path)
+        val denied = try {
+            if (malformed) {
+                check(payload.createNewFile())
+                payload.writeBytes(byteArrayOf(0))
+            }
+            request()
+        } finally {
+            Os.rename(saved.path, payload.path)
+        }
+        val restored = Os.lstat(payload.path)
+        assertEquals(original.st_dev, restored.st_dev)
+        assertEquals(original.st_ino, restored.st_ino)
+        assertEquals(original.st_size, restored.st_size)
+        assertEquals("Expected a new SU denial, got $denied", OsConstants.EACCES, denied.first)
+        assertEquals("A denied command must not execute", "", denied.second)
+        assertEquals(0 to "0", request())
+    }
+}
 
 @Keep
 @RunWith(AndroidJUnit4::class)

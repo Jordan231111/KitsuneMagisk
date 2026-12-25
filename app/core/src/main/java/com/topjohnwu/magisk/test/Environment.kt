@@ -547,11 +547,16 @@ class Environment : BaseTest {
     }
 
     // The global and module fixtures own the same target. Run in the final
-    // disposable Cuttlefish boot, after all ordinary module tests have finished.
+    // disposable test boot, after all ordinary module tests have finished.
     @Test
     fun prepareGlobalEarlyReader() {
-        assertTrue(Build.HARDWARE.contains("cutf") || Build.HARDWARE.contains("vsoc"))
+        val cuttlefish = Build.HARDWARE.contains("cutf") || Build.HARDWARE.contains("vsoc")
+        val legacySdk = Build.VERSION.SDK_INT in 23..29 && Build.PRODUCT.startsWith("sdk") &&
+            Build.HARDWARE in setOf("ranchu", "goldfish") && Info.isEmulator
+        assertTrue("Requires a disposable test guest", cuttlefish || legacySdk)
+        assertEquals(APP_PACKAGE_NAME, appContext.packageName)
         assertTrue(preinit())
+        assertTrue(Shell.cmd("magisk --early-mount-status").exec().isSuccess)
         val global = RootUtils.fs.getFile("/data/adb/early-mount.d")
         assertTrue("Refuse to reuse existing global inputs", global.mkdir())
         for (name in listOf("hosts", SEPOLICY_RULE)) {
