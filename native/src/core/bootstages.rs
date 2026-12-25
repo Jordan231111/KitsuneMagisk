@@ -14,6 +14,7 @@ use base::{BufReadExt, FsPathBuilder, ResultExt, cstr, error, info};
 use bitflags::bitflags;
 use nix::fcntl::OFlag;
 use std::io::BufReader;
+use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::process::{Command, Stdio};
 use std::sync::atomic::Ordering;
@@ -252,6 +253,9 @@ impl MagiskD {
                     state.insert(BootState::SafeMode);
                 }
                 state.insert(BootState::PostFsDataDone);
+                // A worker stalled before exec can still hold a copy of this socket.
+                // Signal completion once stage work is finished, even in that case.
+                client.shutdown(Shutdown::Write).log_ok();
             }
             RequestCode::LATE_START => {
                 drop(client);

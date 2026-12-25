@@ -79,14 +79,14 @@ internal class RecoveryStorage(private val bulk: Bulk) {
         }
         verify(blocks >= 68, "USB storage is too small")
         // A card reader can stay attached while its medium changes. Bind the
-        // preview to the MBR, GPT header and the usual 128 partition entries.
+        // preview to the usual 128-entry GPT regions at both ends. A card
+        // with an identical primary table can have a different backup.
         // Keep each read within the Android 6 USB transfer limit.
         val fingerprint = MessageDigest.getInstance("SHA-256")
         fingerprint.update(inquiry)
-        for ((start, count) in listOf(0 to 2, 2 to 32)) {
+        for ((start, count) in listOf(0L to 2, 2L to 32, blocks - 33 to 32, blocks - 1 to 1)) {
             val data = ByteArray(count * 512)
-            val read = ByteBuffer.allocate(10).put(0, 0x28).putInt(2, start).putShort(7, count.toShort())
-            exchange(read.array(), true, data)
+            exchange(commandFor(true, start, count), true, data)
             fingerprint.update(data)
         }
         preview = fingerprint.digest()
@@ -108,6 +108,15 @@ internal class RecoveryStorage(private val bulk: Bulk) {
 
     fun flush() = exchange(ByteArray(10).also { it[0] = 0x35 })
 
+    private fun commandFor(input: Boolean, lba: Long, blocks: Int): ByteArray =
+        if (lba + blocks <= 0x100000000L) {
+            ByteBuffer.allocate(10).put(0, if (input) 0x28 else 0x2a)
+                .putInt(2, lba.toInt()).putShort(7, blocks.toShort()).array()
+        } else {
+            ByteBuffer.allocate(16).put(0, if (input) 0x88.toByte() else 0x8a.toByte())
+                .putLong(2, lba).putInt(10, blocks).array()
+        }
+
     fun transfer(input: Boolean, offset: Long, data: ByteArray, length: Int): Int {
         verify(length in 1..data.size && length % 512 == 0 &&
             offset >= 0 && offset % 512 == 0L && offset <= capacity - length, "Invalid USB transfer range")
@@ -116,14 +125,7 @@ internal class RecoveryStorage(private val bulk: Bulk) {
             val count = minOf(length - pos, 128 * 1024)
             val lba = (offset + pos) / 512
             val blocks = count / 512
-            val cdb = if (lba + blocks <= 0x100000000L) {
-                ByteBuffer.allocate(10).put(0, if (input) 0x28 else 0x2a)
-                    .putInt(2, lba.toInt()).putShort(7, blocks.toShort())
-            } else {
-                ByteBuffer.allocate(16).put(0, if (input) 0x88.toByte() else 0x8a.toByte())
-                    .putLong(2, lba).putInt(10, blocks)
-            }
-            exchange(cdb.array(), input, data, pos, count)
+            exchange(commandFor(input, lba, blocks), input, data, pos, count)
             pos += count
         }
         return pos

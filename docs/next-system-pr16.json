@@ -784,6 +784,7 @@
     "tests/test_adb_root.py",
     "tests/test_boot_backup.py",
     "tests/test_boot_format.py",
+    "tests/test_boot_script.py",
     "tests/test_boot_update.py",
     "tests/test_build_environment.py",
     "tests/test_build_info.py",

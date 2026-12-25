@@ -164,6 +164,39 @@ class ManagerContractTest : BaseTest {
         }
     }
 
+    @Test fun cancelledOrSupersededHandoffCannotReplacePreferences() = runBlocking {
+        val caller = appContext.packageName
+        fun settings() = Config.prefs.all.filterKeys {
+            it == Config.Key.LOCALE || it == Config.Key.THEME_ORDINAL || it == Config.Key.RELEASE_CHANNEL
+        }
+        val before = settings()
+        fun intent(token: ManagerMigration.Token) = Intent()
+            .putExtra(Const.Key.PREV_CONFIG, android.os.Bundle().apply { putString("locale", "fr") })
+            .putExtra(ManagerMigration.EXTRA_TOKEN, token.nonce)
+
+        val cancelled = ManagerMigration.prepare(appContext, caller)
+        ManagerMigration.discard(cancelled)
+        assertNull(ManagerMigration.consume(appContext, intent(cancelled), caller))
+
+        val old = ManagerMigration.prepare(appContext, caller)
+        try {
+            val current = ManagerMigration.prepare(appContext, caller)
+            try {
+                // Late cancellation must not remove the newer request.
+                ManagerMigration.discard(old)
+                assertNull(ManagerMigration.consume(appContext, intent(old), caller))
+                val accepted = ManagerMigration.consume(appContext, intent(current), caller)
+                assertEquals("fr", accepted?.preferences?.getString("locale"))
+                assertNull(ManagerMigration.consume(appContext, intent(current), caller))
+                assertEquals(before, settings())
+            } finally {
+                ManagerMigration.discard(current)
+            }
+        } finally {
+            ManagerMigration.discard(old)
+        }
+    }
+
     @Test fun testWarmNavigationAndInstallDestination() {
         val component = MainActivity::class.java.cmp(appContext.packageName).flattenToString()
         fun launch(extra: String = "", action: String = Intent.ACTION_MAIN) {

@@ -29,6 +29,43 @@ interface RecoveryUsbConnection {
     fun read(offset: Long, buffer: ByteArray, length: Int): Int
 }
 
+/** A single, already claimed bulk transport. Never carry its review to a new handle. */
+internal class RecoveryStorageConnection(
+    override val attachment: Attachment,
+    private val storage: RecoveryStorage,
+    private val attached: () -> Boolean
+) : RecoveryUsbConnection {
+    private val blocks = storage.probe()
+    private var rechecked = false
+
+    init {
+        requireAttached()
+    }
+
+    private fun requireAttached() {
+        if (!attached()) throw IOException("USB drive removed")
+    }
+
+    override fun targets(): List<Target> {
+        if (!attached()) return emptyList()
+        return listOf(Target(attachment, hasPermission = true, storageInterfaces = 1, logicalUnits = 1,
+            readable = true, writable = true, blockSize = 512, blockCount = blocks))
+    }
+
+    override fun write(offset: Long, buffer: ByteArray, length: Int): Int {
+        if (!rechecked) {
+            storage.recheckMedium()
+            requireAttached()
+            rechecked = true
+        }
+        return storage.transfer(false, offset, buffer, length)
+    }
+
+    override fun flush() = storage.flush()
+    override fun read(offset: Long, buffer: ByteArray, length: Int) =
+        storage.transfer(true, offset, buffer, length)
+}
+
 /**
  * Invoke only from the explicit erase action, instead of calling confirm separately.
  * The caller owns the private staged file and the connection throughout both passes.

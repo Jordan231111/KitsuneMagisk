@@ -158,6 +158,24 @@ INSERT INTO hide_migration_v13 VALUES(1,'union-preserve-legacy',2,1,1,1,1,0,1);
             self.assertEqual(0, self.run_native(path).returncode)
             self.assertEqual(before, path.read_bytes())
 
+    def test_legacy_process_metadata_never_creates_or_changes_an_authorization(self):
+        # Exercise the offline database migration only. No application or filtering service runs.
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "historical.db"
+            self.database(path, 12)
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute("DROP TABLE hide_migration_v13")
+                db.execute("DELETE FROM policies")
+                db.execute("INSERT INTO policies VALUES(99897,1,0,1,1)")
+                db.execute("INSERT INTO denylist VALUES('archive.example','archive.example:old')")
+                saved = db.execute("SELECT * FROM denylist ORDER BY 1,2").fetchall()
+            for _ in range(2):
+                self.assertEqual(0, self.run_native(path).returncode)
+                with closing(sqlite3.connect(path)) as db:
+                    self.assertEqual([(99897, 1, 0, 1, 1)], db.execute("SELECT * FROM policies").fetchall())
+                    self.assertEqual(saved, db.execute("SELECT * FROM denylist ORDER BY 1,2").fetchall())
+                    self.assertEqual("ok", db.execute("PRAGMA integrity_check").fetchone()[0])
+
     def test_fresh_has_no_backup_and_separate_empty_lists(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "magisk.db"

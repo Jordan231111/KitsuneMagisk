@@ -16,6 +16,8 @@ import com.topjohnwu.magisk.core.tasks.FileInputControl
 import com.topjohnwu.magisk.core.tasks.FlashZip
 import com.topjohnwu.magisk.core.tasks.MagiskInstallImpl
 import com.topjohnwu.magisk.core.tasks.PatchFileClassifier
+import com.topjohnwu.magisk.core.tasks.RecoveryDrive
+import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession
 import com.topjohnwu.magisk.core.tasks.TarProcessor
 import com.topjohnwu.magisk.core.tasks.cleanupInstallationFiles
 import com.topjohnwu.magisk.core.tasks.copyProviderInput
@@ -55,6 +57,22 @@ import okhttp3.OkHttpClient
 @Keep
 @RunWith(AndroidJUnit4::class)
 class FirmwareInputTest {
+    @Test
+    fun ordinaryDevicesCannotOfferARecoveryErase() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        org.junit.Assume.assumeFalse(context.packageManager.hasSystemFeature("com.google.desktop.gms"))
+        assertTrue(RecoveryDrive.candidates(context).isEmpty())
+        val review = RecoveryUsbSession(Info.isGooglebook)
+        val target = RecoveryUsbSession.Target(
+            RecoveryUsbSession.Attachment("fixture", 1, 2), hasPermission = true,
+            storageInterfaces = 1, logicalUnits = 1, readable = true, writable = true,
+            blockSize = 512, blockCount = 2049
+        )
+        val input = RecoveryUsbSession.Image(2049L * 512, "0".repeat(64))
+        assertEquals(null, review.select(target, listOf(target), PatchFileClassifier.Type.RecoveryGpt, input))
+        assertEquals(RecoveryUsbSession.State.UNSUPPORTED, review.state)
+    }
+
     @Test
     fun imageStaysPendingUntilTheCompletedFileIsPublished() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

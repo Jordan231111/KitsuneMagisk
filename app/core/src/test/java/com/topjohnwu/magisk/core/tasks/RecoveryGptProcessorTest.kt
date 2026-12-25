@@ -206,6 +206,7 @@ class RecoveryGptProcessorTest {
                     assertEquals(inputs.size, progress)
                     assertEquals(reference, disk.image.sha256)
                     assertEquals(reference, digest(disk.file.inputStream()))
+                    RecoveryStorageTest.verifyScratchTransfer(directory, disk)
                     println("Recovery round trip ${disk.file.length()} bytes, SHA-256 $reference")
                 }
             }
@@ -428,6 +429,33 @@ class RecoveryGptProcessorTest {
         assertTrue(progress.zipWithNext().all { (a, b) -> a < b })
         assertTrue(progress.any { it in (45L * sector + 1) until 1081L * sector })
         assertEquals(original.size.toLong(), progress.last())
+    }
+
+    @Test fun sameLengthReplacementChangedDuringStagingIsNeverPublished() = inDirectory { directory ->
+        val bytes = fixture()
+        val archive = File(directory, "source.zip").apply { zipRecovery(bytes) }
+        val replacement = File(directory, "new.img").apply { writeText("original") }
+        var changed = false
+        var complete = false
+        fun open() = DataChannel.File(archive.inputStream().channel)
+        val failure = assertThrows(IOException::class.java) {
+            runBlocking {
+                RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { prepared ->
+                    val targets = mapOf(prepared.vendorPartition to replacement)
+                    RecoveryGptProcessor.stageArchiveIn(directory, prepared, targets, ::open) { n, total ->
+                        if (!changed) {
+                            replacement.writeText("modified")
+                            changed = true
+                        }
+                        if (n == total) complete = true
+                    }.close()
+                }
+            }
+        }
+        assertTrue(failure.message.orEmpty().contains("replacement content changed"))
+        assertTrue(changed && !complete)
+        assertEquals("modified", replacement.readText())
+        assertEquals(setOf(archive, replacement), directory.listFiles()!!.toSet())
     }
 
     @Test fun failingInputCloseDiscardsTheStageAndWithholdsCompletion() = inDirectory { directory ->
