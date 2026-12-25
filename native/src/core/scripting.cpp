@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <csignal>
 #include <string>
 #include <vector>
 #include <sys/wait.h>
@@ -11,13 +13,8 @@ using namespace std;
 #define BBEXEC_CMD bbpath(), "sh"
 
 static const char *bbpath() {
-    static string path;
-    path = get_magisk_tmp();
-    path += "/" BBPATH "/busybox";
-    if (access(path.data(), X_OK) != 0) {
-        path = DATABIN "/busybox";
-    }
-    return path.data();
+    static const string path = string(get_magisk_tmp()) + "/" BBPATH "/busybox";
+    return access(path.c_str(), X_OK) == 0 ? path.c_str() : DATABIN "/busybox";
 }
 
 static void set_script_env() {
@@ -37,58 +34,137 @@ void exec_script(Utf8CStr script) {
     exec_command_sync(exec, BBEXEC_CMD, script.c_str());
 }
 
+// The daemon serializes the two post-fs-data passes. They share a single
+// monotonic deadline, including time spent preparing the modules in between.
 static timespec pfs_timeout;
 
-#define PFS_SETUP() \
-if (pfs) { \
-    if (int pid = xfork()) { \
-        if (pid < 0) \
-            return; \
-        /* In parent process, simply wait for child to finish */ \
-        waitpid(pid, nullptr, 0); \
-        return; \
-    } \
-    timer_pid = xfork(); \
-    if (timer_pid == 0) { \
-        /* In timer process, count down */ \
-        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &pfs_timeout, nullptr); \
-        exit(0); \
-    } \
+static void *reap_script(void *arg) {
+    int pid = static_cast<int>(reinterpret_cast<intptr_t>(arg));
+    while (waitpid(pid, nullptr, 0) < 0 && errno == EINTR) {}
+    return nullptr;
 }
 
-#define PFS_WAIT() \
-if (pfs) { \
-    /* If we ran out of time, don't block */ \
-    if (timer_pid < 0) \
-        continue; \
-    if (int pid = waitpid(-1, nullptr, 0); pid == timer_pid) { \
-        LOGW("* post-fs-data scripts blocking phase timeout\n"); \
-        timer_pid = -1; \
-    } \
+static void run_pfs_script(const char *script) {
+    // Build argv and envp in the daemon. Only async-signal-safe calls may run
+    // between fork and exec, even when another daemon thread is allocating.
+    const char *path = getenv("PATH");
+    string search = "PATH=";
+    if (path && *path) {
+        search += path;
+        search += ':';
+    }
+    search += get_magisk_tmp();
+    const bool zygisk = MagiskD::Get().zygisk_enabled();
+    vector<char *> env;
+    for (auto **p = environ; *p; ++p) {
+        string_view var(*p);
+        if (var.starts_with("PATH=") || var.starts_with("ASH_STANDALONE=") ||
+            (zygisk && var.starts_with("ZYGISK_ENABLED=")))
+            continue;
+        env.push_back(*p);
+    }
+    env.push_back(search.data());
+    env.push_back(const_cast<char *>("ASH_STANDALONE=1"));
+    if (zygisk)
+        env.push_back(const_cast<char *>("ZYGISK_ENABLED=1"));
+    env.push_back(nullptr);
+    char *const *envp = env.data();
+    char *args[] = {const_cast<char *>(bbpath()), const_cast<char *>("sh"),
+                    const_cast<char *>(script), nullptr};
+    sigset_t empty;
+    sigemptyset(&empty);
+
+    // The child's write end closes at exec. If startup fails, report errno
+    // to the parent instead of logging or running exit handlers in the child.
+    int fds[2];
+    if (xpipe2(fds, O_CLOEXEC | O_NONBLOCK) < 0)
+        return;
+    int pid = xfork();
+    if (pid == 0) {
+        close(fds[0]);
+        if (sigprocmask(SIG_SETMASK, &empty, nullptr) == 0)
+            execve(args[0], args, envp);
+        int error = errno;
+        while (write(fds[1], &error, sizeof(error)) < 0 && errno == EINTR) {}
+        _exit(127);
+    }
+    close(fds[1]);
+    owned_fd report(fds[0]);
+    if (pid < 0)
+        return;
+
+    // Wait only for this script. Do not consume the status of a concurrent
+    // daemon child. A failed fork must never leave us waiting for a timer.
+    int status = 0;
+    int delay_us = 500;
+    for (;;) {
+        int result = waitpid(pid, &status, WNOHANG);
+        if (result == pid)
+            break;
+        if (result < 0 && errno != EINTR) {
+            PLOGE("waitpid %d", pid);
+            return;
+        }
+        timespec now{};
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        int64_t left_us = (static_cast<int64_t>(pfs_timeout.tv_sec) - now.tv_sec) * 1000000 +
+                          (pfs_timeout.tv_nsec - now.tv_nsec) / 1000;
+        if (left_us <= 0) {
+            int error = 0;
+            auto n = read(report, &error, sizeof(error));
+            LOGW("* post-fs-data scripts blocking phase timeout: %s pid=%d (%s)\n",
+                 script, pid, n == 0 ? "exec pipe closed" : "exec not confirmed");
+            // The timeout releases the boot barrier, not the running script.
+            if (new_daemon_thread(reap_script, reinterpret_cast<void *>(static_cast<intptr_t>(pid))))
+                LOGW("Cannot schedule reaping of script pid=%d\n", pid);
+            return;
+        }
+        usleep(static_cast<useconds_t>(min<int64_t>(left_us, delay_us)));
+        delay_us = min(delay_us * 2, 20000);
+    }
+    int error = 0;
+    if (read(report, &error, sizeof(error)) == static_cast<ssize_t>(sizeof(error))) {
+        LOGW("Cannot start post-fs-data script %s: errno=%d\n", script, error);
+    } else if (status != 0) {
+        LOGW("post-fs-data script %s status=%d\n", script, status);
+    }
 }
 
-#define PFS_DONE() \
-if (pfs) { \
-    if (timer_pid > 0) \
-        kill(timer_pid, SIGKILL); \
-    exit(0); \
+static bool operator>(const timespec &a, const timespec &b) {
+    if (a.tv_sec != b.tv_sec)
+        return a.tv_sec > b.tv_sec;
+    return a.tv_nsec > b.tv_nsec;
+}
+
+static void run_stage_script(const char *script, bool pfs) {
+    if (pfs) {
+        timespec now{};
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        if (pfs_timeout > now) {
+            run_pfs_script(script);
+            return;
+        }
+    }
+    // As before, service scripts and any scripts left after the budget run asynchronously.
+    exec_t exec {
+        .pre_exec = set_script_env,
+        .fork = fork_dont_care
+    };
+    exec_command(exec, BBEXEC_CMD, script);
 }
 
 void exec_common_scripts(Utf8CStr stage) {
     LOGI("* Running %s.d scripts\n", stage.c_str());
     char path[4096];
     char *name = path + sprintf(path, SECURE_DIR "/%s.d", stage.c_str());
-    auto dir = xopen_dir(path);
-    if (!dir) return;
-
     bool pfs = stage == "post-fs-data"sv;
-    int timer_pid = -1;
     if (pfs) {
-        // Setup timer
+        // Module scripts still have a budget when the common directory is absent.
         clock_gettime(CLOCK_MONOTONIC, &pfs_timeout);
         pfs_timeout.tv_sec += POST_FS_DATA_SCRIPT_MAX_TIME;
     }
-    PFS_SETUP()
+    auto dir = xopen_dir(path);
+    if (!dir) return;
 
     *(name++) = '/';
     int dfd = dirfd(dir.get());
@@ -98,22 +174,9 @@ void exec_common_scripts(Utf8CStr stage) {
                 continue;
             LOGI("%s.d: exec [%s]\n", stage.c_str(), entry->d_name);
             strcpy(name, entry->d_name);
-            exec_t exec {
-                .pre_exec = set_script_env,
-                .fork = pfs ? xfork : fork_dont_care
-            };
-            exec_command(exec, BBEXEC_CMD, path);
-            PFS_WAIT()
+            run_stage_script(path, pfs);
         }
     }
-
-    PFS_DONE()
-}
-
-static bool operator>(const timespec &a, const timespec &b) {
-    if (a.tv_sec != b.tv_sec)
-        return a.tv_sec > b.tv_sec;
-    return a.tv_nsec > b.tv_nsec;
 }
 
 static void exec_boot_completed(const rust::Vec<ModuleInfo> &modules) {
@@ -179,15 +242,6 @@ void exec_module_scripts(Utf8CStr stage, const rust::Vec<ModuleInfo> &module_lis
     }
 
     bool pfs = stage == "post-fs-data";
-    if (pfs) {
-        timespec now{};
-        clock_gettime(CLOCK_MONOTONIC, &now);
-        // If we had already timed out, treat it as service mode
-        if (now > pfs_timeout)
-            pfs = false;
-    }
-    int timer_pid = -1;
-    PFS_SETUP()
 
     char path[4096];
     for (auto &m : module_list) {
@@ -195,15 +249,8 @@ void exec_module_scripts(Utf8CStr stage, const rust::Vec<ModuleInfo> &module_lis
         if (access(path, F_OK) == -1)
             continue;
         LOGI("%.*s: exec [%s.sh]\n", (int) m.name.size(), m.name.data(), stage.c_str());
-        exec_t exec {
-            .pre_exec = set_script_env,
-            .fork = pfs ? xfork : fork_dont_care
-        };
-        exec_command(exec, BBEXEC_CMD, path);
-        PFS_WAIT()
+        run_stage_script(path, pfs);
     }
-
-    PFS_DONE()
 }
 
 constexpr char install_script[] = R"EOF(
