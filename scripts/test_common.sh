@@ -297,6 +297,10 @@ run_tests() {
   # Make sure it still works
   am_instrument '.MagiskAppTest,.FlashIntentTest,.ManagerContractTest,.ZygiskProviderTest,.HidePolicyTest,.VerifiedUpdatesTest' $stub
 
+  # Check both negative authorization cases with the actual bootstrap UID.
+  # Explicit method selectors reject a missing or skipped result.
+  am_instrument '.BootstrapAuthorizationTest#missingPayloadDeniesNewRequest,.BootstrapAuthorizationTest#malformedPayloadDeniesNewRequest' "$stub"
+
   # Test app restore
   am_instrument '.AppMigrationTest#testAppRestore' $self
 

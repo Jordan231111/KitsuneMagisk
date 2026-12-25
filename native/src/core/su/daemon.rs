@@ -242,7 +242,11 @@ impl MagiskD {
         // A CLI edit can invalidate the entry while another client is waiting
         // on a prompt. Never wait for consent under the publication lock.
         let previous = self.cached_su_info.lock().clone();
-        let fresh = previous.uid == uid && previous.access.lock().is_fresh();
+        // Only a database policy has an evaluated UID. Manager authorization
+        // is derived from the current APK and must be checked on every request.
+        // Do not keep a bootstrap denial alive after a valid payload returns.
+        let fresh =
+            previous.uid == uid && previous.eval_uid >= 0 && previous.access.lock().is_fresh();
         let mut cached = self.cached_su_info.lock();
         if fresh && Arc::ptr_eq(&previous, &cached) {
             return previous;

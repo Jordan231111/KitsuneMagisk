@@ -1163,10 +1163,31 @@ case "$*" in *"activity activities") exit 9;; esac
             self.assertEqual(setup["events"][4], ["16:36:34.047", 1814, "first_host_connection"])
             self.assertEqual(setup["source"], "emulator")
             self.assertFalse(setup["partial"])
+            self.assertEqual(setup["preload_drivers"], [
+                dict(pid=1774, classes_loaded="16:36:33.802", EGL="swiftshader",
+                     GLESv2="emulation", egl_gles2_mismatch=True)])
             empty = json.loads((output / "graphics-debug-restarted.log").read_text())
             self.assertEqual(empty["events"], [])
+            self.assertEqual(empty["preload_drivers"], [])
             self.assertEqual(empty["source"], "unavailable")
             self.assertTrue(empty["partial"])
+
+            log.write_text(
+                "12-25 14:59:53.824 1777 1777 I Zygote : ...preloaded 7590 classes in 142ms.\n"
+                "12-25 14:59:53.924 1777 1777 D libEGL : Emulator has host GPU support, qemu.gles is set to 1.\n"
+                "12-25 14:59:53.950 1777 1777 D libEGL : loaded /vendor/lib/egl/libEGL_swiftshader.so\n"
+                "12-25 14:59:54.014 0 0 I init : processing action (boot) from (/vendor/etc/init/hw/init.ranchu.rc:50)\n"
+                "12-25 14:59:54.040 1832 1832 D libEGL : loaded /vendor/lib/egl/libGLESv2_emulation.so\n"
+                "12-25 15:00:00.234 3174 3174 I Zygote : ...preloaded 7590 classes in 163ms.\n"
+                "12-25 15:00:00.300 3174 3174 D libEGL : loaded /vendor/lib/egl/libEGL_emulation.so\n"
+                "12-25 15:00:00.310 3174 3174 D libEGL : loaded /vendor/lib/egl/libGLESv2_emulation.so\n")
+            run("29", "restarted")
+            restarted = json.loads((output / "graphics-debug-restarted.log").read_text())
+            first, second = restarted["preload_drivers"]
+            self.assertEqual(first["probe"], "14:59:53.924")
+            self.assertIn(["14:59:54.014", 0, "ranchu_boot"], restarted["events"])
+            self.assertIsNone(first["egl_gles2_mismatch"])
+            self.assertIs(second["egl_gles2_mismatch"], False)
 
     def test_avd_guest_graphics_snapshot_requires_an_empty_trace_and_the_same_boot(self):
         source = Path("scripts/avd.sh").read_text()
@@ -1202,7 +1223,7 @@ case "$*" in *"activity activities") exit 9;; esac
             self.assertEqual(commands[2], commands[0])
             self.assertEqual(commands[1], ["logcat", "-d", "-b", "all", "-v", "threadtime",
                                            "Zygote:I", "qemu-props:I", "SurfaceFlinger:I",
-                                           "HostConnection:D", "libEGL:D", "*:S"])
+                                           "HostConnection:D", "libEGL:D", "init:I", "*:S"])
             self.assertEqual(guest["source"], "guest")
             self.assertTrue(guest["partial"])
             self.assertEqual(guest["missing_markers"], ["classes_loaded", "display_start", "properties_connected"])

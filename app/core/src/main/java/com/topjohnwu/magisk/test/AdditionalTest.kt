@@ -24,6 +24,7 @@ import com.topjohnwu.magisk.test.Environment.Companion.ZERO_RANGE_ZYGISK
 import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -127,6 +128,37 @@ class AdditionalTest : BaseTest {
         if (Environment.lsposed()) expected++
         if (Environment.shamiko()) expected++
         assertEquals("Module count incorrect", expected, modules.size)
+    }
+
+    @Test
+    fun testGuestCapabilityBoundaries() {
+        // Independently compare the public status with the boot's actual
+        // marker and storage. A skipped positive test is not evidence of this.
+        val report = Shell.cmd("magisk --early-mount-status").exec()
+        val state = JSONObject(report.out.single())
+        val init = Shell.cmd("test \"\$(cat \$MAGISKTMP/.magisk/early-mount-api 2>/dev/null)\" = 2").exec()
+        val storage = Shell.cmd(
+            "test -L \"\$MAGISKTMP/.magisk/preinit\" && test -d \"\$MAGISKTMP/.magisk/preinit\""
+        ).exec()
+        assertEquals(2, state.getInt("version"))
+        assertEquals(init.isSuccess, state.getBoolean("magiskinit_route"))
+        assertEquals(storage.isSuccess, state.getBoolean("preinit_available"))
+        assertEquals(init.isSuccess && storage.isSuccess, report.isSuccess)
+        if (!Environment.preinit()) {
+            assertFalse("No mapped early boot fixture expected", report.isSuccess)
+            assertNull(modules.find { it.id == SEPOLICY_RULE })
+        }
+        if (!Environment.mount()) {
+            val scriptOnly = modules.single { it.id == MOUNT_TEST }.base
+            assertTrue(scriptOnly.getChildFile("skip_mount").isFile)
+            assertTrue(scriptOnly.getChildFile("boot-completed.sh").isFile)
+            assertFalse(scriptOnly.getChildFile("system").exists())
+            assertFalse(scriptOnly.getChildFile("root").exists())
+            assertFalse(java.io.File("/system/etc/kitsune-root-v2").exists())
+        }
+        if (!Environment.lsposed()) {
+            assertNull("Unsupported module was installed", modules.find { it.id == "zygisk_lsposed" })
+        }
     }
 
     @Test

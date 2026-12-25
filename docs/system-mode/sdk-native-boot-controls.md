@@ -43,3 +43,47 @@ profile directory from the selected ramdisk directory; placing a patched ramdisk
 its SDK companion data. Patched images now live in an owned temporary directory with a link to
 that SDK data. The SDK inputs remain unchanged. The lookup is visible in the
 [AOSP emulator source](https://android.googlesource.com/platform/external/qemu/+/emu-master-dev/android-qemu2-glue/main.cpp).
+
+## Android 10 x86 graphics startup on build 7663313
+
+[First](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51794371316/job/160128176162),
+[second](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51797943317/job/160140679011)
+and [third](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51801147361/job/160150520139)
+failures had the same sequence. Zygote started loading graphics before
+the Ranchu boot action. The table uses the earliest host GPU probe in that
+PID and the start of the vendor boot action in the guest log clock.
+
+| Preload PID | EGL probe | Ranchu boot | Lead |
+|---|---|---|---:|
+| 1778 | 14:05:33.711 | 14:05:33.848 | 137 ms |
+| 1774 | 14:37:12.494 | 14:37:12.687 | 193 ms |
+| 1777 | 14:59:53.924 | 14:59:54.014 | 90 ms |
+
+On this image, `/vendor/etc/init/hw/init.ranchu.rc` lines 50–55 set
+`ro.hardware.egl=emulation` and `ro.zygote.disable_gl_preload=1` during
+boot. [Zygote](https://android.googlesource.com/platform/frameworks/base/+/android-10.0.0_r47/core/java/com/android/internal/os/ZygoteInit.java)
+checks the latter before preloading. Without a matching driver suffix, the
+[Android 10 loader](https://android.googlesource.com/platform/frameworks/native/+/android-10.0.0_r47/opengl/libs/EGL/Loader.cpp)
+can select the first file for each library prefix independently. All three
+failed preloads selected SwiftShader EGL and GLESv1 with emulated GLESv2.
+
+[Matching the three ELF build IDs](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51822078001)
+confirmed the fault. After binding a context, Android's
+[egl_context_t](https://android.googlesource.com/platform/frameworks/native/+/android-10.0.0_r47/opengl/libs/EGL/egl_object.cpp)
+calls `glGetString(GL_EXTENSIONS)`. The [emulated GLESv2 implementation](https://android.googlesource.com/device/generic/goldfish-opengl/+/android-10.0.0_r47/system/GLESv2/gl2.cpp)
+expects a thread-local host connection. SwiftShader EGL leaves it null.
+At `HostConnection::gl2Encoder()+42` the instruction reads offset 16
+through that null pointer. The tombstones report address `0x10`.
+
+A [non-root comparison on the stock image](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51822466043)
+enumerated the actual directory and bound a small off-screen context.
+The fallback reproduced the mixed set and null connection. The probe
+stopped before the invalid lookup. Both matched sets returned extensions.
+[Six normal stock boots](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51801738879)
+had empty crash buffers. These tests identify the driver incompatibility
+and timing window. They do not isolate which host scheduling event first
+put Zygote ahead of Ranchu.
+
+Inspect `preload_drivers` in each API 29 graphics report.
+`egl_gles2_mismatch` is null for incomplete pairs. Compare only entries
+from the same boot and preload PID. No crash exception is granted.
