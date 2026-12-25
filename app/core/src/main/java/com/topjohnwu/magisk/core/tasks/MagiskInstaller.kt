@@ -50,7 +50,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.apache.commons.compress.archivers.zip.ZipFile
 import timber.log.Timber
 import java.io.File
 import java.io.FileNotFoundException
@@ -63,6 +62,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipFile
 
 private const val PATCH_BUFFER_SIZE = 1024 * 1024
 
@@ -240,8 +240,11 @@ abstract class MagiskInstallImpl protected constructor(
         try {
             // Extract binaries
             if (isRunningAsStub) {
-                ZipFile.builder().setFile(StubApk.current(context)).get().use { zf ->
-                    zf.entries.asSequence().filter {
+                // This is the verified manager APK, not a firmware archive.
+                // Commons Compress converts DOS timestamps to FileTime while
+                // reading its directory, which fails on API 23–25.
+                ZipFile(StubApk.current(context)).use { zf ->
+                    zf.entries().asSequence().filter {
                         !it.isDirectory && it.name.startsWith("lib/${Const.CPU_ABI}/")
                     }.forEach {
                         val n = it.name.substring(it.name.lastIndexOf('/') + 1)
