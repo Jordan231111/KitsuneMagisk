@@ -40,7 +40,7 @@ fun FlashScreen(
         viewModel.saveLog()
     }
 
-    val statusText = stringResource(flashState.resultLabel)
+    val statusText = stringResource(flashState.statusLabel(reading = canCancelInput))
 
     com.topjohnwu.magisk.utils.LockOperationOrientation()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
