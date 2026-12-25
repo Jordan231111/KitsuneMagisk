@@ -184,6 +184,28 @@ class HomeUpdateTest : BaseTest {
         assertTrue("Android rejected the Back event", device.pressKeyCode(KeyEvent.KEYCODE_BACK))
     }
 
+    private fun awaitSelectedTab(label: String): Boolean {
+        // During a pager animation Android 12L can still return the previously
+        // selected tab from its accessibility cache. Require the new selection
+        // to persist across fresh snapshots before sending the next input.
+        val selected = By.selected(true).hasDescendant(By.text(label))
+        val deadline = SystemClock.uptimeMillis() + 10000
+        var selectedSince: Long? = null
+        do {
+            uiAutomation.refreshWindow()
+            if (device.hasObject(selected)) {
+                val now = SystemClock.uptimeMillis()
+                val start = selectedSince ?: now
+                if (now - start >= 250) return true
+                selectedSince = start
+            } else {
+                selectedSince = null
+            }
+            SystemClock.sleep(75)
+        } while (SystemClock.uptimeMillis() < deadline)
+        return false
+    }
+
     @Test fun installDialogSurvivesRecreationButDismissalDoesNotReplayIt() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
@@ -231,7 +253,7 @@ class HomeUpdateTest : BaseTest {
     @Test fun backReturnsToHomeBeforeLeavingTheManager() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
-        val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
+        val home = appContext.getString(CoreR.string.section_home)
         val settings = appContext.getString(CoreR.string.settings_customization)
         try {
             val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -240,14 +262,13 @@ class HomeUpdateTest : BaseTest {
             )).reader().use { it.readText() }
             assertTrue("Could not open Settings: $result", uiAutomation.awaitActiveText(pkg, settings, 30000))
             pressBackAfterTransition()
-            assertTrue("Back from Settings did not select Home", device.wait(Until.hasObject(home), 10000))
+            assertTrue("Back from Settings did not select Home", awaitSelectedTab(home))
             val logs = appContext.getString(CoreR.string.logs)
             val point = tabCenter(pkg, logs)
             assertTrue("Logs tab tap was rejected", device.click(point.x, point.y))
-            assertTrue("Logs did not open", device.wait(Until.hasObject(
-                By.selected(true).hasDescendant(By.text(logs))), 10000))
+            assertTrue("Logs did not open", awaitSelectedTab(logs))
             pressBackAfterTransition()
-            assertTrue("Back from Logs did not select Home", device.wait(Until.hasObject(home), 10000))
+            assertTrue("Back from Logs did not select Home", awaitSelectedTab(home))
             pressBackAfterTransition()
             assertTrue("Back from Home did not leave the manager", device.wait(Until.gone(By.pkg(pkg)), 10000))
         } finally {
