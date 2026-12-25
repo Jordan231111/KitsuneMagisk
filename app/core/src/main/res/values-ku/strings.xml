@@ -313,5 +313,13 @@
     <string name="module_update_failed">ڕێکخستنەکانی زیادکراوەکە بە تەواوی نوێ نەکرانەوە. لیستەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.</string>
     <string name="emulator_update_runtime">نوێکردنەوەی فایلەکانی ژینگەی جێبەجێکردنی لاساییکەرەوە</string>
     <string name="emulator_update_runtime_summary">فایلە دامەزراوەکانی Magisk نوێ بکەرەوە و وێنەی بووتی ئێستا بهێڵەرەوە.</string>
+    <string name="recovery_patch_disk">پینە بە وێنەی گەڕاندنەوە بکرێت؟</string>
+    <string name="recovery_patch_summary">تەنیا init_boot_a دەگۆڕێت. لەوانەیە Verified Boot ئەم وێنەیە ڕەت بکاتەوە. گەڕاندنەوە دەکرێت داتا بسڕێتەوە. پاشەکەوتکردنی فایل لەسەر USB نایکات بە ئامێری بووت.</string>
+    <string name="recovery_save_file">پاشەکەوتکردن لە داگیراوەکان</string>
+    <string name="recovery_folder">بوخچەی مەبەست هەڵبژێرە</string>
+    <string name="recovery_picker_error">هەڵبژاردنی بوخچە بەردەست نییە</string>
+    <string name="recovery_review_usb">پشکنینی USB (تاقیکاری)</string>
+    <string name="recovery_erase_summary">هەموو داتاکانی ئەم ئامێرە لەدەست دەچن. تا پشکنین تەواو دەبێت مەیدەرەوە. بۆ پشتڕاستکردنەوە ERASE بنووسە.</string>
+    <string name="recovery_erase_drive">سڕینەوەی USB</string>
 </resources>
       

@@ -313,4 +313,12 @@
     <string name="module_update_failed">ਮੋਡੀਊਲ ਦੀਆਂ ਸਾਰੀਆਂ ਸੈਟਿੰਗਾਂ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਸੂਚੀ ਤਾਜ਼ਾ ਕਰ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="emulator_update_runtime">ਇਮੂਲੇਟਰ ਦੀਆਂ ਰਨਟਾਈਮ ਫ਼ਾਈਲਾਂ ਅੱਪਡੇਟ ਕਰੋ</string>
     <string name="emulator_update_runtime_summary">ਇੰਸਟਾਲ ਕੀਤੀਆਂ Magisk ਫ਼ਾਈਲਾਂ ਤਾਜ਼ਾ ਕਰੋ ਤੇ ਮੌਜੂਦਾ ਬੂਟ ਇਮੇਜ ਰੱਖੋ।</string>
+    <string name="recovery_patch_disk">ਰਿਕਵਰੀ ਇਮੇਜ ਪੈਚ ਕਰਨਾ ਹੈ?</string>
+    <string name="recovery_patch_summary">ਸਿਰਫ਼ init_boot_a ਬਦਲੇਗਾ। Verified Boot ਇਸ ਇਮੇਜ ਨੂੰ ਰੱਦ ਕਰ ਸਕਦਾ ਹੈ। ਰਿਕਵਰੀ ਨਾਲ ਡਾਟਾ ਮਿਟ ਸਕਦਾ ਹੈ। USB ਡਰਾਈਵ ਉੱਤੇ ਫ਼ਾਈਲ ਸੰਭਾਲਣ ਨਾਲ ਇਹ ਬੂਟ ਕਰਨ ਯੋਗ ਨਹੀਂ ਬਣਦੀ।</string>
+    <string name="recovery_save_file">ਡਾਊਨਲੋਡਾਂ ਵਿੱਚ ਸੰਭਾਲੋ</string>
+    <string name="recovery_folder">ਆਉਟਪੁੱਟ ਫੋਲਡਰ ਚੁਣੋ</string>
+    <string name="recovery_picker_error">ਫੋਲਡਰ ਚੋਣਕਾਰ ਉਪਲਬਧ ਨਹੀਂ</string>
+    <string name="recovery_review_usb">USB ਡਰਾਈਵ ਦੀ ਜਾਂਚ ਕਰੋ (ਪ੍ਰਯੋਗਾਤਮਕ)</string>
+    <string name="recovery_erase_summary">ਇਸ ਡਰਾਈਵ ਦਾ ਸਾਰਾ ਡਾਟਾ ਮਿਟ ਜਾਵੇਗਾ। ਜਾਂਚ ਪੂਰੀ ਹੋਣ ਤੱਕ ਇਸ ਨੂੰ ਜੋੜੀ ਰੱਖੋ। ਪੁਸ਼ਟੀ ਲਈ ERASE ਲਿਖੋ।</string>
+    <string name="recovery_erase_drive">USB ਡਰਾਈਵ ਮਿਟਾਓ</string>
 </resources>

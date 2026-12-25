@@ -318,4 +318,12 @@
     <string name="module_update_failed">Certains paramètres du module n’ont pas pu être mis à jour. Actualisez la liste et réessayez.</string>
     <string name="emulator_update_runtime">Mettre à jour les fichiers d’exécution de l’émulateur</string>
     <string name="emulator_update_runtime_summary">Actualiser les fichiers Magisk installés et conserver l’image de démarrage actuelle.</string>
+    <string name="recovery_patch_disk">Modifier l’image de récupération ?</string>
+    <string name="recovery_patch_summary">Seule la partition init_boot_a sera modifiée. Verified Boot peut refuser cette image. La récupération peut effacer des données. Enregistrer un fichier sur un support USB ne le rend pas amorçable.</string>
+    <string name="recovery_save_file">Enregistrer dans Téléchargements</string>
+    <string name="recovery_folder">Choisir le dossier de destination</string>
+    <string name="recovery_picker_error">Sélecteur de dossier indisponible</string>
+    <string name="recovery_review_usb">Vérifier le support USB (expérimental)</string>
+    <string name="recovery_erase_summary">Toutes les données du support seront perdues. Laissez-le branché jusqu’à la fin de la vérification. Tapez ERASE pour confirmer.</string>
+    <string name="recovery_erase_drive">Effacer le support USB</string>
 </resources>

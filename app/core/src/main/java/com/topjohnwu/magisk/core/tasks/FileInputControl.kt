@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Serialize cancellation with ordinary patching, recovery publication or confirmed drive writes. */
 class FileInputControl(internal val interactiveRecovery: Boolean = false) {
+    companion object {
+        const val ERASE = "ERASE"
+    }
+
     private val reading = MutableStateFlow(false)
     val canCancel = reading.asStateFlow()
 
@@ -63,7 +67,7 @@ class FileInputControl(internal val interactiveRecovery: Boolean = false) {
     }
 
     fun confirmErase(request: RecoveryPrompt, confirmation: String) {
-        if (prompt.value === request && request.review != null && confirmation == "ERASE") {
+        if (prompt.value === request && request.review != null && confirmation == ERASE) {
             request.answer.complete(Output.Erase)
         }
     }

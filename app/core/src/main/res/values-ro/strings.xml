@@ -318,4 +318,12 @@
     <string name="module_update_failed">Nu s-au putut actualiza toate setările modulului. Reîmprospătează lista și încearcă din nou.</string>
     <string name="emulator_update_runtime">Actualizează fișierele mediului de execuție al emulatorului</string>
     <string name="emulator_update_runtime_summary">Actualizează fișierele Magisk instalate și păstrează imaginea de pornire actuală.</string>
+    <string name="recovery_patch_disk">Aplicați corecția imaginii de recuperare?</string>
+    <string name="recovery_patch_summary">Se modifică doar init_boot_a. Verified Boot poate respinge imaginea. Recuperarea poate șterge date. Salvarea unui fișier pe o unitate USB nu o face bootabilă.</string>
+    <string name="recovery_save_file">Salvați în Descărcări</string>
+    <string name="recovery_folder">Alegeți dosarul de destinație</string>
+    <string name="recovery_picker_error">Selectorul de dosare nu este disponibil</string>
+    <string name="recovery_review_usb">Verificați unitatea USB (experimental)</string>
+    <string name="recovery_erase_summary">Toate datele de pe unitate se vor pierde. Lăsați-o conectată până la finalul verificării. Tastați ERASE pentru a confirma.</string>
+    <string name="recovery_erase_drive">Ștergeți unitatea USB</string>
 </resources>

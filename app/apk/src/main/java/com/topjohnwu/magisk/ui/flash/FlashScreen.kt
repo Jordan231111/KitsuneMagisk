@@ -132,13 +132,12 @@ private fun RecoveryDialog(input: FileInputControl, request: FileInputControl.Re
     AlertDialog(
         onDismissRequest = input::cancel,
         title = {
-            Text(stringResource(if (target == null) CoreR.string.recovery_patch_disk else CoreR.string.recovery_erase_title))
+            Text(stringResource(if (target == null) CoreR.string.recovery_patch_disk else CoreR.string.recovery_erase_drive))
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (target == null) {
                     Text(stringResource(CoreR.string.recovery_patch_summary))
-                    Text(stringResource(CoreR.string.recovery_folder_note), Modifier.padding(top = 12.dp))
                     if (pickerUnavailable) {
                         Text(stringResource(CoreR.string.recovery_picker_error), Modifier.padding(top = 12.dp))
                     } else {
@@ -151,9 +150,6 @@ private fun RecoveryDialog(input: FileInputControl, request: FileInputControl.Re
                         }) {
                             Text(stringResource(CoreR.string.recovery_folder))
                         }
-                    }
-                    if (request.usbAvailable) {
-                        Text(stringResource(CoreR.string.recovery_usb_note))
                     }
                 } else {
                     val drive = target.attachment
@@ -173,7 +169,7 @@ private fun RecoveryDialog(input: FileInputControl, request: FileInputControl.Re
                     OutlinedTextField(
                         value = confirmation,
                         onValueChange = { confirmation = it.take(6) },
-                        label = { Text(stringResource(CoreR.string.recovery_erase_label)) },
+                        placeholder = { Text(FileInputControl.ERASE) },
                         singleLine = true,
                         modifier = Modifier.padding(top = 12.dp)
                     )
@@ -192,7 +188,7 @@ private fun RecoveryDialog(input: FileInputControl, request: FileInputControl.Re
                 }
             } else {
                 TextButton(
-                    enabled = confirmation == "ERASE",
+                    enabled = confirmation == FileInputControl.ERASE,
                     onClick = { input.confirmErase(request, confirmation) }
                 ) {
                     Text(stringResource(CoreR.string.recovery_erase_drive))

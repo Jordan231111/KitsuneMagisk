@@ -313,4 +313,12 @@
     <string name="lite_migration">പഴയ Lite സജ്ജീകരണത്തിന് അപ്‌ഗ്രേഡ് ചെയ്യുന്നതിന് മുമ്പ് SuList തിരഞ്ഞെടുക്കുക, Zygisk ഓഫായി നിലനിർത്തുക, മൊഡ്യൂളുകൾ പ്രവർത്തനരഹിതമാക്കുക.</string>
     <string name="ota_restart">ഇൻസ്റ്റാളേഷൻ പൂർത്തിയായി. അപ്‌ഡേറ്റ് പൂർത്തിയാക്കാൻ Android സിസ്റ്റം അപ്‌ഡേറ്റുകളിൽ റീസ്റ്റാർട്ട് തിരഞ്ഞെടുക്കുക.</string>
 
+    <string name="recovery_patch_disk">റിക്കവറി ഇമേജ് പാച്ച് ചെയ്യണോ?</string>
+    <string name="recovery_patch_summary">init_boot_a മാത്രമേ മാറൂ. Verified Boot ഈ ഇമേജ് നിരസിച്ചേക്കാം. റിക്കവറി ഡാറ്റ മായ്ച്ചേക്കാം. USB ഡ്രൈവിൽ ഫയൽ സേവ് ചെയ്താൽ മാത്രം അതിൽ നിന്ന് ബൂട്ട് ചെയ്യാനാവില്ല.</string>
+    <string name="recovery_save_file">ഡൗൺലോഡുകളിൽ സേവ് ചെയ്യുക</string>
+    <string name="recovery_folder">ഔട്ട്പുട്ട് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
+    <string name="recovery_picker_error">ഫോൾഡർ തിരഞ്ഞെടുക്കാനാകില്ല</string>
+    <string name="recovery_review_usb">USB ഡ്രൈവ് പരിശോധിക്കുക (പരീക്ഷണാത്മകം)</string>
+    <string name="recovery_erase_summary">ഈ ഡ്രൈവിലെ എല്ലാ ഡാറ്റയും നഷ്ടപ്പെടും. പരിശോധന പൂർത്തിയാകുന്നതുവരെ ഡ്രൈവ് വിച്ഛേദിക്കരുത്. സ്ഥിരീകരിക്കാൻ ERASE എന്ന് ടൈപ്പ് ചെയ്യുക.</string>
+    <string name="recovery_erase_drive">USB ഡ്രൈവ് മായ്ക്കുക</string>
 </resources>

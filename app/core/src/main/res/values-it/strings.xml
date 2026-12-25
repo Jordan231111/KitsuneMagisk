@@ -306,4 +306,12 @@
     <string name="module_update_failed">Non è stato possibile aggiornare tutte le impostazioni del modulo. Aggiorna l’elenco e riprova.</string>
     <string name="emulator_update_runtime">Aggiorna i file di runtime dell’emulatore</string>
     <string name="emulator_update_runtime_summary">Aggiorna i file di Magisk installati mantenendo l’immagine di avvio attuale.</string>
+    <string name="recovery_patch_disk">Applicare la patch all’immagine di ripristino?</string>
+    <string name="recovery_patch_summary">Viene modificata solo init_boot_a. Verified Boot potrebbe rifiutare l’immagine. Il ripristino può cancellare dati. Salvare un file su un’unità USB non la rende avviabile.</string>
+    <string name="recovery_save_file">Salva in Download</string>
+    <string name="recovery_folder">Scegli cartella di destinazione</string>
+    <string name="recovery_picker_error">Selettore cartelle non disponibile</string>
+    <string name="recovery_review_usb">Controlla unità USB (sperimentale)</string>
+    <string name="recovery_erase_summary">Tutti i dati sull’unità andranno persi. Lasciala collegata fino al termine della verifica. Digita ERASE per confermare.</string>
+    <string name="recovery_erase_drive">Cancella unità USB</string>
 </resources>

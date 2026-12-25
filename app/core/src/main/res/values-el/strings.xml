@@ -315,4 +315,12 @@
     <string name="module_update_failed">Δεν ήταν δυνατή η ενημέρωση όλων των ρυθμίσεων της επέκτασης. Ανανεώστε τη λίστα και δοκιμάστε ξανά.</string>
     <string name="emulator_update_runtime">Ενημέρωση αρχείων περιβάλλοντος εκτέλεσης του εξομοιωτή</string>
     <string name="emulator_update_runtime_summary">Ενημερώστε τα εγκατεστημένα αρχεία του Magisk και διατηρήστε την τρέχουσα εικόνα εκκίνησης</string>
+    <string name="recovery_patch_disk">Τροποποίηση εικόνας ανάκτησης;</string>
+    <string name="recovery_patch_summary">Αλλάζει μόνο το init_boot_a. Το Verified Boot μπορεί να απορρίψει την εικόνα. Η ανάκτηση μπορεί να διαγράψει δεδομένα. Η αποθήκευση αρχείου σε μονάδα USB δεν την καθιστά εκκινήσιμη.</string>
+    <string name="recovery_save_file">Αποθήκευση στις Λήψεις</string>
+    <string name="recovery_folder">Επιλογή φακέλου προορισμού</string>
+    <string name="recovery_picker_error">Η επιλογή φακέλου δεν είναι διαθέσιμη</string>
+    <string name="recovery_review_usb">Έλεγχος μονάδας USB (πειραματικό)</string>
+    <string name="recovery_erase_summary">Όλα τα δεδομένα της μονάδας θα χαθούν. Αφήστε τη συνδεδεμένη μέχρι να ολοκληρωθεί η επαλήθευση. Πληκτρολογήστε ERASE για επιβεβαίωση.</string>
+    <string name="recovery_erase_drive">Διαγραφή μονάδας USB</string>
 </resources>

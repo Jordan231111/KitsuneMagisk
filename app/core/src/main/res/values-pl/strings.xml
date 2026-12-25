@@ -313,4 +313,12 @@
     <string name="module_update_failed">Nie udało się zaktualizować wszystkich ustawień modułu. Odśwież listę i spróbuj ponownie.</string>
     <string name="emulator_update_runtime">Zaktualizuj pliki środowiska wykonawczego emulatora</string>
     <string name="emulator_update_runtime_summary">Odśwież zainstalowane pliki Magisk i zachowaj bieżący obraz rozruchowy.</string>
+    <string name="recovery_patch_disk">Zmodyfikować obraz odzyskiwania?</string>
+    <string name="recovery_patch_summary">Zmieni się tylko init_boot_a. Verified Boot może odrzucić obraz. Odzyskiwanie może usunąć dane. Zapisanie pliku na dysku USB nie zmienia go w dysk rozruchowy.</string>
+    <string name="recovery_save_file">Zapisz w Pobranych</string>
+    <string name="recovery_folder">Wybierz folder docelowy</string>
+    <string name="recovery_picker_error">Wybór folderu jest niedostępny</string>
+    <string name="recovery_review_usb">Sprawdź dysk USB (eksperymentalne)</string>
+    <string name="recovery_erase_summary">Wszystkie dane na dysku zostaną utracone. Nie odłączaj go do końca weryfikacji. Wpisz ERASE, aby potwierdzić.</string>
+    <string name="recovery_erase_drive">Wymaż dysk USB</string>
 </resources>

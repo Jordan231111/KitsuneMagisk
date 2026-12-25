@@ -316,4 +316,12 @@
     <string name="module_update_failed">Det gick inte att uppdatera alla modulinställningar. Läs in listan igen och försök på nytt.</string>
     <string name="emulator_update_runtime">Uppdatera emulatorns körningsfiler</string>
     <string name="emulator_update_runtime_summary">Uppdatera de installerade Magisk-filerna och behåll den aktuella startavbildningen</string>
+    <string name="recovery_patch_disk">Patcha återställningsavbildningen?</string>
+    <string name="recovery_patch_summary">Endast init_boot_a ändras. Verified Boot kan avvisa avbildningen. Återställning kan radera data. Att spara en fil på en USB-enhet gör den inte startbar.</string>
+    <string name="recovery_save_file">Spara i Hämtade filer</string>
+    <string name="recovery_folder">Välj målmapp</string>
+    <string name="recovery_picker_error">Mappväljaren är inte tillgänglig</string>
+    <string name="recovery_review_usb">Granska USB-enhet (experimentellt)</string>
+    <string name="recovery_erase_summary">Alla data på enheten går förlorade. Låt den vara ansluten tills kontrollen är klar. Skriv ERASE för att bekräfta.</string>
+    <string name="recovery_erase_drive">Radera USB-enhet</string>
 </resources>

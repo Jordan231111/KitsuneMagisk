@@ -299,4 +299,12 @@
     <string name="module_update_failed">تعذّر تحديث إعدادات الإضافة بالكامل. حدّث القائمة وحاول مجددًا.</string>
     <string name="emulator_update_runtime">تحديث ملفات بيئة تشغيل المحاكي</string>
     <string name="emulator_update_runtime_summary">حدّث ملفات Magisk المثبّتة مع الإبقاء على صورة الإقلاع الحالية.</string>
+    <string name="recovery_patch_disk">هل تريد تعديل صورة الاسترداد؟</string>
+    <string name="recovery_patch_summary">سيتغير init_boot_a فقط. قد يرفض Verified Boot هذه الصورة. قد يؤدي الاسترداد إلى محو البيانات. حفظ ملف على وحدة USB لا يجعلها قابلة للإقلاع.</string>
+    <string name="recovery_save_file">حفظ في التنزيلات</string>
+    <string name="recovery_folder">اختيار مجلد الإخراج</string>
+    <string name="recovery_picker_error">أداة اختيار المجلدات غير متاحة</string>
+    <string name="recovery_review_usb">مراجعة وحدة USB (تجريبي)</string>
+    <string name="recovery_erase_summary">ستفقد جميع البيانات على هذه الوحدة. أبقها متصلة حتى انتهاء التحقق. اكتب ERASE للتأكيد.</string>
+    <string name="recovery_erase_drive">محو وحدة USB</string>
 </resources>

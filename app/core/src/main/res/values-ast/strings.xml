@@ -302,4 +302,12 @@
     <string name="module_update_failed">Nun pudieron anovase tolos axustes del módulu. Anueva la llista y tentalo otra vuelta.</string>
     <string name="emulator_update_runtime">Anovar los ficheros d’execución del emulador</string>
     <string name="emulator_update_runtime_summary">Anueva los ficheros de Magisk instalaos y caltién la imaxe d’arranque actual.</string>
+    <string name="recovery_patch_disk">¿Parchiar la imaxe de recuperación?</string>
+    <string name="recovery_patch_summary">Namás se modifica init_boot_a. Verified Boot pue refugar la imaxe. La recuperación pue desaniciar datos. Guardar un ficheru nuna unidá USB nun la convierte nuna unidá d’arranque.</string>
+    <string name="recovery_save_file">Guardar en Descargues</string>
+    <string name="recovery_folder">Escoyer la carpeta de destín</string>
+    <string name="recovery_picker_error">El selector de carpetes nun ta disponible</string>
+    <string name="recovery_review_usb">Revisar la unidá USB (esperimental)</string>
+    <string name="recovery_erase_summary">Van perdese tolos datos d’esta unidá. Nun la desconectes hasta que fine la verificación. Escribi ERASE pa confirmar.</string>
+    <string name="recovery_erase_drive">Desaniciar la unidá USB</string>
 </resources>

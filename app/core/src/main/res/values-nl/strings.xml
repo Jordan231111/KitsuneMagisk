@@ -316,4 +316,12 @@
     <string name="module_update_failed">De module-instellingen konden niet volledig worden bijgewerkt. Vernieuw de lijst en probeer het opnieuw.</string>
     <string name="emulator_update_runtime">Runtimebestanden van de emulator bijwerken</string>
     <string name="emulator_update_runtime_summary">Werk de geïnstalleerde Magisk-bestanden bij en behoud de huidige opstartimage</string>
+    <string name="recovery_patch_disk">Herstelimage patchen?</string>
+    <string name="recovery_patch_summary">Alleen init_boot_a wordt gewijzigd. Verified Boot kan de image weigeren. Bij herstel kunnen gegevens worden gewist. Een bestand opslaan op een USB-station maakt het niet opstartbaar.</string>
+    <string name="recovery_save_file">Opslaan in Downloads</string>
+    <string name="recovery_folder">Doelmap kiezen</string>
+    <string name="recovery_picker_error">Mapkiezer niet beschikbaar</string>
+    <string name="recovery_review_usb">USB-station controleren (experimenteel)</string>
+    <string name="recovery_erase_summary">Alle gegevens op dit station gaan verloren. Laat het aangesloten tot de controle is voltooid. Typ ERASE om te bevestigen.</string>
+    <string name="recovery_erase_drive">USB-station wissen</string>
 </resources>

@@ -314,4 +314,12 @@
     <string name="module_update_failed">Die Moduleinstellungen konnten nicht vollständig aktualisiert werden. Lade die Liste neu und versuche es erneut.</string>
     <string name="emulator_update_runtime">Laufzeitdateien des Emulators aktualisieren</string>
     <string name="emulator_update_runtime_summary">Die installierten Magisk-Dateien aktualisieren und das aktuelle Boot-Image beibehalten</string>
+    <string name="recovery_patch_disk">Wiederherstellungsabbild patchen?</string>
+    <string name="recovery_patch_summary">Nur init_boot_a wird geändert. Verified Boot kann das Abbild ablehnen. Die Wiederherstellung kann Daten löschen. Das Speichern einer Datei auf einem USB-Laufwerk macht es nicht startfähig.</string>
+    <string name="recovery_save_file">In Downloads speichern</string>
+    <string name="recovery_folder">Zielordner wählen</string>
+    <string name="recovery_picker_error">Ordnerauswahl nicht verfügbar</string>
+    <string name="recovery_review_usb">USB-Laufwerk prüfen (experimentell)</string>
+    <string name="recovery_erase_summary">Alle Daten auf diesem Laufwerk gehen verloren. Lass es bis zum Ende der Prüfung angeschlossen. Gib zur Bestätigung ERASE ein.</string>
+    <string name="recovery_erase_drive">USB-Laufwerk löschen</string>
 </resources>

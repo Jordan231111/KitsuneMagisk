@@ -313,4 +313,12 @@
     <string name="lite_migration">पुराने Lite सेटअप के लिए अपग्रेड से पहले SuList चुनें, Zygisk को बंद रहने दें और मॉड्यूल बंद करें।</string>
     <string name="ota_restart">इंस्टॉलेशन पूरा हुआ। अपडेट पूरा करने के लिए Android के सिस्टम अपडेट में रीस्टार्ट चुनें।</string>
 
+    <string name="recovery_patch_disk">रिकवरी इमेज पैच करें?</string>
+    <string name="recovery_patch_summary">केवल init_boot_a बदलेगा। Verified Boot इस इमेज को अस्वीकार कर सकता है। रिकवरी से डेटा मिट सकता है। USB ड्राइव पर फ़ाइल सेव करने से वह बूट करने योग्य नहीं बनती।</string>
+    <string name="recovery_save_file">डाउनलोड में सेव करें</string>
+    <string name="recovery_folder">आउटपुट फ़ोल्डर चुनें</string>
+    <string name="recovery_picker_error">फ़ोल्डर चुनने की सुविधा उपलब्ध नहीं है</string>
+    <string name="recovery_review_usb">USB ड्राइव जाँचें (प्रयोगात्मक)</string>
+    <string name="recovery_erase_summary">इस ड्राइव का सारा डेटा मिट जाएगा। जाँच पूरी होने तक इसे जुड़ा रहने दें। पुष्टि करने के लिए ERASE टाइप करें।</string>
+    <string name="recovery_erase_drive">USB ड्राइव मिटाएँ</string>
 </resources>

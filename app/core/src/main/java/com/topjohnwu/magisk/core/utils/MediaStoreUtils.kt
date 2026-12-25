@@ -186,8 +186,9 @@ object MediaStoreUtils {
     // Write to a new child. Never truncate a supplied document or a previous image.
     internal fun stageDocument(name: String, tree: Uri): PendingOutput {
         validateOutputName(name)
+        val path = tree.pathSegments
         if (tree.scheme != "content" || tree.authority != "com.android.externalstorage.documents" ||
-            !DocumentsContract.isTreeUri(tree)
+            path.size != 2 || path[0] != "tree" || path[1].isBlank()
         ) throw IOException("Choose a local or mounted USB folder")
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val temporary = "kitsune-${UUID.randomUUID()}.partial"

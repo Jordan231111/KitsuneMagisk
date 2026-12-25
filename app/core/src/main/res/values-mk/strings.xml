@@ -319,4 +319,12 @@
     <string name="sulist_disable_required">За да го исклучите SuList, изберете MagiskHide и рестартирајте го уредот.</string>
     <string name="hidden_cleanup">Инсталирана е целосната верзија на апликацијата. Отстранете ја старата скриена апликација од овој екран.</string>
     <string name="hidden_restore_defaults">Кога ќе ја вратите целосната верзија на апликацијата, поставките ќе се вратат на стандардните вредности.</string>
+    <string name="recovery_patch_disk">Да се измени сликата за обновување?</string>
+    <string name="recovery_patch_summary">Се менува само init_boot_a. Verified Boot може да ја одбие сликата. Обновувањето може да избрише податоци. Зачувувањето датотека на USB-уредот не го прави подигнувачки.</string>
+    <string name="recovery_save_file">Зачувај во Преземања</string>
+    <string name="recovery_folder">Избери одредишна папка</string>
+    <string name="recovery_picker_error">Изборот на папка не е достапен</string>
+    <string name="recovery_review_usb">Провери го USB-уредот (експериментално)</string>
+    <string name="recovery_erase_summary">Сите податоци на уредот ќе се изгубат. Не исклучувајте го до крајот на проверката. Внесете ERASE за потврда.</string>
+    <string name="recovery_erase_drive">Избриши го USB-уредот</string>
 </resources>

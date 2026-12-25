@@ -313,4 +313,12 @@
     <string name="module_update_failed">Baadhi ya mipangilio ya moduli haikuweza kusasishwa. Onyesha orodha upya na ujaribu tena.</string>
     <string name="emulator_update_runtime">Sasisha faili za mazingira ya utekelezaji ya kiigaji</string>
     <string name="emulator_update_runtime_summary">Sasisha faili za Magisk zilizosakinishwa bila kubadilisha taswira inayotumika kuwasha kifaa.</string>
+    <string name="recovery_patch_disk">Rekebisha picha ya urejeshaji?</string>
+    <string name="recovery_patch_summary">init_boot_a pekee ndiyo itakayobadilika. Verified Boot inaweza kukataa picha hii. Urejeshaji unaweza kufuta data. Kuhifadhi faili kwenye USB hakufanyi kiendeshi kiweze kuwasha mfumo.</string>
+    <string name="recovery_save_file">Hifadhi kwenye Vipakuliwa</string>
+    <string name="recovery_folder">Chagua folda lengwa</string>
+    <string name="recovery_picker_error">Kiteuzi cha folda hakipatikani</string>
+    <string name="recovery_review_usb">Kagua kiendeshi cha USB (majaribio)</string>
+    <string name="recovery_erase_summary">Data yote kwenye kiendeshi hiki itapotea. Usikitoe hadi uthibitishaji ukamilike. Andika ERASE ili kuthibitisha.</string>
+    <string name="recovery_erase_drive">Futa kiendeshi cha USB</string>
 </resources>

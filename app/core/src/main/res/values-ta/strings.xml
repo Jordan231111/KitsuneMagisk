@@ -313,4 +313,12 @@
     <string name="lite_migration">முந்தைய Lite அமைப்பிற்கு மேம்படுத்தும் முன் SuList என்பதைத் தேர்ந்தெடுத்து, Zygisk-ஐ முடக்கியே வைத்து, தொகுதிகளையும் முடக்கவும்.</string>
     <string name="ota_restart">நிறுவல் முடிந்தது. புதுப்பிப்பை முடிக்க Android சிஸ்டம் புதுப்பிப்புகளில் மறுதொடக்கம் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
 
+    <string name="recovery_patch_disk">மீட்புப் படிமத்தைத் திருத்தவா?</string>
+    <string name="recovery_patch_summary">init_boot_a மட்டுமே மாறும். Verified Boot இந்தப் படிமத்தை நிராகரிக்கலாம். மீட்டெடுக்கும்போது தரவு அழியலாம். USB இயக்ககத்தில் கோப்பைச் சேமிப்பதால் மட்டும் அதிலிருந்து துவக்க முடியாது.</string>
+    <string name="recovery_save_file">பதிவிறக்கங்களில் சேமி</string>
+    <string name="recovery_folder">வெளியீட்டுக் கோப்புறையைத் தேர்வுசெய்</string>
+    <string name="recovery_picker_error">கோப்புறைத் தேர்வு கிடைக்கவில்லை</string>
+    <string name="recovery_review_usb">USB இயக்ககத்தைச் சரிபார் (சோதனை)</string>
+    <string name="recovery_erase_summary">இந்த இயக்ககத்தில் உள்ள எல்லாத் தரவும் அழியும். சரிபார்ப்பு முடியும்வரை இணைப்பைத் துண்டிக்க வேண்டாம். உறுதிப்படுத்த ERASE எனத் தட்டச்சு செய்யவும்.</string>
+    <string name="recovery_erase_drive">USB இயக்ககத்தை அழி</string>
 </resources>

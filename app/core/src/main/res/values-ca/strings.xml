@@ -318,4 +318,12 @@
     <string name="module_update_failed">No s’han pogut actualitzar tots els paràmetres del mòdul. Actualitzeu la llista i torneu-ho a provar.</string>
     <string name="emulator_update_runtime">Actualitza els fitxers d’execució de l’emulador</string>
     <string name="emulator_update_runtime_summary">Actualitza els fitxers del Magisk instal·lats i conserva la imatge d’arrencada actual.</string>
+    <string name="recovery_patch_disk">Voleu aplicar un pedaç a la imatge de recuperació?</string>
+    <string name="recovery_patch_summary">Només es modifica init_boot_a. Verified Boot pot rebutjar la imatge. La recuperació pot esborrar dades. Desar un fitxer en una unitat USB no la converteix en una unitat d’arrencada.</string>
+    <string name="recovery_save_file">Desa a Baixades</string>
+    <string name="recovery_folder">Tria la carpeta de destinació</string>
+    <string name="recovery_picker_error">El selector de carpetes no està disponible</string>
+    <string name="recovery_review_usb">Revisa la unitat USB (experimental)</string>
+    <string name="recovery_erase_summary">Es perdran totes les dades de la unitat. No la desconnecteu fins que acabi la verificació. Escriviu ERASE per confirmar.</string>
+    <string name="recovery_erase_drive">Esborra la unitat USB</string>
 </resources>

@@ -314,4 +314,12 @@
     <string name="module_update_failed">Modul ayarlarını tam yeniləmək mümkün olmadı. Siyahını təzələyib yenidən cəhd edin.</string>
     <string name="emulator_update_runtime">Emulyatorun icra mühiti fayllarını yenilə</string>
     <string name="emulator_update_runtime_summary">Cari yükləmə obrazını saxlayaraq quraşdırılmış Magisk fayllarını yeniləyin.</string>
+    <string name="recovery_patch_disk">Bərpa təsvirinə yamaq tətbiq edilsin?</string>
+    <string name="recovery_patch_summary">Yalnız init_boot_a dəyişir. Verified Boot bu təsviri rədd edə bilər. Bərpa zamanı məlumatlar silinə bilər. USB diskə fayl yazmaq onu yükləmə diskinə çevirmir.</string>
+    <string name="recovery_save_file">Endirmələrə saxla</string>
+    <string name="recovery_folder">Təyinat qovluğunu seç</string>
+    <string name="recovery_picker_error">Qovluq seçimi əlçatan deyil</string>
+    <string name="recovery_review_usb">USB diski yoxla (sınaq)</string>
+    <string name="recovery_erase_summary">Bu diskdəki bütün məlumatlar itəcək. Yoxlama bitənədək diski çıxarmayın. Təsdiqləmək üçün ERASE yazın.</string>
+    <string name="recovery_erase_drive">USB diski sil</string>
 </resources>

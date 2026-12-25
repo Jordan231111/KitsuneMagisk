@@ -310,4 +310,12 @@
     <string name="module_update_failed">עדכון הגדרות המודול הושלם רק בחלקו. יש לרענן את הרשימה ולנסות שוב.</string>
     <string name="emulator_update_runtime">עדכון קובצי סביבת הריצה של האמולטור</string>
     <string name="emulator_update_runtime_summary">עדכון קובצי Magisk המותקנים תוך שמירה על תמונת האתחול הנוכחית.</string>
+    <string name="recovery_patch_disk">להחיל תיקון על תמונת השחזור?</string>
+    <string name="recovery_patch_summary">רק init_boot_a ישתנה. ייתכן ש־Verified Boot ידחה את התמונה. השחזור עלול למחוק נתונים. שמירת קובץ בכונן USB לא הופכת אותו לכונן אתחול.</string>
+    <string name="recovery_save_file">שמירה בהורדות</string>
+    <string name="recovery_folder">בחירת תיקיית יעד</string>
+    <string name="recovery_picker_error">בחירת תיקייה אינה זמינה</string>
+    <string name="recovery_review_usb">בדיקת כונן USB (ניסיוני)</string>
+    <string name="recovery_erase_summary">כל הנתונים בכונן יאבדו. יש להשאיר אותו מחובר עד לסיום האימות. לאישור יש להקליד ERASE.</string>
+    <string name="recovery_erase_drive">מחיקת כונן USB</string>
 </resources>
