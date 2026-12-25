@@ -997,10 +997,9 @@ copy_preinit_files() (
   fi
   # Every payload is durable before the one-name publication. Interrupted copies
   # are unreachable; the prior complete generation remains available for recovery.
-  # On older Android, find -exec cannot see shell-only BusyBox applets.
-  # Its exit status also ignores a failed per-file command. Check enumeration
-  # and hashing separately before switching generations. Use NUL separators
-  # so even a filename that will be rejected at boot cannot alter the list.
+  # Older Android images lack a standalone sha256sum, and find -exec can
+  # succeed even when the command fails. Check enumeration and hashing
+  # separately, with NUL-delimited paths, before switching generations.
   (
     cd "$STAGE" || exit 1
     bb="$runtime/.magisk/busybox/busybox"
@@ -1009,9 +1008,19 @@ copy_preinit_files() (
       [ -s manifest ] || exit 1
       "$bb" xargs -0 "$bb" sha256sum < manifest > .hashes || exit 1
     else
+      # The first manager shell runs standalone ash from the APK. Invoke
+      # its applet directly until the runtime BusyBox has been installed.
       find . -type f ! -path ./manifest -print0 > manifest || exit 1
       [ -s manifest ] || exit 1
-      xargs -0 sha256sum < manifest > .hashes || exit 1
+      printf '\000' >> manifest || exit 1
+      (
+        while IFS= read -r -d '' file; do
+          [ -n "$file" ] || exit 0
+          sha256sum "$file" || exit 1
+        done
+        # A premature EOF must not publish the hashes of just a prefix.
+        exit 1
+      ) < manifest > .hashes || exit 1
     fi
     [ -s .hashes ] && mv -f .hashes manifest
   ) || return 1

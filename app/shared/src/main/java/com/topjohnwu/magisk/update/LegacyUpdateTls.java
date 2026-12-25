@@ -29,7 +29,7 @@ final class LegacyUpdateTls {
             "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6";
 
     static boolean eligible(URI target, String metadataBase, boolean artifact, int redirects, Exception error) {
-        if (Build.VERSION.SDK_INT < 23 || Build.VERSION.SDK_INT > 24 ||
+        if ((Build.VERSION.SDK_INT != 23 && Build.VERSION.SDK_INT != 24) ||
                 !"https".equals(target.getScheme()) || target.getRawUserInfo() != null ||
                 target.getRawFragment() != null || target.getPort() != -1) return false;
         if (artifact) {

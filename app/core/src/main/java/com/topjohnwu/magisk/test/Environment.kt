@@ -227,10 +227,9 @@ class Environment : BaseTest {
                 it.write("echo late > /dev/.kitsune-pfs\n".toByteArray())
             }
         }
-        assertTrue(error, Shell.cmd(
-            "set_default_perm $path",
-            "copy_preinit_files"
-        ).exec().isSuccess)
+        val published = Shell.cmd("set_default_perm $path && copy_preinit_files")
+            .to(mutableListOf(), mutableListOf()).exec()
+        assertTrue("$error: ${published.err}", published.isSuccess)
     }
 
     private fun setupEmptyZygiskModule(root: ExtendedFile) {

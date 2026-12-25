@@ -71,6 +71,17 @@ if copy_preinit_files; then
 fi
 test "$(readlink "$state/current")" = "$first"
 test -f "$state/disabled"
+# The first installed manager runs standalone ash with no external hasher.
+# Exercise that path while the failing command is still on the fixture PATH.
+ASH_STANDALONE=1 "$BB" sh -c '
+  set -eu
+  . "$ROOT/functions.sh"
+  ui_print() { echo "$1"; }
+  copy_preinit_files
+  cd "$ROOT/storage/kitsune-v2/current"
+  test -s manifest
+  sha256sum -c manifest
+'
 mkdir -p "$MAGISKTMP/.magisk/busybox"
 ln -s "$BB" "$MAGISKTMP/.magisk/busybox/busybox"
 copy_preinit_files
