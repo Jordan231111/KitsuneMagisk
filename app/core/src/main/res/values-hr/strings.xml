@@ -314,4 +314,12 @@
     <string name="module_update_failed">Nije bilo moguće ažurirati sve postavke modula. Osvježite popis i pokušajte ponovno.</string>
     <string name="emulator_update_runtime">Ažuriraj datoteke izvršnog okruženja emulatora</string>
     <string name="emulator_update_runtime_summary">Osvježi instalirane datoteke Magiska i zadrži trenutačnu sliku za pokretanje.</string>
+    <string name="recovery_patch_disk">Izmijeniti sliku za oporavak?</string>
+    <string name="recovery_patch_summary">Mijenja se samo init_boot_a. Verified Boot može odbiti sliku. Oporavak može izbrisati podatke. Spremanje datoteke na USB pogon ne omogućuje pokretanje sustava s njega.</string>
+    <string name="recovery_save_file">Spremi u Preuzimanja</string>
+    <string name="recovery_folder">Odaberi odredišnu mapu</string>
+    <string name="recovery_picker_error">Odabir mape nije dostupan</string>
+    <string name="recovery_review_usb">Provjeri USB pogon (eksperimentalno)</string>
+    <string name="recovery_erase_summary">Svi će podaci na pogonu biti izgubljeni. Ostavite ga spojenim do kraja provjere. Upišite ERASE za potvrdu.</string>
+    <string name="recovery_erase_drive">Izbriši USB pogon</string>
 </resources>

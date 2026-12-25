@@ -17,23 +17,6 @@ static const char *bbpath() {
     return access(path.c_str(), X_OK) == 0 ? path.c_str() : DATABIN "/busybox";
 }
 
-static void set_script_env() {
-    setenv("ASH_STANDALONE", "1", 1);
-    char new_path[4096];
-    ssprintf(new_path, sizeof(new_path), "%s:%s", getenv("PATH"), get_magisk_tmp());
-    setenv("PATH", new_path, 1);
-    if (MagiskD::Get().zygisk_enabled())
-        setenv("ZYGISK_ENABLED", "1", 1);
-};
-
-void exec_script(Utf8CStr script) {
-    exec_t exec {
-        .pre_exec = set_script_env,
-        .fork = fork_no_orphan
-    };
-    exec_command_sync(exec, BBEXEC_CMD, script.c_str());
-}
-
 // The daemon serializes the two post-fs-data passes. They share a single
 // monotonic deadline, including time spent preparing the modules in between.
 static timespec pfs_timeout;
@@ -44,30 +27,43 @@ static void *reap_script(void *arg) {
     return nullptr;
 }
 
-static void run_pfs_script(const char *script) {
-    // Build argv and envp in the daemon. Only async-signal-safe calls may run
-    // between fork and exec, even when another daemon thread is allocating.
-    const char *path = getenv("PATH");
+// A fork can snapshot Bionic's environment lock while the log thread is
+// formatting a timestamp. No other thread survives to release it in the child.
+// Build the vector before the first fork, including for detached scripts.
+class ScriptEnvironment {
     string search = "PATH=";
-    if (path && *path) {
-        search += path;
-        search += ':';
-    }
-    search += get_magisk_tmp();
-    const bool zygisk = MagiskD::Get().zygisk_enabled();
     vector<char *> env;
-    for (auto **p = environ; *p; ++p) {
-        string_view var(*p);
-        if (var.starts_with("PATH=") || var.starts_with("ASH_STANDALONE=") ||
-            (zygisk && var.starts_with("ZYGISK_ENABLED=")))
-            continue;
-        env.push_back(*p);
+
+public:
+    ScriptEnvironment() {
+        const char *path = getenv("PATH");
+        if (path && *path) {
+            search += path;
+            search += ':';
+        }
+        search += get_magisk_tmp();
+        const bool zygisk = MagiskD::Get().zygisk_enabled();
+        for (auto **p = environ; *p; ++p) {
+            string_view var(*p);
+            if (var.starts_with("PATH=") || var.starts_with("ASH_STANDALONE=") ||
+                (zygisk && var.starts_with("ZYGISK_ENABLED=")))
+                continue;
+            env.push_back(*p);
+        }
+        env.push_back(search.data());
+        env.push_back(const_cast<char *>("ASH_STANDALONE=1"));
+        if (zygisk)
+            env.push_back(const_cast<char *>("ZYGISK_ENABLED=1"));
+        env.push_back(nullptr);
     }
-    env.push_back(search.data());
-    env.push_back(const_cast<char *>("ASH_STANDALONE=1"));
-    if (zygisk)
-        env.push_back(const_cast<char *>("ZYGISK_ENABLED=1"));
-    env.push_back(nullptr);
+
+    ScriptEnvironment(const ScriptEnvironment &) = delete;
+    ScriptEnvironment &operator=(const ScriptEnvironment &) = delete;
+    char *const *data() const { return env.data(); }
+};
+
+static void run_pfs_script(const char *script) {
+    const ScriptEnvironment env;
     char *const *envp = env.data();
     char *args[] = {const_cast<char *>(bbpath()), const_cast<char *>("sh"),
                     const_cast<char *>(script), nullptr};
@@ -136,6 +132,15 @@ static bool operator>(const timespec &a, const timespec &b) {
     return a.tv_nsec > b.tv_nsec;
 }
 
+void exec_script(Utf8CStr script) {
+    const ScriptEnvironment env;
+    exec_t exec {
+        .fork = fork_no_orphan,
+        .envp = env.data()
+    };
+    exec_command_sync(exec, BBEXEC_CMD, script.c_str());
+}
+
 static void run_stage_script(const char *script, bool pfs) {
     if (pfs) {
         timespec now{};
@@ -146,9 +151,10 @@ static void run_stage_script(const char *script, bool pfs) {
         }
     }
     // As before, service scripts and any scripts left after the budget run asynchronously.
+    const ScriptEnvironment env;
     exec_t exec {
-        .pre_exec = set_script_env,
-        .fork = fork_dont_care
+        .fork = fork_dont_care,
+        .envp = env.data()
     };
     exec_command(exec, BBEXEC_CMD, script);
 }
@@ -181,6 +187,7 @@ void exec_common_scripts(Utf8CStr stage) {
 
 static void exec_boot_completed(const rust::Vec<ModuleInfo> &modules) {
     // Do not hold the daemon's boot-stage lock while running module code.
+    const ScriptEnvironment env;
     if (fork_dont_care() != 0)
         return;
     timespec deadline{};
@@ -202,10 +209,8 @@ static void exec_boot_completed(const rust::Vec<ModuleInfo> &modules) {
             limit = deadline;
         LOGI("%s: exec [boot-completed.sh]\n", name.c_str());
         exec_t exec {
-            .pre_exec = [] {
-                setpgid(0, 0);
-                set_script_env();
-            }
+            .pre_exec = [] { setpgid(0, 0); },
+            .envp = env.data()
         };
         int pid = exec_command(exec, BBEXEC_CMD, (dir + "/boot-completed.sh").c_str());
         if (pid < 0)

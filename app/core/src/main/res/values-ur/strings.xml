@@ -299,6 +299,14 @@
     <string name="lite_migration">پرانے Lite سیٹ اپ کے لیے اپ گریڈ سے پہلے SuList منتخب کریں، Zygisk بند رہنے دیں اور ماڈیولز غیر فعال کریں۔</string>
     <string name="ota_restart">انسٹالیشن مکمل ہو گئی۔ اپ ڈیٹ مکمل کرنے کے لیے Android کے سسٹم اپ ڈیٹس میں ری اسٹارٹ منتخب کریں۔</string>
 
+    <string name="recovery_patch_disk">ریکوری امیج کو پیچ کریں؟</string>
+    <string name="recovery_patch_summary">صرف init_boot_a بدلے گا۔ Verified Boot اس امیج کو مسترد کر سکتا ہے۔ ریکوری سے ڈیٹا مٹ سکتا ہے۔ USB ڈرائیو پر فائل محفوظ کرنے سے وہ بوٹ کے قابل نہیں بنتی۔</string>
+    <string name="recovery_save_file">ڈاؤن لوڈز میں محفوظ کریں</string>
+    <string name="recovery_folder">آؤٹ پٹ فولڈر منتخب کریں</string>
+    <string name="recovery_picker_error">فولڈر کا انتخاب دستیاب نہیں</string>
+    <string name="recovery_review_usb">USB ڈرائیو کی جانچ کریں (تجرباتی)</string>
+    <string name="recovery_erase_summary">اس ڈرائیو کا تمام ڈیٹا ضائع ہو جائے گا۔ تصدیق مکمل ہونے تک اسے منسلک رکھیں۔ تصدیق کے لیے ERASE لکھیں۔</string>
+    <string name="recovery_erase_drive">USB ڈرائیو مٹائیں</string>
 </resources>
 
       

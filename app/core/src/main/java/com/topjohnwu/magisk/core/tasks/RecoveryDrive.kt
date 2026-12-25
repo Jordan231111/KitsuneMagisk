@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 import java.io.IOException
 import java.util.UUID
@@ -159,7 +160,9 @@ class RecoveryDrive private constructor(
                         PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
                     try {
                         manager.requestPermission(device, request)
-                        if (!granted.await()) throw IOException("USB permission denied or drive removed")
+                        val allowed = withTimeoutOrNull(120_000) { granted.await() }
+                            ?: throw IOException("USB permission request expired")
+                        if (!allowed) throw IOException("USB permission denied or drive removed")
                     } finally {
                         request.cancel()
                     }

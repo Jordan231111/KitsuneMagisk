@@ -299,4 +299,12 @@
     <string name="module_update_failed">Не ўдалося абнавіць усе налады модуля. Абнавіце спіс і паўтарыце спробу.</string>
     <string name="emulator_update_runtime">Абнавіць файлы асяроддзя выканання эмулятара</string>
     <string name="emulator_update_runtime_summary">Абнавіць усталяваныя файлы Magisk і захаваць бягучы загрузны вобраз.</string>
+    <string name="recovery_patch_disk">Змяніць вобраз аднаўлення?</string>
+    <string name="recovery_patch_summary">Зменіцца толькі init_boot_a. Verified Boot можа адхіліць вобраз. Аднаўленне можа выдаліць даныя. Захаванне файла на USB-назапашвальніку не робіць яго загрузным.</string>
+    <string name="recovery_save_file">Захаваць у «Спампоўкі»</string>
+    <string name="recovery_folder">Выбраць папку прызначэння</string>
+    <string name="recovery_picker_error">Выбар папкі недаступны</string>
+    <string name="recovery_review_usb">Праверыць USB-назапашвальнік (эксперыментальна)</string>
+    <string name="recovery_erase_summary">Усе даныя на назапашвальніку будуць страчаны. Не адлучайце яго да канца праверкі. Для пацвярджэння ўвядзіце ERASE.</string>
+    <string name="recovery_erase_drive">Сцерці USB-назапашвальнік</string>
 </resources>

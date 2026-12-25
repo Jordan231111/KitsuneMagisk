@@ -257,4 +257,12 @@
     <string name="env_full_fix_msg">Để thiết bị hoạt động bình thường, bạn cần cài đặt lại Magisk. Hãy cài đặt lại Magisk ngay trong ứng dụng vì chế độ khôi phục không thể lấy chính xác thông tin thiết bị.</string>
     <string name="post_notifications_denied">Hãy cho phép gửi thông báo để dùng tính năng này</string>
     <string name="module_update_failed">Không thể cập nhật một số tùy chọn của mô-đun. Hãy làm mới danh sách rồi thử lại.</string>
+    <string name="recovery_patch_disk">Vá ảnh khôi phục?</string>
+    <string name="recovery_patch_summary">Chỉ init_boot_a thay đổi. Verified Boot có thể từ chối ảnh này. Quá trình khôi phục có thể xóa dữ liệu. Việc lưu tệp vào USB không biến USB thành ổ khởi động.</string>
+    <string name="recovery_save_file">Lưu vào Tệp tải xuống</string>
+    <string name="recovery_folder">Chọn thư mục đích</string>
+    <string name="recovery_picker_error">Không thể chọn thư mục</string>
+    <string name="recovery_review_usb">Kiểm tra USB (thử nghiệm)</string>
+    <string name="recovery_erase_summary">Mọi dữ liệu trên USB sẽ mất. Không rút USB cho đến khi xác minh xong. Nhập ERASE để xác nhận.</string>
+    <string name="recovery_erase_drive">Xóa ổ USB</string>
 </resources>

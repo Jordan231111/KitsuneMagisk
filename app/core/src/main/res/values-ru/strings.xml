@@ -256,4 +256,12 @@
     <string name="disabled">Отключён</string>
     <string name="close">Закрыть</string>
     <string name="module_update_failed">Не удалось обновить часть настроек модуля. Обновите список и повторите попытку.</string>
+    <string name="recovery_patch_disk">Пропатчить образ восстановления?</string>
+    <string name="recovery_patch_summary">Изменится только init_boot_a. Verified Boot может отклонить образ. Восстановление может удалить данные. Сохранение файла на USB-накопителе не делает его загрузочным.</string>
+    <string name="recovery_save_file">Сохранить в «Загрузки»</string>
+    <string name="recovery_folder">Выбрать папку назначения</string>
+    <string name="recovery_picker_error">Выбор папки недоступен</string>
+    <string name="recovery_review_usb">Проверить USB-накопитель (экспериментально)</string>
+    <string name="recovery_erase_summary">Все данные на накопителе будут потеряны. Не отключайте его до конца проверки. Для подтверждения введите ERASE.</string>
+    <string name="recovery_erase_drive">Стереть USB-накопитель</string>
 </resources>

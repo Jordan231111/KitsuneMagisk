@@ -68,11 +68,25 @@ firmware source. Check the model and build before using it. If Google requires
 [acknowledgment of the factory-image terms](https://developers.google.com/android/images),
 open the Google page and review them yourself. A matching URL is only filled
 when you choose it. You can still paste a direct HTTPS URL or use a local file
-if the catalog is unavailable. Googlebook discovery alone does not qualify
-writing a recovery disk. The current manager checks both GPTs and the complete
-input stream, then stops before creating output. This check can take several
-minutes for a full disk. Keep a recovery ZIP separate from ordinary
-boot images and follow your manufacturer's recovery instructions.
+if the catalog is unavailable.
+
+#### Googlebook recovery files
+
+Use the matching firmware and CPU architecture on a development device.
+After verifying both partition tables and the complete source, Kitsune asks
+before changing `init_boot_a`. Choose **Save to Downloads** or **Choose output
+folder**. Android's local folder picker can save a new `.bin` file on a mounted
+USB drive. Allow space for the expanded disk, about 19 GB for Mica or Moonstone.
+FAT32 cannot store a single file that large. Keep the source available for a
+second read. The manager checks the saved bytes before publishing the result.
+After an interruption, discard any incomplete `.partial` file.
+
+**Saving an image does not create bootable USB media.** The changed partition
+no longer matches the factory signature. Verified Boot may reject the disk.
+Kitsune keeps the original vendor recovery, verification and wipe policies.
+Recovery may erase user data. Keep a separate stock image and use the
+manufacturer's instructions for restoration. Physical boot and restoration
+are unverified. Release builds do not offer raw drive erasure.
 
 While the manager reads a local file or a firmware URL, choose **Cancel** (×)
 to stop. Wait for **Cancelled** before leaving the screen or trying again.

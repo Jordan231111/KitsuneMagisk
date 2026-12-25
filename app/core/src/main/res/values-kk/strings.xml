@@ -314,4 +314,12 @@
     <string name="module_update_failed">Модуль баптаулары толық жаңартылмады. Тізімді жаңартып, қайталап көріңіз.</string>
     <string name="emulator_update_runtime">Эмулятордың орындалу ортасы файлдарын жаңарту</string>
     <string name="emulator_update_runtime_summary">Ағымдағы жүктеу образын сақтай отырып, орнатылған Magisk файлдарын жаңартыңыз.</string>
+    <string name="recovery_patch_disk">Қалпына келтіру кескінін өзгерту керек пе?</string>
+    <string name="recovery_patch_summary">Тек init_boot_a өзгереді. Verified Boot бұл кескінді қабылдамауы мүмкін. Қалпына келтіру кезінде деректер өшірілуі мүмкін. Файлды USB дискісіне сақтау оны жүктеу дискісіне айналдырмайды.</string>
+    <string name="recovery_save_file">Жүктеп алынғандарға сақтау</string>
+    <string name="recovery_folder">Шығыс қалтасын таңдау</string>
+    <string name="recovery_picker_error">Қалтаны таңдау мүмкін емес</string>
+    <string name="recovery_review_usb">USB дискісін тексеру (сынақ)</string>
+    <string name="recovery_erase_summary">Бұл дискідегі барлық деректер жоғалады. Тексеру аяқталғанша дискіні ажыратпаңыз. Растау үшін ERASE деп теріңіз.</string>
+    <string name="recovery_erase_drive">USB дискісін өшіру</string>
 </resources>

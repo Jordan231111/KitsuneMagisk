@@ -313,4 +313,12 @@
     <string name="module_update_failed">モジュール設定の一部を更新できませんでした。リストを更新して、もう一度お試しください。</string>
     <string name="emulator_update_runtime">エミュレータのランタイムファイルを更新</string>
     <string name="emulator_update_runtime_summary">現在のブートイメージを維持したまま、インストール済みの Magisk ファイルを更新します。</string>
+    <string name="recovery_patch_disk">復元イメージにパッチを適用しますか？</string>
+    <string name="recovery_patch_summary">変更するのは init_boot_a のみです。Verified Boot で拒否される場合があります。復元によりデータが消去されることがあります。USB ドライブにファイルを保存しても起動用ドライブにはなりません。</string>
+    <string name="recovery_save_file">ダウンロードに保存</string>
+    <string name="recovery_folder">出力先フォルダを選択</string>
+    <string name="recovery_picker_error">フォルダを選択できません</string>
+    <string name="recovery_review_usb">USB ドライブを確認（試験機能）</string>
+    <string name="recovery_erase_summary">このドライブのすべてのデータが失われます。検証が完了するまで接続を維持してください。確認のため ERASE と入力してください。</string>
+    <string name="recovery_erase_drive">USB ドライブを消去</string>
 </resources>

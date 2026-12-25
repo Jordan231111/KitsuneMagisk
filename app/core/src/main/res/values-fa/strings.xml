@@ -308,4 +308,12 @@
     <string name="module_update_failed">تنظیمات ماژول به‌طور کامل به‌روز نشد. فهرست را تازه‌سازی و دوباره تلاش کنید.</string>
     <string name="emulator_update_runtime">به‌روزرسانی فایل‌های محیط اجرای شبیه‌ساز</string>
     <string name="emulator_update_runtime_summary">فایل‌های نصب‌شدهٔ Magisk را به‌روز کنید و ایمیج بوت فعلی را نگه دارید.</string>
+    <string name="recovery_patch_disk">تصویر بازیابی وصله شود؟</string>
+    <string name="recovery_patch_summary">فقط init_boot_a تغییر می‌کند. ممکن است Verified Boot این تصویر را نپذیرد. بازیابی ممکن است داده‌ها را پاک کند. ذخیرهٔ فایل روی درایو USB آن را قابل راه‌اندازی نمی‌کند.</string>
+    <string name="recovery_save_file">ذخیره در بارگیری‌ها</string>
+    <string name="recovery_folder">انتخاب پوشهٔ مقصد</string>
+    <string name="recovery_picker_error">انتخاب پوشه در دسترس نیست</string>
+    <string name="recovery_review_usb">بررسی درایو USB (آزمایشی)</string>
+    <string name="recovery_erase_summary">همهٔ داده‌های این درایو از بین می‌روند. تا پایان بررسی آن را جدا نکنید. برای تأیید ERASE را تایپ کنید.</string>
+    <string name="recovery_erase_drive">پاک کردن درایو USB</string>
 </resources>

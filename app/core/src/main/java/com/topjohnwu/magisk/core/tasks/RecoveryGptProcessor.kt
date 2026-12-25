@@ -282,7 +282,63 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
             }
         }
 
-        /** Withhold the result until the second read matches the disk that supplied the inputs. */
+        // A recovery disk supplies a v4 generic ramdisk. Never pass a kernel,
+        // vendor boot image or a truncated header to the ordinary boot patcher.
+        fun checkInitBoot(file: File, capacity: Long) {
+            val length = file.length()
+            val bytes = ByteArray(44)
+            DataInputStream(file.inputStream()).use { it.readFully(bytes) }
+            val header = ByteBuffer.wrap(bytes).order(LITTLE_ENDIAN)
+            if (length !in 4097L..capacity ||
+                String(bytes, 0, 8, Charsets.US_ASCII) != "ANDROID!" ||
+                header.getInt(8) != 0 || header.getInt(12).toLong() !in 1L..length - 4096 ||
+                header.getInt(20) != 1584 || header.getInt(40) != 4
+            ) throw IOException("Expected a complete Android v4 init_boot image")
+        }
+
+        /** Only return after the second read matches the disk that supplied the inputs. */
+        private suspend fun <T> replay(
+            prepared: Prepared,
+            openSource: () -> DataChannel,
+            write: suspend (RecoveryGptProcessor) -> T
+        ): T {
+            if (prepared.closed) throw IOException("Recovery inputs are closed")
+            val digest = MessageDigest.getInstance("SHA-256")
+            val result = readArchive(openSource, digest) { reader ->
+                reader.verify(reader.size == prepared.size, "source size changed")
+                write(reader)
+            }
+            if (prepared.closed) throw IOException("Recovery inputs are closed")
+            if (UpdateMetadata.toHex(digest.digest()) != prepared.sha256) {
+                throw IOException("Recovery source changed")
+            }
+            return result
+        }
+
+        /** The stream must remain unpublished until the caller closes it and verifies readback. */
+        suspend fun writePatchedArchive(
+            prepared: Prepared, patched: File, openSource: () -> DataChannel,
+            output: OutputStream, onProgress: (Long, Long) -> Unit
+        ): RecoveryUsbSession.Image {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val stream = DigestOutputStream(output, digest)
+            replay(prepared, openSource) { reader ->
+                reader.reconstruct(stream, mapOf(prepared.initPartition to patched), onProgress) { _, _, _ -> }
+            }
+            return RecoveryUsbSession.Image(prepared.size, UpdateMetadata.toHex(digest.digest()))
+        }
+
+        suspend fun verifyOutput(
+            expected: RecoveryUsbSession.Image, input: InputStream, onProgress: (Long, Long) -> Unit
+        ) {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val data = DigestInputStream(input, digest)
+            RecoveryGptProcessor(data, expected.size).reconstruct(discard, emptyMap(), onProgress) { _, _, _ -> }
+            if (UpdateMetadata.toHex(digest.digest()) != expected.sha256) {
+                throw IOException("Recovery image readback failed")
+            }
+        }
+
         suspend fun stageArchiveIn(
             directory: File,
             prepared: Prepared,
@@ -296,18 +352,7 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
             if (targets.keys.any { it != prepared.initPartition && it != prepared.vendorPartition }) {
                 throw IOException("Unexpected recovery replacement")
             }
-            return stage(directory, targets, onProgress) { write ->
-                val digest = MessageDigest.getInstance("SHA-256")
-                val staged = readArchive(openSource, digest) { reader ->
-                    reader.verify(reader.size == prepared.size, "source size changed")
-                    write(reader)
-                }
-                if (prepared.closed) throw IOException("Recovery inputs are closed")
-                if (UpdateMetadata.toHex(digest.digest()) != prepared.sha256) {
-                    throw IOException("Recovery source changed")
-                }
-                staged
-            }
+            return stage(directory, targets, onProgress) { write -> replay(prepared, openSource, write) }
         }
 
         /**

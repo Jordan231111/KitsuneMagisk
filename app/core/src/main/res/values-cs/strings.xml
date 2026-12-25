@@ -299,4 +299,12 @@
     <string name="module_update_failed">Nepodařilo se aktualizovat všechna nastavení modulu. Obnovte seznam a zkuste to znovu.</string>
     <string name="emulator_update_runtime">Aktualizovat soubory běhového prostředí emulátoru</string>
     <string name="emulator_update_runtime_summary">Aktualizovat nainstalované soubory Magisku a zachovat současný spouštěcí obraz.</string>
+    <string name="recovery_patch_disk">Upravit obraz pro obnovení?</string>
+    <string name="recovery_patch_summary">Změní se pouze init_boot_a. Verified Boot může obraz odmítnout. Obnovení může smazat data. Uložením souboru na USB disk z něj nevytvoříte spouštěcí disk.</string>
+    <string name="recovery_save_file">Uložit do Stažených</string>
+    <string name="recovery_folder">Vybrat cílovou složku</string>
+    <string name="recovery_picker_error">Výběr složky není dostupný</string>
+    <string name="recovery_review_usb">Zkontrolovat USB disk (experimentální)</string>
+    <string name="recovery_erase_summary">Všechna data na disku budou ztracena. Neodpojujte jej až do konce ověřování. Potvrďte zadáním ERASE.</string>
+    <string name="recovery_erase_drive">Vymazat USB disk</string>
 </resources>

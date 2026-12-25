@@ -314,4 +314,12 @@
     <string name="module_update_failed">Mooduli seadeid ei õnnestunud täielikult uuendada. Värskenda loendit ja proovi uuesti.</string>
     <string name="emulator_update_runtime">Uuenda emulaatori käituskeskkonna faile</string>
     <string name="emulator_update_runtime_summary">Värskenda installitud Magiski faile ja säilita praegune alglaadimistõmmis</string>
+    <string name="recovery_patch_disk">Kas paigata taasteketta tõmmis?</string>
+    <string name="recovery_patch_summary">Muutub ainult init_boot_a. Verified Boot võib tõmmise tagasi lükata. Taastamine võib andmed kustutada. Faili salvestamine USB-seadmele ei tee seda buuditavaks.</string>
+    <string name="recovery_save_file">Salvesta allalaadimiste hulka</string>
+    <string name="recovery_folder">Vali sihtkaust</string>
+    <string name="recovery_picker_error">Kaustavalija pole saadaval</string>
+    <string name="recovery_review_usb">Kontrolli USB-seadet (katseline)</string>
+    <string name="recovery_erase_summary">Kõik seadmel olevad andmed lähevad kaotsi. Hoia seadet ühendatuna kontrolli lõpuni. Kinnitamiseks sisesta ERASE.</string>
+    <string name="recovery_erase_drive">Kustuta USB-seadme sisu</string>
 </resources>

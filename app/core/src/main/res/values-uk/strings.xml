@@ -299,4 +299,12 @@
     <string name="module_update_failed">Не вдалося оновити всі налаштування модуля. Оновіть список і повторіть спробу.</string>
     <string name="emulator_update_runtime">Оновити файли середовища виконання емулятора</string>
     <string name="emulator_update_runtime_summary">Оновити встановлені файли Magisk і зберегти поточний завантажувальний образ.</string>
+    <string name="recovery_patch_disk">Виправити образ відновлення?</string>
+    <string name="recovery_patch_summary">Зміниться лише init_boot_a. Verified Boot може відхилити образ. Відновлення може видалити дані. Збереження файлу на USB-накопичувачі не робить його завантажувальним.</string>
+    <string name="recovery_save_file">Зберегти в «Завантаження»</string>
+    <string name="recovery_folder">Вибрати теку призначення</string>
+    <string name="recovery_picker_error">Вибір теки недоступний</string>
+    <string name="recovery_review_usb">Перевірити USB-накопичувач (експериментально)</string>
+    <string name="recovery_erase_summary">Усі дані на накопичувачі буде втрачено. Не від’єднуйте його до кінця перевірки. Для підтвердження введіть ERASE.</string>
+    <string name="recovery_erase_drive">Стерти USB-накопичувач</string>
 </resources>

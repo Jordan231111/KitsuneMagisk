@@ -46,9 +46,9 @@ System Mode, Samsung devices and recovery disks need their own procedures.
 - **System Mode** has a separate [maintenance and recovery path](install.md#emulators).
   The ordinary inactive-slot installer rejects an active System Mode installation.
 - **Googlebooks** can show an official recovery source on the development branch.
-  A recovery disk is a whole device image. The current build checks its primary
-  partition table and stops before writing. Use the manufacturer's recovery
-  instructions. A successful archive test does not establish USB or boot support.
+  A recovery disk is a whole device image. [Recovery file output](install.md#googlebook-recovery-files)
+  replaces only `init_boot_a` and checks the saved image. It preserves vendor
+  recovery behavior, including possible data loss. It does not install an OTA.
 
 Reading a [full OTA ZIP as a file](install.md#image-inputs-on-the-development-branch)
 extracts an image for patching. It does not install the system update. Incremental

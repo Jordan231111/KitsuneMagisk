@@ -300,4 +300,12 @@
     <string name="module_update_failed">Cilësimet e modulit nuk u përditësuan plotësisht. Rifreskoni listën dhe provoni përsëri.</string>
     <string name="emulator_update_runtime">Përditëso skedarët e ekzekutimit të emulatorit</string>
     <string name="emulator_update_runtime_summary">Rifreskoni skedarët e instaluar të Magisk dhe mbani imazhin aktual të nisjes.</string>
+    <string name="recovery_patch_disk">Të ndryshohet imazhi i rikuperimit?</string>
+    <string name="recovery_patch_summary">Ndryshon vetëm init_boot_a. Verified Boot mund ta refuzojë imazhin. Rikuperimi mund të fshijë të dhëna. Ruajtja e një skedari në USB nuk e bën atë të nisshme.</string>
+    <string name="recovery_save_file">Ruaj te Shkarkimet</string>
+    <string name="recovery_folder">Zgjidh dosjen e destinacionit</string>
+    <string name="recovery_picker_error">Përzgjedhësi i dosjeve nuk është i disponueshëm</string>
+    <string name="recovery_review_usb">Kontrollo USB-në (eksperimentale)</string>
+    <string name="recovery_erase_summary">Të gjitha të dhënat në USB do të humbasin. Mbaje të lidhur derisa të përfundojë verifikimi. Shkruaj ERASE për të konfirmuar.</string>
+    <string name="recovery_erase_drive">Fshi USB-në</string>
 </resources>

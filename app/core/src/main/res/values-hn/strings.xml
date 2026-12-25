@@ -306,4 +306,12 @@
     <string name="lite_migration">Puraane Lite setup ke liye upgrade karne se pehle SuList chuno, Zygisk band rehne do aur modules band karo.</string>
     <string name="ota_restart">Installation poori ho gayi. Update poora karne ke liye Android ke System Updates mein Restart dabao.</string>
 
+    <string name="recovery_patch_disk">Recovery image patch karein?</string>
+    <string name="recovery_patch_summary">Sirf init_boot_a badlega. Verified Boot image ko reject kar sakta hai. Recovery se data mit sakta hai. USB par file save karne se drive bootable nahi banti.</string>
+    <string name="recovery_save_file">Downloads mein save karo</string>
+    <string name="recovery_folder">Output folder chuno</string>
+    <string name="recovery_picker_error">Folder picker available nahi hai</string>
+    <string name="recovery_review_usb">USB drive check karo (experimental)</string>
+    <string name="recovery_erase_summary">Is drive ka saara data mit jayega. Verification poora hone tak drive ko connected rakho. Confirm karne ke liye ERASE type karo.</string>
+    <string name="recovery_erase_drive">USB drive erase karo</string>
 </resources>

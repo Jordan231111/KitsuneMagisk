@@ -232,6 +232,8 @@ struct exec_t {
     void (*pre_exec)() = nullptr;
     int (*fork)() = xfork;
     const char **argv = nullptr;
+    // Optional caller-owned environment, valid until fork. Inherit by default.
+    char *const *envp = nullptr;
 };
 
 int exec_command(exec_t &exec);

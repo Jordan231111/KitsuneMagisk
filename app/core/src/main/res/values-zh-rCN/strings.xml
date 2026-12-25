@@ -248,4 +248,12 @@
     <string name="update_feed_hint">请使用由本项目签名的 HTTPS 更新源，地址须以 stable.json、beta.json 或 canary.json 结尾。</string>
     <string name="zygisk_external_notice">内置 Zygisk 已禁用。此模块需要外部 Zygisk 提供程序。</string>
     <string name="module_update_failed">部分模块设置未能更新。请刷新列表后重试。</string>
+    <string name="recovery_patch_disk">修补恢复镜像？</string>
+    <string name="recovery_patch_summary">仅修改 init_boot_a。验证启动可能会拒绝此镜像。恢复操作可能会清除数据。将文件保存到 USB 设备不会使其成为启动盘。</string>
+    <string name="recovery_save_file">保存到下载目录</string>
+    <string name="recovery_folder">选择输出文件夹</string>
+    <string name="recovery_picker_error">无法选择文件夹</string>
+    <string name="recovery_review_usb">检查 USB 设备（实验性）</string>
+    <string name="recovery_erase_summary">此设备上的所有数据都将丢失。验证完成前请勿断开连接。输入 ERASE 以确认。</string>
+    <string name="recovery_erase_drive">清除 USB 设备</string>
 </resources>

@@ -30,6 +30,15 @@ class RecoveryStorageTest {
         var corrupt = -1
         var writes = 0
         var flushes = 0
+        var readyFailures = 0
+        var readyChecks = 0
+        var senseReads = 0
+        val sense = ByteArray(18).apply {
+            this[0] = 0x70
+            this[2] = 6
+            this[7] = 10
+            this[12] = 0x29
+        }
         var written = 0L
         var readBack = 0L
         private var tag = 0
@@ -84,12 +93,24 @@ class RecoveryStorageTest {
                 assertEquals(13, length)
                 ByteBuffer.wrap(data).order(LITTLE_ENDIAN).putInt(0x53425355)
                     .putInt(tag).putInt(0).put(0)
+                if (command == 0) {
+                    readyChecks++
+                    if (readyFailures > 0) {
+                        readyFailures--
+                        data[12] = 1
+                    }
+                }
                 if (corrupt >= 0) data[corrupt] = (data[corrupt].toInt() xor 1).toByte()
                 return length
             }
             assertEquals(pending, length)
             when (command) {
                 0x12 -> data[0] = 0
+                3 -> {
+                    assertEquals(18, length)
+                    senseReads++
+                    sense.copyInto(data, start)
+                }
                 0x1a -> {
                     data[0] = 3
                     if (protected) data[2] = 0x80.toByte()
@@ -237,6 +258,41 @@ class RecoveryStorageTest {
             assertEquals(setOf(zip, first, second), dir.listFiles()!!.toSet())
         } finally {
             dir.deleteRecursively()
+        }
+    }
+
+    @Test fun onlyInitialUnitAttentionCanRepeatTheReadyCheck() {
+        for (code in listOf(0x28, 0x29)) {
+            val drive = Drive().apply {
+                readyFailures = 1
+                sense[12] = code.toByte()
+            }
+            val storage = RecoveryStorage(drive)
+            assertEquals(4096L, storage.probe())
+            assertEquals(2, drive.readyChecks)
+            assertEquals(1, drive.senseReads)
+            // Even the same status after confirmation might mean a different card.
+            drive.readyFailures = 1
+            assertThrows(IOException::class.java) { storage.recheckMedium() }
+            assertEquals(3, drive.readyChecks)
+            assertEquals(1, drive.senseReads)
+            assertThrows(IOException::class.java) { storage.transfer(false, 0, ByteArray(512), 512) }
+            assertEquals(0, drive.writes)
+        }
+    }
+
+    @Test fun malformedUnrelatedOrRepeatedSenseCannotEnableWrites() {
+        for ((offset, value) in listOf(0 to 0x71, 2 to 2, 7 to 5, 12 to 0x3a, 13 to 1, -1 to 0)) {
+            val drive = Drive().apply {
+                readyFailures = 2
+                if (offset >= 0) sense[offset] = value.toByte()
+            }
+            val storage = RecoveryStorage(drive)
+            assertThrows(IOException::class.java) { storage.probe() }
+            assertEquals(if (offset == -1) 2 else 1, drive.readyChecks)
+            assertEquals(1, drive.senseReads)
+            assertThrows(IOException::class.java) { storage.transfer(false, 0, ByteArray(512), 512) }
+            assertEquals(0, drive.writes)
         }
     }
 

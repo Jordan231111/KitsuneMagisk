@@ -313,4 +313,12 @@
     <string name="module_update_failed">Nepodarilo sa aktualizovať všetky nastavenia modulu. Obnovte zoznam a skúste to znova.</string>
     <string name="emulator_update_runtime">Aktualizovať súbory behového prostredia emulátora</string>
     <string name="emulator_update_runtime_summary">Aktualizovať nainštalované súbory Magisku a zachovať aktuálny zavádzací obraz.</string>
+    <string name="recovery_patch_disk">Upraviť obraz na obnovenie?</string>
+    <string name="recovery_patch_summary">Zmení sa iba init_boot_a. Verified Boot môže obraz odmietnuť. Obnovenie môže vymazať údaje. Uložením súboru na USB kľúč z neho nevytvoríte spúšťací disk.</string>
+    <string name="recovery_save_file">Uložiť medzi stiahnuté súbory</string>
+    <string name="recovery_folder">Vybrať cieľový priečinok</string>
+    <string name="recovery_picker_error">Výber priečinka nie je dostupný</string>
+    <string name="recovery_review_usb">Skontrolovať USB kľúč (experimentálne)</string>
+    <string name="recovery_erase_summary">Všetky údaje na USB kľúči sa stratia. Neodpájajte ho až do konca overenia. Potvrďte zadaním ERASE.</string>
+    <string name="recovery_erase_drive">Vymazať USB kľúč</string>
 </resources>

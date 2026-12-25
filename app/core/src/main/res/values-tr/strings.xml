@@ -243,4 +243,12 @@
 
     <string name="finish_current_operation">Başka bir modülü açmadan önce geçerli işlemi tamamlayıp geri dönün.</string>
     <string name="settings_update_schedule_failed">Android bu ayarı uygulayamadı. Tekrar denemek için Ayarlar’ı yeniden açın.</string>
+    <string name="recovery_patch_disk">Kurtarma görüntüsü yamalansın mı?</string>
+    <string name="recovery_patch_summary">Yalnızca init_boot_a değişir. Verified Boot görüntüyü reddedebilir. Kurtarma işlemi verileri silebilir. USB sürücüsüne dosya kaydetmek sürücüyü önyüklenebilir yapmaz.</string>
+    <string name="recovery_save_file">İndirilenlere kaydet</string>
+    <string name="recovery_folder">Hedef klasörü seç</string>
+    <string name="recovery_picker_error">Klasör seçici kullanılamıyor</string>
+    <string name="recovery_review_usb">USB sürücüsünü incele (deneysel)</string>
+    <string name="recovery_erase_summary">Bu sürücüdeki tüm veriler kaybolacak. Doğrulama bitene kadar sürücüyü çıkarmayın. Onaylamak için ERASE yazın.</string>
+    <string name="recovery_erase_drive">USB sürücüsünü sil</string>
 </resources>

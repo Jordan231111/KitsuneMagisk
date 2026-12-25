@@ -309,5 +309,13 @@
     <string name="module_update_failed">Sebagian setelan modul tidak dapat diperbarui. Muat ulang daftar dan coba lagi.</string>
     <string name="emulator_update_runtime">Perbarui berkas runtime emulator</string>
     <string name="emulator_update_runtime_summary">Perbarui berkas Magisk yang terpasang tanpa mengubah image boot saat ini.</string>
+    <string name="recovery_patch_disk">Tambal image pemulihan?</string>
+    <string name="recovery_patch_summary">Hanya init_boot_a yang berubah. Verified Boot dapat menolak image ini. Pemulihan dapat menghapus data. Menyimpan berkas di USB tidak menjadikannya media boot.</string>
+    <string name="recovery_save_file">Simpan di Unduhan</string>
+    <string name="recovery_folder">Pilih folder tujuan</string>
+    <string name="recovery_picker_error">Pemilih folder tidak tersedia</string>
+    <string name="recovery_review_usb">Tinjau drive USB (eksperimental)</string>
+    <string name="recovery_erase_summary">Semua data di drive ini akan hilang. Jangan cabut hingga verifikasi selesai. Ketik ERASE untuk mengonfirmasi.</string>
+    <string name="recovery_erase_drive">Hapus isi drive USB</string>
 </resources>
 

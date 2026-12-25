@@ -313,4 +313,12 @@
     <string name="module_update_failed">Неуспешно актуализиране на част от настройките на модула. Опреснете списъка и опитайте отново.</string>
     <string name="emulator_update_runtime">Обновяване на файловете на средата за изпълнение на емулатора</string>
     <string name="emulator_update_runtime_summary">Обновяване на инсталираните файлове на Magisk и запазване на текущия образ за първоначално зареждане.</string>
+    <string name="recovery_patch_disk">Да се модифицира ли образът за възстановяване?</string>
+    <string name="recovery_patch_summary">Променя се само init_boot_a. Verified Boot може да отхвърли образа. Възстановяването може да изтрие данни. Записването на файл на USB устройство не го прави стартиращо.</string>
+    <string name="recovery_save_file">Запазване в Изтеглени</string>
+    <string name="recovery_folder">Избор на целева папка</string>
+    <string name="recovery_picker_error">Изборът на папка не е наличен</string>
+    <string name="recovery_review_usb">Проверка на USB устройство (експериментално)</string>
+    <string name="recovery_erase_summary">Всички данни на устройството ще бъдат загубени. Не го изключвайте до края на проверката. Въведете ERASE за потвърждение.</string>
+    <string name="recovery_erase_drive">Изтриване на USB устройството</string>
 </resources>

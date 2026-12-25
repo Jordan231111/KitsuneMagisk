@@ -187,6 +187,65 @@ fn main() {
 
 
 class BootScriptTest(unittest.TestCase):
+    def test_script_launches_never_edit_the_environment_after_fork(self):
+        source = (ROOT / "native/src/core/scripting.cpp").read_text()
+        base = (ROOT / "native/src/base/base.cpp").read_text()
+        header = (ROOT / "native/src/base/include/base.hpp").read_text()
+        # Run the real command launcher. Only replace the orphan policy with
+        # a waitable child, so a failed detached launch is visible to this test.
+        support = SUPPORT + r'''
+#undef waitpid
+#include <array>
+using Utf8CStr = string;
+#define BBEXEC_CMD bbpath(), "sh"
+#define fork_dont_care xfork
+#define fork_no_orphan xfork
+#define xdup2 dup2
+static const pid_t daemon_pid = getpid();
+static const char *checked_getenv(const char *key) {
+    if (getpid() != daemon_pid) _exit(81);
+    return getenv(key);
+}
+static int checked_setenv(const char *key, const char *value, int replace) {
+    if (getpid() != daemon_pid) _exit(82);
+    return setenv(key, value, replace);
+}
+#define getenv checked_getenv
+#define setenv checked_setenv
+'''
+        command = header[header.index("struct exec_t {"):header.index("void exec_command_async(Args")].rsplit("template", 1)[0]
+        command += base[base.index("int exec_command(exec_t &exec) {"):base.index("int new_daemon_thread(")]
+        script = source[source.index("static timespec pfs_timeout;"):source.index("void exec_common_scripts(")]
+        checks = r'''
+int main() {
+    setenv("PATH", "/bin", 1);
+    setenv("ASH_STANDALONE", "parent", 1);
+    setenv("ZYGISK_ENABLED", "parent", 1);
+    exec_script("synchronous");
+    for (bool expired : {false, true}) {
+        // The zero deadline sends the last post-fs-data script down the late path.
+        run_stage_script(expired ? "late" : "service", expired);
+        int status = 0;
+        assert(launched > 0 && waitpid(launched, &status, 0) == launched && status == 0);
+    }
+    exec_t ordinary;
+    assert(exec_command_sync(ordinary, BBEXEC_CMD, "ordinary") == 0);
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="boot-environment-") as temp:
+            directory = Path(temp)
+            (directory / "test.cpp").write_text(support + command + script + checks)
+            (directory / "sh").write_text(
+                'expected=1:1:/bin:/fixture\n'
+                'if test "$1" = ordinary; then expected=parent:parent:/bin; fi\n'
+                'test "$ASH_STANDALONE:$ZYGISK_ENABLED:$PATH" = "$expected" || exit 12\n'
+                'printf "%s\\n" "$1" >> observed\n')
+            subprocess.run(["c++", "-std=gnu++20", "-pthread", "test.cpp", "-o", "runner"],
+                           cwd=temp, check=True, timeout=60)
+            subprocess.run(["./runner"], cwd=temp, check=True, timeout=12)
+            self.assertEqual((directory / "observed").read_text().splitlines(),
+                             ["synchronous", "service", "late", "ordinary"])
+
     def test_spawn_failure_wait_and_deadline(self):
         source = (ROOT / "native/src/core/scripting.cpp").read_text()
         runner = source[source.index("static timespec pfs_timeout;"):

@@ -257,4 +257,12 @@
     <string name="update_feed_hint">請使用由本專案簽署的 HTTPS 更新來源，網址須以 stable.json、beta.json 或 canary.json 結尾。</string>
     <string name="zygisk_external_notice">內建的 Zygisk 已停用。此模組需要外部 Zygisk 提供者。</string>
     <string name="module_update_failed">部分模組設定無法更新。請重新整理清單後再試一次。</string>
+    <string name="recovery_patch_disk">修補復原映像檔？</string>
+    <string name="recovery_patch_summary">只會修改 init_boot_a。驗證開機可能會拒絕此映像檔。復原可能會清除資料。將檔案儲存到 USB 裝置並不會使其成為開機碟。</string>
+    <string name="recovery_save_file">儲存至下載資料夾</string>
+    <string name="recovery_folder">選擇輸出資料夾</string>
+    <string name="recovery_picker_error">無法選擇資料夾</string>
+    <string name="recovery_review_usb">檢查 USB 裝置（實驗性）</string>
+    <string name="recovery_erase_summary">此裝置上的所有資料都會遺失。驗證完成前請勿拔除裝置。輸入 ERASE 以確認。</string>
+    <string name="recovery_erase_drive">清除 USB 裝置</string>
 </resources>

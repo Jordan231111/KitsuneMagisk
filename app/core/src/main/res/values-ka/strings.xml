@@ -314,4 +314,12 @@
     <string name="module_update_failed">მოდულის პარამეტრები სრულად ვერ განახლდა. განაახლეთ სია და ხელახლა სცადეთ.</string>
     <string name="emulator_update_runtime">ემულატორის სამუშაო გარემოს ფაილების განახლება</string>
     <string name="emulator_update_runtime_summary">განაახლეთ Magisk-ის დაყენებული ფაილები და შეინარჩუნეთ ჩატვირთვის მიმდინარე ასლი.</string>
+    <string name="recovery_patch_disk">შეიცვალოს აღდგენის დისკის ასლი?</string>
+    <string name="recovery_patch_summary">იცვლება მხოლოდ init_boot_a. Verified Boot-მა შეიძლება უარყოს ეს ასლი. აღდგენამ შეიძლება წაშალოს მონაცემები. USB დისკზე ფაილის შენახვა მას ჩატვირთვად დისკად არ აქცევს.</string>
+    <string name="recovery_save_file">ჩამოტვირთვებში შენახვა</string>
+    <string name="recovery_folder">აირჩიეთ დანიშნულების საქაღალდე</string>
+    <string name="recovery_picker_error">საქაღალდის არჩევა მიუწვდომელია</string>
+    <string name="recovery_review_usb">USB დისკის შემოწმება (ექსპერიმენტული)</string>
+    <string name="recovery_erase_summary">ამ დისკზე ყველა მონაცემი დაიკარგება. შემოწმების დასრულებამდე დისკი არ გათიშოთ. დასადასტურებლად აკრიფეთ ERASE.</string>
+    <string name="recovery_erase_drive">USB დისკის გასუფთავება</string>
 </resources>

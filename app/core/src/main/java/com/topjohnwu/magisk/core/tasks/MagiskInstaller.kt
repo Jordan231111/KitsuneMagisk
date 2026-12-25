@@ -26,6 +26,7 @@ import com.topjohnwu.magisk.core.ktx.writeTo
 import com.topjohnwu.magisk.core.utils.DataChannel
 import com.topjohnwu.magisk.core.utils.DummyList
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
+import com.topjohnwu.magisk.core.utils.MediaStoreUtils.inputStream
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.outputStream
 import com.topjohnwu.magisk.core.utils.ProgressInputStream
 import com.topjohnwu.magisk.core.utils.ProgressOutputStream
@@ -436,6 +437,8 @@ abstract class MagiskInstallImpl protected constructor(
 
         fun payloadRead(bytes: Long, partitionBytes: Long) = update(read, bytes, partitionBytes)
 
+        fun bytesWritten(bytes: Long) = update(write, bytes)
+
         fun input(stream: InputStream) = ProgressInputStream(stream) { update(read, it) }
 
         @Synchronized
@@ -448,7 +451,12 @@ abstract class MagiskInstallImpl protected constructor(
     private suspend fun processInput(input: DataChannel): Boolean =
         PatchFileClassifier(input).use { file ->
             logs.add("Input type: ${file.type}, payload: ${file.entryPath ?: "<input>"}")
-            processImage(file)
+            val control = inputControl
+            if (file.type == PatchFileClassifier.Type.RecoveryGpt && control?.interactiveRecovery == true) {
+                processRecovery(control) { input.slice(0, input.size()) }
+            } else {
+                processImage(file)
+            }
         }
 
     private suspend fun processImage(file: PatchFileClassifier): Boolean =
@@ -467,12 +475,11 @@ abstract class MagiskInstallImpl protected constructor(
                 }
                 PatchFileClassifier.Type.RecoveryGpt -> {
                     console.add("- Checking recovery image (read only)")
-                    console.add("- Recovery disk patching and USB output are unavailable")
                     val parts = file.openStream(progress::input).use {
                         RecoveryGptProcessor(it, file.size).inspect()
                     }
                     logs.add("Verified both Aluminium recovery tables and ${parts.size} partition extents")
-                    throw IOException("Partition tables validated. Recovery disk patching is unsupported. No output was written.")
+                    throw IOException("Partition tables validated. Interactive review required. No output was written.")
                 }
                 else -> {
                     srcBoot = installDir.getChildFile("boot.img")
@@ -509,18 +516,124 @@ abstract class MagiskInstallImpl protected constructor(
             }
         }
 
+    private suspend fun processRecovery(control: FileInputControl, source: () -> DataChannel): Boolean {
+        // The installer lock owns this workspace. Reclaim a partial disk after process death.
+        val work = File(context.cacheDir, "recovery-work")
+        if ((work.exists() && !work.deleteRecursively()) || !work.mkdir()) {
+            throw IOException("Cannot prepare recovery workspace")
+        }
+        isolatedPatch = true
+        try {
+            console.add("- Checking recovery image (read only)")
+            val prepared = withProgress(0) { progress ->
+                RecoveryGptProcessor.prepareArchiveIn(work, source, onProgress = progress::payloadRead)
+            }
+            prepared.use { disk ->
+                logs.add("Verified both recovery partition tables and source SHA-256 ${disk.sha256}")
+                val part = disk.initPartition
+                RecoveryGptProcessor.checkInitBoot(disk.initBoot, part.length)
+                // Raw USB erasure still needs physical qualification. Mounted
+                // folders use Android's document provider in both variants.
+                val device = if (BuildConfig.DEBUG) RecoveryDrive.candidates(context).singleOrNull() else null
+                val choice = control.chooseOutput(RecoveryUsbSession.Image(disk.size, disk.sha256), device != null)
+                currentCoroutineContext().ensureActive()
+                srcBoot = installDir.getChildFile("boot.img")
+                disk.initBoot.inputStream().use { input ->
+                    srcBoot.newOutputStream().use { out ->
+                        if (input.copyAll(out, PATCH_BUFFER_SIZE) != part.length) throw IOException("Short init_boot read")
+                    }
+                }
+                currentCoroutineContext().ensureActive()
+                console.add("- Patching init_boot_a only. Vendor recovery and verification policy are unchanged.")
+                if (!patchBoot(recoveryDisk = true)) return false
+                currentCoroutineContext().ensureActive()
+                val patched = File(work, "patched.img")
+                installDir.getChildFile("new-boot.img").newInputStream().use { input ->
+                    patched.outputStream().use { out -> input.copyAll(out, PATCH_BUFFER_SIZE) }
+                }
+                RecoveryGptProcessor.checkInitBoot(patched, part.length)
+                console.add("- Rebuilding recovery image")
+                when (choice) {
+                    FileInputControl.Output.Download -> return saveRecovery(control, disk, patched, source, null)
+                    is FileInputControl.Output.Folder -> return saveRecovery(control, disk, patched, source, choice.uri)
+                    FileInputControl.Output.ReviewDrive -> Unit
+                    FileInputControl.Output.Erase -> throw IOException("Unexpected USB confirmation")
+                }
+                val staged = withProgress(disk.size) { progress ->
+                    RecoveryGptProcessor.stageArchiveIn(work, disk, mapOf(part to patched), source, progress::payloadRead)
+                }
+                return staged.use {
+                    console.add("- Requesting USB access for review")
+                    RecoveryDrive.open(context, checkNotNull(device)).use { drive -> writeDrive(control, drive, it) }
+                }
+            }
+        } finally {
+            if (!work.deleteRecursively()) console.add("! Could not remove temporary recovery files")
+        }
+    }
+
+    private suspend fun saveRecovery(
+        control: FileInputControl, disk: RecoveryGptProcessor.Prepared,
+        patched: File, source: () -> DataChannel, folder: Uri?
+    ): Boolean = withProgress(disk.size) { progress ->
+        lateinit var image: RecoveryUsbSession.Image
+        writeOutput("bin", progress, folder = folder, verify = { uri ->
+            console.add("- Verifying saved image")
+            withProgress(image.size) { read ->
+                uri.inputStream().use { input ->
+                    RecoveryGptProcessor.verifyOutput(image, input, read::payloadRead)
+                }
+            }
+            console.add("- Output SHA-256 ${image.sha256}")
+            control.beforePatch()
+        }) { out ->
+            image = RecoveryGptProcessor.writePatchedArchive(disk, patched, source, out, progress::payloadRead)
+            true
+        }
+    }
+
+    private suspend fun writeDrive(
+        control: FileInputControl, drive: RecoveryDrive, disk: RecoveryGptProcessor.Staged
+    ): Boolean {
+        val review = drive.review(disk) ?: throw IOException("Unsupported or insufficient USB drive")
+        control.confirmErase(review)
+        control.beforePatch()
+        currentCoroutineContext().ensureActive()
+        console.add("- Keep USB connected until verification finishes")
+        val verified = withProgress(disk.image.size) { progress ->
+            var previous: RecoveryUsbSession.State? = null
+            drive.confirmAndWrite(review, disk) { phase, offset, size ->
+                if (phase != previous) {
+                    previous = phase
+                    console.add("- USB $phase")
+                }
+                if (phase == RecoveryUsbSession.State.WRITING) progress.bytesWritten(offset)
+                else progress.payloadRead(offset, size)
+            }
+        }
+        if (!verified) throw IOException("USB output failed (${drive.state}). Do not use this media.")
+        console.add("- Verified USB readback SHA-256 ${disk.image.sha256}")
+        return true
+    }
+
     private suspend fun writeOutput(
         extension: String,
         progress: TransferProgress,
+        folder: Uri? = null,
+        verify: (suspend (Uri) -> Unit)? = null,
         write: suspend (OutputStream) -> Boolean
     ): Boolean {
-        val pending = MediaStoreUtils.stageOutput("$destName.$extension", outputDirectory)
+        val name = "$destName.$extension"
+        val pending = if (folder == null) MediaStoreUtils.stageOutput(name, outputDirectory)
+            else MediaStoreUtils.stageDocument(name, folder)
         val file: MediaStoreUtils.UriFile
         try {
             progress.output(pending.staging.uri.outputStream().buffered(PATCH_BUFFER_SIZE)).use {
                 if (!write(it)) return false
             }
             progress.stopRefresh()
+            currentCoroutineContext().ensureActive()
+            verify?.invoke(pending.staging.uri)
             currentCoroutineContext().ensureActive()
             file = pending.publish()
             inputControl?.outputName = file.toString().substringAfterLast('/')
@@ -540,7 +653,7 @@ abstract class MagiskInstallImpl protected constructor(
         return true
     }
 
-    private fun patchBoot(direct: Boolean = false): Boolean {
+    private fun patchBoot(direct: Boolean = false, recoveryDisk: Boolean = false): Boolean {
         val newBoot = installDir.getChildFile("new-boot.img")
         if (!useRootDir) {
             // Create output files before hand
@@ -550,11 +663,11 @@ abstract class MagiskInstallImpl protected constructor(
 
         val cmds = arrayOf(
             "cd $installDir",
-            "KEEPFORCEENCRYPT=${Config.keepEnc} " +
-            "KEEPVERITY=${Config.keepVerity} " +
-            "PATCHVBMETAFLAG=${Info.patchBootVbmeta} " +
-            "RECOVERYMODE=${Config.recovery} " +
-            "LEGACYSAR=${Info.legacySAR} " +
+            "KEEPFORCEENCRYPT=${recoveryDisk || Config.keepEnc} " +
+            "KEEPVERITY=${recoveryDisk || Config.keepVerity} " +
+            "PATCHVBMETAFLAG=${!recoveryDisk && Info.patchBootVbmeta} " +
+            "RECOVERYMODE=${!recoveryDisk && Config.recovery} " +
+            "LEGACYSAR=${!recoveryDisk && Info.legacySAR} " +
                 "sh boot_patch.sh $srcBoot" + if (direct) " --direct" else "")
         val isSuccess = cmds.sh().isSuccess
 

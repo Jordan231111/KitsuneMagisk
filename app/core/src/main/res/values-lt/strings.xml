@@ -314,4 +314,12 @@
     <string name="module_update_failed">Nepavyko atnaujinti visų modulio nustatymų. Atnaujinkite sąrašą ir bandykite dar kartą.</string>
     <string name="emulator_update_runtime">Atnaujinti emuliatoriaus vykdymo aplinkos failus</string>
     <string name="emulator_update_runtime_summary">Atnaujinti įdiegtus „Magisk“ failus ir palikti dabartinį paleidimo atvaizdį</string>
+    <string name="recovery_patch_disk">Pataisyti atkūrimo atvaizdą?</string>
+    <string name="recovery_patch_summary">Keičiama tik init_boot_a. „Verified Boot“ gali atmesti atvaizdą. Atkuriant gali būti ištrinti duomenys. Įrašius failą į USB laikmeną, ji netampa paleidimo laikmena.</string>
+    <string name="recovery_save_file">Įrašyti į atsisiuntimų aplanką</string>
+    <string name="recovery_folder">Pasirinkti paskirties aplanką</string>
+    <string name="recovery_picker_error">Aplankų parinkiklis nepasiekiamas</string>
+    <string name="recovery_review_usb">Patikrinti USB laikmeną (eksperimentinė funkcija)</string>
+    <string name="recovery_erase_summary">Visi laikmenos duomenys bus prarasti. Neatjunkite jos, kol patikra nebus baigta. Patvirtinkite įvesdami ERASE.</string>
+    <string name="recovery_erase_drive">Ištrinti USB laikmenos duomenis</string>
 </resources>

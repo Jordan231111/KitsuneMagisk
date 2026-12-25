@@ -329,4 +329,12 @@
     <string name="sulist_disable_required">หากต้องการปิด SuList ให้เลือก MagiskHide แล้วรีสตาร์ทอุปกรณ์</string>
     <string name="hidden_cleanup">ติดตั้งแอปเวอร์ชันเต็มแล้ว โปรดลบแอปเดิมที่ซ่อนไว้ในหน้านี้</string>
     <string name="hidden_restore_defaults">เมื่อกู้คืนแอปเวอร์ชันเต็ม การตั้งค่าแอปจะกลับไปเป็นค่าเริ่มต้น</string>
+    <string name="recovery_patch_disk">แพตช์อิมเมจการกู้คืนไหม</string>
+    <string name="recovery_patch_summary">เปลี่ยนเฉพาะ init_boot_a เท่านั้น Verified Boot อาจปฏิเสธอิมเมจนี้ การกู้คืนอาจลบข้อมูล การบันทึกไฟล์ลง USB ไม่ได้ทำให้ไดรฟ์บูตได้</string>
+    <string name="recovery_save_file">บันทึกในดาวน์โหลด</string>
+    <string name="recovery_folder">เลือกโฟลเดอร์ปลายทาง</string>
+    <string name="recovery_picker_error">ไม่สามารถเลือกโฟลเดอร์ได้</string>
+    <string name="recovery_review_usb">ตรวจสอบไดรฟ์ USB (ทดลอง)</string>
+    <string name="recovery_erase_summary">ข้อมูลทั้งหมดในไดรฟ์นี้จะสูญหาย อย่าถอดไดรฟ์จนกว่าจะตรวจสอบเสร็จ พิมพ์ ERASE เพื่อยืนยัน</string>
+    <string name="recovery_erase_drive">ลบข้อมูลในไดรฟ์ USB</string>
 </resources>

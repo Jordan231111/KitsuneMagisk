@@ -300,4 +300,12 @@
     <string name="module_update_failed">Подешавања модула нису у потпуности ажурирана. Освежите списак и покушајте поново.</string>
     <string name="emulator_update_runtime">Ажурирај извршне датотеке емулатора</string>
     <string name="emulator_update_runtime_summary">Освежите инсталиране датотеке Magisk-а и задржите тренутну слику за покретање.</string>
+    <string name="recovery_patch_disk">Изменити слику за опоравак?</string>
+    <string name="recovery_patch_summary">Мења се само init_boot_a. Verified Boot може да одбије слику. Опоравак може да избрише податке. Чување датотеке на USB уређају не омогућава покретање система са њега.</string>
+    <string name="recovery_save_file">Сачувај у Преузимањима</string>
+    <string name="recovery_folder">Изабери одредишну фасциклу</string>
+    <string name="recovery_picker_error">Избор фасцикле није доступан</string>
+    <string name="recovery_review_usb">Провери USB уређај (експериментално)</string>
+    <string name="recovery_erase_summary">Сви подаци на уређају биће изгубљени. Не искључујте га док се провера не заврши. Унесите ERASE за потврду.</string>
+    <string name="recovery_erase_drive">Избриши USB уређај</string>
 </resources>

@@ -314,4 +314,12 @@
     <string name="module_update_failed">Nem sikerült minden modulbeállítást frissíteni. Frissítsd a listát, és próbáld újra.</string>
     <string name="emulator_update_runtime">Az emulátor futtatókörnyezetének frissítése</string>
     <string name="emulator_update_runtime_summary">A telepített Magisk-fájlok frissítése a jelenlegi rendszerindító lemezkép megtartásával</string>
+    <string name="recovery_patch_disk">Módosítja a helyreállítási lemezképet?</string>
+    <string name="recovery_patch_summary">Csak az init_boot_a változik. A Verified Boot elutasíthatja a lemezképet. A helyreállítás adatokat törölhet. Egy fájl mentése az USB-meghajtóra nem teszi azt rendszerindításra alkalmassá.</string>
+    <string name="recovery_save_file">Mentés a Letöltések közé</string>
+    <string name="recovery_folder">Célmappa kiválasztása</string>
+    <string name="recovery_picker_error">A mappaválasztó nem érhető el</string>
+    <string name="recovery_review_usb">USB-meghajtó ellenőrzése (kísérleti)</string>
+    <string name="recovery_erase_summary">A meghajtó összes adata elvész. Az ellenőrzés végéig ne húzza ki. A megerősítéshez írja be az ERASE szót.</string>
+    <string name="recovery_erase_drive">USB-meghajtó törlése</string>
 </resources>

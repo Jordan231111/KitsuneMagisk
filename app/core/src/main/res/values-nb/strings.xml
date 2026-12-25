@@ -314,4 +314,12 @@
     <string name="module_update_failed">Ikke alle modulinnstillingene kunne oppdateres. Last inn listen på nytt og prøv igjen.</string>
     <string name="emulator_update_runtime">Oppdater emulatorens kjøretidsfiler</string>
     <string name="emulator_update_runtime_summary">Oppdater de installerte Magisk-filene og behold gjeldende oppstartsavbildning</string>
+    <string name="recovery_patch_disk">Oppdatere gjenopprettingsbildet?</string>
+    <string name="recovery_patch_summary">Bare init_boot_a endres. Verified Boot kan avvise bildet. Gjenoppretting kan slette data. En USB-enhet blir ikke oppstartbar av at du lagrer en fil på den.</string>
+    <string name="recovery_save_file">Lagre i Nedlastinger</string>
+    <string name="recovery_folder">Velg målmappe</string>
+    <string name="recovery_picker_error">Mappevelgeren er utilgjengelig</string>
+    <string name="recovery_review_usb">Kontroller USB-enheten (eksperimentelt)</string>
+    <string name="recovery_erase_summary">Alle data på enheten går tapt. La den være tilkoblet til kontrollen er ferdig. Skriv ERASE for å bekrefte.</string>
+    <string name="recovery_erase_drive">Slett USB-enheten</string>
 </resources>

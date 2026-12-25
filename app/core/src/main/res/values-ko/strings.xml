@@ -313,4 +313,12 @@
     <string name="module_update_failed">일부 모듈 설정을 업데이트하지 못했습니다. 목록을 새로고침하고 다시 시도하세요.</string>
     <string name="emulator_update_runtime">에뮬레이터 런타임 파일 업데이트</string>
     <string name="emulator_update_runtime_summary">현재 부트 이미지를 유지하면서 설치된 Magisk 파일을 업데이트합니다.</string>
+    <string name="recovery_patch_disk">복구 이미지에 패치를 적용할까요?</string>
+    <string name="recovery_patch_summary">init_boot_a만 변경됩니다. Verified Boot에서 이미지를 거부할 수 있습니다. 복구 중에 데이터가 삭제될 수 있습니다. USB 드라이브에 파일을 저장해도 부팅 드라이브가 되지는 않습니다.</string>
+    <string name="recovery_save_file">다운로드에 저장</string>
+    <string name="recovery_folder">저장할 폴더 선택</string>
+    <string name="recovery_picker_error">폴더를 선택할 수 없습니다</string>
+    <string name="recovery_review_usb">USB 드라이브 확인(실험적 기능)</string>
+    <string name="recovery_erase_summary">드라이브의 모든 데이터가 사라집니다. 검증이 끝날 때까지 연결을 유지하세요. 확인하려면 ERASE를 입력하세요.</string>
+    <string name="recovery_erase_drive">USB 드라이브 지우기</string>
 </resources>

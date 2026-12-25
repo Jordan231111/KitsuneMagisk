@@ -312,4 +312,12 @@
     <string name="module_update_failed">Não foi possível atualizar todas as configurações do módulo. Atualize a lista e tente novamente.</string>
     <string name="emulator_update_runtime">Atualizar arquivos de execução do emulador</string>
     <string name="emulator_update_runtime_summary">Atualiza os arquivos instalados do Magisk e mantém a imagem de inicialização atual.</string>
+    <string name="recovery_patch_disk">Aplicar patch à imagem de recuperação?</string>
+    <string name="recovery_patch_summary">Apenas init_boot_a será alterada. O Verified Boot pode rejeitar a imagem. A recuperação pode apagar dados. Salvar um arquivo na unidade USB não a torna inicializável.</string>
+    <string name="recovery_save_file">Salvar em Downloads</string>
+    <string name="recovery_folder">Escolher pasta de destino</string>
+    <string name="recovery_picker_error">Seletor de pastas indisponível</string>
+    <string name="recovery_review_usb">Revisar unidade USB (experimental)</string>
+    <string name="recovery_erase_summary">Todos os dados desta unidade serão perdidos. Mantenha a unidade conectada até o fim da verificação. Digite ERASE para confirmar.</string>
+    <string name="recovery_erase_drive">Apagar unidade USB</string>
 </resources>
