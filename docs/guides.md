@@ -264,6 +264,12 @@ Keep blocking work short. Waiting for Android to finish booting or using
 `setprop` in `post-fs-data.sh` can stall startup. An [early mount](module-contract.md#early-mounting)
 can already be active at this stage.
 
+The launch line records an attempt. If the interpreter cannot start, the
+daemon logs the error number. A blocking timeout includes the script and
+process ID. An open execution pipe means the daemon could not confirm that
+the child reached the interpreter. A closed pipe alone cannot prove that
+the script completed. Check its expected result before retrying.
+
 Kitsune skips the boot-completed batch in Safe Mode and checks for pending
 removal or a disabled module before starting each script. See the
 [module contract](module-contract.md#init-rc-and-boot-completed-scripts) for timeout handling.

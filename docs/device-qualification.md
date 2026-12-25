@@ -98,17 +98,19 @@ equality. It uses a separate 30-minute budget for the large transfer. It never
 writes a USB device. This checks archive integrity only. The manager currently
 checks both tables and the full stream before reporting that output is unsupported.
 Hardware recovery and a confirmed, verified USB write remain open.
-The transport rechecks capacity, inquiry data and the first 34 sectors before
-writing. This catches changes such as a different GPT disk ID in the same reader.
+The transport rechecks capacity, inquiry data, the first 34 sectors and the last
+33 sectors before writing. This also catches changes confined to the backup GPT.
 Identical samples cannot prove that a removable card is the original. Keep
 ambiguous targets unavailable and test physical removal before enabling output.
 
 For a host-only round trip, set `KITSUNE_MICA_RECOVERY_ZIP` to the absolute
-path of that ZIP and allow at least 20 GiB of temporary space. From `app/`, run
+path of that ZIP and allow at least 40 GiB of temporary space in addition to
+the archive. From `app/`, run
 `../scripts/env.py ./gradlew :core:testDebugUnitTest --rerun-tasks --tests '*RecoveryGptProcessorTest.archiveRoundTripMatchesAnIndependentZipReader'`.
-The test compares the independent ZIP reader, both extracted partition hashes,
-and the full staged file, then discards the stage. With the variable unset it
-uses a small synthetic archive. No USB device is required.
+The test compares the independent ZIP reader, both extracted partition hashes
+and the full staged file. It then exercises the bulk transport using a second
+temporary file, flushes once and reads every byte back. Both files are removed.
+With the variable unset it uses a small synthetic archive. No USB device is required.
 
 ## Reproducing the checks
 
