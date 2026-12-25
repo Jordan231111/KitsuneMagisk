@@ -28,8 +28,9 @@ internal class RecoveryStorage(private val bulk: Bulk) {
         input: Boolean = false,
         bytes: ByteArray = EMPTY,
         offset: Int = 0,
-        length: Int = bytes.size
-    ) {
+        length: Int = bytes.size,
+        initialReady: Boolean = false
+    ): Boolean {
         verify(!failed, "USB operation already failed")
         failed = true
         val tag = nextTag++
@@ -47,18 +48,35 @@ internal class RecoveryStorage(private val bulk: Bulk) {
         response.clear()
         verify(bulk.receive(response.array(), 0, 13) == 13, "Incomplete USB status")
         verify(response.int == 0x53425355 && response.int == tag, "Unexpected USB status")
-        verify(response.int == 0 && response.get().toInt() == 0, "USB drive rejected the operation")
+        verify(response.int == 0, "Incomplete USB command")
+        val status = response.get().toInt()
+        // Only the very first TEST UNIT READY may lead to REQUEST SENSE.
+        // Never recover a phase error, short transfer, write, sync or media recheck.
+        verify(status == 0 || (initialReady && status == 1), "USB drive rejected the operation")
         failed = false
+        return status == 0
     }
 
     /** Return capacity only when the medium is ready, readable and write-enabled. */
     fun probe(): Long {
+        val initial = preview == null
         capacity = 0
         preview = null
         val inquiry = ByteArray(36)
         exchange(byteArrayOf(0x12, 0, 0, 0, 36, 0), true, inquiry)
         verify(inquiry[0].toInt() == 0, "Unsupported USB storage device")
-        exchange(ByteArray(6))
+        if (!exchange(ByteArray(6), initialReady = initial)) {
+            // A newly configured device can report one pending Unit Attention.
+            // Only accept current fixed-format sense for medium-ready or reset.
+            val sense = ByteArray(18)
+            exchange(byteArrayOf(3, 0, 0, 0, 18, 0), true, sense)
+            failed = true
+            verify(sense[0].toInt() and 0x7f == 0x70 && sense[2].toInt() and 0xf == 6 &&
+                sense[7].toInt() and 0xff >= 6 && sense[12].toInt() in 0x28..0x29 &&
+                sense[13].toInt() == 0, "USB drive is not ready")
+            failed = false
+            exchange(ByteArray(6))
+        }
         val mode = ByteArray(4)
         exchange(byteArrayOf(0x1a, 8, 0x3f, 0, 4, 0), true, mode)
         verify(mode[0].toInt() and 0xff >= 3 && mode[2].toInt() and 0x80 == 0,
@@ -106,7 +124,9 @@ internal class RecoveryStorage(private val bulk: Bulk) {
         }
     }
 
-    fun flush() = exchange(ByteArray(10).also { it[0] = 0x35 })
+    fun flush() {
+        exchange(ByteArray(10).also { it[0] = 0x35 })
+    }
 
     private fun commandFor(input: Boolean, lba: Long, blocks: Int): ByteArray =
         if (lba + blocks <= 0x100000000L) {
