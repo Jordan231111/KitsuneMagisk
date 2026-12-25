@@ -77,6 +77,69 @@ class PreinitModuleEnvironmentTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("exceeds the snapshot budget", result.stdout)
 
+    def test_scan_preflight_preserves_current_and_existing_inhibition(self):
+        source = (ROOT / "scripts/util_functions.sh").read_text()
+        functions = source[source.index("run_migrations() {"):source.index("set_perm()")]
+        functions = functions.replace("/debug_ramdisk", '"$ROOT/runtime"').replace("/data/adb", "$ROOT/adb")
+        # Stop at the first allocation. The packaged mksh and ash probes also
+        # complete publication and check the hashes on a disposable guest.
+        program = functions + r"""
+ROOT=$PWD
+MAGISKTMP=$ROOT/runtime
+MAGISKBIN=$ROOT/adb/magisk
+ui_print() { echo "$1"; }
+migrate_stock_backups() { :; }
+flock() { :; }
+sync() { :; }
+stat() { echo "$SIZE"; }
+df() { printf 'Filesystem 1024-blocks Used Available Capacity Mounted\nfixture %s 0 %s - /metadata\n' "$TOTAL" "$FREE"; }
+mktemp() { touch "$ROOT/allocated"; return 1; }
+if [ "$SCAN" = yes ]; then run_migrations --scan; else copy_preinit_files; fi
+"""
+        # With one 282-byte policy, two copies require 530 KiB. On the
+        # reported 63,488 KiB volume the reserve is 7,936 KiB.
+        cases = (
+            # total, available, bytes, startup, disabled before, allocation, disabled after
+            (63488, 14972, 282, True, False, True, True),
+            (63488, 8466, 282, True, False, True, True),
+            (63488, 8465, 282, True, False, False, False),
+            (63488, 4, 282, True, True, False, True),
+            (63488, 4, 282, False, False, False, True),
+            (63488, 14972, 33554433, True, False, False, False),
+            (63488, "invalid", 282, True, False, False, False),
+            (4096, 1553, 282, True, False, False, False),
+            (262144, 16913, 282, True, False, False, False),
+            (262144, 16914, 282, True, False, True, True),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            runtime = root / "runtime/.magisk"
+            runtime.mkdir(parents=True)
+            (runtime / "early-mount-api").write_bytes(b"2\n")
+            state = root / "storage/kitsune-v2"
+            (state / "gen.12345678").mkdir(parents=True)
+            (state / "current").symlink_to("gen.12345678", target_is_directory=True)
+            (runtime / "preinit").symlink_to(state.parent, target_is_directory=True)
+            policy = root / "adb/modules/demo/sepolicy.rule"
+            policy.parent.mkdir(parents=True)
+            policy.write_bytes(b"#" * 282)
+            marker = state / "disabled"
+            allocated = root / "allocated"
+            for total, free, size, scan, before, reached, after in cases:
+                with self.subTest(total=total, free=free, size=size, scan=scan, before=before):
+                    allocated.unlink(missing_ok=True)
+                    marker.unlink(missing_ok=True)
+                    if before:
+                        marker.touch()
+                    env = dict(os.environ, TOTAL=str(total), FREE=str(free), SIZE=str(size),
+                               SCAN="yes" if scan else "no")
+                    result = subprocess.run(["bash", "-c", program], cwd=root, env=env,
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(allocated.exists(), reached, result.stdout + result.stderr)
+                    self.assertEqual(marker.exists(), after, result.stdout + result.stderr)
+                    self.assertEqual(os.readlink(state / "current"), "gen.12345678")
+
     def test_missing_or_untrusted_runtime_never_creates_a_state_directory(self):
         source = (ROOT / "scripts/util_functions.sh").read_text()
         functions = source[source.index("has_module_runtime()"):source.index("set_perm()")]

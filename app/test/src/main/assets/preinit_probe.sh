@@ -11,7 +11,7 @@ export TMPDIR="$ROOT"
 export ROOT BB
 MAGISKTMP=$ROOT/runtime
 MAGISKBIN=$ROOT/adb/magisk
-export MAGISKTMP
+export MAGISKTMP MAGISKBIN
 ui_print() { printf '%s\n' "$*"; }
 
 # Load the actual manager assets, mapping only the storage roots and boot
@@ -46,19 +46,48 @@ esac
 mkdir -p "$ROOT/adb/modules/demo" "$ROOT/storage" "$MAGISKTMP/.magisk"
 ln -s "$ROOT/storage" "$MAGISKTMP/.magisk/preinit"
 printf '2\n' > "$MAGISKTMP/.magisk/early-mount-api"
-printf '# harmless policy fixture\n' > "$ROOT/adb/modules/demo/sepolicy.rule"
+printf '%-281s\n' '# harmless policy fixture' > "$ROOT/adb/modules/demo/sepolicy.rule"
+test "$(stat -c %s "$ROOT/adb/modules/demo/sepolicy.rule")" = 282
 state=$ROOT/storage/kitsune-v2
 
-# Exercise the manager's startup scan on a lock-only snapshot from #115.
+# Replay the #115 Xiaomi 13 Ultra df output, without using real metadata.
+cat > "$ROOT/space.sh" <<'EOF'
+df() {
+  printf '%s\n' 'Filesystem 1024-blocks Used Available Capacity Mounted' \
+    '/dev/block/sda16 63488 48516 14972 77% /metadata'
+}
+EOF
 mkdir "$state"
 : > "$state/lock"
-run_migrations --scan
+(. "$ROOT/space.sh"; run_migrations --scan)
 test -L "$state/current"
 test ! -e "$state/disabled"
 grep -qF '# harmless policy fixture' "$state/current/sepolicy.rule"
 (cd "$state/current" && sha256sum -c manifest)
 first=$(readlink "$state/current")
 test -s "$ROOT/storage/sepolicy.rule"
+
+# A low-space startup scan must leave a working generation usable. An
+# explicit module change must inhibit the old policy on the same failure.
+(
+  df() { printf '%s\n' 'Filesystem 1024-blocks Used Available Capacity Mounted' \
+    'fixture 63488 63484 4 100% /metadata'; }
+  if run_migrations --scan; then exit 1; fi
+  test ! -e "$state/disabled"
+  test "$(readlink "$state/current")" = "$first"
+  (cd "$state/current" && sha256sum -c manifest)
+  touch "$ROOT/adb/modules/demo/disable"
+  if copy_preinit_files; then exit 1; fi
+  test -f "$state/disabled"
+  if run_migrations --scan; then exit 1; fi
+  test -f "$state/disabled"
+  test "$(readlink "$state/current")" = "$first"
+  rm "$ROOT/adb/modules/demo/disable"
+)
+(. "$ROOT/space.sh"; run_migrations --scan)
+test ! -e "$state/disabled"
+test "$(readlink "$state/previous")" = "$first"
+first=$(readlink "$state/current")
 
 # A failed hasher must not publish an empty or partial manifest. Simulate
 # an external executable failure, then use the runtime BusyBox explicitly.
@@ -76,8 +105,9 @@ test -f "$state/disabled"
 ASH_STANDALONE=1 "$BB" sh -c '
   set -eu
   . "$ROOT/functions.sh"
+  . "$ROOT/space.sh"
   ui_print() { echo "$1"; }
-  copy_preinit_files
+  run_migrations --scan
   cd "$ROOT/storage/kitsune-v2/current"
   test -s manifest
   sha256sum -c manifest
