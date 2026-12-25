@@ -27,6 +27,7 @@ import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.home.SafeModeSelection
+import com.topjohnwu.magisk.ui.home.SetupWarning
 import com.topjohnwu.magisk.ui.home.matchesOffer
 import com.topjohnwu.magisk.ui.home.stackCoreAction
 import com.topjohnwu.magisk.ui.runtimeWarning
@@ -35,6 +36,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -53,6 +55,18 @@ class HomeUpdateTest : BaseTest {
         val index = config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("app") ?: -1
         if (index >= 0) return config.getOrNull(SemanticsActions.ScrollToIndex)?.action?.invoke(index) == true
         return children.any { it.scrollToAppCard() }
+    }
+
+    @Test fun setupWaitsForRestoredDialogsAndOnlyRemembersTheSameWarning() {
+        val warning = SetupWarning(1, "running")
+        assertFalse(warning.shouldShow(null, busy = true))
+        assertTrue(warning.shouldShow(null, busy = false))
+        val dismissed = warning.dismissalId
+        assertFalse(SetupWarning(1, "running").shouldShow(dismissed, busy = false))
+        assertTrue(SetupWarning(2, "running").shouldShow(dismissed, busy = false))
+        assertTrue(SetupWarning(1, "new").shouldShow(dismissed, busy = false))
+        assertTrue(SetupWarning(1, null).shouldShow(null, busy = false))
+        assertFalse(SetupWarning(0, "running").shouldShow(null, busy = false))
     }
 
     @Test fun latePermissionCannotSubstituteAnotherManagerOffer() {

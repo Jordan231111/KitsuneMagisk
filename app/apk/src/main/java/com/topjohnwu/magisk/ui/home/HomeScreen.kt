@@ -113,6 +113,13 @@ internal fun UpdateInfo.matchesOffer(
 ): Boolean = signedMetadata.isNotBlank() && expiresAt > now &&
     current != null && (this == current || (note.isEmpty() && this == current.copy(note = "")))
 
+internal class SetupWarning(val code: Int, buildId: String?) {
+    val dismissalId = buildId?.let { "$it:$code" }
+
+    fun shouldShow(dismissed: String?, busy: Boolean): Boolean =
+        code != 0 && !busy && (dismissalId == null || dismissalId != dismissed)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -120,6 +127,7 @@ fun HomeScreen(
     installVm: InstallViewModel,
     isHidden: Boolean,
     onAppMigration: (() -> Unit)?,
+    isCurrentPage: Boolean,
     modifier: Modifier = Modifier,
     openInstall: Boolean = false,
     onInstallHandled: () -> Unit = {},
@@ -133,7 +141,7 @@ fun HomeScreen(
 
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
     var managerUpdate by rememberSaveable { mutableStateOf<UpdateInfo?>(null) }
-    var showEnvFixDialog by rememberSaveable { mutableStateOf(false) }
+    var dismissedSetup by rememberSaveable { mutableStateOf<String?>(null) }
     var showInstallDialog by rememberSaveable { mutableStateOf(false) }
     var envFixCode by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(installVm, uiState.managerUpdate) {
@@ -161,7 +169,6 @@ fun HomeScreen(
     LaunchedEffect(uiState.envFixCode) {
         if (uiState.envFixCode != 0) {
             envFixCode = uiState.envFixCode
-            showEnvFixDialog = true
             viewModel.onEnvFixConsumed()
         }
     }
@@ -215,16 +222,26 @@ fun HomeScreen(
         }
     }
 
-    if (showEnvFixDialog) {
+    // A fresh environment check can finish after Android restores a confirmation.
+    // Keep the warning pending until Home is free. Remember a dismissal only in
+    // this saved task, for the same running build and the same diagnostic.
+    val busy = !isCurrentPage || navigator.current() != Route.Main || uiState.showLoading ||
+        showUninstallDialog || managerUpdate != null || showInstallDialog || openInstall
+    val runningBuild = Info.env.identity?.buildId
+    val setup = remember(envFixCode, runningBuild) { SetupWarning(envFixCode, runningBuild) }
+    if (setup.shouldShow(dismissedSetup, busy)) {
         EnvFixComposableDialog(
-            code = envFixCode,
-            onDismiss = { showEnvFixDialog = false },
+            code = setup.code,
+            onDismiss = {
+                dismissedSetup = setup.dismissalId
+                envFixCode = 0
+            },
             onNavigateInstall = {
-                showEnvFixDialog = false
+                envFixCode = 0
                 showInstallDialog = true
             },
             onFixEnv = {
-                showEnvFixDialog = false
+                envFixCode = 0
                 viewModel.fixEnv()
             }
         )

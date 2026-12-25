@@ -335,6 +335,7 @@ fun MainScreen(
                         CollectNavEvents(vm, navigator)
                         CollectNavEvents(installVm, navigator)
                         HomeScreen(vm, installVm, isHidden, onAppMigration,
+                            isCurrentPage = isCurrentPage,
                             openInstall = openInstall && isCurrentPage,
                             onInstallHandled = onInstallHandled,
                             onInstallManager = onInstallManager)
