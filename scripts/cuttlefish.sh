@@ -267,6 +267,22 @@ test_cf() {
       --apk "$MAGISK_OUT_DIR/app-$variant.apk" --phase accepted \
       --output "$AVD_QUALIFICATION_DIR/cuttlefish-$variant.json"
   fi
+
+  # The ordinary hosts module takes precedence after boot. Isolate the
+  # global reader in a fresh boot before this disposable guest is reset.
+  local runner="$MAGISK_TEST_PACKAGE/com.topjohnwu.magisk.test.AppTestRunner"
+  local before after
+  before=$(adb exec-out cat /proc/sys/kernel/random/boot_id)
+  am_instrument '.Environment#prepareGlobalEarlyReader' "$runner"
+  adb shell sync
+  run_cvd stop
+  run_cvd start "${cvd_args[@]}" "-init_boot_image=$PWD/magisk_patched.img"
+  adb wait-for-device
+  after=$(adb exec-out cat /proc/sys/kernel/random/boot_id)
+  [[ -n "$before" && -n "$after" && "$before" != "$after" ]]
+  assert_no_native_crashes --capture-boot
+  am_instrument '.Environment#testGlobalEarlyApplicationRead' "$runner"
+  assert_no_native_crashes
 }
 
 test_main() {

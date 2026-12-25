@@ -211,21 +211,31 @@ abstract class MagiskInstallImpl protected constructor(
         return findImage(Info.slot)
     }
 
-    private suspend fun extractFiles(systemMode: Boolean = false, patchOnly: Boolean = false): Boolean {
+    private suspend fun extractFiles(systemMode: Boolean = false, filePatch: Boolean = false): Boolean {
         console.add("- Device platform: ${Const.CPU_ABI}")
         console.add("- Installing: ${BuildConfig.APP_VERSION_NAME} (${BuildConfig.APP_VERSION_CODE})")
 
-        // The daemon consumes "install" as an ordinary update at boot. A
-        // disconnected System Mode worker or a file patch on a managed runtime
-        // must never leave files in that inbox.
-        val directory = when {
-            patchOnly -> Const.PATCH_INSTALL_DIR
-            systemMode -> Const.SYSTEM_MODE_INSTALL_DIR
-            else -> "install"
+        // The daemon consumes "install" at boot. Preserve an update that was
+        // already queued. Only use the inbox for a file patch if this operation
+        // created it exclusively and no managed transaction owns the runtime.
+        val parent = context.filesDir.parent
+        val inbox = localFS.getFile(parent, "install")
+        if (filePatch) {
+            isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath() ||
+                (useRootDir && rootFS.getFile(Const.TMPDIR).exists()) || !inbox.mkdir()
         }
-        installDir = localFS.getFile(context.filesDir.parent, directory)
-        installDir.deleteRecursively()
-        installDir.mkdirs()
+        installDir = when {
+            isolatedPatch -> localFS.getFile(parent, Const.PATCH_INSTALL_DIR)
+            systemMode -> localFS.getFile(parent, Const.SYSTEM_MODE_INSTALL_DIR)
+            else -> inbox
+        }
+        if (!filePatch || isolatedPatch) {
+            installDir.deleteRecursively()
+            if (!installDir.mkdirs()) {
+                console.add("! Cannot prepare the installer working directory")
+                return false
+            }
+        }
 
         try {
             // Extract binaries
@@ -293,7 +303,7 @@ abstract class MagiskInstallImpl protected constructor(
 
         if (useRootDir) {
             // Move everything to tmpfs to workaround Samsung bullshit
-            rootFS.getFile(if (patchOnly) Const.PATCH_TMPDIR else Const.TMPDIR).also {
+            rootFS.getFile(if (isolatedPatch) Const.PATCH_TMPDIR else Const.TMPDIR).also {
                 val copied = ("rm -rf \"$it\" && mkdir -p \"$it\" && " +
                     "cp_readlink \"$installDir\" \"$it\" && rm -rf \"$installDir\"").sh()
                 if (!copied.isSuccess) {
@@ -816,8 +826,7 @@ abstract class MagiskInstallImpl protected constructor(
     }
 
     protected suspend fun patchFile(file: Uri): Boolean {
-        isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath()
-        if (!extractFiles(patchOnly = isolatedPatch)) return false
+        if (!extractFiles(filePatch = true)) return false
         return inputControl?.read { processFile(file) } ?: processFile(file)
     }
 

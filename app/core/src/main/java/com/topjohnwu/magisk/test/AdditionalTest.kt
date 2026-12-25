@@ -178,7 +178,6 @@ class AdditionalTest : BaseTest {
 
     @Test
     fun testPendingModuleEnableAfterSafeMode() {
-        assumeTrue(Environment.mount())
         val module = modules.first { it.id == MOUNT_TEST }
         val pending = RootUtils.fs.getFile("/data/adb/modules_update/$MOUNT_TEST")
         assertFalse(pending.exists())
@@ -208,7 +207,7 @@ class AdditionalTest : BaseTest {
 
     @Test
     fun testNestedManifestPayloadIsHashed() {
-        assumeTrue(Environment.preinit() && Build.VERSION.SDK_INT >= 30)
+        assumeTrue(Environment.snapshot())
         val module = modules.first { it.id == SEPOLICY_RULE }
         val file = module.base.getChildFile("early-mount/system/etc/manifest")
         try {
@@ -225,7 +224,7 @@ class AdditionalTest : BaseTest {
 
     @Test
     fun testPreinitPublicationFailure() {
-        assumeTrue(Environment.preinit() && Build.VERSION.SDK_INT >= 30)
+        assumeTrue(Environment.snapshot())
         val module = modules.first { it.id == SEPOLICY_RULE }
         try {
             assertTrue(module.updateEnabled(false))
@@ -254,7 +253,6 @@ class AdditionalTest : BaseTest {
 
     @Test
     fun testBootCompletedRunsOnce() {
-        assumeTrue(Environment.mount())
         assertTrue(Shell.cmd("magisk --boot-complete", "magisk --boot-complete").exec().isSuccess)
         assertEquals(listOf("completed"), Shell.cmd("cat /dev/.kitsune-boot-completed").exec().out)
     }
@@ -294,14 +292,6 @@ class AdditionalTest : BaseTest {
         val visible = hosts?.base?.getChildFile("system/etc/hosts")?.newInputStream()
             ?.bufferedReader()?.use { it.readLine() } ?: "# kitsune-early-v2"
         assertEquals(visible, java.io.File("/system/etc/hosts").bufferedReader().use { it.readLine() })
-    }
-
-    @Test
-    fun testGlobalEarlyApplicationRead() {
-        assumeTrue(Shell.cmd("test \"$(getprop sys.kitsune.pfsglobal)\" = reached").exec().isSuccess)
-        assertTrue("The reader must be an application UID", android.os.Process.myUid() >= 10000)
-        assertTrue(java.io.File("/proc/self/attr/current").readText().startsWith("u:r:untrusted_app"))
-        assertEquals("# global-early-v2", java.io.File("/system/etc/hosts").bufferedReader().use { it.readLine() })
     }
 
     @Test

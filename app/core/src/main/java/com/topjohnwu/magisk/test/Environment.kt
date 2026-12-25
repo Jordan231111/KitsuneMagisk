@@ -63,6 +63,11 @@ class Environment : BaseTest {
             return !isLiveSetup() && Shell.cmd("magisk --preinit-device").exec().isSuccess
         }
 
+        // Snapshot publication needs mapped storage, but does not depend on
+        // the Android 11+ init service used to observe early file contents.
+        fun snapshot(): Boolean = preinit() && (Build.VERSION.SDK_INT >= 30 ||
+            Shell.cmd("magisk --early-mount-status").exec().isSuccess)
+
         fun lsposed(): Boolean {
             return Build.VERSION.SDK_INT in 28..37 && Const.CPU_ABI != "x86"
         }
@@ -119,6 +124,17 @@ class Environment : BaseTest {
     private fun setupMountTest(root: ExtendedFile) {
         val error = "$MOUNT_TEST setup failed"
         val path = root.getChildFile(MOUNT_TEST)
+        assertTrue(error, path.mkdirs())
+        path.getChildFile("boot-completed.sh").newOutputStream().use {
+            it.write("echo completed >> /dev/.kitsune-boot-completed\n".toByteArray())
+        }
+        if (!mount()) {
+            // Older kernels still support module state and lifecycle callbacks.
+            // Give them a script-only module without creating overlay targets.
+            assertTrue(error, path.getChildFile("skip_mount").createNewFile())
+            assertTrue(error, Shell.cmd("set_default_perm $path").exec().isSuccess)
+            return
+        }
 
         // Create /system/fonts/newfile
         val etc = path.getChildFile("system").getChildFile("fonts")
@@ -143,9 +159,6 @@ class Environment : BaseTest {
         rootEtc.getChildFile("kitsune-root-v2").newOutputStream().use {
             it.write("root-api-v2\n".toByteArray())
         }
-        path.getChildFile("boot-completed.sh").newOutputStream().use {
-            it.write("echo completed >> /dev/.kitsune-boot-completed\n".toByteArray())
-        }
         assertTrue(error, Shell.cmd(
             "ln -s kitsune-root-v2 $rootEtc/kitsune-root-link",
             "set_default_perm $path"
@@ -168,6 +181,14 @@ class Environment : BaseTest {
             it.println("type magisk_test domain")
         }
 
+        val early = path.getChildFile("early-mount")
+        val etc = early.getChildFile("system/etc")
+        if (snapshot()) {
+            path.getChildFile("module.prop").newOutputStream().use {
+                it.write("id=sepolicy_rule\nversion=1\nversionCode=1\n".toByteArray())
+            }
+            assertTrue(error, etc.mkdirs())
+        }
         // The consumer records both the early bytes and whether post-fs-data
         // had already begun. A root-shell read after boot cannot pass this test.
         if (Build.VERSION.SDK_INT >= 30) {
@@ -176,12 +197,6 @@ class Environment : BaseTest {
             path.getChildFile("test_hosts_context").newOutputStream().use {
                 it.write(context.out.single().trim().substringBefore(' ').toByteArray())
             }
-            path.getChildFile("module.prop").newOutputStream().use {
-                it.write("id=sepolicy_rule\nversion=1\nversionCode=1\n".toByteArray())
-            }
-            val early = path.getChildFile("early-mount")
-            val etc = early.getChildFile("system/etc")
-            assertTrue(error, etc.mkdirs())
             etc.getChildFile("hosts").newOutputStream().use {
                 it.write("# kitsune-early-v2\n127.0.0.1 localhost\n::1 localhost\n".toByteArray())
             }
@@ -509,7 +524,7 @@ class Environment : BaseTest {
 
         val root = RootUtils.fs.getFile(Const.MODULE_PATH)
         val update = RootUtils.fs.getFile(MODULE_UPDATE_PATH)
-        if (mount()) { setupMountTest(update) }
+        setupMountTest(update)
         if (preinit()) { setupSepolicyRuleModule(update) }
         setupSystemlessHost()
         setupEmptyZygiskModule(update)
@@ -530,6 +545,40 @@ class Environment : BaseTest {
         // hosts module used by the full compatibility suite.
         assertTrue(LocalModule(RootUtils.fs.getFile("${Const.MODULE_PATH}/hosts"))
             .updateEnabled(false))
+    }
+
+    // The global and module fixtures own the same target. Run in the final
+    // disposable Cuttlefish boot, after all ordinary module tests have finished.
+    @Test
+    fun prepareGlobalEarlyReader() {
+        assertTrue(Build.HARDWARE.contains("cutf") || Build.HARDWARE.contains("vsoc"))
+        assertTrue(preinit())
+        val global = RootUtils.fs.getFile("/data/adb/early-mount.d")
+        assertTrue("Refuse to reuse existing global inputs", global.mkdir())
+        for (name in listOf("hosts", SEPOLICY_RULE)) {
+            val module = RootUtils.fs.getFile("${Const.MODULE_PATH}/$name")
+            assertTrue(module.isDirectory && LocalModule(module).updateEnabled(false))
+        }
+        val source = File("/system/etc/hosts").readBytes()
+        assertTrue(!source.decodeToString().startsWith("# global-early-v2"))
+        val etc = global.getChildFile("system/etc")
+        assertTrue(etc.mkdirs())
+        etc.getChildFile("hosts").newOutputStream().use {
+            it.write("# global-early-v2\n".toByteArray())
+            it.write(source)
+        }
+        assertTrue(Shell.cmd("set_default_perm $global && copy_preinit_files").exec().isSuccess)
+        assertTrue(Shell.cmd(
+            "test -f \"\$MAGISKTMP/.magisk/preinit/kitsune-v2/current/global/system/etc/hosts\""
+        ).exec().isSuccess)
+    }
+
+    @Test
+    fun testGlobalEarlyApplicationRead() {
+        assertTrue(Shell.cmd("magisk --early-mount-status").exec().isSuccess)
+        assertTrue("The reader must be an application UID", android.os.Process.myUid() >= 10000)
+        assertTrue(File("/proc/self/attr/current").readText().startsWith("u:r:untrusted_app"))
+        assertEquals("# global-early-v2", File("/system/etc/hosts").bufferedReader().use { it.readLine() })
     }
 
     @Test
