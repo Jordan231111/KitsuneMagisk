@@ -21,6 +21,7 @@
 *.jar binary
 *.exe binary
 *.apk binary
+*.der binary
 *.png binary
 *.jpg binary
 *.ttf binary

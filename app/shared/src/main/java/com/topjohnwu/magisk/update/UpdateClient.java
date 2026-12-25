@@ -26,9 +26,26 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Map;
 
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.X509TrustManager;
+
 public final class UpdateClient {
     public interface Progress { void update(long current, long total); }
-    public interface Connections { HttpURLConnection open(URL url) throws IOException; }
+    public interface Connections {
+        HttpURLConnection open(URL url) throws IOException;
+
+        default HttpURLConnection openWithTls(URL url, SSLSocketFactory sockets, X509TrustManager trust)
+                throws IOException {
+            HttpURLConnection connection = open(url);
+            if (!(connection instanceof HttpsURLConnection)) {
+                connection.disconnect();
+                throw new IOException("Expected an HTTPS update connection");
+            }
+            ((HttpsURLConnection) connection).setSSLSocketFactory(sockets);
+            return connection;
+        }
+    }
     public interface Clock { long seconds(); }
 
     private static final Object STATE_LOCK = new Object();
@@ -246,12 +263,14 @@ public final class UpdateClient {
     private HttpURLConnection open(String address, boolean artifact) throws IOException {
         URI initial = uri(address);
         String host = initial.getHost();
-        for (int redirects = 0; redirects <= 3; ++redirects) {
+        boolean legacy = false;
+        for (int redirects = 0; redirects <= 3;) {
             URI target = uri(address);
             if (artifact ? !(target.getHost().equals("github.com") || target.getHost().equals("release-assets.githubusercontent.com"))
                     : !target.getHost().equals(host))
                 throw new IOException("Update redirect changed its allowed origin");
-            HttpURLConnection connection = connections.open(target.toURL());
+            HttpURLConnection connection = legacy ? LegacyUpdateTls.open(context, connections, target)
+                    : connections.open(target.toURL());
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(20000);
             connection.setInstanceFollowRedirects(false);
@@ -275,9 +294,16 @@ public final class UpdateClient {
                 }
             } catch (IOException | RuntimeException e) {
                 connection.disconnect();
+                if (!legacy && LegacyUpdateTls.eligible(target, metadataBase, artifact, redirects, e)) {
+                    legacy = true;
+                    continue;
+                }
                 throw e;
             }
             connection.disconnect();
+            // Each hop starts again with the unmodified platform trust store.
+            legacy = false;
+            redirects++;
         }
         throw new IOException("Too many update redirects");
     }

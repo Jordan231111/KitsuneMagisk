@@ -14,6 +14,9 @@ import com.topjohnwu.magisk.update.UpdateClient
 import com.topjohnwu.magisk.update.UpdateFiles
 import com.topjohnwu.magisk.update.UpdateMetadata
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.BuildConfig
+import com.topjohnwu.magisk.core.di.ServiceLocator
+import com.topjohnwu.magisk.core.repository.VerifiedUpdates
 import com.topjohnwu.magisk.core.repository.fetchUpdateMetadata
 import com.topjohnwu.magisk.core.repository.selectedUpdateChannel
 import com.topjohnwu.magisk.core.download.copyManager
@@ -45,6 +48,10 @@ import java.io.InterruptedIOException
 import java.io.SequenceInputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.cert.CertPathValidatorException
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.X509TrustManager
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -146,6 +153,66 @@ class UpdateServiceTest : BaseTest {
                 }
             }
         }, { now.get() })
+    }
+
+    @Test fun legacyTlsRetryIsBoundToThePublishedOriginAndMissingAnchor() {
+        val source = trust["metadata_base"] as String
+        val expected = source + "beta.json"
+        val missing = "Trust anchor for certification path not found."
+        var reason = missing
+        var failRetry = false
+        val requests = mutableListOf<String>()
+        val retries = mutableListOf<String>()
+        val transport = object : UpdateClient.Connections {
+            override fun open(url: URL) = response(url, false)
+
+            override fun openWithTls(url: URL, sockets: SSLSocketFactory, trust: X509TrustManager): HttpURLConnection {
+                retries.add(url.toString())
+                assertEquals("96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",
+                    UpdateMetadata.sha256(trust.acceptedIssuers.single().encoded))
+                return response(url, true)
+            }
+
+            private fun response(url: URL, retry: Boolean): HttpURLConnection = object : HttpURLConnection(url) {
+                override fun connect() {}
+                override fun disconnect() {}
+                override fun usingProxy() = false
+                override fun getResponseCode(): Int {
+                    requests.add(url.toString())
+                    if (retry && !failRetry) return 200
+                    throw SSLHandshakeException("fixture").apply {
+                        initCause(CertPathValidatorException(reason))
+                    }
+                }
+                override fun getInputStream() = ByteArrayInputStream(envelope("valid").toByteArray())
+            }
+        }
+        val update = UpdateClient(isolated, trust, trust["certificate_sha256"] as String,
+            31001, transport) { now.get() }
+        for (address in listOf(
+            "https://raw.githubusercontent.com/another/repo/beta.json",
+            "https://raw.githubusercontent.com.example.invalid/beta.json",
+            "https://release-assets.githubusercontent.com/beta.json",
+            "https://github.com/beta.json", "$expected?other=1"
+        )) rejects { update.fetch(address, "beta") }
+        reason = "Certificate expired"
+        rejects { update.fetch(expected, "beta") }
+        assertTrue(retries.isEmpty())
+        reason = missing
+        requests.clear()
+        if (Build.VERSION.SDK_INT in 23..24) {
+            assertEquals(metadata.envelope, update.fetch(expected, "beta").envelope)
+            assertEquals(listOf(expected), retries)
+            assertEquals(listOf(expected, expected), requests)
+            requests.clear()
+            failRetry = true
+            rejects { update.fetch(expected, "beta") }
+            assertEquals(listOf(expected, expected), requests)
+        } else {
+            rejects { update.fetch(expected, "beta") }
+            assertTrue(retries.isEmpty())
+            assertEquals(listOf(expected), requests)
+        }
     }
 
     private fun rejects(block: () -> Unit) {
@@ -634,5 +701,51 @@ class UpdateServiceTest : BaseTest {
         rejects { UpdateClient.channelForUrl("https://example.invalid/unsigned.json") }
         assertEquals("beta", UpdateClient.channelForUrl("https://example.invalid/beta.json"))
         rejects { UpdateFiles.read(ByteArrayInputStream(byteArrayOf(1)), 16, 0) }
+    }
+}
+
+/** Opt-in connectivity test for a current signed public Beta. Never installs an APK. */
+@Keep
+@RunWith(AndroidJUnit4::class)
+class LiveUpdateTransportTest : BaseTest {
+    @Test fun manager() = checkTransport(VerifiedUpdates.connections(ServiceLocator.okhttp))
+
+    @Test fun bootstrap() = checkTransport { it.openConnection() as HttpURLConnection }
+
+    private fun checkTransport(connections: UpdateClient.Connections) {
+        val dir = File(appContext.cacheDir, "public-read-${UUID.randomUUID()}")
+        assertTrue(dir.mkdir())
+        try {
+            val context = object : ContextWrapper(appContext) {
+                override fun getFilesDir() = dir
+                override fun createDeviceProtectedStorageContext(): Context = this
+            }
+            val trust = UpdateMetadata.parse(UpdateMetadata.utf8(
+                UpdateFiles.ownAsset(context, "update-trust.json", 16384)))
+            // Archive check in a fresh temporary state directory. Require the
+            // public signer, live clock, signed release location and APK hashes.
+            val client = UpdateClient(context, trust, trust["certificate_sha256"] as String,
+                31001, connections)
+            val url = client.metadataBase + "beta.json"
+            val metadata = client.fetch(url, "beta")
+            val file = client.download(metadata, File(dir, "public.apk"), null)
+            assertEquals(metadata.manager.sha256, UpdateFiles.digest(file))
+            assertEquals(metadata.manager.size, file.length())
+            // The actual test installation must still refuse a downgrade or
+            // cross-signer replacement even when the transport succeeded.
+            val installed = UpdateClient.create(context, BuildConfig.APP_VERSION_CODE, connections)
+            val actual = UpdateMetadata.sha256(UpdateFiles.ownAsset(context, "manager-cert.der", 8192))
+            if (metadata.versionCode < BuildConfig.APP_VERSION_CODE || trust["certificate_sha256"] != actual) {
+                try {
+                    installed.accept(metadata.envelope, "beta")
+                    fail("Installed version or signer guard was bypassed")
+                } catch (failure: IOException) {
+                    assertTrue(failure.message.orEmpty().contains("downgrade") ||
+                        failure.message.orEmpty().contains("signing identity"))
+                }
+            }
+        } finally {
+            assertTrue(dir.deleteRecursively())
+        }
     }
 }

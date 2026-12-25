@@ -5,6 +5,7 @@
   "require_variant_parity": true,
   "resolved_at": "2026-12-24",
   "update_trust_sha256": "53ec546fea81082a63b31280ce2dd8a6e4580a374ed6c63fde3fc3e34879abb6",
+  "legacy_update_root_sha256": "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",
   "identity": {
     "launcher_label": "Kitsune Mask",
     "version_code": 31031,
@@ -345,8 +346,10 @@
     "app/shared/build.gradle.kts",
     "app/shared/src/debug/AndroidManifest.xml",
     "app/shared/src/main/AndroidManifest.xml",
+    "app/shared/src/main/assets/isrg-root-x1.der",
     "app/shared/src/main/java/com/topjohnwu/magisk/ProviderInstaller.java",
     "app/shared/src/main/java/com/topjohnwu/magisk/StubApk.java",
+    "app/shared/src/main/java/com/topjohnwu/magisk/update/LegacyUpdateTls.java",
     "app/shared/src/main/java/com/topjohnwu/magisk/update/UpdateClient.java",
     "app/shared/src/main/java/com/topjohnwu/magisk/update/UpdateFiles.java",
     "app/shared/src/main/java/com/topjohnwu/magisk/update/UpdateMetadata.java",

@@ -26,6 +26,28 @@ from tools.next_system_baseline import (
 
 
 class NextSystemManifestTest(unittest.TestCase):
+    def test_legacy_update_root_is_unique_and_matches_the_source(self):
+        name = "assets/isrg-root-x1.der"
+        expected = read_manifest(Path("docs/next-system-pr16.json"))["legacy_update_root_sha256"]
+        cert = Path("app/shared/src/main", name).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            for data in ([], [b"substitute"], [cert, cert], [cert]):
+                with self.subTest(entries=len(data), original=data == [cert]):
+                    with zipfile.ZipFile(path, "w") as archive:
+                        for i, part in enumerate(data):
+                            if i == 0:
+                                archive.writestr(name, part)
+                            else:
+                                with self.assertWarns(UserWarning):
+                                    archive.writestr(name, part)
+                    with zipfile.ZipFile(path) as archive:
+                        if data == [cert]:
+                            baseline.verify_legacy_https_asset(archive, expected)
+                        else:
+                            with self.assertRaises(BaselineError):
+                                baseline.verify_legacy_https_asset(archive, expected)
+
     def test_sdk_tools_use_host_launchers_and_numeric_versions(self):
         with tempfile.TemporaryDirectory(prefix="Android SDK ") as directory:
             sdk = Path(directory)
@@ -1420,13 +1442,22 @@ fi
                 (".First", single, 7, 7),
             ):
                 with self.subTest(selector=selector, output=output, status=status):
+                    records = Path(directory) / "evidence" / "instrumentation.jsonl"
+                    records.unlink(missing_ok=True)
                     env = dict(os.environ, ANDROID_SERIAL="fixture", OUTPUT=output,
+                               AVD_QUALIFICATION_DIR=str(records.parent), KITSUNE_TEST_VARIANT="debug",
                                STATUS=str(status), PATH=f"{directory}:{os.environ['PATH']}")
                     result = subprocess.run(
                         ["bash", "-ec", 'source scripts/test_common.sh; am_instrument "$1" runner',
                          "bash", selector], env=env, capture_output=True, text=True, timeout=10,
                     )
                     self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
+                    self.assertEqual(records.exists(), expected == 0)
+                    if not expected and output == optional:
+                        record = json.loads(records.read_text())
+                        self.assertEqual("debug", record["variant"])
+                        self.assertEqual(["com.topjohnwu.magisk.test.First#method"], record["passed"])
+                        self.assertEqual(["com.topjohnwu.magisk.test.First#optional"], record["unmet"])
 
     def test_instrumentation_pins_the_foreground_profile(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1558,9 +1589,13 @@ cvd() {
 }
 list_adb_serials() { :; }
 pin_new_adb_serial() { :; }
-adb() { :; }
+adb() {
+    if [[ "$*" == 'exec-out cat /proc/sys/kernel/random/boot_id' ]]; then
+        grep -c $'\tstart' commands
+    fi
+}
 run_setup() { :; }
-am_instrument() { :; }
+am_instrument() { printf '%s\n' "$1" >> tests; }
 assert_no_native_crashes() { printf '%s\tcheck-setup\n' "--group_name=$cvd_group" >> commands; }
 run_tests() { return "$FAIL_TESTS"; }
 ''' + 'if [[ -z "${CF_HOME:-}" ]]; then' + dispatch
@@ -1578,16 +1613,23 @@ run_tests() { return "$FAIL_TESTS"; }
                     self.assertEqual({calls[0][0]}, {call[0] for call in calls})
                     self.assertRegex(calls[0][0], r"^--group_name=kitsune_[0-9]+_[0-9]+$")
                     cycle = ["stop", "start", "check-setup", "stop", "start"]
+                    global_read = ["stop", "start", "check-setup", "check-setup"]
                     expected = ["create", *cycle, "bugreport", "rm"] if fail else [
-                        "create", *cycle, *cycle, "rm"
+                        "create", *cycle, *global_read, *cycle, *global_read, "rm"
                     ]
+                    if not fail:
+                        self.assertEqual((root / "tests").read_text().splitlines(), [
+                            ".Environment#testDirectInstallCuttlefish",
+                            ".Environment#prepareGlobalEarlyReader",
+                            ".Environment#testGlobalEarlyApplicationRead",
+                        ] * 2)
                     self.assertEqual(expected, [call[1] for call in calls])
                     self.assertIn(f"--host_path={env['CF_HOME']}", calls[0])
                     self.assertIn(f"--product_path={env['CF_HOME']}", calls[0])
                     boots = [call[2:] for call in calls if call[1] in ("create", "start")]
                     for index, args in enumerate(boots):
                         self.assertIn("--daemon=true", args)
-                        self.assertEqual(index % 2 == 1 or index == 0, "-resume=false" in args)
+                        self.assertEqual(index % 3 == 1 or index == 0, "-resume=false" in args)
                         self.assertEqual(index > 0, f"-init_boot_image={root}/magisk_patched.img" in args)
 
     def test_cuttlefish_waits_for_a_new_verified_transport(self):

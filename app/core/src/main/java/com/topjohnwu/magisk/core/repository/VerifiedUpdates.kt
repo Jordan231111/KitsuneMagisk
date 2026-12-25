@@ -10,12 +10,24 @@ import okhttp3.Response
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.X509TrustManager
 
 object VerifiedUpdates {
     fun client(context: Context): UpdateClient =
-        UpdateClient.create(context, BuildConfig.APP_VERSION_CODE) {
-            Connection(it, ServiceLocator.okhttp)
+        UpdateClient.create(context, BuildConfig.APP_VERSION_CODE, connections(ServiceLocator.okhttp))
+
+    internal fun connections(client: OkHttpClient) = object : UpdateClient.Connections {
+        override fun open(url: URL) = Connection(url, client)
+
+        override fun openWithTls(url: URL, sockets: SSLSocketFactory, trust: X509TrustManager): Connection {
+            // Keep DNS, HTTP negotiation and hostname checks. Never change the
+            // shared client, or share its pool with the one-hop TLS retry.
+            val scoped = client.newBuilder().sslSocketFactory(sockets, trust)
+                .connectionPool(okhttp3.ConnectionPool()).build()
+            return Connection(url, scoped)
         }
+    }
 
     // Keep the manager's DNS-over-HTTPS preference. The shared verifier still owns
     // every redirect decision; the stub uses the platform HTTPS implementation.

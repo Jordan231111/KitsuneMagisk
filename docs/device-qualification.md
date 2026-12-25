@@ -17,6 +17,33 @@ The driver rejects a stale foreground user and checks every requested selector. 
 the installed paths and hashes with `pm path --user` and retain the user, boot ID and
 crash buffer for each run. User 0 and a human profile are different test targets.
 
+### Reading instrumentation coverage
+
+An unmet assumption is one skipped method invocation. Counts include debug
+and optimized builds, and some classes also run under a second manager identity.
+Each successful invocation of the instrumentation driver appends validated
+method names to `instrumentation.jsonl` in the qualification directory.
+Count `passed` and `unmet` separately. A missing result is not a pass.
+
+The [previous matrix](https://github.com/Jordan231111/KitsuneMagisk/actions/runs/51749493834)
+reported 460 unmet assumptions across 13 methods.
+
+| Cases | Previous count | What to check |
+|---|---:|---|
+| Unverified bootstrap authorization | 108 | The negative authorization check requires a distinct package and a specific policy state. Keep it conditional. |
+| Existing update directory during file patch | 108 | Run the same preservation assertions on ordinary and managed installations. Passing on an ordinary guest does not qualify System Mode. |
+| Global early file | 54 | Use a separate Cuttlefish boot with no competing module. Require a different boot ID and a read from the unprivileged app. |
+| Pre-init manifest and failed publication | 56 | Use mapped v2 storage where available, including on older guests. |
+| Early consumer and early mount cleanup | 56 | Both require the Android 11 or later early boot fixture and pre-init. |
+| Boot-completed callback and pending module state | 24 | Use a script-only module below API 26. |
+| Module overlay and module-root API | 24 | The overlay fixture requires API 26 or later. |
+| LSPosed compatibility | 26 | The fixture supports APIs 28 through 37 except 32-bit x86. |
+| Module policy rule | 4 | Both API 28 images lacked the normal pre-init route. |
+
+The global file fixture runs last in each disposable Cuttlefish variant,
+after the ordinary suite. Its setup refuses an existing global directory.
+The next variant starts with fresh userdata. Do not reuse that test guest.
+
 Use independent fresh guests to compare differently signed debug and production APKs.
 For the [31031 milestone](release.md#single-guest-evidence), restore and verify the
 clean unrooted snapshot on one disposable MuMu instance between signers instead.
