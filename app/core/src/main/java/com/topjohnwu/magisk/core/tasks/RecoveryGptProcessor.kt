@@ -164,10 +164,11 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
         return table to entries
     }
 
-    /** Inspect the primary only. This does not vouch for the remaining bytes. */
+    /** Check the complete stream without allocating a disk-sized staging file. */
     suspend fun inspect(): List<Partition> {
-        val (table, entries) = readPrimary(discard)
-        return partitions(table, entries)
+        var verified = emptyList<Partition>()
+        reconstruct(discard, emptyMap(), { _, _ -> }, { verified = it }) { _, _, _ -> }
+        return verified
     }
 
     /** Observe each partition in order, preserving all bytes including gaps. */

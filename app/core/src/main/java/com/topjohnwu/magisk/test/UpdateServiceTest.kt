@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.annotation.Keep
+import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.update.UpdateClient
@@ -165,6 +166,47 @@ class UpdateServiceTest : BaseTest {
         client().download(metadata, target, null)
         assertEquals(metadata.manager.sha256, UpdateFiles.digest(target))
         assertEquals(metadata.manager.size, target.length())
+    }
+
+    @Test fun explicitChannelWinsOverStaleViewPreferences() {
+        val prefs = Config.prefs
+        val key = Config.Key.RELEASE_CHANNEL
+        val oldKey = "update_channel"
+        val before = prefs.all
+        try {
+            prefs.edit(commit = true) {
+                putInt(key, Config.Value.BETA_CHANNEL)
+                putString(oldKey, "0")
+            }
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
+            assertFalse(prefs.contains(oldKey))
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, prefs.getInt(key, -1))
+            prefs.edit(commit = true) {
+                remove(key)
+                putString(oldKey, "3")
+            }
+            Config.init(null)
+            assertEquals(Config.Value.BETA_CHANNEL, Config.updateChannelIndex)
+            prefs.edit(commit = true) {
+                putString(key, "invalid")
+                putString(oldKey, "bad")
+            }
+            Config.init(null)
+            assertFalse(prefs.contains(key))
+            assertEquals(Config.Value.STABLE_CHANNEL, Config.updateChannelIndex)
+        } finally {
+            prefs.edit(commit = true) {
+                for (name in listOf(key, oldKey)) {
+                    when (val value = before[name]) {
+                        is Int -> putInt(name, value)
+                        is String -> putString(name, value)
+                        else -> remove(name)
+                    }
+                }
+            }
+        }
     }
 
     @Test fun defaultManagerAndStubFetchTheSameVerifiedApk() {

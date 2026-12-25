@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -22,7 +23,6 @@ class PackageLookupTest(unittest.TestCase):
 use std::collections::VecDeque;
 type Utf8CString = String;
 type LoggedResult<T> = Result<T, Error>;
-mod cstr { pub type buf = String; }
 macro_rules! cstr { ($s:literal) => { $s }; }
 #[derive(Debug, PartialEq, Clone, Copy)]
 enum Errno { ENOENT, EACCES }
@@ -32,10 +32,6 @@ struct Entry { name: String, child: Result<Directory, Error> }
 impl Entry {
     fn name(&self) -> &str { &self.name }
     fn is_dir(&self) -> bool { true }
-    fn resolve_path(&self, buf: &mut String) -> LoggedResult<()> {
-        *buf = format!("/data/app/{}", self.name);
-        Ok(())
-    }
     fn open_as_dir(self) -> LoggedResult<Directory> { self.child }
 }
 struct Directory { entries: VecDeque<Entry> }
@@ -57,24 +53,27 @@ fn main() {
     let manager = || entry("~~hidden", vec![entry(&format!("{pkg}-token"), vec![])]);
     // The original package was listed, then removed before openat.
     let mut dir = Directory::new(vec![missing(Errno::ENOENT), manager()]);
-    assert_eq!(find_apk_path_in(&mut dir, pkg).unwrap(),
-               format!("/data/app/{pkg}-token/base.apk"));
+    assert_eq!(find_apk_path_in(&mut dir, "/data/app", pkg).unwrap(),
+               format!("/data/app/~~hidden/{pkg}-token/base.apk"));
+    let mut dir = Directory::new(vec![entry("~~empty", vec![]), entry("~~outer", vec![manager()])]);
+    assert_eq!(find_apk_path_in(&mut dir, "/data/app", pkg).unwrap(),
+               format!("/data/app/~~outer/~~hidden/{pkg}-token/base.apk"));
     // Pre-Android 11 layout and exact package-prefix boundaries.
     let mut dir = Directory::new(vec![entry(pkg, vec![]),
         entry(&format!("{pkg}.other-token"), vec![]), entry(&format!("{pkg}-legacy"), vec![])]);
-    assert_eq!(find_apk_path_in(&mut dir, pkg).unwrap(),
+    assert_eq!(find_apk_path_in(&mut dir, "/data/app", pkg).unwrap(),
                format!("/data/app/{pkg}-legacy/base.apk"));
     let mut dir = Directory::new(vec![missing(Errno::ENOENT)]);
-    assert!(find_apk_path_in(&mut dir, pkg).unwrap().is_empty());
+    assert!(find_apk_path_in(&mut dir, "/data/app", pkg).unwrap().is_empty());
     // A failed scan must remain an error, not a claim that the manager is absent.
     let mut dir = Directory::new(vec![missing(Errno::EACCES), manager()]);
-    assert_eq!(find_apk_path_in(&mut dir, pkg).unwrap_err().errno, Errno::EACCES);
+    assert_eq!(find_apk_path_in(&mut dir, "/data/app", pkg).unwrap_err().errno, Errno::EACCES);
 }
 '''
         with tempfile.TemporaryDirectory(prefix="kitsune-package-lookup-") as directory:
             path = Path(directory)
             (path / "test.rs").write_text(harness + lookup + main)
-            result = subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                                      str(path / "test.rs"), "-o", str(path / "test")],
                                     capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -276,7 +275,7 @@ fn main() {
             source = Path(directory) / "inventory.rs"
             source.write_text(harness + scan + prune + cases + snapshot + ids)
             exe = source.with_suffix("")
-            result = subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                                      str(source), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             subprocess.run([str(exe)], check=True, timeout=10)

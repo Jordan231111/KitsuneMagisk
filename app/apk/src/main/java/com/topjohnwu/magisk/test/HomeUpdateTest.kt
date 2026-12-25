@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Point
 import android.os.SystemClock
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.annotation.Keep
 import androidx.compose.ui.node.RootForTest
@@ -174,10 +175,85 @@ class HomeUpdateTest : BaseTest {
         }
     }
 
+    private fun pressBackAfterTransition() {
+        // A newly displayed activity can still be behind a pending app switch
+        // on Android 9. The input dispatcher drops Back during that interval.
+        device.waitForIdle(1500)
+        // pressBack also requires a window-content event within one second.
+        // Check key delivery here and the actual destination at each call site.
+        assertTrue("Android rejected the Back event", device.pressKeyCode(KeyEvent.KEYCODE_BACK))
+    }
+
+    private fun awaitSelectedTab(label: String): Boolean {
+        // During a pager animation Android 12L can still return the previously
+        // selected tab from its accessibility cache. Require the new selection
+        // to persist across fresh snapshots before sending the next input.
+        val selected = By.selected(true).hasDescendant(By.text(label))
+        val deadline = SystemClock.uptimeMillis() + 10000
+        var selectedSince: Long? = null
+        do {
+            uiAutomation.refreshWindow()
+            if (device.hasObject(selected)) {
+                val now = SystemClock.uptimeMillis()
+                val start = selectedSince ?: now
+                if (now - start >= 250) return true
+                selectedSince = start
+            } else {
+                selectedSince = null
+            }
+            SystemClock.sleep(75)
+        } while (SystemClock.uptimeMillis() < deadline)
+        return false
+    }
+
+    @Test fun installDialogSurvivesRecreationButDismissalDoesNotReplayIt() {
+        val pkg = appContext.packageName
+        val component = MainActivity::class.java.cmp(pkg).flattenToString()
+        val close = By.pkg(pkg).desc(appContext.getString(android.R.string.cancel))
+        val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
+        fun recreate() {
+            var previous: MainActivity? = null
+            instrumentation.runOnMainSync {
+                previous = AppContext.foregroundActivity as? MainActivity
+                previous?.recreate()
+            }
+            checkNotNull(previous)
+            val deadline = SystemClock.uptimeMillis() + 15000
+            do {
+                var replaced = false
+                instrumentation.runOnMainSync {
+                    val current = AppContext.foregroundActivity
+                    replaced = current is MainActivity && current !== previous
+                }
+                if (replaced) return
+                SystemClock.sleep(50)
+            } while (SystemClock.uptimeMillis() < deadline)
+            error("Home did not resume after recreation")
+        }
+        try {
+            val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            val result = AutoCloseInputStream(uiAutomation.executeShellCommand(
+                "am start -W -f $flags -n $component -a ${Intent.ACTION_MAIN} " +
+                    "-c ${Intent.CATEGORY_LAUNCHER} --es ${Const.Key.OPEN_SECTION} ${Const.Nav.INSTALL}"
+            )).reader().use { it.readText() }
+            assertTrue(result, device.wait(Until.hasObject(close), 30000))
+            recreate()
+            assertTrue("Lost Install dialog", device.wait(Until.hasObject(close), 10000))
+            pressBackAfterTransition()
+            assertTrue(device.wait(Until.gone(close), 10000))
+            assertTrue(device.wait(Until.hasObject(home), 10000))
+            recreate()
+            assertTrue("Dismissed dialog reopened", device.wait(Until.hasObject(home), 10000))
+            assertNull(device.findObject(close))
+        } finally {
+            device.pressHome()
+        }
+    }
+
     @Test fun backReturnsToHomeBeforeLeavingTheManager() {
         val pkg = appContext.packageName
         val component = MainActivity::class.java.cmp(pkg).flattenToString()
-        val home = By.selected(true).hasDescendant(By.text(appContext.getString(CoreR.string.section_home)))
+        val home = appContext.getString(CoreR.string.section_home)
         val settings = appContext.getString(CoreR.string.settings_customization)
         try {
             val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -185,16 +261,15 @@ class HomeUpdateTest : BaseTest {
                 "am start -W -f $flags -n $component -a ${Intent.ACTION_APPLICATION_PREFERENCES}"
             )).reader().use { it.readText() }
             assertTrue("Could not open Settings: $result", uiAutomation.awaitActiveText(pkg, settings, 30000))
-            device.pressBack()
-            assertTrue("Back from Settings did not select Home", device.wait(Until.hasObject(home), 10000))
+            pressBackAfterTransition()
+            assertTrue("Back from Settings did not select Home", awaitSelectedTab(home))
             val logs = appContext.getString(CoreR.string.logs)
             val point = tabCenter(pkg, logs)
             assertTrue("Logs tab tap was rejected", device.click(point.x, point.y))
-            assertTrue("Logs did not open", device.wait(Until.hasObject(
-                By.selected(true).hasDescendant(By.text(logs))), 10000))
-            device.pressBack()
-            assertTrue("Back from Logs did not select Home", device.wait(Until.hasObject(home), 10000))
-            device.pressBack()
+            assertTrue("Logs did not open", awaitSelectedTab(logs))
+            pressBackAfterTransition()
+            assertTrue("Back from Logs did not select Home", awaitSelectedTab(home))
+            pressBackAfterTransition()
             assertTrue("Back from Home did not leave the manager", device.wait(Until.gone(By.pkg(pkg)), 10000))
         } finally {
             device.pressHome()

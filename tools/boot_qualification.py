@@ -15,12 +15,14 @@ import hashlib
 import io
 import json
 import lzma
+import os
 import platform
 from pathlib import Path
 import shlex
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import uuid
 import zipfile
@@ -277,6 +279,28 @@ class Runner:
                 self.put("raw.img", image + invalid)
                 self.boot("verify", "raw.img", ok=(1,))
                 self.check(f"{curve}:nonstandard-raw-rejected", True)
+
+    def ordinary_file(self) -> None:
+        """Exercise the public ADB file route using only a disposable v4 fixture."""
+        root = Path(__file__).resolve().parents[1]
+        source = self.work / "firmware with 'quotes'.img"
+        output = self.work / "separate output.img"
+        original = boot_image(4, b"fixture-kernel", gzip.compress(cpio({"init": b"fixture"}), mtime=0))
+        source.write_bytes(original)
+        command = [sys.executable, str(root / "build.py"), "patch", "--apk",
+                   str(self.apk.resolve()), str(source), str(output)]
+        env = dict(os.environ, ANDROID_SERIAL=self.adb[-1])
+        subprocess.run(command, cwd=root, env=env, check=True, timeout=120)
+        self.check("ordinary-file:input-preserved", source.read_bytes() == original)
+        result = output.read_bytes()
+        self.check("ordinary-file:separate-image", result != original and result.startswith(b"ANDROID!"))
+        # Reuse the path with a malformed input. Publication must preserve the
+        # last usable file even if the Android command exits unsuccessfully.
+        source.write_bytes(b"invalid image")
+        failed = subprocess.run(command, cwd=root, env=env, capture_output=True, timeout=120)
+        self.check("ordinary-file:retry-preserves-output",
+                   failed.returncode != 0 and output.read_bytes() == result
+                   and source.read_bytes() == b"invalid image")
 
     def patch_images(self) -> None:
         original_init = b"original-init-fixture\0/system/bin/init\0/init.real\0"
@@ -753,6 +777,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial")
+    parser.add_argument("--ordinary-file", action="store_true", help="test the ADB file CLI on a disposable AVD")
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--host", type=Path, help="path to a native host MagiskBoot executable")
     target.add_argument("--apk", type=Path)
@@ -760,8 +785,8 @@ def main() -> None:
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="kitsune-boot-fixtures-") as temp:
         if args.host is not None:
-            if args.serial:
-                parser.error("--serial requires --apk")
+            if args.serial or args.ordinary_file:
+                parser.error("--serial and --ordinary-file require --apk")
             runner = HostRunner(args.host, Path(temp))
             runner.module_archives()
             runner.signatures()
@@ -786,6 +811,8 @@ def main() -> None:
             runner.module_archives()
             runner.signatures()
             runner.patch_images()
+            if args.ordinary_file:
+                runner.ordinary_file()
             runner.chromeos(packaged=True)
             runner.xz_filters()
             runner.damaged_compression()

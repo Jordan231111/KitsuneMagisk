@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "product_version": "0.1.0-rc.1",
-  "app_version_code": 31026,
+  "product_version": "0.1.0",
+  "app_version_code": 31031,
   "application_id": "io.github.jordan231111.magisk",
   "product_name": "KitsuneMagisk Next",
   "channel": "next-system",
-  "upstream_version": "31.0",
-  "upstream_commit": "96221b69fae9910b1c0c75c2f92a4ebb2c2dc698",
-  "compat_version_code": 31000,
+  "upstream_version": "31.1",
+  "upstream_commit": "0972f67d97f9b6302b67c5171283330c74114b4a",
+  "compat_version_code": 31100,
   "protocol_version": 1,
   "capabilities": [
     "kitsune.build-info.v1",

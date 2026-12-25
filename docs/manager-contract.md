@@ -139,6 +139,9 @@ builds and the v31.1 combined notification with independent log and notification
 flags. Missing or invalid decisions never display an approval. A legacy syntax
 warning adds only a localized message. Command text stays out of notifications
 and debug callback traces. Local history follows the caller's logging preference.
+On a headless system, events must belong to the manager's nonzero user.
+Only the unlocked foreground user may see a notification. A switch during
+package resolution triggers a second visibility check before display.
 
 The policy cache owns its `Arc` references under a mutex and serializes publication
 with CLI invalidation. It never holds that mutex while waiting for consent. Launcher

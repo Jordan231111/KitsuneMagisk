@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Const
+import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.ktx.getLabel
@@ -38,7 +40,12 @@ object SuCallbackHandler {
             NOTIFY -> extra("log") == true
             else -> return null
         }
-        val notify = extra("notify") != false
+        // Old daemons omitted the notification flag. Do not turn an invalid
+        // flag from a newer callback into an opt-in.
+        val notify = when (extra("notify")) {
+            null, true -> true
+            else -> false
+        }
         if (!log && !notify) return null
         val uid = extra("from.uid").intValue()?.takeIf { it >= 0 } ?: return null
         val policy = extra("policy").intValue() ?: return null
@@ -46,10 +53,22 @@ object SuCallbackHandler {
         return Usage(uid, extra("pid").intValue() ?: -1, policy, log, notify, extra("legacy_cmd") == true)
     }
 
+    internal fun Usage.inProfile(headless: Boolean, managerUser: Int, visible: () -> Boolean): Usage? {
+        if (!headless) return this
+        // Do not attribute another user's command to this profile. A locked
+        // profile can retain its own history without displaying a toast.
+        if (managerUser <= 0 || uid / 100000 != managerUser) return null
+        if (!notify || visible()) return this
+        return if (log) copy(notify = false) else null
+    }
+
     @Suppress("DEPRECATION")
     fun run(context: Context, action: String?, data: Bundle?) {
         data ?: return
-        val event = usage(action) { data[it] } ?: return
+        val usage = usage(action) { data[it] } ?: return
+        val event = usage.inProfile(Info.isHeadlessSystemUser, Const.USER_ID) {
+            canAnswerRequest(usage.uid / 100000)
+        } ?: return
         val pm = context.packageManager
         val app = runCatching { pm.getPackageInfo(event.uid, event.pid)?.applicationInfo }.getOrNull()
         val log = if (event.log) {
@@ -65,7 +84,8 @@ object SuCallbackHandler {
         try {
             if (event.notify) {
                 val label = log?.appName ?: runCatching { app?.getLabel(pm) }.getOrNull() ?: "[UID] ${event.uid}"
-                notify(context, event, label)
+                // The foreground user can change while resolving the package.
+                if (canAnswerRequest(event.uid / 100000)) notify(context, event, label)
             }
         } finally {
             if (log != null) {

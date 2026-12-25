@@ -1,6 +1,7 @@
 package com.topjohnwu.magisk.core.su
 
 import com.topjohnwu.magisk.core.model.su.SuPolicy
+import com.topjohnwu.magisk.core.su.SuCallbackHandler.inProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,6 +10,28 @@ import org.junit.Test
 
 class SuCallbackHandlerTest {
     private val result = mapOf<String, Any>("from.uid" to 10123L, "pid" to 42, "policy" to SuPolicy.DENY)
+
+    @Test fun notificationsFollowTheInteractiveUserWithoutMixingHistory() {
+        val use = SuCallbackHandler.Usage(1010123, 42, SuPolicy.ALLOW, true, true, false)
+        assertEquals(use, use.inProfile(false, 0) { error("Ordinary manager") })
+        assertEquals(use, use.inProfile(true, 10) { true })
+        assertNull(use.inProfile(true, 11) { true })
+        assertNull(use.copy(uid = 10123).inProfile(true, 0) { true })
+        assertEquals(use.copy(notify = false), use.inProfile(true, 10) { false })
+        assertNull(use.copy(log = false).inProfile(true, 10) { false })
+        val silent = use.copy(notify = false)
+        assertEquals(silent, silent.inProfile(true, 10) { error("No notification") })
+    }
+
+    @Test fun malformedFlagsNeverOptIntoNotificationOrHistory() {
+        for (bad in listOf("false", 1, 1L)) {
+            val event = result + mapOf("notify" to bad, "log" to bad)
+            assertNull(SuCallbackHandler.usage("notify", event::get))
+            val log = SuCallbackHandler.usage("log", event::get)!!
+            assertTrue(log.log)
+            assertFalse(log.notify)
+        }
+    }
 
     @Test fun legacyActionsKeepIndependentNotificationAndHistoryChoices() {
         val logged = SuCallbackHandler.usage("log", result::get)!!

@@ -31,8 +31,8 @@ remain unverified in the [historical ledger](port-ledger.md) and
 [#39](https://github.com/Jordan231111/KitsuneMagisk/issues/39). Other builds keep
 their existing [release policy](release-policy.json).
 
-Builds use the maintained `next-system` branch and the pinned Magisk v31.0 prerelease
-base. Official v31.1 became stable on 2026-10-25. The project reviews later changes
+Builds on the integrated source use the pinned Magisk v31.1 release
+at `0972f67d97f9b6302b67c5171283330c74114b4a`. The project reviews later changes
 individually. [Source and artifact gate](next-system-pr16.json) ·
 [Upstream v31.1 release](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) ·
 [Upstream tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/49)
@@ -44,6 +44,23 @@ the actual production-signed APK; debug tests alone do not qualify it. The imple
 records remain available. Candidate releases claim only their exact tested targets.
 
 ## Prepare a candidate
+
+On the signing machine, use the exact clean PR head that passed all required jobs.
+With the SDK, ONDK, JDK, GitHub CLI and external production JSON profile in place,
+one command prepares the signed candidate. Set `ANDROID_SIGNING_PROFILE` to the
+private profile path and `CI_RUN` to the successful pull-request run ID.
+
+```sh
+scripts/release.sh candidate --ci-run "$CI_RUN"
+```
+
+The command verifies the source and hosted checks, validates the external signer,
+builds both variants, verifies the APKs and embedded loader, and writes
+`out/candidate-build.json` and `out/rust-sbom.cdx.json`. It never tags or publishes.
+The production APK embeds its own signed stub and certificate. Re-signing a lab
+manager alone would break that pairing. Use the resulting production APKs for
+the upgrade and lifecycle checks below. Only the subsequent verification step
+can issue a release receipt.
 
 1. Use an Android upgrade code above 31026 in `kitsune-build.json`, update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.

@@ -40,7 +40,7 @@ int quit_signals[] = { SIGALRM, SIGABRT, SIGHUP, SIGPIPE, SIGQUIT, SIGTERM, SIGI
 
     fprintf(stream,
     "MagiskSU\n\n"
-    "Usage: su [options] [-] [user [argument...]]\n\n"
+    "Usage: su [options] [-] [user] [-c COMMAND]\n\n"
     "Options:\n"
     "  -c, --command COMMAND         Pass COMMAND to the invoked shell\n"
     "  -i, --interactive             Force pseudo-terminal allocation when using -c\n"
@@ -106,13 +106,18 @@ int su_client_main(int argc, char *argv[]) {
 
     auto req = SuRequest::New();
 
-    for (int i = 0; i < argc; i++) {
+    for (int i = 1; i < argc; i++) {
         // Replace -cn and -z with -Z for backwards compatibility
         if (strcmp(argv[i], "-cn") == 0 || strcmp(argv[i], "-z") == 0)
             strcpy(argv[i], "-Z");
         // Replace -mm with -M for supporting getopt_long
         else if (strcmp(argv[i], "-mm") == 0)
             strcpy(argv[i], "-M");
+        // The rest belongs to the command. A legacy switch such as -z may
+        // occur verbatim in its operands and must survive the handoff.
+        else if (strcmp(argv[i], "--") == 0 || strncmp(argv[i], "--command", 9) == 0 ||
+                 (argv[i][0] == '-' && argv[i][1] != '-' && strchr(argv[i], 'c')))
+            break;
     }
 
     bool interactive = false;
@@ -121,10 +126,14 @@ int su_client_main(int argc, char *argv[]) {
     while ((c = getopt_long(argc, argv, "c:hlimpds:VvuZ:Mt:g:G:", long_opts, nullptr)) != -1) {
         switch (c) {
             case 'c': {
-                string command;
-                for (int i = optind - 1; i < argc; ++i) {
-                    if (!command.empty())
-                        command += ' ';
+                // Protocol 1 transports exactly one shell program. optarg
+                // also handles --command=... and an attached short argument.
+                // An empty program would select an interactive shell.
+                if (!optarg || !*optarg)
+                    usage(2);
+                string command(optarg);
+                for (int i = optind; i < argc; ++i) {
+                    command += ' ';
                     command += argv[i];
                 }
                 req.command = command;
@@ -208,8 +217,13 @@ int su_client_main(int argc, char *argv[]) {
             req.target_uid = pw->pw_uid;
         else
             req.target_uid = parse_int(argv[optind]);
+        if (req.target_uid < 0)
+            usage(2);
         optind++;
     }
+    // Never turn an unsupported argument vector into an interactive request.
+    if (optind != argc)
+        usage(2);
 
     // Connect to client
     owned_fd fd = connect_daemon(RequestCode::SUPERUSER);
@@ -427,9 +441,10 @@ void exec_root_shell(int client, int pid, SuRequest &req, MntNsMode mode) {
     umask(022);
     char path[32];
     ssprintf(path, sizeof(path), "/proc/%d/cwd", pid);
-    char cwd[4096];
-    if (canonical_path(path, cwd, sizeof(cwd)) > 0)
+    if (auto cwd = realpath(path, nullptr)) {
         chdir(cwd);
+        free(cwd);
+    }
     ssprintf(path, sizeof(path), "/proc/%d/environ", pid);
     auto env = full_read(path);
     clearenv();

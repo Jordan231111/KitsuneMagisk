@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -11,6 +12,60 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SuConsentTest(unittest.TestCase):
+    @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
+                         "Requires configured ONDK")
+    def test_request_codec_requires_complete_fields(self):
+        # Exercise the production string and list codecs in memory. Supply only
+        # the native-endian integer primitive used by the Android file wrapper.
+        source = (ROOT / "native/src/core/socket.rs").read_text()
+        program = r'''
+use std::io::{self, ErrorKind, Read, Write};
+''' + source[source.index("pub trait Encodable"):source.index("macro_rules! impl_pod_encodable")] + r'''
+impl Encodable for i32 {
+    fn encode(&self, w: &mut impl Write) -> io::Result<()> {
+        w.write_all(&self.to_ne_bytes())
+    }
+}
+impl Decodable for i32 {
+    fn decode(r: &mut impl Read) -> io::Result<i32> {
+        let mut bytes = [0; 4];
+        r.read_exact(&mut bytes)?;
+        Ok(i32::from_ne_bytes(bytes))
+    }
+}
+''' + source[source.index("macro_rules! impl_encodable_as_ref"):source.index("pub trait IpcRead")] + r'''
+fn main() {
+    let values = vec![String::new(), "two words".to_string(), "quoted 'value'".to_string()];
+    let mut bytes = vec![];
+    values.encode(&mut bytes).unwrap();
+    assert_eq!(Vec::<String>::decode(&mut bytes.as_slice()).unwrap(), values);
+    for cut in 0..bytes.len() {
+        assert!(Vec::<String>::decode(&mut &bytes[..cut]).is_err());
+    }
+    let invalid = (-1i32).to_ne_bytes();
+    assert_eq!(String::decode(&mut invalid.as_slice()).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(Vec::<i32>::decode(&mut invalid.as_slice()).unwrap_err().kind(), ErrorKind::InvalidData);
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="kitsune-request-") as directory:
+            path = Path(directory) / "request.rs"
+            path.write_text(program)
+            binary = path.with_suffix("")
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+                            str(path), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True, timeout=10)
+
+    def test_protocol_one_keeps_the_public_beta_request_layout(self):
+        # The 31026 client and daemon both use this ordered field layout.
+        # An argv vector or field reorder would require a negotiated protocol.
+        source = (ROOT / "native/src/core/lib.rs").read_text()
+        fields = source.split("struct SuRequest {", 1)[1].split("}", 1)[0]
+        self.assertEqual([line.strip() for line in fields.splitlines() if line.strip()], [
+            "target_uid: i32,", "target_pid: i32,", "login: bool,", "keep_env: bool,",
+            "drop_cap: bool,", "shell: String,", "command: String,", "context: String,",
+            "gids: Vec<u32>,",
+        ])
+
     @unittest.skipUnless((Path(os.environ.get("ANDROID_HOME", "")) / "ndk/magisk/ONDK_VERSION").is_file(),
                          "Requires configured ONDK")
     def test_headless_mode_is_effective_only_while_headless(self):
@@ -31,7 +86,7 @@ fn main() {
             path = Path(temp) / 'profiles.rs'
             path.write_text(program)
             exe = path.with_suffix('')
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             str(path), "-o", str(exe)], check=True, capture_output=True)
             subprocess.run([str(exe)], check=True, timeout=10)
 
@@ -79,7 +134,7 @@ mod tests {
             source = Path(directory) / "launcher.rs"
             source.write_text(harness)
             binary = Path(directory) / "launcher"
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             "--test", str(source), "-o", str(binary)],
                            check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True, timeout=15)
@@ -134,7 +189,7 @@ mod tests {
             source.write_text("mod consent {\n" +
                               (ROOT / "native/src/core/su/consent.rs").read_text() + "\n}")
             binary = Path(directory) / "consent"
-            subprocess.run([str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
+            subprocess.run([sys.executable, str(ROOT / "scripts/env.py"), "rustc", "--edition=2024",
                             "--test", str(source), "-o", str(binary)],
                            check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True, timeout=10)

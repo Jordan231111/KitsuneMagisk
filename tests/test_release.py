@@ -2,6 +2,7 @@ import copy
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -14,6 +15,66 @@ from tools import build_info, release
 
 
 class ReleaseQualificationTest(unittest.TestCase):
+    def test_candidate_requires_a_production_profile_before_building(self):
+        with mock.patch.dict(os.environ, ANDROID_SIGNING_PROFILE=""), \
+                mock.patch.object(release.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "ANDROID_SIGNING_PROFILE"):
+                release.candidate(SimpleNamespace(ci_run=5))
+            run.assert_not_called()
+        profile = self.root / "lab.prop"
+        profile.touch()
+        with mock.patch.dict(os.environ, ANDROID_SIGNING_PROFILE=str(profile)), \
+                self.assertRaisesRegex(ValueError, "production JSON"):
+            release.candidate(SimpleNamespace(ci_run=5))
+
+    def test_candidate_checks_ci_and_source_before_signing_and_never_issues_a_receipt(self):
+        profile = self.root / "signing.json"
+        profile.touch()
+        pin = "a" * 64
+        (self.root / "updates").mkdir()
+        self.save("updates/trust.json", {"repository": "org/repo", "certificate_sha256": pin})
+        (self.root / "out").mkdir()
+        info = dict(self.info, version_name="test")
+        args = SimpleNamespace(ci_run=5)
+        package = dict(certificate_sha256=pin, path="/private/app-release.apk", sha256="f" * 64)
+        with mock.patch.dict(os.environ, ANDROID_SIGNING_PROFILE=str(profile)), \
+                mock.patch.object(release, "ROOT", self.root), \
+                mock.patch.object(build_info, "identity", return_value=info) as identity, \
+                mock.patch.object(build_info, "signing_profile") as signing, \
+                mock.patch.object(release, "verify_ci", return_value={"tested_sha": "b" * 40}) as ci, \
+                mock.patch.object(release.baseline, "read_manifest", return_value={}), \
+                mock.patch.object(release.baseline, "verify_source"), \
+                mock.patch.object(release.baseline, "find_build_tool"), \
+                mock.patch.object(release.baseline, "verify_artifacts", return_value={"release": package}), \
+                mock.patch.object(release, "inventory"), \
+                mock.patch.object(release.subprocess, "run") as run:
+            ci.side_effect = ValueError("untested source")
+            with self.assertRaisesRegex(ValueError, "untested"):
+                release.candidate(args)
+            signing.assert_not_called()
+            run.assert_not_called()
+            ci.side_effect = None
+            identity.side_effect = [info, info, dict(info, source_dirty=True)]
+            with self.assertRaisesRegex(ValueError, "changed"):
+                release.candidate(args)
+            self.assertEqual(run.call_count, 1)
+            identity.side_effect = None
+            package["certificate_sha256"] = "c" * 64
+            with self.assertRaisesRegex(ValueError, "signer"):
+                release.candidate(args)
+            summary = self.root / "out/candidate-build.json"
+            self.assertFalse(summary.exists())
+            package["certificate_sha256"] = pin
+            run.reset_mock()
+            release.candidate(args)
+            self.assertEqual([call.args[0][2:] for call in run.call_args_list],
+                             [["all"], ["-r", "-c", str(profile.resolve()), "all"]])
+            result = json.loads(summary.read_text())
+            self.assertEqual(result["sha256"], {"app-release.apk": "f" * 64})
+            self.assertNotIn("eligible_channels", result)
+            self.assertNotIn(str(profile), summary.read_text())
+            self.assertFalse((self.root / "out/release-info.json").exists())
+
     def test_inventory_uses_current_python_for_each_locked_workspace(self):
         output = self.root / "inventory.json"
         identity = dict(self.info, product_name="KitsuneMagisk Next", version_name="test")

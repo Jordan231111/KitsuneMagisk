@@ -12,11 +12,13 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
 import java.security.MessageDigest
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 class RecoveryGptProcessorTest {
@@ -114,6 +116,22 @@ class RecoveryGptProcessorTest {
         }
     }
 
+    @Test fun readOnlyInspectionRejectsInvalidBackupsAndLateInputFailures() {
+        val good = fixture()
+        val bad = good.copyOf().apply { this[lastIndex - sector + 1] = 0 }
+        for (bytes in listOf(bad, good.copyOf(size - 1), good.copyOf(size + 1))) {
+            assertThrows(IOException::class.java) {
+                runBlocking { RecoveryGptProcessor(bytes.inputStream(), size.toLong()).inspect() }
+            }
+        }
+        val cancelled = object : ByteArrayInputStream(good) {
+            override fun read(): Int = throw kotlinx.coroutines.CancellationException("late cancellation")
+        }
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            runBlocking { RecoveryGptProcessor(cancelled, size.toLong()).inspect() }
+        }
+    }
+
     @Test fun propagatesCancellationAndFailedWrites() {
         val bytes = fixture()
         assertThrows(CancellationException::class.java) {
@@ -145,6 +163,54 @@ class RecoveryGptProcessorTest {
             it.write(bytes)
             it.closeEntry()
         }
+    }
+
+    @Test fun archiveRoundTripMatchesAnIndependentZipReader() = inDirectory { directory ->
+        val mica = System.getenv("KITSUNE_MICA_RECOVERY_ZIP")
+        val source = if (mica == null) {
+            File(directory, "fixture.zip").apply { zipRecovery(fixture(includeOther = true)) }
+        } else File(mica)
+        fun open() = DataChannel.File(source.inputStream().channel)
+        fun digest(input: InputStream) = input.use {
+            val sha = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(1024 * 1024)
+            while (true) {
+                val n = it.read(buffer)
+                if (n < 0) break
+                sha.update(buffer, 0, n)
+            }
+            sha.digest().joinToString("") { b -> "%02x".format(b) }
+        }
+        val before = directory.listFiles()!!.toSet()
+        val reference = ZipFile(source).use { zip ->
+            val disk = zip.entries().asSequence().single { it.name.endsWith("recovery_image.bin") }
+            if (mica != null) assertEquals(19_230_966_272L, disk.size)
+            digest(zip.getInputStream(disk))
+        }
+        runBlocking {
+            RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { inputs ->
+                assertEquals(reference, inputs.sha256)
+                if (mica != null) {
+                    assertEquals(8_388_608L, inputs.initBoot.length())
+                    assertEquals("20fe3b6572a7b400ad6491c759d3baa3231cdd9961d43476ae64e7f43380329f",
+                        digest(inputs.initBoot.inputStream()))
+                    assertEquals("a400d6b0a542eb226443d8f82a6c4b26eafe9e212955c668631b4bb9962c8059",
+                        digest(inputs.vendorBoot.inputStream()))
+                }
+                val unchanged = mapOf(inputs.initPartition to inputs.initBoot, inputs.vendorPartition to inputs.vendorBoot)
+                var progress = 0L
+                RecoveryGptProcessor.stageArchiveIn(directory, inputs, unchanged, ::open) { done, total ->
+                    check(total == inputs.size && done in progress..total)
+                    progress = done
+                }.use { disk ->
+                    assertEquals(inputs.size, progress)
+                    assertEquals(reference, disk.image.sha256)
+                    assertEquals(reference, digest(disk.file.inputStream()))
+                    println("Recovery round trip ${disk.file.length()} bytes, SHA-256 $reference")
+                }
+            }
+        }
+        assertEquals(before, directory.listFiles()!!.toSet())
     }
 
     private fun File.damageCentralCrc() {

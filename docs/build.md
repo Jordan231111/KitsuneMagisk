@@ -1,6 +1,6 @@
 # Building and Development
 
-Development uses `next-system`, based on official **v31.0 prerelease** with maintained Kitsune
+Development uses `next-system`, based on official **v31.1** with maintained Kitsune
 Hide/SuList, module APIs and experimental System Mode. See the
 [current source contract](next-system-pr16.json), [build identity](build-info.md) and
 [release qualification](release.md). Physical-device support requires matching runtime and recovery evidence.

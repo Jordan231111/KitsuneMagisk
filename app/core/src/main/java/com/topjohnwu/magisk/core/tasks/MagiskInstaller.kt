@@ -469,8 +469,8 @@ abstract class MagiskInstallImpl protected constructor(
                     val parts = file.openStream(progress::input).use {
                         RecoveryGptProcessor(it, file.size).inspect()
                     }
-                    logs.add("Aluminium recovery primary table: ${parts.size} partitions")
-                    throw IOException("Recovery disk output is unavailable. No changes were written.")
+                    logs.add("Verified both Aluminium recovery tables and ${parts.size} partition extents")
+                    throw IOException("Partition tables validated. Recovery disk patching is unsupported. No output was written.")
                 }
                 else -> {
                     srcBoot = installDir.getChildFile("boot.img")

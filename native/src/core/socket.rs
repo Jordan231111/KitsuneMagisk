@@ -71,17 +71,22 @@ impl_encodable_as_ref! {
 
 impl<T: Encodable> Encodable for [T] {
     fn encode(&self, w: &mut impl Write) -> io::Result<()> {
-        (self.len() as i32).encode(w)?;
+        i32::try_from(self.len())
+            .map_err(|_| ErrorKind::InvalidInput)?
+            .encode(w)?;
         self.iter().try_for_each(|e| e.encode(w))
     }
 }
 
 impl<T: Decodable> Decodable for Vec<T> {
     fn decode(r: &mut impl Read) -> io::Result<Self> {
-        let len = i32::decode(r)?;
-        let mut val = Vec::with_capacity(len as usize);
+        let len = usize::try_from(i32::decode(r)?).map_err(|_| ErrorKind::InvalidData)?;
+        // Reserve only for elements actually received, not the declared count.
+        let mut val = Vec::new();
         for _ in 0..len {
-            val.push(T::decode(r)?);
+            let item = T::decode(r)?;
+            val.try_reserve(1).map_err(|_| ErrorKind::OutOfMemory)?;
+            val.push(item);
         }
         Ok(val)
     }
@@ -89,16 +94,22 @@ impl<T: Decodable> Decodable for Vec<T> {
 
 impl Encodable for str {
     fn encode(&self, w: &mut impl Write) -> io::Result<()> {
-        (self.len() as i32).encode(w)?;
+        i32::try_from(self.len())
+            .map_err(|_| ErrorKind::InvalidInput)?
+            .encode(w)?;
         w.write_all(self.as_bytes())
     }
 }
 
 impl Decodable for String {
     fn decode(r: &mut impl Read) -> io::Result<String> {
-        let len = i32::decode(r)?;
-        let mut val = String::with_capacity(len as usize);
-        r.take(len as u64).read_to_string(&mut val)?;
+        let len = u64::try_from(i32::decode(r)?).map_err(|_| ErrorKind::InvalidData)?;
+        let mut val = String::new();
+        let mut body = r.take(len);
+        body.read_to_string(&mut val)?;
+        if body.limit() != 0 {
+            return Err(ErrorKind::UnexpectedEof.into());
+        }
         Ok(val)
     }
 }

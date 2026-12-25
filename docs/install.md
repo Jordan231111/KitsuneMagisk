@@ -69,8 +69,9 @@ firmware source. Check the model and build before using it. If Google requires
 open the Google page and review them yourself. A matching URL is only filled
 when you choose it. You can still paste a direct HTTPS URL or use a local file
 if the catalog is unavailable. Googlebook discovery alone does not qualify
-writing a recovery disk. The current manager reads the primary GPT for diagnosis
-and stops before creating output. Keep a recovery ZIP separate from ordinary
+writing a recovery disk. The current manager checks both GPTs and the complete
+input stream, then stops before creating output. This check can take several
+minutes for a full disk. Keep a recovery ZIP separate from ordinary
 boot images and follow your manufacturer's recovery instructions.
 
 While the manager reads a local file or a firmware URL, choose **Cancel** (×)

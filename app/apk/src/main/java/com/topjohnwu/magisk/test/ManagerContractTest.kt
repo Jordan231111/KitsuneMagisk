@@ -5,7 +5,9 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.BuildConfig
@@ -47,7 +49,14 @@ import com.topjohnwu.magisk.core.R as CoreR
 @RunWith(AndroidJUnit4::class)
 class ManagerContractTest : BaseTest {
     companion object {
-        @BeforeClass @JvmStatic fun before() = BaseTest.prerequisite()
+        @BeforeClass @JvmStatic fun before() {
+            BaseTest.prerequisite()
+            // When this suite starts a new instrumentation process, configure
+            // window observation before the first short-lived consent prompt.
+            val runner = InstrumentationRegistry.getInstrumentation()
+            UiDevice.getInstance(runner)
+            runner.uiAutomation.refreshWindow()
+        }
     }
 
     @Test fun testSystemModePatchDoesNotQueueAnOrdinaryUpdate() = runBlocking {
@@ -402,7 +411,7 @@ class ManagerContractTest : BaseTest {
 
     @Test fun testAccessChangeRejectsPendingGrant() = withConsentPolicy {
         shellRequest().reader().use {
-            assertTrue(uiAutomation.awaitActiveText(
+            assertTrue("No foreground consent warning before the access change", uiAutomation.awaitActiveText(
                 appContext.packageName, appContext.getString(CoreR.string.su_warning), 15000
             ))
             runBlocking { ServiceLocator.settingsDB.put(Config.Key.ROOT_ACCESS, Config.Value.ROOT_ACCESS_DISABLED) }

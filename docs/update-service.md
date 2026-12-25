@@ -24,7 +24,8 @@ The files immediately under `v1/` belong to the earlier `io.github.huskydg.magis
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
 Fresh managers and clean stubs use the channel in their packaged trust file. Version
-`0.1.0-rc.1` defaults to Beta. The preceding 31025 Stable candidate defaults to Stable.
+`0.1.0-rc.1` defaults to Beta. The 31031 candidate defaults to Stable. A saved choice
+takes precedence over both the default and any leftover View-era channel.
 Opening Home checks that channel. Enabling background notifications schedules a fresh check
 every twelve hours when the device is idle and connected. Android retains the job across
 restarts. Turning the setting off cancels it.

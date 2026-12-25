@@ -9,8 +9,37 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 class ProgressStreamTest {
+    @Test
+    fun displayedRatesMatchIndependentFileSizesAndDurations() = runBlocking {
+        val source = File.createTempFile("transfer-source", ".img")
+        val target = File.createTempFile("transfer-target", ".img")
+        val console = mutableListOf<String>()
+        var clock = 0L
+        val block = ByteArray(1024 * 1024) { (it * 13).toByte() }
+        val progress = TransferProgress(block.size * 2L, console, this, { clock })
+        try {
+            source.outputStream().use { it.write(block); it.write(block) }
+            progress.input(source.inputStream()).use { input ->
+                progress.output(target.outputStream()).use { output ->
+                    assertEquals(source.length(), input.copyTo(output))
+                    clock = 1000
+                }
+                clock = 2000
+            }
+            assertEquals(source.length(), target.length())
+            val read = "\rRead : %.2f MiB · %.2f MiB/s (%.1f%%)".format(2.0, 1.0, 100.0)
+            val write = "\nWrite: %.2f MiB · %.2f MiB/s".format(2.0, 2.0)
+            assertEquals(read + write, console.last())
+        } finally {
+            progress.stopRefresh()
+            source.delete()
+            target.delete()
+        }
+    }
+
     @Test
     fun blockedTransferRefreshesEachRateOnceWithoutAnotherByte() {
         val console = mutableListOf<String>()

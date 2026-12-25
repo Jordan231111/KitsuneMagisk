@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.test
 
+import android.app.PendingIntent
 import android.os.Build
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import androidx.annotation.Keep
@@ -12,6 +13,9 @@ import com.topjohnwu.magisk.core.Config
 import com.topjohnwu.magisk.core.cmp
 import com.topjohnwu.magisk.ui.MainActivity
 import com.topjohnwu.magisk.ui.flash.FlashUtils
+import com.topjohnwu.magisk.view.Notifications
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -76,12 +80,17 @@ class FlashIntentTest : BaseTest {
                 .reader().use { it.readText() }
             assertTrue("Cannot foreground the manager: $launched",
                 launched.contains("Status: ok") || launched.contains("Status: timeout"))
-            val request = FlashUtils.installIntent(appContext, "file:///data/local/tmp/$name".toUri())
+            val uri = "file:///data/local/tmp/$name".toUri()
+            val request = FlashUtils.installIntent(appContext, uri, Notifications.nextId())
+            val second = FlashUtils.installIntent(appContext, uri, Notifications.nextId())
             try {
+                assertNotEquals(request, second)
                 request.send()
                 checkConfirmation()
+                assertThrows(PendingIntent.CanceledException::class.java) { request.send() }
             } finally {
                 request.cancel()
+                second.cancel()
             }
         } finally {
             Config.askedHome = askedHome

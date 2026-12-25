@@ -186,19 +186,20 @@ fn read_certificate(apk: &mut File, version: i32) -> io::Result<Vec<u8>> {
     v2_cert.ok_or_else(|| bad_apk!("cannot find certificate"))
 }
 
-fn find_apk_path_in(dir: &mut Directory, pkg: &str) -> LoggedResult<Utf8CString> {
-    let mut buf = cstr::buf::default();
+fn find_apk_path_in(dir: &mut Directory, parent: &str, pkg: &str) -> LoggedResult<Utf8CString> {
     while let Some(e) = dir.read()? {
         if !e.is_dir() {
             continue;
         }
-        let name_bytes = e.name().as_bytes();
+        // Walk the open directory, retaining each PackageManager path component.
+        // Resolving the descriptor via procfs can fail during early startup.
+        let name: &str = e.name();
+        let name_bytes = name.as_bytes();
         if name_bytes.starts_with(pkg.as_bytes()) && name_bytes.get(pkg.len()) == Some(&b'-') {
-            e.resolve_path(&mut buf)?;
-            buf.push_str("/base.apk");
-            return Ok(buf.to_owned());
+            return Ok(format!("{parent}/{name}/base.apk").into());
         }
         if name_bytes.starts_with(b"~~") {
+            let path = format!("{parent}/{name}");
             // PackageManager can remove another package between readdir and
             // openat, especially while hiding/restoring the manager itself.
             let mut child = match e.open_as_dir() {
@@ -206,17 +207,18 @@ fn find_apk_path_in(dir: &mut Directory, pkg: &str) -> LoggedResult<Utf8CString>
                 Err(err) if err.errno == Errno::ENOENT => continue,
                 Err(err) => return Err(err.into()),
             };
-            let apk = find_apk_path_in(&mut child, pkg)?;
+            let apk = find_apk_path_in(&mut child, &path, pkg)?;
             if !apk.is_empty() {
                 return Ok(apk);
             }
         }
     }
-    Ok(buf.to_owned())
+    Ok(Utf8CString::default())
 }
 
 fn find_apk_path(pkg: &str) -> LoggedResult<Utf8CString> {
-    find_apk_path_in(&mut Directory::open(cstr!("/data/app"))?, pkg)
+    let root = cstr!("/data/app");
+    find_apk_path_in(&mut Directory::open(root)?, root, pkg)
 }
 
 enum Status {
