@@ -624,6 +624,11 @@ def read_events(stream):
         at, pid, tag, message = match.groups()
         if tag == "Zygote" and message.startswith("...preloaded ") and " classes in " in message:
             event = "classes_loaded"
+        elif tag == "libEGL" and message.startswith("Emulator has host GPU support,"):
+            event = "egl_probe"
+        elif tag == "init" and message.startswith(
+                "processing action (boot) from (/vendor/etc/init/hw/init.ranchu.rc:"):
+            event = "ranchu_boot"
         elif tag == "qemu-props" and message.startswith("connected to 'boot-properties'"):
             event = "properties_connected"
         elif tag == "SurfaceFlinger" and message == "SurfaceFlinger is starting":
@@ -642,6 +647,25 @@ def read_events(stream):
     return events
 
 
+def preload_drivers(events):
+    # A Zygote restart gets its own driver set. A later SurfaceFlinger or
+    # application load must never supply a missing part of the preload.
+    groups = {}
+    for at, pid, event in events:
+        if event == "classes_loaded":
+            groups[pid] = {"pid": pid, "classes_loaded": at}
+        elif pid in groups:
+            if event == "egl_probe":
+                groups[pid].setdefault("probe", at)
+            elif event.startswith(("EGL_", "GLESv1_CM_", "GLESv2_")):
+                kind, driver = event.rsplit("_", 1)
+                groups[pid].setdefault(kind, driver)
+    for group in groups.values():
+        egl, gles = group.get("EGL"), group.get("GLESv2")
+        group["egl_gles2_mismatch"] = (egl != gles) if egl and gles else None
+    return list(groups.values())
+
+
 def guest_events(serial):
     # launch_emulator verified this boot before capture. Check both sides of
     # the dump as the transport may be re-used for the next cold boot.
@@ -656,7 +680,7 @@ def guest_events(serial):
     try:
         check_boot()
         log = query("logcat", "-d", "-b", "all", "-v", "threadtime", "Zygote:I", "qemu-props:I",
-                    "SurfaceFlinger:I", "HostConnection:D", "libEGL:D", "*:S")
+                    "SurfaceFlinger:I", "HostConnection:D", "libEGL:D", "init:I", "*:S")
         check_boot()
     except (OSError, subprocess.SubprocessError):
         return []
@@ -677,6 +701,7 @@ missing = sorted(markers.difference(event[2] for event in events))
 path = Path(directory) / f"graphics-{variant}-{phase}.log"
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps(dict(boot=str(uuid.UUID(boot)), renderer=renderer, events=events,
+                                preload_drivers=preload_drivers(events),
                                 source=origin, missing_markers=missing,
                                 partial=origin != "emulator" or bool(missing) or len(events) == 128,
                                 limit_reached=len(events) == 128), indent=2) + "\n")
