@@ -51,6 +51,26 @@ signed metadata at all. The [Android 7.0 and Android 10 comparison](https://gith
 records this difference for the public Beta. [Let's Encrypt](https://letsencrypt.org/docs/certificate-compatibility/)
 lists Android 7.1.1 as the starting version for ISRG Root X1 in stock trust stores.
 
+On Android 6 and 7.0 (API 23–24), both the manager and bootstrap downloader
+first use the device's usual TLS configuration. If Android reports a missing
+trust anchor, a single retry is allowed for the configured channel files on
+`raw.githubusercontent.com` or an approved APK redirect to
+`release-assets.githubusercontent.com`. The retry uses the platform validator
+with the [self-signed ISRG Root X1 certificate](https://letsencrypt.org/certificates/)
+in a separate store. Its DER SHA-256 is
+`96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6`.
+The build checks the certificate in both APKs. Each redirect starts again
+with ordinary platform trust. Other endpoints and apps are unaffected.
+Hostname validation, signed metadata, expiry and version checks, APK identity
+and digest verification apply on both paths.
+
+To exercise a currently signed Beta on a disposable device, run the
+`.LiveUpdateTransportTest` class with the matching app instrumentation
+runner. This opt-in check reads the public feed and manager APK through
+both transports, verifies them under the public certificate in temporary
+storage, then removes the files. It does not install an update or change
+the device's selected channel.
+
 Use an up-to-date device to download the **full manager APK** from
 [project releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
 [Verify its identity](build-info.md#production-signer-transition) against the

@@ -50,7 +50,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.apache.commons.compress.archivers.zip.ZipFile
 import timber.log.Timber
 import java.io.File
 import java.io.FileNotFoundException
@@ -63,6 +62,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipFile
 
 private const val PATCH_BUFFER_SIZE = 1024 * 1024
 
@@ -211,27 +211,40 @@ abstract class MagiskInstallImpl protected constructor(
         return findImage(Info.slot)
     }
 
-    private suspend fun extractFiles(systemMode: Boolean = false, patchOnly: Boolean = false): Boolean {
+    private suspend fun extractFiles(systemMode: Boolean = false, filePatch: Boolean = false): Boolean {
         console.add("- Device platform: ${Const.CPU_ABI}")
         console.add("- Installing: ${BuildConfig.APP_VERSION_NAME} (${BuildConfig.APP_VERSION_CODE})")
 
-        // The daemon consumes "install" as an ordinary update at boot. A
-        // disconnected System Mode worker or a file patch on a managed runtime
-        // must never leave files in that inbox.
-        val directory = when {
-            patchOnly -> Const.PATCH_INSTALL_DIR
-            systemMode -> Const.SYSTEM_MODE_INSTALL_DIR
-            else -> "install"
+        // The daemon consumes "install" at boot. Preserve an update that was
+        // already queued. Only use the inbox for a file patch if this operation
+        // created it exclusively and no managed transaction owns the runtime.
+        val parent = context.filesDir.parent
+        val inbox = localFS.getFile(parent, "install")
+        if (filePatch) {
+            isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath() ||
+                (useRootDir && rootFS.getFile(Const.TMPDIR).exists()) || !inbox.mkdir()
         }
-        installDir = localFS.getFile(context.filesDir.parent, directory)
-        installDir.deleteRecursively()
-        installDir.mkdirs()
+        installDir = when {
+            isolatedPatch -> localFS.getFile(parent, Const.PATCH_INSTALL_DIR)
+            systemMode -> localFS.getFile(parent, Const.SYSTEM_MODE_INSTALL_DIR)
+            else -> inbox
+        }
+        if (!filePatch || isolatedPatch) {
+            installDir.deleteRecursively()
+            if (!installDir.mkdirs()) {
+                console.add("! Cannot prepare the installer working directory")
+                return false
+            }
+        }
 
         try {
             // Extract binaries
             if (isRunningAsStub) {
-                ZipFile.builder().setFile(StubApk.current(context)).get().use { zf ->
-                    zf.entries.asSequence().filter {
+                // This is the verified manager APK, not a firmware archive.
+                // Commons Compress converts DOS timestamps to FileTime while
+                // reading its directory, which fails on API 23–25.
+                ZipFile(StubApk.current(context)).use { zf ->
+                    zf.entries().asSequence().filter {
                         !it.isDirectory && it.name.startsWith("lib/${Const.CPU_ABI}/")
                     }.forEach {
                         val n = it.name.substring(it.name.lastIndexOf('/') + 1)
@@ -293,7 +306,7 @@ abstract class MagiskInstallImpl protected constructor(
 
         if (useRootDir) {
             // Move everything to tmpfs to workaround Samsung bullshit
-            rootFS.getFile(if (patchOnly) Const.PATCH_TMPDIR else Const.TMPDIR).also {
+            rootFS.getFile(if (isolatedPatch) Const.PATCH_TMPDIR else Const.TMPDIR).also {
                 val copied = ("rm -rf \"$it\" && mkdir -p \"$it\" && " +
                     "cp_readlink \"$installDir\" \"$it\" && rm -rf \"$installDir\"").sh()
                 if (!copied.isSuccess) {
@@ -470,7 +483,7 @@ abstract class MagiskInstallImpl protected constructor(
                     inputControl?.beforePatch()
                     if (!patchBoot()) return@writeOutput false
                     currentCoroutineContext().ensureActive()
-                    tar.finish(installDir.getChildFile("new-boot.img"))
+                    tar.finish(patchedImage())
                     true
                 }
                 PatchFileClassifier.Type.RecoveryGpt -> {
@@ -507,7 +520,7 @@ abstract class MagiskInstallImpl protected constructor(
                     if (!patchBoot()) return false
                     currentCoroutineContext().ensureActive()
                     writeOutput("img", progress) { out ->
-                        val patched = installDir.getChildFile("new-boot.img")
+                        val patched = patchedImage()
                         val written = patched.newInputStream().use { it.copyAll(out, PATCH_BUFFER_SIZE) }
                         if (written <= 0 || written != patched.length()) throw IOException("Short image write")
                         true
@@ -548,7 +561,7 @@ abstract class MagiskInstallImpl protected constructor(
                 if (!patchBoot(recoveryDisk = true)) return false
                 currentCoroutineContext().ensureActive()
                 val patched = File(work, "patched.img")
-                installDir.getChildFile("new-boot.img").newInputStream().use { input ->
+                patchedImage().newInputStream().use { input ->
                     patched.outputStream().use { out -> input.copyAll(out, PATCH_BUFFER_SIZE) }
                 }
                 RecoveryGptProcessor.checkInitBoot(patched, part.length)
@@ -647,10 +660,26 @@ abstract class MagiskInstallImpl protected constructor(
         console.add(" Output file is written to ")
         console.add(" $file ")
         console.add("****************************")
-        installDir.getChildFile("new-boot.img").delete()
+        patchOutput().delete()
         srcBoot.delete()
         if (!isolatedPatch) "cp_readlink $installDir".sh()
         return true
+    }
+
+    // The repacker publishes a new inode by rename. On older Android releases
+    // a root-created inode can lack the manager's app-data categories, even
+    // in a local working directory. Use the writer's filesystem for that one
+    // private result. No permission, ownership or SELinux changes are needed.
+    private fun patchOutput(): ExtendedFile {
+        val directory = if (shell.isRoot) rootFS.getFile(installDir.path) else installDir
+        return directory.getChildFile("new-boot.img")
+    }
+
+    private fun patchedImage(): ExtendedFile {
+        val image = patchOutput()
+        if (image.isSymlink || !image.isFile || image.length() <= 0)
+            throw IOException("Invalid boot patch result")
+        return image
     }
 
     private fun patchBoot(direct: Boolean = false, recoveryDisk: Boolean = false): Boolean {
@@ -816,8 +845,7 @@ abstract class MagiskInstallImpl protected constructor(
     }
 
     protected suspend fun patchFile(file: Uri): Boolean {
-        isolatedPatch = Info.isSystemMode || systemModeNeedsManagedPath()
-        if (!extractFiles(patchOnly = isolatedPatch)) return false
+        if (!extractFiles(filePatch = true)) return false
         return inputControl?.read { processFile(file) } ?: processFile(file)
     }
 

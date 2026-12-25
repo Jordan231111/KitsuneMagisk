@@ -298,6 +298,10 @@ def verify_source(root: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     if "update_trust_sha256" in manifest:
         if sha256(root / "updates/trust.json") != manifest["update_trust_sha256"]:
             raise BaselineError("Update trust root differs from the reviewed source identity")
+    if "legacy_update_root_sha256" in manifest:
+        certificate = root / "app/shared/src/main/assets/isrg-root-x1.der"
+        if sha256(certificate) != manifest["legacy_update_root_sha256"]:
+            raise BaselineError("Unexpected legacy HTTPS certificate")
     for path, values in expected_contracts.items():
         for value in values:
             expect_text(root, path, value)
@@ -626,9 +630,11 @@ def inspect_apk(
                 raise BaselineError("Manager certificate asset differs from the actual APK signer")
             if hashlib.sha256(archive.read("assets/update-trust.json")).hexdigest() != manifest["update_trust_sha256"]:
                 raise BaselineError("Packaged update trust root differs from the reviewed source")
+            verify_legacy_https_asset(archive, manifest.get("legacy_update_root_sha256"))
     return {
         "build_info": expected_info,
         "update_trust_sha256": manifest.get("update_trust_sha256"),
+        "legacy_update_root_sha256": manifest.get("legacy_update_root_sha256"),
         "path": str(apk.resolve()),
         "sha256": sha256(apk),
         "size": apk.stat().st_size,
@@ -645,6 +651,15 @@ def inspect_apk(
         "zip_16k_aligned": True,
         "elf_alignment_valid_for_abi": True,
     }
+
+
+def verify_legacy_https_asset(archive: zipfile.ZipFile, expected: str | None) -> None:
+    if expected is None:
+        return
+    files = [f for f in archive.infolist() if f.filename == "assets/isrg-root-x1.der"]
+    if (len(files) != 1 or files[0].file_size > 4096 or
+            hashlib.sha256(archive.read(files[0])).hexdigest() != expected):
+        raise BaselineError("Expected one reviewed legacy HTTPS certificate in the APK")
 
 
 def verify_test_mapping(apk: Path, mapping: Path) -> str:
@@ -810,6 +825,7 @@ def inspect_stub_apk(
                 raise BaselineError("Stub certificate asset differs from its actual signer")
             if hashlib.sha256(archive.read("assets/update-trust.json")).hexdigest() != manager["update_trust_sha256"]:
                 raise BaselineError("Stub and manager update trust roots differ")
+            verify_legacy_https_asset(archive, manager.get("legacy_update_root_sha256"))
     return {
         "path": str(apk.resolve()),
         "sha256": hashlib.sha256(standalone).hexdigest(),

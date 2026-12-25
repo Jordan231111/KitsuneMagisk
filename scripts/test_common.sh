@@ -42,6 +42,7 @@ print_error() {
 # $2 = component
 run_instrumentation() {
   python3 - "$1" "$2" "$instrument_timeout" <<'PY'
+import json
 import os
 import re
 import subprocess
@@ -184,6 +185,15 @@ for selector in test_class.split(","):
     if not matches:
         fail(f"No passing tests for {name}")
     print(f"{name}: {matches} passed")
+# Record only validated method names. A method absent from a class run is
+# different from an explicit assumption, as is a pass on another variant.
+directory = os.environ.get("AVD_QUALIFICATION_DIR")
+if directory:
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "instrumentation.jsonl"), "a", encoding="utf-8") as log:
+        print(json.dumps(dict(variant=os.environ.get("KITSUNE_TEST_VARIANT"), component=component,
+                              selectors=test_class, passed=sorted(passed), unmet=sorted(assumptions))),
+              file=log)
 print(f"Instrumentation: {len(passed)} passed, {len(assumptions)} unmet assumptions, {total} total")
 PY
 }
@@ -223,6 +233,7 @@ assert_device_contract() {
 
 run_setup() {
   local variant=$1
+  export KITSUNE_TEST_VARIANT="$variant"
   assert_device_contract
   assert_no_native_crashes --capture-boot
   # App migration needs a visible, awake device, including on Cuttlefish.

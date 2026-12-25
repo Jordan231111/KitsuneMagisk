@@ -60,7 +60,8 @@ class ManagerContractTest : BaseTest {
     }
 
     @Test fun testSystemModePatchDoesNotQueueAnOrdinaryUpdate() = runBlocking {
-        assumeTrue(Info.isSystemMode)
+        // The same isolation is required on ordinary installations when an
+        // update is already queued. Exercise the actual patcher on both routes.
         val context = ServiceLocator.deContext
         val inbox = File(context.filesDir.parent, "install")
         assertFalse("A prior ordinary update is pending", inbox.exists())
@@ -92,7 +93,8 @@ class ManagerContractTest : BaseTest {
             assertFalse(RootUtils.fs.getFile(Const.PATCH_TMPDIR).exists())
         } finally {
             input.delete()
-            inbox.deleteRecursively()
+            sentinel.delete()
+            inbox.delete()
             RootUtils.fs.getFile(MediaStoreUtils.fullPath(directory)).deleteRecursively()
             assertEquals(previousDir, Config.downloadDir)
         }
