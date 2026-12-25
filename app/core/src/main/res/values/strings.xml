@@ -231,6 +231,20 @@
     <string name="flashing">Flashing…</string>    <string name="done">Done!</string>
     <string name="failure">Failed!</string>
     <string name="file_operation_cancelled">Cancelled</string>
+    <string name="recovery_patch_disk">Patch recovery image?</string>
+    <string name="recovery_patch_summary">Kitsune will change only init_boot_a. Use a matching development device. The modified image no longer matches the factory signature. Verified Boot may reject it. Recovery can still erase device data. Booting this image has not been verified.</string>
+    <string name="recovery_image_details">%1$s\nSHA-256\n%2$s</string>
+    <string name="recovery_save_file">Save to Downloads</string>
+    <string name="recovery_folder">Choose output folder</string>
+    <string name="recovery_picker_error">Folder picker unavailable. Save to Downloads or cancel.</string>
+    <string name="recovery_folder_note">Choose a local folder or a mounted USB drive with space for the entire file. Saving a file does not make the drive bootable.</string>
+    <string name="recovery_review_usb">Review USB drive</string>
+    <string name="recovery_usb_note">Experimental USB output needs space for a full copy. Connect one compatible USB drive before selecting the image. Physical recovery is unverified.</string>
+    <string name="recovery_erase_title">Erase USB drive?</string>
+    <string name="recovery_erase_summary">This will destroy data on the selected drive. Back up the drive first. Keep it connected until verification finishes. Interrupting the write can leave it unusable.</string>
+    <string name="recovery_drive_details">USB %1$04x\u2009/\u2009%2$04x · %3$s\n%4$s</string>
+    <string name="recovery_erase_label">Type ERASE to confirm</string>
+    <string name="recovery_erase_drive">Erase and write</string>
     <string name="hide_app_title">Hiding the Magisk app…</string>
     <string name="open_link_failed_toast">No app found to open the link</string>
     <string name="complete_uninstall">Complete uninstall</string>

@@ -10,6 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -165,6 +166,111 @@ class RecoveryGptProcessorTest {
         }
     }
 
+    @Test fun imageOutputReplacesOnlyInitAndRejectsChangedReadback() = inDirectory { directory ->
+        val original = fixture(includeOther = true)
+        val raw = File(directory, "disk.bin").apply { writeBytes(original) }
+        val zip = File(directory, "disk.zip").apply { zipRecovery(original) }
+        val patch = File(directory, "patched.img").apply { writeText("test replacement") }
+        for (source in listOf(raw, zip)) {
+            fun open() = DataChannel.File(source.inputStream().channel)
+            runBlocking {
+                RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { disk ->
+                    val out = ByteArrayOutputStream()
+                    val image = RecoveryGptProcessor.writePatchedArchive(disk, patch, ::open, out) { _, _ -> }
+                    val result = out.toByteArray()
+                    val expected = original.clone()
+                    expected.fill(0, 37 * sector, 39 * sector)
+                    patch.readBytes().copyInto(expected, 37 * sector)
+                    assertArrayEquals(expected, result)
+                    RecoveryGptProcessor.verifyOutput(image, result.inputStream()) { _, _ -> }
+                    for (offset in listOf(37 * sector, 40 * sector, 45 * sector, result.lastIndex - 495)) {
+                        val changed = result.clone().apply { this[offset] = (this[offset] + 1).toByte() }
+                        assertThrows(IOException::class.java) {
+                            runBlocking { RecoveryGptProcessor.verifyOutput(image, changed.inputStream()) { _, _ -> } }
+                        }
+                    }
+                    assertThrows(CancellationException::class.java) {
+                        runBlocking {
+                            RecoveryGptProcessor.writePatchedArchive(disk, patch, ::open, ByteArrayOutputStream()) { _, _ ->
+                                throw CancellationException("interrupted")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertArrayEquals(original, raw.readBytes())
+    }
+
+    @Test fun refusesKernelsAndMalformedInitRamdisks() = inDirectory { directory ->
+        val file = File(directory, "init.img")
+        val bytes = ByteBuffer.allocate(8192).order(LITTLE_ENDIAN)
+        bytes.put("ANDROID!".toByteArray()).putInt(12, 4096).putInt(20, 1584).putInt(40, 4)
+        file.writeBytes(bytes.array())
+        RecoveryGptProcessor.checkInitBoot(file, 8192)
+        assertThrows(IOException::class.java) { RecoveryGptProcessor.checkInitBoot(file, 8191) }
+        for ((offset, value) in listOf(0 to 0, 8 to 1, 12 to 4097, 12 to 0, 20 to 0, 40 to 3)) {
+            val bad = ByteBuffer.wrap(bytes.array().clone()).order(LITTLE_ENDIAN).putInt(offset, value)
+            file.writeBytes(bad.array())
+            assertThrows(IOException::class.java) { RecoveryGptProcessor.checkInitBoot(file, 8192) }
+        }
+    }
+
+    @Test fun fullDiskChangesOnlyTheSelectedExtentAndSurvivesTransfer() = inDirectory { directory ->
+        val path = System.getenv("KITSUNE_MOONSTONE_RECOVERY_ZIP")
+        val source = path?.let(::File) ?: File(directory, "fixture.zip").apply {
+            zipRecovery(fixture(includeOther = true))
+        }
+        fun open() = DataChannel.File(source.inputStream().channel)
+        val output = File(directory, "rebuilt.bin")
+        val replacement = File(directory, "replacement.img")
+        runBlocking {
+            RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { disk ->
+                if (path != null) {
+                    assertEquals(19_069_493_760L, disk.size)
+                    assertEquals("31e3eab24ea3991efa7f930cc7297c9b2ab363c6be8abdbc3202a6fea6abb210", disk.sha256)
+                    RecoveryGptProcessor.checkInitBoot(disk.initBoot, disk.initPartition.length)
+                }
+                // Deliberately inert data, never booted. Exercise padding as well as replacement.
+                replacement.writeBytes(ByteArray(713) { (it and 255).toByte() })
+                val image = output.outputStream().use { out ->
+                    RecoveryGptProcessor.writePatchedArchive(disk, replacement, ::open, out) { _, _ -> }
+                }
+                output.inputStream().use { RecoveryGptProcessor.verifyOutput(image, it) { _, _ -> } }
+                val expected = ByteArray(1024 * 1024)
+                val actual = ByteArray(expected.size)
+                val offset = disk.initPartition.offset
+                val end = offset + disk.initPartition.length
+                ZipFile(source).use { zip ->
+                    val entry = zip.entries().asSequence().single { it.name.endsWith("recovery_image.bin") }
+                    DataInputStream(zip.getInputStream(entry)).use { original ->
+                        DataInputStream(output.inputStream()).use { rebuilt ->
+                            var pos = 0L
+                            while (pos < disk.size) {
+                                val n = minOf(expected.size.toLong(), disk.size - pos).toInt()
+                                original.readFully(expected, 0, n)
+                                rebuilt.readFully(actual, 0, n)
+                                for (index in maxOf(pos, offset) until minOf(pos + n, end)) {
+                                    expected[(index - pos).toInt()] =
+                                        if (index - offset < 713) (index - offset).toByte() else 0
+                                }
+                                check(expected.contentEquals(actual)) { "Unexpected change near $pos" }
+                                pos += n
+                            }
+                            assertEquals(-1, original.read())
+                            assertEquals(-1, rebuilt.read())
+                        }
+                    }
+                }
+                RecoveryGptProcessor.Staged(output, image).use { stage ->
+                    RecoveryStorageTest.verifyScratchTransfer(directory, stage)
+                }
+                println("Recovery replacement and readback ${image.size} bytes, SHA-256 ${image.sha256}")
+            }
+        }
+        assertTrue(!output.exists())
+    }
+
     @Test fun archiveRoundTripMatchesAnIndependentZipReader() = inDirectory { directory ->
         val mica = System.getenv("KITSUNE_MICA_RECOVERY_ZIP")
         val source = if (mica == null) {
@@ -191,6 +297,7 @@ class RecoveryGptProcessorTest {
             RecoveryGptProcessor.prepareArchiveIn(directory, ::open).use { inputs ->
                 assertEquals(reference, inputs.sha256)
                 if (mica != null) {
+                    RecoveryGptProcessor.checkInitBoot(inputs.initBoot, inputs.initPartition.length)
                     assertEquals(8_388_608L, inputs.initBoot.length())
                     assertEquals("20fe3b6572a7b400ad6491c759d3baa3231cdd9961d43476ae64e7f43380329f",
                         digest(inputs.initBoot.inputStream()))

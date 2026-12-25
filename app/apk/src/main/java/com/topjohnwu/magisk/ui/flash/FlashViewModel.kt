@@ -58,7 +58,7 @@ class FlashViewModel : BaseViewModel() {
     private val _flashState = MutableStateFlow(State.FLASHING)
     val flashState: StateFlow<State> = _flashState.asStateFlow()
 
-    private val input = FileInputControl()
+    internal val input = FileInputControl(interactiveRecovery = true)
     val canCancelInput = input.canCancel
 
     fun cancelInput() = input.cancel()

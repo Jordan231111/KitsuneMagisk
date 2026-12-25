@@ -26,8 +26,9 @@ This page records upstream Magisk history. For KitsuneMagisk builds, consult the
 - The core handles missing database strings and failed daemon connections.
 
 Kitsune retains Android 6 compatibility, the signed lightweight installer,
-interactive approval and reauthentication. Googlebook USB output remains
-unavailable in Kitsune pending [device qualification](device-qualification.md).
+interactive approval and reauthentication. Kitsune can save a Googlebook
+recovery image to Downloads or a mounted USB folder. Raw drive erasure
+remains restricted to debug builds pending [device qualification](device-qualification.md).
 
 ### v31.0 (2026.9.4)
 

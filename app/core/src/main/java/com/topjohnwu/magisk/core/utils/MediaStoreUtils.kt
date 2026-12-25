@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.annotation.RequiresApi
@@ -28,6 +29,7 @@ import java.io.IOException
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.UUID
 
 // Both callers stage beside the destination. Never delete the previous file
 // or fall back to copying a partial result if an atomic rename fails.
@@ -177,6 +179,28 @@ object MediaStoreUtils {
             if (cr.update(pending.uri, values, null, null) != 1)
                 throw IOException("Cannot publish the completed file")
             published
+        }
+    }
+
+    // Only request a temporary grant to Android's local storage provider.
+    // Write to a new child. Never truncate a supplied document or a previous image.
+    internal fun stageDocument(name: String, tree: Uri): PendingOutput {
+        validateOutputName(name)
+        if (tree.scheme != "content" || tree.authority != "com.android.externalstorage.documents" ||
+            !DocumentsContract.isTreeUri(tree)
+        ) throw IOException("Choose a local or mounted USB folder")
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val temporary = "kitsune-${UUID.randomUUID()}.partial"
+        val created = DocumentsContract.createDocument(cr, parent, "application/octet-stream", temporary)
+            ?: throw IOException("Cannot create a file in the selected folder")
+        class Document(override val uri: Uri) : UriFile {
+            override fun delete() = DocumentsContract.deleteDocument(cr, uri)
+            override fun toString() = DocumentsContract.getDocumentId(uri)
+        }
+        return PendingOutput(Document(created)) {
+            val published = DocumentsContract.renameDocument(cr, created, name)
+                ?: throw IOException("Cannot rename the verified image")
+            Document(published)
         }
     }
 

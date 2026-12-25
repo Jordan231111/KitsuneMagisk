@@ -95,13 +95,22 @@ separately on an unmetered connection. This reads the upstream Mica recovery ZIP
 (build 16471258, 7.60 GB) and streams 19,230,966,272 bytes to a digest sink.
 Check both partition tables, the two upstream partition hashes and whole-image
 equality. It uses a separate 30-minute budget for the large transfer. It never
-writes a USB device. This checks archive integrity only. The manager currently
-checks both tables and the full stream before reporting that output is unsupported.
-Hardware recovery and a confirmed, verified USB write remain open.
+writes a USB device. This checks archive integrity only. Separately test the
+manager's interactive file output from both local and HTTPS inputs. Cancel
+the destination prompt, verify no output, then save a new file. Compare
+every byte outside `init_boot_a` and verify the displayed SHA-256.
+
+Only debug builds on Googlebooks with a single suitable drive offer raw
+USB review. Use dedicated expendable media with known contents. Permission
+opens the preview only. Check the path, vendor and product IDs, capacity and
+image digest before typing the erase confirmation. Test denial, detachment,
+replacement, cancellation, short I/O and independent readback. Never retry
+automatically or count an interrupted transfer as successful.
 The transport rechecks capacity, inquiry data, the first 34 sectors and the last
 33 sectors before writing. This also catches changes confined to the backup GPT.
 Identical samples cannot prove that a removable card is the original. Keep
-ambiguous targets unavailable and test physical removal before enabling output.
+ambiguous targets unavailable and test physical removal before enabling raw
+output in release builds. Hardware recovery and a verified physical write remain open.
 
 For a host-only round trip, set `KITSUNE_MICA_RECOVERY_ZIP` to the absolute
 path of that ZIP and allow at least 40 GiB of temporary space in addition to
@@ -111,6 +120,13 @@ The test compares the independent ZIP reader, both extracted partition hashes
 and the full staged file. It then exercises the bulk transport using a second
 temporary file, flushes once and reads every byte back. Both files are removed.
 With the variable unset it uses a small synthetic archive. No USB device is required.
+
+For the independent Moonstone build 17068098 replacement check, set
+`KITSUNE_MOONSTONE_RECOVERY_ZIP` to its local recovery ZIP and run the same
+command with `--tests '*RecoveryGptProcessorTest.fullDiskChangesOnlyTheSelectedExtentAndSurvivesTransfer'`.
+The test verifies the pinned source, writes inert fixture bytes, compares
+the complete output with an independent ZIP decoder, then flushes and reads
+back a second scratch file. Never attempt to boot a test fixture.
 
 ## Reproducing the checks
 
