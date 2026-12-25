@@ -47,6 +47,7 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.SequenceInputStream
 import java.net.HttpURLConnection
+import java.net.SocketException
 import java.net.URL
 import java.security.cert.CertPathValidatorException
 import javax.net.ssl.SSLHandshakeException
@@ -161,6 +162,8 @@ class UpdateServiceTest : BaseTest {
         val missing = "Trust anchor for certification path not found."
         var reason = missing
         var failRetry = false
+        var noRoute = false
+        var mixed = false
         val requests = mutableListOf<String>()
         val retries = mutableListOf<String>()
         val transport = object : UpdateClient.Connections {
@@ -180,8 +183,13 @@ class UpdateServiceTest : BaseTest {
                 override fun getResponseCode(): Int {
                     requests.add(url.toString())
                     if (retry && !failRetry) return 200
-                    throw SSLHandshakeException("fixture").apply {
+                    val handshake = SSLHandshakeException("fixture").apply {
                         initCause(CertPathValidatorException(reason))
+                    }
+                    if (!noRoute) throw handshake
+                    throw SocketException("Network is unreachable").apply {
+                        addSuppressed(handshake)
+                        if (mixed) addSuppressed(SSLHandshakeException("Certificate expired"))
                     }
                 }
                 override fun getInputStream() = ByteArrayInputStream(envelope("valid").toByteArray())
@@ -199,6 +207,20 @@ class UpdateServiceTest : BaseTest {
         rejects { update.fetch(expected, "beta") }
         assertTrue(retries.isEmpty())
         reason = missing
+        noRoute = true
+        mixed = true
+        rejects { update.fetch(expected, "beta") }
+        assertTrue(retries.isEmpty())
+        mixed = false
+        if (Build.VERSION.SDK_INT in 23..24) {
+            assertEquals(metadata.envelope, update.fetch(expected, "beta").envelope)
+            assertEquals(listOf(expected), retries)
+        } else {
+            rejects { update.fetch(expected, "beta") }
+            assertTrue(retries.isEmpty())
+        }
+        noRoute = false
+        retries.clear()
         requests.clear()
         if (Build.VERSION.SDK_INT in 23..24) {
             assertEquals(metadata.envelope, update.fetch(expected, "beta").envelope)

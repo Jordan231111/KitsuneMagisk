@@ -6,6 +6,7 @@ import android.os.Build;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.SocketException;
 import java.net.URI;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
@@ -29,7 +30,6 @@ final class LegacyUpdateTls {
 
     static boolean eligible(URI target, String metadataBase, boolean artifact, int redirects, Exception error) {
         if (Build.VERSION.SDK_INT < 23 || Build.VERSION.SDK_INT > 24 ||
-                !(error instanceof SSLHandshakeException) ||
                 !"https".equals(target.getScheme()) || target.getRawUserInfo() != null ||
                 target.getRawFragment() != null || target.getPort() != -1) return false;
         if (artifact) {
@@ -41,6 +41,21 @@ final class LegacyUpdateTls {
             if (!url.equals(metadataBase + "stable.json") && !url.equals(metadataBase + "beta.json") &&
                     !url.equals(metadataBase + "canary.json")) return false;
         }
+        // OkHttp can report an unreachable IPv6 route first, with the IPv4
+        // handshake attached as a suppressed exception. Require missing-anchor
+        // evidence and reject mixed certificate failures in either order.
+        boolean missing = missingAnchor(error);
+        if (!missing && !(error instanceof SocketException)) return false;
+        for (Throwable other : error.getSuppressed()) {
+            if (other instanceof SocketException) continue;
+            if (!missingAnchor(other)) return false;
+            missing = true;
+        }
+        return missing;
+    }
+
+    private static boolean missingAnchor(Throwable error) {
+        if (!(error instanceof SSLHandshakeException)) return false;
         // Conscrypt on API 23/24 reports this as an unspecified validator error.
         // Do not retry hostname, time, protocol, pinning or other handshake failures.
         Throwable cause = error.getCause();
