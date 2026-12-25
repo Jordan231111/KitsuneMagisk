@@ -357,6 +357,26 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
         }
     }
 
+    private class Replacement(val length: Long, val digest: ByteArray)
+
+    private suspend fun snapshot(file: File, limit: Long): Replacement {
+        val length = file.length()
+        verify(file.isFile && length in 1L..limit, "replacement length")
+        val digest = MessageDigest.getInstance("SHA-256")
+        DataInputStream(file.inputStream()).use { source ->
+            var remaining = length
+            while (remaining > 0) {
+                currentCoroutineContext().ensureActive()
+                val n = minOf(remaining, buffer.size.toLong()).toInt()
+                source.readFully(buffer, 0, n)
+                digest.update(buffer, 0, n)
+                remaining -= n
+            }
+            verify(source.read() == -1, "replacement changed size")
+        }
+        return Replacement(length, digest.digest())
+    }
+
     private suspend fun reconstruct(
         output: OutputStream,
         replacements: Map<Partition, File>,
@@ -367,11 +387,11 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
         val (table, entries) = readPrimary(output)
         val parts = partitions(table, entries)
         onPartitions(parts)
-        val lengths = replacements.mapValues { (target, file) ->
+        // Record the selected bytes before processing potentially large gaps.
+        // Length alone cannot detect a same-size edit while a disk is staged.
+        val snapshots = replacements.mapValues { (target, file) ->
             verify(parts.singleOrNull { it.name == target.name } == target, "ambiguous or changed partition")
-            val length = file.length()
-            verify(file.isFile && length in 1L..target.length, "replacement length")
-            length
+            snapshot(file, target.length)
         }
         output.write(entries)
         progress(position, size)
@@ -384,15 +404,19 @@ internal class RecoveryGptProcessor(private val input: InputStream, private val 
                 continue
             }
             // Consume even replaced source bytes so the archive can check its size and CRC.
-            var remaining = lengths.getValue(part)
+            val expected = snapshots.getValue(part)
+            var remaining = expected.length
+            val actual = MessageDigest.getInstance("SHA-256")
             DataInputStream(replacement.inputStream()).use { image ->
                 transfer(end, output, progress) { count ->
                     val n = minOf(remaining, count.toLong()).toInt()
                     image.readFully(buffer, 0, n)
+                    actual.update(buffer, 0, n)
                     buffer.fill(0, n, count)
                     remaining -= n
                 }
                 verify(remaining == 0L && image.read() == -1, "replacement changed size")
+                verify(actual.digest().contentEquals(expected.digest), "replacement content changed")
             }
         }
         // Aluminium recovery places the backup array just before the final sector.

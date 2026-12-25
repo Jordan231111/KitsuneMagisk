@@ -17,7 +17,6 @@ import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Attachment
 import com.topjohnwu.magisk.core.tasks.RecoveryGptProcessor.Staged
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Review
 import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.State
-import com.topjohnwu.magisk.core.tasks.RecoveryUsbSession.Target
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -48,7 +47,6 @@ class RecoveryDrive private constructor(
     private val session = RecoveryUsbSession(Info.isGooglebook)
     val state get() = session.state
     private val attachment = Attachment(device.deviceName, device.vendorId, device.productId)
-    private var blocks = 0L
 
     private fun attached(): Boolean = !closed.get() && !detached.get() &&
         manager.hasPermission(device) && manager.matches(device)
@@ -65,29 +63,7 @@ class RecoveryDrive private constructor(
         override fun receive(data: ByteArray, start: Int, length: Int) = exchange(port.input, data, start, length)
     })
 
-    private val connection = object : RecoveryUsbConnection {
-        override val attachment = this@RecoveryDrive.attachment
-        private var rechecked = false
-
-        override fun targets(): List<Target> {
-            if (!attached()) return emptyList()
-            return listOf(Target(attachment, hasPermission = true, storageInterfaces = 1, logicalUnits = 1,
-                readable = true, writable = true, blockSize = 512, blockCount = blocks))
-        }
-
-        override fun write(offset: Long, buffer: ByteArray, length: Int): Int {
-            if (!rechecked) {
-                storage.recheckMedium()
-                if (!attached()) throw IOException("USB drive removed")
-                rechecked = true
-            }
-            return storage.transfer(false, offset, buffer, length)
-        }
-
-        override fun flush() = storage.flush()
-        override fun read(offset: Long, buffer: ByteArray, length: Int) =
-            storage.transfer(true, offset, buffer, length)
-    }
+    private val connection = RecoveryStorageConnection(attachment, storage, ::attached)
 
     /** Call on explicit selection. Permission and preview alone cannot start a transfer. */
     internal suspend fun review(staged: Staged): Review? = withContext(Dispatchers.IO) {
@@ -199,10 +175,7 @@ class RecoveryDrive private constructor(
                     val maxLun = ByteArray(1)
                     if (handle.controlTransfer(0xa1, 0xfe, 0, port.intf.id, maxLun, 1, 5000) != 1 ||
                         maxLun[0].toInt() != 0) throw IOException("Cannot confirm a single USB logical unit")
-                    val drive = RecoveryDrive(app, manager, device, port, handle, detached, receiver)
-                    drive.blocks = drive.storage.probe()
-                    if (!drive.attached()) throw IOException("USB drive removed")
-                    drive
+                    RecoveryDrive(app, manager, device, port, handle, detached, receiver)
                 }
                 currentCoroutineContext().ensureActive()
                 success = true
