@@ -591,6 +591,24 @@ class UpdateServiceTest : BaseTest {
         }
     }
 
+    @Test fun rejectedManagerCopyPreservesVerifiedPackageAndCleansTemporaryFiles() {
+        val target = File(root, "current.apk")
+        val pkg = metadata.fields["application_id"] as String
+        val pin = trust["certificate_sha256"] as String
+        val source = File(fixtures, "manager.apk")
+        UpdateFiles.copyVerified(appContext, source, target, pkg, 31001, pin)
+        val expected = source.readBytes()
+        val files = root.listFiles()!!.toSet()
+        for (name in listOf("wrong-signer.apk", "wrong-package.apk")) {
+            val rejected = File(fixtures, name)
+            assertTrue(rejected.isFile)
+            rejects { UpdateFiles.copyVerified(appContext, rejected, target, pkg, 31001, pin) }
+            assertTrue(target.readBytes().contentEquals(expected))
+            assertEquals(files, root.listFiles()!!.toSet())
+            UpdateFiles.verifyManager(appContext, target, pkg, 31001, pin, null)
+        }
+    }
+
     @Test fun verifiesCurrentManagerBeforeDynamicLoading() {
         val target = File(root, "current.apk")
         File(fixtures, "manager.apk").copyTo(target)

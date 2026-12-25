@@ -50,6 +50,10 @@ import com.topjohnwu.magisk.ui.component.launchSystemDialog
 import com.topjohnwu.magisk.ui.component.missingOutputPermission
 import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.UrlDraft
+import com.topjohnwu.magisk.ui.deny.AppProcessInfo
+import com.topjohnwu.magisk.ui.deny.CmdlineListItem
+import com.topjohnwu.magisk.ui.deny.DenyAppState
+import com.topjohnwu.magisk.ui.deny.ISOLATED_MAGIC
 import com.topjohnwu.magisk.ui.install.InstallChoices
 import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
@@ -92,6 +96,27 @@ import com.topjohnwu.magisk.core.R as CoreR
 @RunWith(AndroidJUnit4::class)
 class ManagerPreferencesTest {
     private val appContext get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun deletedLegacyRowsStayGoneWhenTheEditorReloads() {
+        // Only construct the editor from synthetic saved records. No live policy edits.
+        val pkg = appContext.packageName
+        val first = "$pkg:archivedA"
+        val second = "$pkg:archivedB"
+        val unrelated = "$pkg.other:archivedA"
+        fun reload(vararg names: String): DenyAppState {
+            val records = names.map { CmdlineListItem("$ISOLATED_MAGIC|$it") }
+            return DenyAppState(AppProcessInfo(appContext.applicationInfo, appContext.packageManager, records))
+        }
+        val saved = reload(first, second, unrelated)
+        assertEquals(setOf(first, second), saved.processes.filter { it.isEnabled }.map { it.process.name }.toSet())
+        val remaining = reload(second, unrelated)
+        assertEquals(second, remaining.processes.single { it.isEnabled }.process.name)
+        assertFalse(remaining.processes.any { it.process.name == first })
+        val cleared = reload(unrelated)
+        assertFalse(cleared.isChecked)
+        assertFalse(cleared.initiallyChecked)
+    }
 
     private val initial = HideStatus(
         ready = true, enabled = false, mode = "hide", configuredMode = "hide",
