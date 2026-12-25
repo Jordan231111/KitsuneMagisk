@@ -466,6 +466,8 @@ abstract class MagiskInstallImpl protected constructor(
                     true
                 }
                 PatchFileClassifier.Type.RecoveryGpt -> {
+                    console.add("- Checking recovery image (read only)")
+                    console.add("- Recovery disk patching and USB output are unavailable")
                     val parts = file.openStream(progress::input).use {
                         RecoveryGptProcessor(it, file.size).inspect()
                     }

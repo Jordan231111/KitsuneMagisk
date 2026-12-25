@@ -46,7 +46,13 @@ class FlashViewModel : BaseViewModel() {
         FLASHING(CoreR.string.flashing),
         SUCCESS(CoreR.string.done),
         FAILED(CoreR.string.failure),
-        CANCELLED(CoreR.string.file_operation_cancelled)
+        CANCELLED(CoreR.string.file_operation_cancelled);
+
+        // Reading a source, including inspection of a recovery disk, never
+        // flashes a device. A terminal result wins over a stale input flag.
+        @StringRes
+        fun statusLabel(reading: Boolean) =
+            if (reading && this == FLASHING) CoreR.string.loading else resultLabel
     }
 
     private val _flashState = MutableStateFlow(State.FLASHING)

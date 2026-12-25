@@ -43,6 +43,16 @@ class TerminalTest : BaseTest {
     }
 
     @Test
+    fun readOnlyInputIsNotFlashingAndCannotMaskAResult() {
+        assertEquals(CoreR.string.loading, State.FLASHING.statusLabel(reading = true))
+        assertEquals(CoreR.string.flashing, State.FLASHING.statusLabel(reading = false))
+        for (result in listOf(State.CANCELLED, State.FAILED, State.SUCCESS)) {
+            assertEquals(result.resultLabel, result.statusLabel(reading = true))
+            assertEquals(result.resultLabel, result.statusLabel(reading = false))
+        }
+    }
+
+    @Test
     fun testCommandStatusAndTty() {
         val terminal = TerminalEmulator(80, 24, 8, 16, null)
         assertTrue("Command must have a terminal", runSuCommand(terminal, "test -t 1"))
