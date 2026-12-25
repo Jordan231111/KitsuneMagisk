@@ -63,11 +63,20 @@ internal fun returnToLauncher(device: UiDevice, automation: UiAutomation) {
         "No depth-zero launcher window for $launcher within 5 s. " +
             "After the deadline the active window belonged to $active and the foreground package was ${device.currentPackageName}."
     }
+    val deadline = SystemClock.uptimeMillis() + 5000
     automation.waitForIdle(500, 5000)
     if (modern) {
-        automation.refreshWindow()
-        val active = automation.rootInActiveWindow?.packageName?.toString()
-        check(active == launcher) { "Expected $launcher in the foreground, found $active" }
+        // On Cuttlefish the launcher root can precede the focus transfer.
+        // Observe that same Home action within the existing idle deadline.
+        while (true) {
+            automation.refreshWindow()
+            val active = automation.rootInActiveWindow?.packageName?.toString()
+            if (active == launcher) return
+            check(SystemClock.uptimeMillis() < deadline) {
+                "Expected $launcher in the foreground, found $active"
+            }
+            SystemClock.sleep(50)
+        }
     }
 }
 
