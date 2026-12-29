@@ -31,6 +31,7 @@ import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.core.model.su.SuPolicy
+import com.topjohnwu.magisk.core.repository.RuntimeLog
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
@@ -773,6 +774,29 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testLogcatFallbackCannotClearTheRuntimeFile() = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        var failed = true
+        val vm = LogViewModel(
+            readLogs = {
+                if (failed) throw java.io.IOException()
+                RuntimeLog("fallback", fromFile = false) to emptyList()
+            },
+            clearFile = { error("Unexpected file clear") },
+            clearHistory = { error("Unexpected history clear") },
+        )
+        withTimeout(5000) {
+            instrumentation.runOnMainSync { vm.startLoading() }
+            assertTrue(vm.uiState.first { !it.loading }.failed)
+            failed = false
+            instrumentation.runOnMainSync { vm.reload() }
+            assertEquals("fallback", vm.uiState.first { !it.failed }.magiskLog)
+            instrumentation.runOnMainSync { vm.clearMagiskLog() }
+            assertEquals("fallback", vm.uiState.value.magiskLog)
+        }
+    }
+
+    @Test
     fun testClearSupersedesAnOlderLogRefresh() = runBlocking {
         val runner = InstrumentationRegistry.getInstrumentation()
         val history = listOf(SuLog(0, 0, 0, "", "", "", 0, 0, "", "", 0))
@@ -786,17 +810,17 @@ class ManagerPreferencesTest {
             val vm = LogViewModel(
                 readLogs = {
                     when (++reads) {
-                        1 -> "visible" to history
+                        1 -> RuntimeLog("visible", fromFile = true) to history
                         2 -> {
                             reading.complete(checkNotNull(currentCoroutineContext()[Job]))
                             // Simulate blocking work that finishes even after cancellation.
                             withContext(NonCancellable) { releaseOld.await() }
-                            "stale" to history
+                            RuntimeLog("stale", fromFile = true) to history
                         }
                         else -> {
                             refreshing.complete(Unit)
                             releaseNew.await()
-                            "fresh" to if (file) history else emptyList()
+                            RuntimeLog("fresh", fromFile = true) to if (file) history else emptyList()
                         }
                     }
                 },

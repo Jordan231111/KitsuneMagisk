@@ -199,6 +199,7 @@
     "app/core/src/main/java/com/topjohnwu/magisk/core/model/su/SuPolicy.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/DBConfig.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/FirmwareCrawler.kt",
+    "app/core/src/main/java/com/topjohnwu/magisk/core/repository/LogRepository.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/NetworkService.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/UpdateCache.kt",
     "app/core/src/main/java/com/topjohnwu/magisk/core/repository/VerifiedUpdates.kt",

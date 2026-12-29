@@ -15,6 +15,7 @@ import com.topjohnwu.magisk.ui.flash.FlashUtils
 import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.utils.asFlow
 import com.topjohnwu.magisk.view.Notifications
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -70,6 +71,7 @@ class ModuleViewModel : AsyncLoadViewModel() {
     data class UiState(
         val loading: Boolean = true,
         val modules: List<ModuleItem> = emptyList(),
+        val failed: Boolean = false,
     )
 
     private val _uiState = MutableStateFlow(UiState())
@@ -87,18 +89,23 @@ class ModuleViewModel : AsyncLoadViewModel() {
     }
 
     override suspend fun doLoadWork() {
-        val moduleLoaded = Info.env.isActive &&
-            withContext(Dispatchers.IO) { LocalModule.loaded() }
-        if (!moduleLoaded) {
-            _uiState.value = UiState(loading = false)
+        if (!Info.env.isActive) {
+            _uiState.value = UiState(loading = false, failed = true)
             return
         }
         val previous = _uiState.value.modules.associateBy { it.module.base.name }
-        val modules = withContext(Dispatchers.IO) {
-            LocalModule.installed().map { module ->
-                val cached = previous[module.base.name]?.takeIf { module.sameUpdateSource(it.module) }
-                ModuleItem(module, updateInfo = cached?.updateInfo)
+        val modules = try {
+            withContext(Dispatchers.IO) {
+                LocalModule.installed().map { module ->
+                    val cached = previous[module.base.name]?.takeIf { module.sameUpdateSource(it.module) }
+                    ModuleItem(module, updateInfo = cached?.updateInfo)
+                }
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _uiState.value = UiState(loading = false, failed = true)
+            return
         }
         _uiState.value = UiState(loading = false, modules = modules)
         // A state update may retry. Fetch each URL once, outside the update lambda.

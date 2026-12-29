@@ -88,4 +88,11 @@
     <string name="policy_saved">Kaydedilen · %1$s</string>
     <string name="policy_running">Geçerli mod · %1$s</string>
     <string name="policy_inactive">İlke hazır değil. Daha sonra yenileyin.</string>
+    <string name="log_read_failed">Günlük okunamadı. Yenileyip tekrar deneyin.</string>
+    <string name="log_android">Android uygulama günlüğü</string>
+    <string name="log_fallback">Çalışma ortamı günlüğü okunamadı. Android günlüğü gösteriliyor.</string>
+    <string name="log_no_entries">Günlük kaydı yok.</string>
+    <string name="module_list_failed">Yüklü modüller okunamadı.</string>
+    <string name="module_staged">Güncelleme hazır. Modülü kaldırabilmek için önce cihazı yeniden başlatıp güncellemeyi uygulayın.</string>
+    <string name="module_removal_pending">Modül yeniden başlatıldığında kaldırılacak. İptal etmek için Geri yükle seçeneğini kullanın.</string>
 </resources>

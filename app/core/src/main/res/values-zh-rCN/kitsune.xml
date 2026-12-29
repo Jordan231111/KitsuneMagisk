@@ -88,4 +88,11 @@
     <string name="policy_saved">已保存 · %1$s</string>
     <string name="policy_running">当前模式 · %1$s</string>
     <string name="policy_inactive">策略尚未就绪。请稍后刷新。</string>
+    <string name="log_read_failed">无法读取日志。请刷新重试。</string>
+    <string name="log_android">Android 应用日志</string>
+    <string name="log_fallback">无法读取运行环境日志文件，正在显示 Android 日志。</string>
+    <string name="log_no_entries">暂无日志。</string>
+    <string name="module_list_failed">无法读取已安装的模块。</string>
+    <string name="module_staged">更新已暂存。重启应用更新后才能移除模块。</string>
+    <string name="module_removal_pending">重启后将移除此模块。选择“恢复”可取消。</string>
 </resources>

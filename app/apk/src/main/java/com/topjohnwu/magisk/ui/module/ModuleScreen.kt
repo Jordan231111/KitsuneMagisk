@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -205,11 +206,14 @@ fun ModuleScreen(
                         modifier = Modifier.size(64.dp)
                     )
                     Text(
-                        text = stringResource(CoreR.string.module_empty),
+                        text = stringResource(if (uiState.failed) CoreR.string.module_list_failed else CoreR.string.module_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
+                    if (uiState.failed) {
+                        TextButton(onClick = viewModel::reload) { Text(stringResource(CoreR.string.manager_refresh)) }
+                    }
                 }
             }
             return@Scaffold
@@ -344,9 +348,10 @@ private fun ModuleCard(
                 }
             }
 
-            if (item.isUpdated) {
+            if (item.isUpdated || item.isRemoved) {
                 Text(
-                    text = stringResource(CoreR.string.reboot_apply_change),
+                    text = stringResource(if (item.isUpdated) CoreR.string.module_staged
+                        else CoreR.string.module_removal_pending),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp)

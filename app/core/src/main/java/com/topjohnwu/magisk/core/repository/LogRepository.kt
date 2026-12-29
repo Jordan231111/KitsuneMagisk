@@ -5,8 +5,11 @@ import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.data.SuLogDao
 import com.topjohnwu.magisk.core.ktx.await
 import com.topjohnwu.magisk.core.model.su.SuLog
+import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
+import java.io.IOException
 
+data class RuntimeLog(val text: String, val fromFile: Boolean)
 
 class LogRepository(
     private val logDao: SuLogDao
@@ -14,26 +17,21 @@ class LogRepository(
 
     suspend fun fetchSuLogs() = logDao.fetchAll()
 
-    suspend fun fetchMagiskLogs(): String {
-        val list = object : AbstractMutableList<String>() {
-            val buf = StringBuilder()
-            override val size get() = 0
-            override fun get(index: Int): String = ""
-            override fun removeAt(index: Int): String = ""
-            override fun set(index: Int, element: String): String = ""
-            override fun add(index: Int, element: String) {
-                if (element.isNotEmpty()) {
-                    buf.append(element)
-                    buf.append('\n')
-                }
+    suspend fun fetchMagiskLogs(): RuntimeLog {
+        val text = StringBuilder()
+        val lines = object : CallbackList<String>(Runnable::run) {
+            override fun onAddElement(e: String) {
+                if (e.isNotEmpty()) text.appendLine(e)
             }
         }
-        if (Info.env.isActive) {
-            Shell.cmd("cat ${Const.MAGISK_LOG} || logcat -d -s Magisk").to(list).await()
-        } else {
-            Shell.cmd("logcat -d").to(list).await()
+        val rooted = Info.env.isActive
+        if (rooted && Shell.cmd("cat ${Const.MAGISK_LOG}").to(lines).await().isSuccess) {
+            return RuntimeLog(text.toString(), fromFile = true)
         }
-        return list.buf.toString()
+        text.clear()
+        val command = if (rooted) "logcat -d -s Magisk" else "logcat -d"
+        if (!Shell.cmd(command).to(lines).await().isSuccess) throw IOException("Cannot read Android log")
+        return RuntimeLog(text.toString(), fromFile = false)
     }
 
     suspend fun clearLogs() = logDao.deleteAll()

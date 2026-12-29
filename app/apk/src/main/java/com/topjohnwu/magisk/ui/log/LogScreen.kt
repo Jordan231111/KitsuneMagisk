@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
@@ -91,7 +92,7 @@ fun LogScreen(
     val hasRoot = Info.env.isActive
     val tabTitles = listOf(
         stringResource(CoreR.string.superuser),
-        stringResource(CoreR.string.magisk)
+        stringResource(CoreR.string.runtime_title)
     )
     val pagerState = rememberPagerState(pageCount = { tabTitles.size })
     val isMagiskLogPage = !hasRoot || pagerState.currentPage == 1
@@ -120,6 +121,9 @@ fun LogScreen(
                 TopAppBar(
                     title = { Text(stringResource(CoreR.string.logs)) },
                     actions = {
+                        IconButton(onClick = viewModel::reload) {
+                            Icon(Icons.Default.Refresh, stringResource(CoreR.string.manager_refresh))
+                        }
                         if (isMagiskLogPage) {
                             IconButton(onClick = saveDiagnostics) {
                                 Icon(
@@ -127,20 +131,20 @@ fun LogScreen(
                                     contentDescription = stringResource(CoreR.string.manager_diagnostics),
                                 )
                             }
-                            IconButton(onClick = saveMagiskLog) {
+                            IconButton(onClick = saveMagiskLog, enabled = !uiState.loading && !uiState.failed) {
                                 Icon(Icons.Default.Save, stringResource(CoreR.string.menuSaveLog))
                             }
                         }
-                        IconButton(
-                            onClick = {
-                                if (isMagiskLogPage) viewModel.clearMagiskLog()
-                                else viewModel.clearLog()
+                        if (!isMagiskLogPage || uiState.fromFile) {
+                            IconButton(
+                                enabled = !uiState.loading && !uiState.failed,
+                                onClick = {
+                                    if (isMagiskLogPage) viewModel.clearMagiskLog()
+                                    else viewModel.clearLog()
+                                }
+                            ) {
+                                Icon(Icons.Default.Delete, stringResource(CoreR.string.menuClearLog))
                             }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(CoreR.string.menuClearLog),
-                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -149,6 +153,11 @@ fun LogScreen(
                     ),
                     scrollBehavior = scrollBehavior
                 )
+                if (isMagiskLogPage && !uiState.fromFile && !uiState.loading && !uiState.failed) {
+                    Text(stringResource(if (hasRoot) CoreR.string.log_fallback else CoreR.string.log_android),
+                        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.bodyMedium)
+                }
                 if (hasRoot) {
                     PrimaryTabRow(
                         selectedTabIndex = pagerState.currentPage,
@@ -167,7 +176,11 @@ fun LogScreen(
             }
         }
     ) { padding ->
-        if (uiState.loading) {
+        if (uiState.failed) {
+            Box(Modifier.fillMaxSize().padding(padding).padding(16.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(CoreR.string.log_read_failed))
+            }
+        } else if (uiState.loading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -245,7 +258,7 @@ private fun SuLogTab(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = stringResource(CoreR.string.log_data_none),
+                    text = stringResource(CoreR.string.log_no_entries),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -413,7 +426,7 @@ private fun MagiskLogTab(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = stringResource(CoreR.string.log_data_magisk_none),
+                    text = stringResource(CoreR.string.log_no_entries),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

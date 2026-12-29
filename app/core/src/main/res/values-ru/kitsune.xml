@@ -88,4 +88,11 @@
     <string name="policy_saved">Сохранено · %1$s</string>
     <string name="policy_running">Текущий режим · %1$s</string>
     <string name="policy_inactive">Политика ещё не готова. Обновите позже.</string>
+    <string name="log_read_failed">Не удалось прочитать журнал. Обновите его.</string>
+    <string name="log_android">Журнал приложения Android</string>
+    <string name="log_fallback">Файл журнала среды недоступен. Показан журнал Android.</string>
+    <string name="log_no_entries">В журнале нет записей.</string>
+    <string name="module_list_failed">Не удалось получить список установленных модулей.</string>
+    <string name="module_staged">Обновление подготовлено. Чтобы удалить модуль, сначала перезагрузите устройство для применения обновления.</string>
+    <string name="module_removal_pending">Модуль будет удалён при перезагрузке. Нажмите «Восстановить», чтобы отменить.</string>
 </resources>

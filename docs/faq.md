@@ -55,9 +55,9 @@ If a status read fails, retry it. If you have a terminal where the Kitsune
 command is available, [`magisk --daemon-version-json`](build-info.md#runtime-queries)
 queries the running daemon without starting it. A missing command or denied
 access leaves the result unknown. If the problem persists, note the exact
-error and build. Open **Logs** and select **KitsuneMagisk Next** if there
-are two tabs. The download icon (**Export diagnostics**) saves a local
-report. Review it before sharing. Avoid removing apps or clearing data on
+error and build. Open **Logs** and select **Runtime** (**KitsuneMagisk Next** in
+0.1.0) if there are two tabs. **Save log** writes the visible log.
+**Export diagnostics** saves a separate local report. Review it before sharing. Avoid removing apps or clearing data on
 the basis of a failed check alone.
 
 ### Why did the launcher icon change?

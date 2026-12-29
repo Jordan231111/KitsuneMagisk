@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.io.IOException
 import java.util.Locale
 
 // Fresh observations of one directory can contain different metadata.
@@ -156,10 +157,9 @@ class LocalModule(
         fun loaded() = RootUtils.fs.getFile(Const.MODULE_PATH).exists()
 
         suspend fun installed() = withContext(Dispatchers.IO) {
-            RootUtils.fs.getFile(Const.MODULE_PATH)
-                .listFiles()
-                .orEmpty()
-                .filter { !it.isFile && !it.isHidden }
+            val files = RootUtils.fs.getFile(Const.MODULE_PATH).listFiles()
+                ?: throw IOException("Cannot list module directory")
+            files.filter { !it.isFile && !it.isHidden }
                 .map { LocalModule(it) }
                 .sortedBy { it.name.lowercase(Locale.ROOT) }
         }

@@ -88,4 +88,11 @@
     <string name="policy_saved">Đã lưu · %1$s</string>
     <string name="policy_running">Chế độ hiện tại · %1$s</string>
     <string name="policy_inactive">Chính sách chưa sẵn sàng. Hãy làm mới sau.</string>
+    <string name="log_read_failed">Không đọc được nhật ký. Hãy làm mới để thử lại.</string>
+    <string name="log_android">Nhật ký ứng dụng Android</string>
+    <string name="log_fallback">Không đọc được tệp nhật ký môi trường chạy. Đang hiển thị nhật ký Android.</string>
+    <string name="log_no_entries">Chưa có mục nhật ký.</string>
+    <string name="module_list_failed">Không đọc được danh sách mô-đun đã cài.</string>
+    <string name="module_staged">Bản cập nhật đang chờ. Hãy khởi động lại để áp dụng trước khi gỡ mô-đun.</string>
+    <string name="module_removal_pending">Mô-đun sẽ bị gỡ khi khởi động lại. Chọn Khôi phục để hủy.</string>
 </resources>

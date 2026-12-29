@@ -86,6 +86,10 @@ manager. Check both the bar and the rail. A cancelled gesture must leave the
 page selected. A dialog or child screen handles its own Back action first.
 Background pages must not consume events intended for the current tab.
 
+The Runtime tab labels its Android log fallback. Only a successful file read enables
+clearing the runtime file. A failed refresh offers retry instead of reporting an
+empty history. Save log and Export diagnostics have separate outputs.
+
 Clear a log while a refresh is in progress. A successful clear removes the
 selected rows and their export text together. A late read must not restore
 them. Keep the other log visible and report a failed clear without discarding

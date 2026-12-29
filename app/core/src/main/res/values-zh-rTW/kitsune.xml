@@ -88,4 +88,11 @@
     <string name="policy_saved">已儲存 · %1$s</string>
     <string name="policy_running">目前模式 · %1$s</string>
     <string name="policy_inactive">政策尚未就緒。請稍後重新整理。</string>
+    <string name="log_read_failed">無法讀取記錄。請重新整理後再試。</string>
+    <string name="log_android">Android 應用程式記錄</string>
+    <string name="log_fallback">無法讀取執行環境記錄檔，正在顯示 Android 記錄。</string>
+    <string name="log_no_entries">目前沒有記錄。</string>
+    <string name="module_list_failed">無法讀取已安裝的模組。</string>
+    <string name="module_staged">更新已暫存。請重新啟動以套用更新，之後才能移除模組。</string>
+    <string name="module_removal_pending">重新啟動後將移除此模組。選取「還原」即可取消。</string>
 </resources>
