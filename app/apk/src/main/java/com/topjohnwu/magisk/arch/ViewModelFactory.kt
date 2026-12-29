@@ -14,9 +14,11 @@ import com.topjohnwu.magisk.ui.module.ModuleViewModel
 import com.topjohnwu.magisk.ui.settings.SettingsViewModel
 import com.topjohnwu.magisk.ui.superuser.SuperuserViewModel
 import com.topjohnwu.magisk.ui.surequest.SuRequestViewModel
+import com.topjohnwu.magisk.ui.systemmode.RuntimeStatusViewModel
 
 val VMFactory: ViewModelProvider.Factory = viewModelFactory {
     initializer { HomeViewModel(ServiceLocator.networkService) }
+    initializer { RuntimeStatusViewModel() }
     initializer { LogViewModel(ServiceLocator.logRepo) }
     initializer { SuperuserViewModel(ServiceLocator.policyDB) }
     initializer { InstallViewModel() }

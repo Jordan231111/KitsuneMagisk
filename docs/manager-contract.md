@@ -203,6 +203,13 @@ installed backend before claiming complete device support.
 
 ## System Mode, recovery and diagnostics
 
+Home, Settings and System Mode share the current runtime check. Refresh queries
+the running daemon through the existing shell and reads the installation record
+independently. A previous response is labeled as such. A missing reply or an
+unreadable record cannot trigger environment repair. A policy read has its own
+result, even if the runtime answered. A pending update can coexist with a reply
+from the previous build.
+
 The status screen asks the manager's already-authorized root service for the transaction state.
 This works while an update is pending and a new root shell cannot start. The service reads a
 bounded receipt without executing it and returns only the status. Malformed or duplicate fields

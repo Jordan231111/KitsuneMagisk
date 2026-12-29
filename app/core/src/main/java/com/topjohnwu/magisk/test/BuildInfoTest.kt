@@ -150,6 +150,8 @@ class BuildInfoTest : BaseTest {
         assertNotNull(identity)
         assertTrue(identity!!.matchesApp)
         assertEquals(BuildConfig.APP_VERSION_CODE, identity.appVersionCode)
+        assertEquals("0.1.1", identity.productVersion)
+        assertEquals(BuildConfig.MAGISK_COMPAT_VERSION_CODE, identity.compatVersionCode)
         assertEquals(31032, BuildConfig.APP_VERSION_CODE)
         assertEquals(31100, BuildConfig.MAGISK_COMPAT_VERSION_CODE)
         assertEquals("31.1", JSONObject(json).getString("upstream_version"))

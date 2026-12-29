@@ -12,6 +12,7 @@ import com.topjohnwu.magisk.core.ktx.await
 import com.topjohnwu.magisk.core.ktx.reboot
 import com.topjohnwu.magisk.core.ktx.openWebLink
 import com.topjohnwu.magisk.core.ktx.toast
+import com.topjohnwu.magisk.core.model.RuntimeStatus
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
@@ -104,8 +105,6 @@ class HomeViewModel(
         val showManagerInstall: UpdateInfo? = null,
         val showLoading: Boolean = false,
         val envFixCode: Int = 0,
-        val magiskState: State = computeMagiskState(),
-        val magiskInstalledVersion: String = computeMagiskInstalledVersion(),
         val managerInstalledVersion: String = computeManagerInstalledVersion(),
     )
 
@@ -120,26 +119,8 @@ class HomeViewModel(
     )
     private var envCheckJob: Job? = null
 
-    val magiskState get() = _uiState.value.magiskState
-    val magiskInstalledVersion get() = _uiState.value.magiskInstalledVersion
-    val managerInstalledVersion get() = _uiState.value.managerInstalledVersion
-
     companion object {
         private var checkedEnv = false
-
-        fun computeMagiskState() = when {
-            Info.isRooted && Info.env.isUnsupported -> State.OUTDATED
-            !Info.env.isActive -> State.INVALID
-            !Info.env.matchesApp -> State.OUTDATED
-            else -> State.UP_TO_DATE
-        }
-
-        fun computeMagiskInstalledVersion() = Info.env.run {
-            if (isActive)
-                "$versionString ($versionCode)" + if (isDebug) " (D)" else ""
-            else
-                ""
-        }
 
         fun computeManagerInstalledVersion() =
             "${BuildConfig.APP_VERSION_NAME} (${BuildConfig.APP_VERSION_CODE})" +
@@ -152,18 +133,14 @@ class HomeViewModel(
         Info.updateRevision.collect { refresh.visible(it) }
     }
 
+    fun checkEnvironment(status: RuntimeStatus) {
+        if (!status.canCheckEnvironment || status.current != Info.env.identity || !Info.env.isActive ||
+            checkedEnv || envCheckJob?.isActive == true) return
+        envCheckJob = viewModelScope.launch { ensureEnv() }
+    }
+
     override suspend fun doLoadWork() {
-        _uiState.update {
-            it.copy(
-                appState = State.LOADING,
-                magiskState = computeMagiskState(),
-                magiskInstalledVersion = computeMagiskInstalledVersion(),
-                managerInstalledVersion = computeManagerInstalledVersion(),
-            )
-        }
-        if (!checkedEnv && magiskState != State.INVALID && envCheckJob?.isActive != true) {
-            envCheckJob = viewModelScope.launch { ensureEnv() }
-        }
+        _uiState.update { it.copy(appState = State.LOADING) }
         val revision = Info.updateRevision.value
         val update = Info.fetchUpdate(svc, expectedRevision = revision)
         if (revision != Info.updateRevision.value) return
@@ -253,7 +230,7 @@ class HomeViewModel(
         val cmd = "env_check $version ${Info.env.versionCode}" +
             if (identity == null) "" else " ${identity.protocolVersion} ${identity.buildId}"
         val code = Shell.cmd(cmd).await().code
-        if (code != 0) {
+        if (code in 1..3) {
             _uiState.update { it.copy(envFixCode = code) }
         }
         checkedEnv = true

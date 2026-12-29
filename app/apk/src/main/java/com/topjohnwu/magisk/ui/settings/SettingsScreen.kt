@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,7 +53,6 @@ import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
 import com.topjohnwu.magisk.ui.component.AdaptiveColumns
@@ -68,6 +66,9 @@ import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.component.rememberPermissionRequest
 import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import com.topjohnwu.magisk.ui.systemmode.connectionLabel
+import com.topjohnwu.magisk.ui.systemmode.description
+import com.topjohnwu.magisk.ui.systemmode.runtimeMonitor
 import com.topjohnwu.magisk.core.R as CoreR
 
 private enum class Section { Customization, App, SystemMode, Magisk, Superuser }
@@ -86,11 +87,11 @@ fun SettingsScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
     val listState = rememberLazyListState()
-    val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
-    val canCheckSystemMode = Info.isRooted || serviceConnected
-    val showSystemMode by produceState(canCheckSystemMode, canCheckSystemMode) {
-        value = canCheckSystemMode || ManagerDiagnostics.hasVisibleSystemModeFiles()
-    }
+    val monitor = runtimeMonitor(isCurrentPage)
+    val runtime by monitor.status.collectAsStateWithLifecycle()
+    val record = runtime.record
+    val showSystemMode = Info.isRooted || Info.isSystemMode || record?.visibleFiles == true ||
+        (record != null && record.state != ManagerDiagnostics.UNAUTHORIZED)
     // Permission results and editors must outlive an offscreen card or a change of layout.
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
@@ -151,7 +152,7 @@ fun SettingsScreen(
                     )
                     Section.SystemMode -> SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
-                        summary = stringResource(CoreR.string.system_mode_status_summary),
+                        summary = listOfNotNull(runtime.connectionLabel(), record?.description()).joinToString("\n"),
                         onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
                     )
                     Section.Magisk -> MagiskSection(viewModel)

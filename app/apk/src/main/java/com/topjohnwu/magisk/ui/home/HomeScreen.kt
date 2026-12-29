@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -90,6 +89,8 @@ import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.ktx.reboot
+import com.topjohnwu.magisk.core.model.ManagerDiagnostics
+import com.topjohnwu.magisk.core.model.RuntimeStatus
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.ui.component.LoadingDialog
 import com.topjohnwu.magisk.ui.component.MagiskDialog
@@ -101,6 +102,9 @@ import com.topjohnwu.magisk.ui.install.InstallViewModel
 import com.topjohnwu.magisk.ui.install.cacheReleaseNotes
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
+import com.topjohnwu.magisk.ui.systemmode.connectionLabel
+import com.topjohnwu.magisk.ui.systemmode.description
+import com.topjohnwu.magisk.ui.systemmode.runtimeMonitor
 import kotlinx.coroutines.flow.first
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
@@ -136,6 +140,11 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navigator = LocalNavigator.current
+    val monitor = runtimeMonitor(isCurrentPage)
+    val runtime by monitor.status.collectAsStateWithLifecycle()
+    LaunchedEffect(runtime, isCurrentPage) {
+        if (isCurrentPage) viewModel.checkEnvironment(runtime)
+    }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     LoadingDialog(visible = uiState.showLoading)
 
@@ -229,7 +238,8 @@ fun HomeScreen(
         showUninstallDialog || managerUpdate != null || showInstallDialog || openInstall
     val runningBuild = Info.env.identity?.buildId
     val setup = remember(envFixCode, runningBuild) { SetupWarning(envFixCode, runningBuild) }
-    if (setup.shouldShow(dismissedSetup, busy)) {
+    if (runtime.canCheckEnvironment && runtime.current == Info.env.identity &&
+        setup.shouldShow(dismissedSetup, busy)) {
         EnvFixComposableDialog(
             code = setup.code,
             onDismiss = {
@@ -258,14 +268,6 @@ fun HomeScreen(
                 title = { Text(stringResource(CoreR.string.section_home)) },
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    if (Info.env.isActive) {
-                        IconButton(onClick = { viewModel.onDeletePressed() }) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(CoreR.string.uninstall_magisk_title),
-                            )
-                        }
-                    }
                     if (Info.isRooted) {
                         RebootButton(viewModel.safeMode)
                     }
@@ -285,22 +287,15 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (uiState.isNoticeVisible) {
-                item("notice", span = { GridItemSpan(maxLineSpan) }) {
-                    NoticeCard(onHide = viewModel::hideNotice)
-                }
-            }
-
             item("core") {
                 CoreCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = uiState.magiskState,
-                    version = uiState.magiskInstalledVersion,
+                    runtime = runtime,
+                    onRefresh = monitor::refresh,
+                    onSystemMode = dropUnlessResumed { navigator.push(Route.SystemMode) },
+                    onUninstall = viewModel::onDeletePressed,
                     onInstallClicked = { showInstallDialog = true }
                 )
             }
-
-            item("status") { StatusCard() }
 
             item("app") {
                 AppCard(
@@ -313,6 +308,14 @@ fun HomeScreen(
                     onManagerPressed = viewModel::onManagerPressed,
                     onHideRestorePressed = onAppMigration,
                 )
+            }
+
+            item("status") { StatusCard(runtime) }
+
+            if (uiState.isNoticeVisible) {
+                item("notice", span = { GridItemSpan(maxLineSpan) }) {
+                    NoticeCard(onHide = viewModel::hideNotice)
+                }
             }
 
             item("support") {
@@ -526,85 +529,83 @@ private fun InstallButton(
     }
 }
 
-// Reserve the logo and button chrome plus a readable title and action at the user's text scale.
+// Give the primary action a full line when text or the available width would crowd it.
 internal fun stackCoreAction(widthDp: Float, fontScale: Float) =
     widthDp < 64f + 56f + (136f + 48f) * fontScale
 
 @Composable
 private fun CoreCard(
-    state: HomeViewModel.State,
-    version: String,
+    runtime: RuntimeStatus,
+    onRefresh: () -> Unit,
+    onSystemMode: () -> Unit,
+    onUninstall: () -> Unit,
     onInstallClicked: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val isInstalled = state != HomeViewModel.State.INVALID
-    val actionLabel = when (state) {
-        HomeViewModel.State.OUTDATED -> stringResource(CoreR.string.update)
-        HomeViewModel.State.INVALID -> stringResource(CoreR.string.install)
-        HomeViewModel.State.UP_TO_DATE -> stringResource(CoreR.string.reinstall)
-        HomeViewModel.State.LOADING -> null
+    val identity = runtime.current
+    val record = runtime.record
+    val showRecord = record != null && record.state != "ABSENT" &&
+        (record.state != ManagerDiagnostics.UNAUTHORIZED || record.visibleFiles || Info.isSystemMode)
+    val action = when {
+        showRecord && record?.state != "BOOT_VERIFIED" -> CoreR.string.install_options
+        identity?.matchesApp == true -> CoreR.string.runtime_reinstall
+        identity?.isCompatible == true && identity.appVersionCode < BuildConfig.APP_VERSION_CODE ->
+            CoreR.string.runtime_update
+        identity != null || Info.hasMagiskState || runtime.lastKnown != null -> CoreR.string.install_options
+        else -> CoreR.string.runtime_install
     }
 
     Card(
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(18.dp)) {
-            val logo = @Composable {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(CoreR.drawable.ic_magisk_outline),
                     contentDescription = null,
-                    tint = if (isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(48.dp)
                 )
-            }
-            val details = @Composable {
-                Text(
-                    text = stringResource(CoreR.string.magisk),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(
-                    text = if (isInstalled) {
-                        version.ifEmpty { stringResource(CoreR.string.not_available) }
-                    } else stringResource(CoreR.string.not_installed),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isInstalled) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.error
-                )
-            }
-            val action = @Composable {
-                if (actionLabel != null) {
-                    InstallButton(label = actionLabel, onClick = onInstallClicked, isPrimary = !isInstalled)
+                Spacer(Modifier.width(16.dp))
+                Text(stringResource(CoreR.string.runtime_title), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge)
+                IconButton(onClick = onRefresh) {
+                    Icon(Icons.Default.Refresh, stringResource(CoreR.string.runtime_refresh))
                 }
             }
-
-            if (stackCoreAction(maxWidth.value, LocalDensity.current.fontScale)) {
-                Column(Modifier.fillMaxWidth()) {
-                    details()
-                    Spacer(Modifier.height(12.dp))
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically
-                    ) {
-                        logo()
-                        action()
+            Text(runtime.connectionLabel(), style = MaterialTheme.typography.bodyMedium)
+            if (showRecord && record != null) {
+                Text(record.description(), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stack = stackCoreAction(maxWidth.value, LocalDensity.current.fontScale)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    InstallButton(
+                        label = stringResource(action),
+                        onClick = onInstallClicked,
+                        modifier = if (stack) Modifier.fillMaxWidth() else Modifier,
+                        isPrimary = identity == null && !showRecord,
+                    )
+                    if (showRecord || Info.isSystemMode) {
+                        TextButton(onClick = onSystemMode) { Text(stringResource(CoreR.string.system_mode_title)) }
                     }
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    logo()
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) { details() }
-                    action()
+                    if (Info.env.isActive) {
+                        TextButton(onClick = onUninstall) {
+                            Text(stringResource(CoreR.string.uninstall_magisk_title), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         }
     }
 }
-
 
 @Composable
 private fun AppCard(
@@ -617,9 +618,11 @@ private fun AppCard(
     onHideRestorePressed: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val appLabel = remember(context) { context.applicationInfo.loadLabel(context.packageManager).toString() }
     val actionLabel = when (state) {
-        HomeViewModel.State.OUTDATED -> stringResource(CoreR.string.update)
-        HomeViewModel.State.UP_TO_DATE -> stringResource(CoreR.string.reinstall)
+        HomeViewModel.State.OUTDATED -> stringResource(CoreR.string.app_update)
+        HomeViewModel.State.UP_TO_DATE -> stringResource(CoreR.string.app_reinstall)
         else -> null
     }
 
@@ -648,7 +651,7 @@ private fun AppCard(
                     )
                     Spacer(Modifier.width(16.dp))
                     Text(
-                        text = stringResource(CoreR.string.home_app_title),
+                        text = appLabel,
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -695,7 +698,10 @@ private fun AppCard(
                 AppDetailRow(label = stringResource(CoreR.string.home_latest_version), value = remoteVersion)
             }
             AppDetailRow(label = stringResource(CoreR.string.home_installed_version), value = version)
-            AppDetailRow(label = stringResource(CoreR.string.home_package), value = LocalContext.current.packageName)
+            AppDetailRow(label = stringResource(CoreR.string.home_package), value = context.packageName)
+            Info.stub?.let { stub ->
+                AppDetailRow(label = stringResource(CoreR.string.proxy_version), value = stub.version.toString())
+            }
 
             if (progress != null) {
                 Spacer(Modifier.height(8.dp))
@@ -744,15 +750,20 @@ private data class StatusInfo(val label: String, val status: String)
 
 @Composable
 private fun StatusCard(
+    runtime: RuntimeStatus,
     modifier: Modifier = Modifier
 ) {
     val statuses = listOf(
         StatusInfo(
             label = stringResource(CoreR.string.zygisk),
-            status = stringResource(if (Info.isZygiskEnabled) CoreR.string.enabled else CoreR.string.disabled)
+            status = stringResource(when {
+                runtime.current?.isCompatible != true -> CoreR.string.not_available
+                Info.isZygiskEnabled -> CoreR.string.enabled
+                else -> CoreR.string.disabled
+            })
         ),
         StatusInfo(
-            label = stringResource(CoreR.string.ramdisk),
+            label = stringResource(CoreR.string.boot_ramdisk),
             status = stringResource(if (Info.ramdisk) CoreR.string.yes else CoreR.string.no)
         )
     )

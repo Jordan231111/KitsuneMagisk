@@ -7,6 +7,8 @@ data class RuntimeIdentity(
     val protocolVersion: Int,
     val appVersionCode: Int,
     val applicationId: String,
+    val productVersion: String? = null,
+    val compatVersionCode: Int? = null,
 ) {
     val isCompatible get() = protocolVersion == BuildConfig.PROTOCOL_VERSION &&
         applicationId == BuildConfig.APP_PACKAGE_NAME
@@ -21,7 +23,9 @@ data class RuntimeIdentity(
             val protocol = json.getInt("protocol_version")
             val code = json.getInt("app_version_code")
             require(protocol > 0 && code > 0)
-            RuntimeIdentity(buildId, protocol, code, json.getString("application_id"))
+            RuntimeIdentity(buildId, protocol, code, json.getString("application_id"),
+                json.optString("product_version").takeIf { it.matches(Regex("[0-9][0-9A-Za-z.-]{0,63}")) },
+                json.optInt("compat_version_code").takeIf { it > 0 })
         }.getOrNull()
     }
 }
