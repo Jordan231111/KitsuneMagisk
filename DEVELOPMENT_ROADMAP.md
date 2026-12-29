@@ -117,7 +117,30 @@ The 31031 scope leaves [four physical targets](https://github.com/Jordan231111/K
 
 **P0 · In progress.** Continue physical-device validation and matched performance measurements. The Compose manager now owns the migrated workflows. Verify cold and warm navigation, input, pending permissions and recovery in both build variants. Trace callers before removing a plugin, adapter or resource. Keep the shared APK protocol, signed loader and resource package independently testable. Measure cold and incremental builds, artifact size and startup on paired configurations. P1–P3 are follow-on work and do not gate v31.1.
 
-**P1 · Recovery and consent.** Start with read-only evidence. Reuse the [transaction and mount rules](docs/module-contract.md), [System Mode journal](docs/install.md) and [consent contract](docs/manager-contract.md). Each row is a separate review boundary. Linked reports establish individual problems, with frequency and applicability to Kitsune still to be measured.
+### Full cleanup milestone
+
+Complete this milestone after 0.1.0 and before P1 feature expansion. Review every shipped screen, shared runtime, native component, installer, build tool and current user guide for unnecessary text, duplication, obsolete code and misleading behavior.
+
+- **Simplify the UI** by shortening routine text and showing migration advice when applicable. Remove the unconditional Lite notice and redundant installation guidance on verified System Mode. Investigate the observed Ramdisk and Zygisk status inconsistencies. Preserve useful warnings, labeled controls, themes, translations and accessibility.
+- **Reduce code and packaging overhead** after tracing callers of dead branches, wrappers, dependencies and repetitive comments. Split files where responsibilities become clearer. Measure test-code retention and APK size while preserving tests of the optimized production manager. Retained test classes alone do not establish waste.
+- **Reconcile documentation** by correcting the root-hiding FAQ and stale qualification claims. Separate current instructions from historical evidence and reduce repeated PR narratives. Preserve attribution, migration decisions, the 108-feature inventory and its independent audit inputs.
+- **Complete the milestone** by verifying corrected behavior and preserved original/legacy workflows in debug and production, including settings, install, upgrade, recovery and uninstall on affected targets. Follow the [app](.agents/skills/magisk-app/SKILL.md), [native](.agents/skills/magisk-native/SKILL.md) and [release](docs/release.md) guides. Retain useful assertions and coverage. Changed APKs need a new version code.
+
+### Planned features and the 31031 baseline
+
+All six P1 work items, five P2 areas and three P3 proposals below remain in scope. The [108-feature ledger](docs/port-ledger.md) includes 26 documented retirements or replacements and four unqualified physical targets. Check visible workflows and saved choices when reviewing preservation.
+
+| Area | Present in 31031 | Remaining plan |
+|---|---|---|
+| Diagnostics and recovery | [Diagnostic export](app/core/src/main/java/com/topjohnwu/magisk/core/model/ManagerDiagnostics.kt), Safe Mode, boot counting and System Mode recovery | Doctor, guided Rescue, named snapshots, Try for One Boot and a module conflict preview |
+| Root access | Interactive consent, authentication, temporary grants, expiry, revocation and Android user handling | Last-use review, unused-grant reminders, pausing requests and confirmed bulk actions |
+| Modules | [Install, update, enable, remove and action controls](app/apk/src/main/java/com/topjohnwu/magisk/ui/module/ModuleViewModel.kt), name ordering and [transaction recovery](native/src/core/module_store.rs) | Search, selectable persistent sort, favorites, categories, profiles, pins, notifications, history and user-selected rollback |
+| Installation, performance and appearance | Image readers, ordinary and System Mode installation, timing sampler, original themes and adaptive layouts | Guided preflight, matched benchmarks, selective portable settings export and the remaining customization and accessibility checks |
+| Module author tools | [Versioned starter](tools/module-template/README.md) | Declarative settings, expanded author fixtures, widgets and Quick Settings evaluation |
+
+Snapshots and portable backup remain optional product proposals. Copies require an explicit user action and bounded retention.
+
+**P1 · Recovery and consent — planned.** Start with read-only evidence. Reuse the [transaction and mount rules](docs/module-contract.md), [System Mode journal](docs/install.md) and [consent contract](docs/manager-contract.md). Each row is a separate review boundary. Linked reports establish individual problems, with frequency and applicability to Kitsune still to be measured.
 
 | Order and user need | Implementation and risk | Acceptance before enabling |
 |---|---|---|
@@ -128,7 +151,7 @@ The 31031 scope leaves [four physical targets](https://github.com/Jordan231111/K
 | 5 · Explain [overlapping files](https://github.com/topjohnwu/Magisk/issues/6935) before and after installation | Compare inventory and archive metadata on demand, without executing supplied code. Show evidence for path collisions, prerequisites, API, ABI, page size, integrity and known conflicts. [MMRL](https://github.com/MMRLApp/MMRL) provides a comparison for file visibility. | Test aliases, ordinary precedence, early conflicts, malformed ZIPs and undeclared script effects. Separate verified incompatibility, potential conflict and unknown. A successful install gives no safety guarantee. |
 | 6 · Review access by Android user | Reuse authenticated edits. Show last use, temporary choices, expiry, shared UID scope, unused grants and bounded local decision history. Evaluate reminders, notification controls, pausing new requests and confirmed bulk revocation. | Cross profile, expiry, concurrent revoke, [authentication](https://github.com/tiann/KernelSU/issues/3432), cancellation and timeout tests must yield zero unintended grants. Keep command data out of the summary. |
 
-**P2 · Daily use.** Build on the verified inventory, recovery and consent paths.
+**P2 · Daily use — planned.** Build on the verified inventory, recovery and consent paths.
 
 | Scope | Dependency and acceptance |
 |---|---|
@@ -143,6 +166,21 @@ The 31031 scope leaves [four physical targets](https://github.com/Jordan231111/K
 - After portable backup, test a versioned declarative form for typed fields, choices, limits, help, reset and selective import/export. [KernelSU configuration](https://github.com/tiann/KernelSU/blob/main/website/docs/guide/module-config.md) is a storage precedent. Reject unknown actions, excessive input and invalid values. Rendering must run no third-party commands. Existing modules need no schema.
 - Extend the [starter](tools/module-template/README.md) with metadata checks, versioned examples and reproducible compatibility and recovery fixtures. Require accurate errors for each rejected fixture. Publish advanced rules only with a reproducible positive and negative control.
 - Prototype optional read-only widgets and Quick Settings shortcuts to existing screens if demand emerges. Check locked and secondary profiles, stale data and idle cost. Require in-app confirmation for changes.
+
+### Root ecosystem review
+
+Reviewed December 29, 2026 using project documentation and user reports. Cross-project module and kernel compatibility needs its own tests.
+
+| Reference | Useful behavior to study | Fit for Kitsune |
+|---|---|---|
+| [Magisk](https://topjohnwu.github.io/Magisk/guides.html) and [original Kitsune](docs/port-ledger.md) | Image tooling, module scripts and Zygisk | Preserve ordinary installation, API 23, Kitsune Mask, Hide/SuList, interactive consent, early mounting, System Mode, original themes and explicit Zygisk provider choice. |
+| [KernelSU app profiles](https://kernelsu.org/guide/app-profile.html) and [module configuration](https://kernelsu.org/guide/module-config.html) | Per-app restrictions and persistent module settings | Extend access review. Evaluate enforceable restrictions and typed settings in P3. Keep fresh authorization on import. |
+| [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next#-features) | Module risk information, profile export and mounting-provider status | Show evidence for compatibility and preview imports. Preserve Kitsune's built-in module mounting. |
+| [APatch rescue](https://apatch.dev/rescue-bootloop.html) and [module model](https://apatch.dev/what-is-apatch.html) | Accessible Safe Mode and separation of ordinary modules from kernel modules | Prioritize Rescue and retained selections. KernelPatch/KPM support would require separate architecture and device qualification. |
+| [SukiSU Nova, formerly Ultra](https://github.com/SukiSU-Nova/SukiSU-Nova#features) | Provider status, temporary grants, sorting and themes | Improve discoverability in Compose. Kernel extensions, another UI stack and a theme store remain outside the committed work. |
+| [MMRL](https://github.com/MMRLApp/MMRL#features) | Module files, dependencies, repositories and WebUI | Add file/dependency previews in P1/P2. Evaluate companion integration versus a built-in repository/WebUI in P3, including privileged access. Preserve local ZIPs. |
+
+Reports request [persistent sort](https://github.com/KernelSU-Next/KernelSU-Next/issues/470), [retained selections after recovery](https://github.com/bmax121/APatch/issues/1481), [reachable diagnostics](https://github.com/tiann/KernelSU/issues/4016) and [interactive temporary access](https://github.com/tiann/KernelSU/discussions/3697). Measure demand with Kitsune users and module authors before expanding P3. Compare task completion, recovery, accessibility, background cost and maintenance effort. Preserve disabled states and avoid universal root-detection claims.
 
 ## Milestones
 
@@ -161,6 +199,11 @@ The PR numbers in the first column are roadmap milestones. GitHub numbers identi
 | PR14 | Merged. Delivered versioned module-root and early-mount interfaces, staged updates, actions, bounded boot-completed callbacks and rollback. The 22 historical module rows have scoped dispositions. | [#37](https://github.com/Jordan231111/KitsuneMagisk/pull/37), [Module contract](docs/module-contract.md), [Qualification](docs/module-pr14.json) |
 | PR15 | Available-lab scope completed and merged. Tested boot-image, Cuttlefish Direct Install, MuMu, BlueStacks and Waydroid routes as individually recorded. Physical recovery and OEM qualification are pending. | [#38](https://github.com/Jordan231111/KitsuneMagisk/pull/38), [Per-requirement results](docs/device-pr15/requirements-audit.md), [Target matrix](compatibility/TESTED.md) |
 | PR16 and follow-ups | Pipeline and available-lab acceptance merged. Code 31023 enabled System Mode in release APKs. Code 31024 restored direct installation with in-app consent, on-device checks and recovery copies of owned files. | [#44](https://github.com/Jordan231111/KitsuneMagisk/pull/44), [#50](https://github.com/Jordan231111/KitsuneMagisk/pull/50), [#51](https://github.com/Jordan231111/KitsuneMagisk/pull/51), [Release procedure](docs/release.md) |
+| 0.1.0 / v31.1 | Released as 31031. The same signed manager and stub serve Beta and Stable. | [Release status](#release-status) |
+| Full cleanup · Next | UI, code, packaging and documentation review, with correction of confirmed regressions before new feature work. | [Cleanup scope](#full-cleanup-milestone) |
+| P1 · Planned after cleanup | Doctor, Rescue, optional snapshots, Try for One Boot, conflict preview and access review. | [Product priorities](#product-priorities) |
+| P2 · Planned after P1 foundations | Module organization, optional portable backup, installation/OTA guidance, performance and appearance/accessibility. | [Product priorities](#product-priorities) |
+| P3 · Evaluation | Declarative settings, author tools, widgets and optional ecosystem integrations. | [Root ecosystem review](#root-ecosystem-review) |
 
 ## Historical parity and installation contracts
 
