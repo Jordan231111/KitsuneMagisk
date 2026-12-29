@@ -117,6 +117,10 @@ The 31031 scope leaves [four physical targets](https://github.com/Jordan231111/K
 
 **P0 · In progress.** Continue physical-device validation and matched performance measurements. The Compose manager now owns the migrated workflows. Verify cold and warm navigation, input, pending permissions and recovery in both build variants. Trace callers before removing a plugin, adapter or resource. Keep the shared APK protocol, signed loader and resource package independently testable. Measure cold and incremental builds, artifact size and startup on paired configurations. P1–P3 are follow-on work and do not gate v31.1.
 
+Priorities set the order for a solo maintainer. Keep all planned features and hypothetical ideas visible, including work scheduled later. Advance one bounded change at a time using user impact, emulator reliability, dependencies and ongoing maintenance cost. Revisit later ideas when their prerequisites or supporting evidence change.
+
+Use [original Kitsune before this maintenance](https://github.com/Jordan231111/KitsuneMagisk/tree/8e854f378ebabe427f02d65615ddee57af5b53d0), the earlier Full/Lite releases and the legacy manager as the preservation baseline. For each changed workflow, check its original purpose, reachable control, saved choices and recovery path. Revisit existing replacement or retirement decisions if the user's outcome was lost. The ledger records those decisions and gaps without certifying unchanged behavior for every historical feature.
+
 ### Full cleanup milestone
 
 Complete this milestone after 0.1.0 and before P1 feature expansion. Review every shipped screen, shared runtime, native component, installer, build tool and current user guide for unnecessary text, duplication, obsolete code and misleading behavior.
@@ -125,6 +129,34 @@ Complete this milestone after 0.1.0 and before P1 feature expansion. Review ever
 - **Reduce code and packaging overhead** after tracing callers of dead branches, wrappers, dependencies and repetitive comments. Split files where responsibilities become clearer. Measure test-code retention and APK size while preserving tests of the optimized production manager. Retained test classes alone do not establish waste.
 - **Reconcile documentation** by correcting the root-hiding FAQ and stale qualification claims. Separate current instructions from historical evidence and reduce repeated PR narratives. Preserve attribution, migration decisions, the 108-feature inventory and its independent audit inputs.
 - **Complete the milestone** by verifying corrected behavior and preserved original/legacy workflows in debug and production, including settings, install, upgrade, recovery and uninstall on affected targets. Follow the [app](.agents/skills/magisk-app/SKILL.md), [native](.agents/skills/magisk-native/SKILL.md) and [release](docs/release.md) guides. Retain useful assertions and coverage. Changed APKs need a new version code.
+
+### MagiskHide and SuList development
+
+Maintain Kitsune's [Hide/SuList implementation](docs/hide-policy.md) as a core product feature. MagiskHide originated in upstream Magisk, which [removed it in v24](https://github.com/topjohnwu/Magisk/releases/tag/v24.0). Kitsune retains and extends this behavior with inverse SuList and a no-Zygisk route. Keep these names recognizable while explaining the effect of each selection.
+
+| Control | Meaning to preserve |
+|---|---|
+| MagiskHide | Remove Magisk and module mounts from selected app processes. |
+| SuList | Selected apps retain root/module visibility. Other apps lose it, subject to documented system/recovery exceptions. Selection still requires a separate Superuser grant to use root. |
+| Superuser | Grant, deny, expire or revoke root permission. |
+| Zygisk/provider | Choose the injection implementation and observe whether it is running. Hide also supports operation with Zygisk off. |
+| Hide the Magisk app | Repackage the manager. This is a separate action from app-process visibility rules. |
+
+Research found concrete confusion about [SuList versus DenyList and third-party modules](https://www.reddit.com/r/Magisk/comments/1h3uc4m/discussion_why_is_it_not_recommended_to_use/), [ReZygisk/SuList interoperability](https://github.com/MhmRdd/NoHello/issues/65) and [misleading provider status](https://github.com/Dr-TSNG/ZygiskNext/issues/190). Users also explicitly value [Kitsune's allowlist approach](https://www.reddit.com/r/Magisk/comments/1hsvirb/help_kitsune_mask_v264_user_i_found_out_the/). These reports identify needs to reproduce and measure. Upstream [ReZygisk v1.0.0](https://github.com/PerformanC/ReZygisk/releases/tag/v1.0.0) removed Kitsune support. Keep the tested Kitsune adapter distinct from stock provider releases and retain the [exact module limits](docs/module-compatibility.md).
+
+| Order | Work | Acceptance |
+|---|---|---|
+| First, during cleanup | Make one coherent Hide/SuList settings flow. Explain selected versus unselected apps, show running and saved mode/provider separately, and put migration advice in the relevant flow. | A user can identify the active mode, pending restart and affected list. Preserve both lists and all existing controls. Changing mode cannot silently invert selections or grant root. |
+| Next, before P1 expansion | Stabilize the existing built-in, no-injection and adapted-external paths on emulators. Share observed status between Home, Settings and the selection screen. | Retain selections and authorization across cold boots, updates, failed writes and provider changes. Test normal/hidden managers, selected/unselected apps, isolated processes, shared UIDs, work profiles and unavailable providers. Preserve recovery access with ordinary authorization. |
+| With P1 Doctor/access review | Explain a selected app's effective rule on demand using the daemon's existing policy query. Report running mode, provider, matching rule, root eligibility and pending relaunch/restart. | Distinguish configured policy from observed application of mounts or injection. Unknown or failed observations stay visible. Diagnostic export remains explicit and redacted. |
+| With P2 daily use | Improve existing search, process expansion and system-app filters. Persist sort/filter choices, explain partial selection and cross-user scope, then add confirmed bulk edits, reusable profiles and selective rule export/import. | Preview changes against the current mode, preserve disabled and unavailable entries, and reconcile partial failures. Imported visibility rules never import root grants. |
+| Later research, retained | Broader provider adapters, richer per-app rules, new hiding engines, mounting strategies and kernel/SUSFS/KPM integration. | Start from a reported limitation and compare the prototype with the current route. Record benefit, target requirements, recovery and maintenance cost before promoting its priority. |
+
+Prioritize native ARM64 MuMu System Mode and enforcing SDK AVDs, retaining hosted x86/x86_64 coverage and applicable 4/16 KiB tests. Use full MuMu close/open cycles and verify vendor root is off after installation. Record emulator version, image, ABI and translated-app execution separately. Vendor-wide support and success against every app or hardware-attestation check remain unproven. Additional emulators stay in the backlog, ordered by reproducible user reports and available test targets.
+
+### Kitsune appearance in the modern manager
+
+The request in [#55](https://github.com/Jordan231111/KitsuneMagisk/issues/55) covers the icon, theme and interface. Current code retains the original icon drawings and eight palette choices through [ManagerPalette](app/apk/src/main/java/com/topjohnwu/magisk/ui/MagiskTheme.kt), including saved theme ordinals and AMOLED/Fraxure dark backgrounds. Compose and Material 3 supply the layout, typography, surfaces and adaptive navigation. Fresh installations select system colors. This is a modern interpretation of Kitsune's appearance, with visual parity still requiring comparison. During cleanup, compare Home/Settings/Hide screens in compact and wide layouts and review a closer classic appearance within Compose. Preserve dynamic colors, legacy choices and saved preferences. The labeled manager hide/restore action from [#56](https://github.com/Jordan231111/KitsuneMagisk/issues/56) remains part of that review. Additional theme stores or UI implementations stay in the later backlog.
 
 ### Planned features and the 31031 baseline
 
@@ -169,18 +201,27 @@ Snapshots and portable backup remain optional product proposals. Copies require 
 
 ### Root ecosystem review
 
-Reviewed December 29, 2026 using project documentation and user reports. Cross-project module and kernel compatibility needs its own tests.
+Reviewed December 29, 2026 using project features, design approaches, issues, discussions and community reports. Use them to understand the user's task and improve Kitsune's implementation. Cross-project module and kernel compatibility needs its own tests.
 
 | Reference | Useful behavior to study | Fit for Kitsune |
 |---|---|---|
 | [Magisk](https://topjohnwu.github.io/Magisk/guides.html) and [original Kitsune](docs/port-ledger.md) | Image tooling, module scripts and Zygisk | Preserve ordinary installation, API 23, Kitsune Mask, Hide/SuList, interactive consent, early mounting, System Mode, original themes and explicit Zygisk provider choice. |
 | [KernelSU app profiles](https://kernelsu.org/guide/app-profile.html) and [module configuration](https://kernelsu.org/guide/module-config.html) | Per-app restrictions and persistent module settings | Extend access review. Evaluate enforceable restrictions and typed settings in P3. Keep fresh authorization on import. |
 | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next#-features) | Module risk information, profile export and mounting-provider status | Show evidence for compatibility and preview imports. Preserve Kitsune's built-in module mounting. |
-| [APatch rescue](https://apatch.dev/rescue-bootloop.html) and [module model](https://apatch.dev/what-is-apatch.html) | Accessible Safe Mode and separation of ordinary modules from kernel modules | Prioritize Rescue and retained selections. KernelPatch/KPM support would require separate architecture and device qualification. |
-| [SukiSU Nova, formerly Ultra](https://github.com/SukiSU-Nova/SukiSU-Nova#features) | Provider status, temporary grants, sorting and themes | Improve discoverability in Compose. Kernel extensions, another UI stack and a theme store remain outside the committed work. |
+| [APatch rescue](https://apatch.dev/rescue-bootloop.html) and [module model](https://apatch.dev/what-is-apatch.html) | Accessible Safe Mode and separation of ordinary modules from kernel modules | Prioritize Rescue and retained selections. Retain KernelPatch/KPM as a later proposal with architecture and device prerequisites. |
+| [SukiSU Nova, formerly Ultra](https://github.com/SukiSU-Nova/SukiSU-Nova#features) | Provider status, temporary grants, sorting and themes | Improve discoverability in Compose first. Keep kernel extensions, another UI stack and a theme store in the later backlog. |
 | [MMRL](https://github.com/MMRLApp/MMRL#features) | Module files, dependencies, repositories and WebUI | Add file/dependency previews in P1/P2. Evaluate companion integration versus a built-in repository/WebUI in P3, including privileged access. Preserve local ZIPs. |
 
-Reports request [persistent sort](https://github.com/KernelSU-Next/KernelSU-Next/issues/470), [retained selections after recovery](https://github.com/bmax121/APatch/issues/1481), [reachable diagnostics](https://github.com/tiann/KernelSU/issues/4016) and [interactive temporary access](https://github.com/tiann/KernelSU/discussions/3697). Measure demand with Kitsune users and module authors before expanding P3. Compare task completion, recovery, accessibility, background cost and maintenance effort. Preserve disabled states and avoid universal root-detection claims.
+| User evidence | Need to retain in the plan | Priority for Kitsune |
+|---|---|---|
+| Magisk [missing DenyList apps](https://github.com/topjohnwu/Magisk/issues/10262) and APatch [secondary-user access](https://github.com/bmax121/APatch/issues/519) | Usable app lists and explicit user/profile scope | Hide/SuList correctness first, then P1 access review. Reproduce on our code before claiming a shared defect. |
+| KernelSU [root-request discoverability](https://github.com/tiann/KernelSU/issues/1838) and [interactive temporary access](https://github.com/tiann/KernelSU/discussions/3697), APatch [root-use notifications](https://github.com/bmax121/APatch/issues/1010) | Understand who requested root, why it was denied and when it was used | Preserve Kitsune prompts and notification choices. Extend P1 history and explanations. |
+| APatch [retained selections after recovery](https://github.com/bmax121/APatch/issues/1481), Kitsune [SuList toggle failures](https://www.reddit.com/r/Magisk/comments/1an5hn1/help_kitsune_app_crashes_on_sulist_toggle_for_some/) | Recover without losing working configuration | Hide write/error handling and P1 Rescue before richer automation. |
+| KernelSU [reachable diagnostics](https://github.com/tiann/KernelSU/issues/4016) and [local log export](https://github.com/tiann/KernelSU/issues/1664) | Find help when versions disagree or root is unavailable | Preserve Settings and explicit local export, then build P1 Doctor. |
+| Magisk [module notifications](https://github.com/topjohnwu/Magisk/issues/3656) and [batch installs](https://github.com/topjohnwu/Magisk/issues/2036), KernelSU Next [persistent sort](https://github.com/KernelSU-Next/KernelSU-Next/issues/470) and [pending-state confusion](https://github.com/KernelSU-Next/KernelSU-Next/issues/787) | Less repetitive module work and trustworthy state | P2 notifications, sorting and confirmed batches. Keep user-enabled automatic updates as later research after recovery and source verification. |
+| Kitsune [theme request](https://github.com/Jordan231111/KitsuneMagisk/issues/55) and APatch [redesign feedback](https://github.com/bmax121/APatch/issues/1718) | Familiar, coherent controls and retained appearance choices | Compare original Kitsune with Compose during cleanup. Preserve themes and keep alternate appearances/UI implementations in the later queue. |
+
+Keep each proposal linked to its user need, source, existing Kitsune behavior, dependencies and acceptance result. Closed reports and old forum posts remain useful context, with their date and affected version. Validate proposed behavior with users and module authors before raising its priority. Avoid universal root-detection claims.
 
 ## Milestones
 
@@ -201,6 +242,7 @@ The PR numbers in the first column are roadmap milestones. GitHub numbers identi
 | PR16 and follow-ups | Pipeline and available-lab acceptance merged. Code 31023 enabled System Mode in release APKs. Code 31024 restored direct installation with in-app consent, on-device checks and recovery copies of owned files. | [#44](https://github.com/Jordan231111/KitsuneMagisk/pull/44), [#50](https://github.com/Jordan231111/KitsuneMagisk/pull/50), [#51](https://github.com/Jordan231111/KitsuneMagisk/pull/51), [Release procedure](docs/release.md) |
 | 0.1.0 / v31.1 | Released as 31031. The same signed manager and stub serve Beta and Stable. | [Release status](#release-status) |
 | Full cleanup · Next | UI, code, packaging and documentation review, with correction of confirmed regressions before new feature work. | [Cleanup scope](#full-cleanup-milestone) |
+| Hide/SuList · First follow-up | Clarify the existing controls during cleanup, then verify consistent runtime status and emulator behavior before broader P1 expansion. Later diagnostics, profiles and engines remain ordered proposals. | [Hide/SuList development](#magiskhide-and-sulist-development) |
 | P1 · Planned after cleanup | Doctor, Rescue, optional snapshots, Try for One Boot, conflict preview and access review. | [Product priorities](#product-priorities) |
 | P2 · Planned after P1 foundations | Module organization, optional portable backup, installation/OTA guidance, performance and appearance/accessibility. | [Product priorities](#product-priorities) |
 | P3 · Evaluation | Declarative settings, author tools, widgets and optional ecosystem integrations. | [Root ecosystem review](#root-ecosystem-review) |
