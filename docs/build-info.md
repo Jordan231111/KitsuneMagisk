@@ -7,7 +7,8 @@ overrides in `config.prop` or `magisk.versionCode` are rejected.
 
 | Field | Current contract |
 |---|---|
-| Product version | [0.1.0](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0), Android code 31031, released on Stable and Beta |
+| Development version | 0.1.1, Android code 31032. Publication requires [qualification](release.md). |
+| Latest release | [0.1.0](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0), Android code 31031, released on Stable and Beta |
 | Android app code | Monotonically increasing `app_version_code` in [kitsune-build.json](../kitsune-build.json). Code 31025 introduces the shared production signer. |
 | Package | `io.github.jordan231111.magisk`; see the one-time namespace migration below |
 | Upstream | Official `v31.1`, commit `0972f67d97f9b6302b67c5171283330c74114b4a` |
