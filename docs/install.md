@@ -8,12 +8,16 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 
 ## Updating an existing installation
 
-If you use release 31024, its signed beta and canary metadata expired on 2026-11-02.
-The public [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
-uses a different certificate. Back up and follow the clean manager reinstall
-procedure for your existing installation route. If you already use 31026,
-keep the Beta channel selected to receive signed Beta updates.
-[Signer transition](update-service.md#signer-transition)
+- **31026 Beta** can update in place to [0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0).
+  Beta and Stable offer the same signed 31031 APKs. An explicit channel selection
+  survives the upgrade. With no saved choice, 31031 defaults to Stable.
+- **31024** uses a different certificate. Its Beta and Canary feeds expired on
+  November 2, 2026. A clean reinstall can erase manager preferences.
+  Follow the [clean manager reinstall procedure](update-service.md#signer-transition)
+  for your installation route.
+
+Updating the manager leaves the installed runtime in place. The 31031 app uses
+Magisk compatibility code 31100. [The two numbers serve different purposes](build-info.md).
 
 For an ordinary boot-image installation already using this Kitsune line, open the app,
 choose **Install → Direct Install**, wait for completion and restart the phone.
@@ -126,7 +130,11 @@ The app checks compatibility automatically. If the option is missing after a per
 prompt, check the current session and the emulator’s writable system setting.
 See [System Mode installation](system-mode/pr7-machine-qualification.md) for supported layouts.
 
-For MuMu testing, use the CLI to close and reopen the instance; do not use `adb reboot`.
+On MuMu, fully close and reopen the instance. For automated tests, use the
+player CLI. Avoid `adb reboot`. Under **Settings → System Mode**, `COMMITTED`
+means boot verification is pending. `BOOT_VERIFIED` records a successful boot.
+Check [current runtime status](faq.md#how-can-i-tell-whether-the-runtime-is-responding)
+separately.
 Phone fastboot instructions do not apply to MuMu. Android Studio AVD testing uses the separate
 boot-image route described in [device testing](device-qualification.md).
 

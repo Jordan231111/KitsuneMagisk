@@ -25,23 +25,45 @@ the failure. Keep your backups and avoid deleting the whole module collection.
 Removing every module is destructive and can discard configuration. Reserve it
 for cases where you understand the loss and have a recovery plan.
 
-### Q: Why is X app detecting root?
+### What do MagiskHide, SuList and Superuser control?
 
-Magisk no longer handles root hiding. There are plenty of Magisk/Zygisk modules available that specifically provide these functionalities, please search around 😉
+Kitsune retains MagiskHide. In MagiskHide mode, selected processes lose
+Magisk and module mounts when the policy is applied. SuList reverses the
+selection. Selected processes keep those mounts and other processes lose
+them, subject to [system and recovery exceptions](hide-policy.md#selection-and-ownership).
+The list applies across Android profiles.
 
-### Q: Magisk App shows Magisk Installed = N/A after an update but magisk su is still working.
+Selection alone never grants root. **Superuser** controls permission to use
+root. **Zygisk** provides injection for compatible modules. **Hide the Magisk
+app** changes the manager package. None of these controls guarantees that an
+app will accept a modified device.
 
-If upgrading with App hidden (ie. you took the 'Hide the Magisk app' option), the stub app (for hiding Magisk) may remain while a full Magisk app is also installed. This creates a conflict and the full app fails to see or access root... Uninstalling and reinstalling the full app can fix this, but not if a hidden app (stub) still exists.
+### How can I tell whether the runtime is responding?
 
-The solution is to check for a hidden stub app and remove it. It may not show up normally in your launcher homescreen any longer, but should be visible from general settings, Apps. The hidden app will be named 'Settings' (default) or whatever you named it during the hiding process. Note that it is possible to have multiple obfuscated apps present. Uninstall any iterations of the hidden app you find and try opening the full app again. If necessary, uninstall it and reinstall the full app matching the binaries installed. Typing magisk -c in a terminal emulator app will show the version and version code for Magisk binaries installed (despite Installed = N/A showing).
+Kitsune Mask 0.1.0 shows Android app code **31031** and Magisk compatibility
+code **31100**. That difference is expected. A version on Home can reflect
+an earlier check.
 
-Additionally, if a 'second space', eg. Workspace, Parallel Space etc, or another sandboxed environment, eg. a Multiple User additional profile, Island app or similar, is set up, check that no iterations of Magisk (either hidden or full apps) are running within these environments.
+Under **Settings → System Mode**, **Refresh** reads the installation record.
+`COMMITTED` means boot verification is pending. `BOOT_VERIFIED` records a
+successful boot. Neither establishes that the runtime is responding now.
 
-### Q: After I take the 'Hide the Magisk app' option the app icon is broken.
+If a status read fails, retry it. If you have a terminal where the Kitsune
+command is available, [`magisk --daemon-version-json`](build-info.md#runtime-queries)
+queries the running daemon without starting it. A missing command or denied
+access leaves the result unknown. If the problem persists, note the exact
+error and build. Open **Logs** and select **KitsuneMagisk Next** if there
+are two tabs. The download icon (**Export diagnostics**) saves a local
+report. Review it before sharing. Avoid removing apps or clearing data on
+the basis of a failed check alone.
 
-When hiding the Magisk app, it will install a "stub" APK that has nothing in it. The only functionality this stub app has is to download the full Magisk app APK data into its internal storage and dynamically load it. Due to the fact that the stub APK is literally empty, it does not contain the image resource for the app icon.
+### Why did the launcher icon change?
 
-When you open the hidden Magisk app, it will offer you the option to create a shortcut in the homescreen (which has both the correct app name and icon) for your convenience. You can also manually ask the app to create the icon in app settings.
+**Hide the Magisk app** installs a small proxy app with a separate launcher
+identity. It verifies and loads the manager. On supported launchers,
+**Settings → Add shortcut to home screen** offers a recognizable shortcut.
+The [manager recovery guide](manager-contract.md#historical-manager-behavior)
+explains what **Restore the Magisk app** does and which preferences transfer.
 
 ### Which emulator setup should I use?
 

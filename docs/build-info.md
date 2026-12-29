@@ -7,7 +7,7 @@ overrides in `config.prop` or `magisk.versionCode` are rejected.
 
 | Field | Current contract |
 |---|---|
-| Product version | `0.1.0`, Android code 31031, awaiting production qualification |
+| Product version | [0.1.0](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0), Android code 31031, released on Stable and Beta |
 | Android app code | Monotonically increasing `app_version_code` in [kitsune-build.json](../kitsune-build.json). Code 31025 introduces the shared production signer. |
 | Package | `io.github.jordan231111.magisk`; see the one-time namespace migration below |
 | Upstream | Official `v31.1`, commit `0972f67d97f9b6302b67c5171283330c74114b4a` |
@@ -73,7 +73,7 @@ original certificate. The shared production certificate first shipped with Beta 
 | Build | Production certificate SHA-256 |
 |---|---|
 | Published 31024 | `9b09eb317c96036185884700d9584e63cc4a2a288825a0172633ba7bfe222ec6` |
-| 31025 candidate and public 31026, shared Android signer | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
+| Shared signer for 31025 (private), 31026 and 31031 | `5486b776291d98b9bc5a70586b9af89afce8674fd462889238c0ebd99786a1c1` |
 
 You can inspect a downloaded APK with `apksigner verify --print-certs app-release.apk`.
 Check the certificate SHA-256 against the matching row above. The file's own
@@ -110,7 +110,7 @@ private preferences. Review grants, notifications, shortcuts and module-specific
 PR15 separated the new package’s feed under `update-feed/v1/io.github.jordan231111.magisk/`
 from the previous package’s `v1/` feed. Code 31024 uses the former location. From
 the private 31025 candidate onward, the feed path also contains the production
-certificate digest. The public 31026 Beta uses this signer. Package and
+certificate digest. The public 31026 Beta and 31031 release share this signer. Package and
 certificate checks apply to every channel. [Update troubleshooting](update-service.md#if-the-manager-cannot-verify-an-update)
 
 ## Historical upgrade rules
