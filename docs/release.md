@@ -1,23 +1,22 @@
 # Release qualification
 
-[PR16](https://github.com/Jordan231111/KitsuneMagisk/pull/44) is merged. The
-[Release 31024 acceptance](release-pr16.json) records the tested APKs, public updates and cleanup.
-[PR #51](https://github.com/Jordan231111/KitsuneMagisk/pull/51) restores direct System Mode
-installation without host authorization or full user-data snapshots. Release 31024 was published as a regular
-GitHub release. Code 31025 uses a different production certificate. It requires qualification of its own APKs and a clean
-reinstall from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
-[Reinstall procedure](update-service.md#signer-transition)
+[Kitsune Mask 0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0)
+is the first Stable release under the shared signer. The [qualification receipt](https://github.com/Jordan231111/KitsuneMagisk/releases/download/kitsune-v0.1.0/release-info.json)
+identifies the tested head of [PR #125](https://github.com/Jordan231111/KitsuneMagisk/pull/125).
+The Beta and Stable feeds serve identical APKs. The [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+supports an in-place upgrade. See the [channel and preference checks](update-service.md#publication-and-verification).
 
-[0.1.0-rc.1 (31026)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
-is the published Beta prerelease. The 31024 Beta and Canary feeds expired on 2026-11-02.
-The [shared-signer Beta channel](update-service.md) serves 31026. The latest regular
-release, 31024, requires a clean reinstall. [Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
+The [31024 acceptance](release-pr16.json) for [PR16](https://github.com/Jordan231111/KitsuneMagisk/pull/44)
+records the previous signer's APKs, public updates and cleanup.
+Its Beta and Canary feeds expired on 2026-11-02. Follow the [clean reinstall procedure](update-service.md#signer-transition)
+when moving from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
+[Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-A private upgrade test starts with the verified public 31026 APK. Set a distinctive
+The 31031 private upgrade test starts with the verified public 31026 APK. Set a distinctive
 theme and an explicit update channel. Record the installed APK hash and version,
 install a higher-code candidate with the same certificate without uninstalling,
 then verify the new installed bytes and saved choices after a cold launch.
-This test gives no permission to publish. A future Stable build must deliberately
+This test gives no permission to publish. A Stable build must deliberately
 default new installations to Stable and deliver identical final APKs through
 both Beta and Stable.
 
@@ -38,7 +37,7 @@ individually. [Source and artifact gate](next-system-pr16.json) ·
 [Upstream tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/49)
 
 The release ledger records tested replacement or migration decisions for the three unresolved historical source relationships. Independent recovery of the shared signer was verified on 2026-12-07. A different signer needs its own recovery proof. [Historical archives](https://github.com/Jordan231111/KitsuneMagisk/issues/40) · [Signing recovery](https://github.com/Jordan231111/KitsuneMagisk/issues/41) · [Publisher operation](publisher.md)
-System Mode is available in both variants from code 31023, with direct app installation from code 31024.
+System Mode is available in both variants from code 31023, with [direct app installation](https://github.com/Jordan231111/KitsuneMagisk/pull/51) from code 31024.
 The release matrix must exercise
 the actual production-signed APK; debug tests alone do not qualify it. The implementation and existing qualification
 records remain available. Candidate releases claim only their exact tested targets.
@@ -62,7 +61,8 @@ manager alone would break that pairing. Use the resulting production APKs for
 the upgrade and lifecycle checks below. Only the subsequent verification step
 can issue a release receipt.
 
-1. Use an Android upgrade code above 31026 in `kitsune-build.json`, update the reviewed source contract and commit it.
+1. Use an Android upgrade code above the highest published code (currently 31031) in `kitsune-build.json`,
+   update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
    Preserve the exact clean final PR head for qualification. CI must test that head
    or its merge with the reviewed base and the identical tree. A new merge commit

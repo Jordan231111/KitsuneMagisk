@@ -9,22 +9,22 @@ and System Mode for writable emulator targets. The maintained source is based on
 [v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1).
 Kitsune retains Android 6 support, the signed loader and interactive access requests.
 The [integration review](docs/v31.1-review.csv) records the remaining device checks and fork differences.
-Googlebook recovery disk patching and USB output are unavailable in this build.
-Ordinary boot-image installation and recovery remain central to the project.
+Googlebook recovery images can be saved to a file. Raw USB writing remains unavailable in release builds.
 
-The source targets 0.1.0 (31031). Production qualification is pending. Download published
-managers (`app-release.apk`) from [GitHub Releases](https://github.com/Jordan231111/KitsuneMagisk/releases).
-Each qualified build includes the tested APK digests and platform results. Release 31024 also has an
-[archived acceptance record](docs/release-pr16.json). See the [tested installation routes](compatibility/TESTED.md)
-and the [roadmap](DEVELOPMENT_ROADMAP.md) for device coverage.
+## [Kitsune Mask 0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0)
 
-Current source uses **Kitsune Mask** on the home screen, following the
-[original launcher label](https://github.com/Jordan231111/KitsuneMagisk/commit/ed3ff99f96be08dd4981e64eb94080bbbd506acd).
-The manager still identifies this fork as KitsuneMagisk Next inside the app.
-The package remains `io.github.jordan231111.magisk`. Release 31024’s beta and canary feeds
-expired on 2026-11-02. Its full manager APK remains available from its release. Code
-31025 uses a different production certificate. Moving to that signer requires a
-clean manager reinstall and the matching backend. [Signing transition](docs/update-service.md#signer-transition) ·
+[Download the full manager](https://github.com/Jordan231111/KitsuneMagisk/releases/download/kitsune-v0.1.0/app-release.apk) · [SHA-256 checksums](https://github.com/Jordan231111/KitsuneMagisk/releases/download/kitsune-v0.1.0/SHA256SUMS) · [Release receipt](https://github.com/Jordan231111/KitsuneMagisk/releases/download/kitsune-v0.1.0/release-info.json)
+
+Stable and Beta deliver the same signed manager and stub. New installations default to Stable.
+You can [upgrade from 31026 Beta](docs/update-service.md) in place. An explicit channel selection and your theme carry over.
+Update the installed backend separately using the [installation guide](docs/install.md).
+See the [roadmap](DEVELOPMENT_ROADMAP.md) for the tested virtual devices and [open physical-device checks](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+
+Look for **Kitsune Mask** on the home screen and **KitsuneMagisk Next** inside the app.
+This keeps the [original launcher name](https://github.com/Jordan231111/KitsuneMagisk/commit/ed3ff99f96be08dd4981e64eb94080bbbd506acd).
+The package remains `io.github.jordan231111.magisk`. Release 31024 used a different signing certificate.
+Back up your settings and follow the clean reinstall procedure before moving from 31024.
+[Signing transition](docs/update-service.md#signer-transition) ·
 [Earlier package migrations](docs/build-info.md#pr15-namespace-migration)
 
 - [Installation guide](docs/install.md).

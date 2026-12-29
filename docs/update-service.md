@@ -1,10 +1,13 @@
 # Signed manager and stub updates
 
-The manager and stub verify updates against the project signing certificate. The signed
-beta and canary feeds for Release 31024 expired on November 2, 2026. In-app updates and clean
-stub downloads require fresh metadata for a qualified candidate. The full manager APK is available
-from the [immutable release](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-canary-5869bd7f9612e1f07e7ec07420afb8f11b868cf6).
-Stable promotion remains subject to the [release gates](release.md).
+The manager and stub verify updates against the project signing certificate.
+[0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0) ships the same signed APKs on Stable and Beta. A clean stub
+downloads the Stable manager. The [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
+offers the in-place upgrade on Beta. After installation, an explicit Beta selection stays on Beta.
+With no saved selection, the manager follows the new Stable default.
+
+The 31024 Beta and Canary feeds expired on November 2, 2026. That release uses the
+previous certificate. Follow the [signer transition](#signer-transition) before reinstalling.
 
 ## Ownership and identity
 
@@ -24,7 +27,7 @@ The files immediately under `v1/` belong to the earlier `io.github.huskydg.magis
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
 Fresh managers and clean stubs use the channel in their packaged trust file. Version
-`0.1.0-rc.1` defaults to Beta. The 31031 candidate defaults to Stable. A saved choice
+`0.1.0-rc.1` defaults to Beta. Release 31031 defaults to Stable. A saved choice
 takes precedence over both the default and any leftover View-era channel.
 Opening Home checks that channel. Enabling background notifications schedules a fresh check
 every twelve hours when the device is idle and connected. Android retains the job across
@@ -206,7 +209,7 @@ The verifier rejects extra APKs unless explicitly pinned. Then test a clean prod
 and confirm that its installed manager matches the published APK.
 
 Verify the public metadata and immutable APKs for the release's default channel with
-`verify-published --channel beta` for this RC or `--channel stable` for a Stable release.
+`verify-published --channel beta` for a Beta release or `--channel stable` for a Stable release.
 Start each check on a fresh unrooted guest. For the single-guest 31031 milestone,
 restore and verify the same disposable MuMu guest's clean baseline before each check.
 Verify both Beta and Stable metadata and compare the downloaded manager and stub
