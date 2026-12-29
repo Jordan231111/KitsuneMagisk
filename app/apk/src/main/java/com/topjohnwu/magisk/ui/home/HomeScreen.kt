@@ -546,7 +546,7 @@ private fun CoreCard(
     val showRecord = record != null && record.state != "ABSENT" &&
         (record.state != ManagerDiagnostics.UNAUTHORIZED || record.visibleFiles || Info.isSystemMode)
     val action = when {
-        showRecord && record?.state != "BOOT_VERIFIED" -> CoreR.string.install_options
+        showRecord && record.state != "BOOT_VERIFIED" -> CoreR.string.install_options
         identity?.matchesApp == true -> CoreR.string.runtime_reinstall
         identity?.isCompatible == true && identity.appVersionCode < BuildConfig.APP_VERSION_CODE ->
             CoreR.string.runtime_update
@@ -575,7 +575,7 @@ private fun CoreCard(
                 }
             }
             Text(runtime.connectionLabel(), style = MaterialTheme.typography.bodyMedium)
-            if (showRecord && record != null) {
+            if (showRecord) {
                 Text(record.description(), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

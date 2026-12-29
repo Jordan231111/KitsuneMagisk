@@ -53,8 +53,8 @@ import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.currentPalette
 import com.topjohnwu.magisk.ui.component.AdaptiveColumns
 import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.MagiskDialog
@@ -103,6 +103,8 @@ fun SettingsScreen(
         viewModel.setUpdateChecks(granted)
         if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
     }
+    var showThemePicker by rememberSaveable { mutableStateOf(false) }
+    if (showThemePicker) ThemePicker { showThemePicker = false }
     var showUrlDialog by rememberSaveable { mutableStateOf(false) }
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
     if (showUrlDialog) {
@@ -137,7 +139,7 @@ fun SettingsScreen(
         key(section, configRevision) {
             Column {
                 when (section) {
-                    Section.Customization -> CustomizationSection(viewModel)
+                    Section.Customization -> CustomizationSection(viewModel, onTheme = { showThemePicker = true })
                     Section.App -> AppSettingsSection(
                         viewModel, settings, isHidden, onAppMigration,
                         onEditUrl = { showUrlDialog = true },
@@ -207,6 +209,7 @@ fun SettingsScreen(
 @Composable
 private fun CustomizationSection(
     viewModel: SettingsViewModel,
+    onTheme: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -250,7 +253,6 @@ private fun CustomizationSection(
         )
 
         val mode = ThemeState.mode
-        val supportsSystemColors = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_color_mode),
             items = listOf(stringResource(CoreR.string.color_mode_system),
@@ -263,23 +265,10 @@ private fun CustomizationSection(
             modifier = Modifier.padding(horizontal = 16.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
-        val palettes = remember(supportsSystemColors) {
-            buildList<ManagerPalette?> {
-                if (supportsSystemColors) add(null)
-                add(ManagerPalette.NEXT)
-                addAll(ManagerPalette.entries.filter { it != ManagerPalette.NEXT })
-            }
-        }
-        val selectedPalette = if (supportsSystemColors && mode.isMonet) null else ThemeState.palette
-        SettingsDropdown(
+        SettingsArrow(
             title = stringResource(CoreR.string.section_theme),
-            items = palettes.map { it?.label ?: stringResource(CoreR.string.theme_system_colors) },
-            selectedIndex = palettes.indexOf(selectedPalette),
-            onSelectedIndexChange = { index ->
-                val palette = palettes[index]
-                ThemeState.select(ColorMode.forAppearance(mode.appearanceIndex, palette == null),
-                    palette ?: ThemeState.palette)
-            }
+            summary = currentPalette?.label ?: stringResource(CoreR.string.theme_system_colors),
+            onClick = onTheme
         )
 
         if (isRunningAsStub && ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {

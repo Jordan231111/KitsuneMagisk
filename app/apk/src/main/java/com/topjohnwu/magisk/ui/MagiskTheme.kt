@@ -241,22 +241,26 @@ val MagiskTypography = Typography(
     ),
 )
 
+internal val currentPalette: ManagerPalette?
+    get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ThemeState.mode.isMonet) null
+        else ThemeState.palette
+
+@Composable
+internal fun paletteColors(palette: ManagerPalette?, dark: Boolean): ColorScheme {
+    if (palette == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        return if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    }
+    return remember(palette, dark) { (palette ?: ManagerPalette.NEXT).colors(dark) }
+}
+
 @Composable
 fun MagiskTheme(
     content: @Composable () -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
     val mode = ThemeState.mode
-    val context = LocalContext.current
-
-    val isDarkTheme = mode.isDark(isDark)
-    val useDynamicColor = mode.isMonet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
-    val colorScheme = when {
-        useDynamicColor && isDarkTheme -> dynamicDarkColorScheme(context)
-        useDynamicColor && !isDarkTheme -> dynamicLightColorScheme(context)
-        else -> remember(ThemeState.palette, isDarkTheme) { ThemeState.palette.colors(isDarkTheme) }
-    }
+    val isDarkTheme = mode.isDark(isSystemInDarkTheme())
+    val colorScheme = paletteColors(currentPalette, isDarkTheme)
 
     val activity = LocalActivity.current
     val view = LocalView.current

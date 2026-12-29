@@ -7,6 +7,7 @@
     <string name="ramdisk" translatable="false">Ramdisk</string>
     <string name="shared_uid" translatable="false">SharedUID</string>
     <string name="empty" translatable="false"/>
+    <string name="theme_sample" translatable="false">Aa</string>
 
     <string name="paypal" translatable="false">PayPal</string>
     <string name="patreon" translatable="false">Patreon</string>

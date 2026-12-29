@@ -138,6 +138,7 @@
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsUiState.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/SettingsViewModel.kt",
+    "app/apk/src/main/java/com/topjohnwu/magisk/ui/settings/ThemePicker.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserCard.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserDetailScreen.kt",
     "app/apk/src/main/java/com/topjohnwu/magisk/ui/superuser/SuperuserGrantScreen.kt",
