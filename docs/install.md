@@ -22,6 +22,10 @@ Magisk compatibility code 31100. [The two numbers serve different purposes](buil
 For an ordinary boot-image installation already using this Kitsune line, open the app,
 choose **Install → Direct Install**, wait for completion and restart the phone.
 
+**Original Lite users** should review the [Lite migration steps](hide-policy.md#qualified-configurations-and-remaining-gates)
+before updating the runtime. Lite could apply its mode without saving that preference.
+The manager cannot identify an old Lite installation from its database alone.
+
 Switching from official Magisk, an older Kitsune package or a debug APK is a separate migration.
 Follow the [package and signing transition](build-info.md#pr15-namespace-migration);
 do not treat another root implementation as an ordinary in-place update.

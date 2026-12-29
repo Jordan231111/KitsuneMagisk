@@ -80,4 +80,12 @@
     <string name="system_mode_unknown">无法验证系统模式记录。请先刷新再尝试恢复。</string>
     <string name="runtime_refresh">刷新运行环境状态</string>
     <string name="proxy_version">代理版本</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">上次结果，仅供查看。</string>
+    <string name="policy_read_failed">无法读取策略状态。</string>
+    <string name="policy_unavailable">无法读取应用列表。</string>
+    <string name="policy_filtered">没有匹配的应用或进程。</string>
+    <string name="policy_saved">已保存 · %1$s</string>
+    <string name="policy_running">当前模式 · %1$s</string>
+    <string name="policy_inactive">策略尚未就绪。请稍后刷新。</string>
 </resources>

@@ -296,6 +296,14 @@
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
     <string name="sulist_title">SuList</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Previous result, read-only.</string>
+    <string name="policy_read_failed">Could not read policy status.</string>
+    <string name="policy_unavailable">Could not read the app list.</string>
+    <string name="policy_filtered">No matching apps or processes.</string>
+    <string name="policy_saved">Saved · %1$s</string>
+    <string name="policy_running">Current mode · %1$s</string>
+    <string name="policy_inactive">Policy is not ready. Refresh in a moment.</string>
     <string name="hide_mode">Selection mode</string>
     <string name="hide_summary">Selected processes lose Magisk and module mounts. Relaunch apps after editing.</string>
     <string name="sulist_summary">Only selected apps keep root and module visibility. Selection does not grant root.</string>

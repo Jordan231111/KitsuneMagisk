@@ -29,6 +29,8 @@ The View module had no separate test source set. Keep the shared Android runner 
 The list and settings use `magisk --hide`, never raw SQL or the upstream negative
 DenyList API. The running mode owns selection. A saved mode/provider change
 requires a cold boot; the screen disables edits until that change is applied.
+A failed read leaves the last loaded selection read-only. Refresh retries only the read.
+The provider selection shows the saved choice, and an engine name describes the reported runtime only.
 Every mutation is checked and followed by a fresh list read. A failed batch can
 partly succeed, and the displayed selection reflects that result. Process names
 are shell-quoted and validated again by the core. Custom/legacy process rows

@@ -80,4 +80,12 @@
     <string name="system_mode_unknown">Không xác minh được bản ghi chế độ hệ thống. Hãy làm mới trước khi khôi phục.</string>
     <string name="runtime_refresh">Làm mới trạng thái môi trường chạy</string>
     <string name="proxy_version">Phiên bản ứng dụng đại diện</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Kết quả trước đó, chỉ đọc.</string>
+    <string name="policy_read_failed">Không đọc được trạng thái chính sách.</string>
+    <string name="policy_unavailable">Không đọc được danh sách ứng dụng.</string>
+    <string name="policy_filtered">Không có ứng dụng hoặc tiến trình phù hợp.</string>
+    <string name="policy_saved">Đã lưu · %1$s</string>
+    <string name="policy_running">Chế độ hiện tại · %1$s</string>
+    <string name="policy_inactive">Chính sách chưa sẵn sàng. Hãy làm mới sau.</string>
 </resources>

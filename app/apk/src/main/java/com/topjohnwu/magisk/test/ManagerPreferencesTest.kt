@@ -83,6 +83,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -453,6 +454,30 @@ class ManagerPreferencesTest {
         runner.runOnMainSync { vm.refreshHide() }
         assertEquals(2, reads)
         assertEquals(SettingsViewModel.HideUiState(status = initial), vm.hideState.value)
+    }
+
+    @Test
+    fun testFailedPolicyRefreshKeepsThePreviousChoiceReadOnly() {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        var reads = 0
+        var writes = 0
+        val vm = SettingsViewModel(
+            readStatus = {
+                if (++reads == 2) throw HideFailure(7)
+                initial
+            },
+            saveSetting = { _, _ -> writes++; initial }
+        )
+        runner.runOnMainSync {
+            vm.refreshHide()
+            vm.refreshHide()
+            assertEquals(initial, vm.hideState.value.status)
+            assertNotNull(vm.hideState.value.failure)
+            vm.configureHide("test")
+            assertEquals(0, writes)
+            vm.refreshHide()
+            assertEquals(SettingsViewModel.HideUiState(status = initial), vm.hideState.value)
+        }
     }
 
     @Test

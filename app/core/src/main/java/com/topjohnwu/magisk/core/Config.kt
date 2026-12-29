@@ -171,8 +171,10 @@ object Config : PreferenceConfig, DBConfig {
         set(value) {
             if (!Info.usesHeadlessProfiles) savedMultiuserMode = value
         }
+    val legacyAuthenticationPending get() = prefs.getBoolean(SU_FINGERPRINT, false)
+
     var suAuth: Boolean
-        get() = prefs.getBoolean(SU_FINGERPRINT, false) || kotlinx.coroutines.runBlocking {
+        get() = legacyAuthenticationPending || kotlinx.coroutines.runBlocking {
             // A successful query returns one row even when the legacy key is absent.
             // An unavailable/malformed database must not disable authentication.
             settingsDB.exec("SELECT COALESCE((SELECT value FROM settings WHERE key=\"${Key.SU_BIOMETRIC}\" LIMIT 1),0) AS value") {

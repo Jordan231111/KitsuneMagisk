@@ -80,4 +80,12 @@
     <string name="system_mode_unknown">Не удалось проверить запись системного режима. Обновите статус перед восстановлением.</string>
     <string name="runtime_refresh">Обновить состояние среды</string>
     <string name="proxy_version">Версия прокси</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Предыдущий результат доступен только для чтения.</string>
+    <string name="policy_read_failed">Не удалось получить состояние политики.</string>
+    <string name="policy_unavailable">Не удалось прочитать список приложений.</string>
+    <string name="policy_filtered">Нет подходящих приложений или процессов.</string>
+    <string name="policy_saved">Сохранено · %1$s</string>
+    <string name="policy_running">Текущий режим · %1$s</string>
+    <string name="policy_inactive">Политика ещё не готова. Обновите позже.</string>
 </resources>

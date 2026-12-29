@@ -80,4 +80,12 @@
     <string name="system_mode_unknown">無法驗證系統模式紀錄。請先重新整理再嘗試復原。</string>
     <string name="runtime_refresh">重新整理執行環境狀態</string>
     <string name="proxy_version">代理程式版本</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">上次結果，僅供檢視。</string>
+    <string name="policy_read_failed">無法讀取政策狀態。</string>
+    <string name="policy_unavailable">無法讀取應用程式清單。</string>
+    <string name="policy_filtered">沒有符合的應用程式或程序。</string>
+    <string name="policy_saved">已儲存 · %1$s</string>
+    <string name="policy_running">目前模式 · %1$s</string>
+    <string name="policy_inactive">政策尚未就緒。請稍後重新整理。</string>
 </resources>

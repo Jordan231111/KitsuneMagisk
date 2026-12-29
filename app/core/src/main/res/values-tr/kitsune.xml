@@ -80,4 +80,12 @@
     <string name="system_mode_unknown">Sistem modu kaydı doğrulanamadı. Kurtarmadan önce yenileyin.</string>
     <string name="runtime_refresh">Çalışma ortamı durumunu yenile</string>
     <string name="proxy_version">Vekil uygulama sürümü</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Önceki sonuç salt okunur.</string>
+    <string name="policy_read_failed">İlke durumu okunamadı.</string>
+    <string name="policy_unavailable">Uygulama listesi okunamadı.</string>
+    <string name="policy_filtered">Eşleşen uygulama veya işlem yok.</string>
+    <string name="policy_saved">Kaydedilen · %1$s</string>
+    <string name="policy_running">Geçerli mod · %1$s</string>
+    <string name="policy_inactive">İlke hazır değil. Daha sonra yenileyin.</string>
 </resources>

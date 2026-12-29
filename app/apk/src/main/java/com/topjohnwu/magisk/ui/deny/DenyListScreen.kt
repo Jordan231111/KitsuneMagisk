@@ -84,7 +84,7 @@ fun DenyListScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val failure by viewModel.failure.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
-    val editable = !busy && status?.ready == true && status?.rebootRequired == false
+    val editable = !loading && !busy && status?.ready == true && status?.rebootRequired == false
     val apps by viewModel.filteredApps.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val showSystem by viewModel.showSystem.collectAsStateWithLifecycle()
@@ -100,7 +100,13 @@ fun DenyListScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (status?.isSuList == true) CoreR.string.sulist_title else CoreR.string.hide_title)) },
+                title = {
+                    Text(stringResource(when (status?.isSuList) {
+                        true -> CoreR.string.sulist_title
+                        false -> CoreR.string.hide_title
+                        null -> CoreR.string.policy_title
+                    }))
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack
@@ -211,14 +217,21 @@ fun DenyListScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             )
 
-            Text(stringResource(if (status?.isSuList == true) CoreR.string.sulist_summary else CoreR.string.hide_summary),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            if (status?.rebootRequired == true) {
-                Text(stringResource(CoreR.string.hide_restart_required), Modifier.padding(16.dp))
+            status?.let { current ->
+                Text(stringResource(if (current.isSuList) CoreR.string.sulist_summary else CoreR.string.hide_summary),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                if (current.rebootRequired) {
+                    Text(stringResource(CoreR.string.hide_restart_required), Modifier.padding(16.dp))
+                }
             }
-            failure?.let {
-                androidx.compose.material3.TextButton(onClick = { viewModel.startLoading() }) {
-                    Text(stringResource(it))
+            val problem = failure ?: if (status?.ready == false) CoreR.string.policy_inactive else null
+            if (!loading && problem != null) {
+                Text(stringResource(problem), Modifier.padding(horizontal = 16.dp))
+                if (status == null && apps.isNotEmpty()) {
+                    Text(stringResource(CoreR.string.policy_stale), Modifier.padding(horizontal = 16.dp))
+                }
+                androidx.compose.material3.TextButton(onClick = viewModel::startLoading, enabled = !busy) {
+                    Text(stringResource(CoreR.string.manager_refresh))
                 }
             }
             if (loading) {
@@ -235,6 +248,8 @@ fun DenyListScreen(
                         CircularProgressIndicator()
                     }
                 }
+            } else if (apps.isEmpty() && status != null) {
+                Text(stringResource(CoreR.string.policy_filtered), Modifier.padding(16.dp))
             } else {
                 val listState = rememberLazyStaggeredGridState()
                 LazyVerticalStaggeredGrid(
