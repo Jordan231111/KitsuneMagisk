@@ -47,7 +47,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 public class DownloadActivity extends Activity {
 
-    private static final String APP_NAME = "KitsuneMagisk Next";
+    private static final String APP_NAME = "Kitsune Mask";
     private static final String RES_PKG_NAME = "com.topjohnwu.magisk";
 
     private boolean dynLoad;
@@ -102,18 +102,22 @@ public class DownloadActivity extends Activity {
     private void error(Throwable e) {
         Log.e(getClass().getSimpleName(), Log.getStackTraceString(e));
         runOnUiThread(() -> {
-            if (isFinishing()) return;
+            if (isFinishing() || isDestroyed()) return;
             if (progress != null) progress.dismiss();
             new AlertDialog.Builder(this).setTitle(APP_NAME)
                     .setMessage(verification_error_msg != 0 ? getString(verification_error_msg)
                             : "Unable to verify the update. Check your connection and device time, then retry.")
+                    .setOnCancelListener(dialog -> finish())
                     .setNeutralButton(manual_update != 0 ? getString(manual_update) : "Project releases", (dialog, which) -> {
                         try {
                             startActivity(new Intent(Intent.ACTION_VIEW,
                                     Uri.parse("https://github.com/Jordan231111/KitsuneMagisk/releases"))
                                     .addCategory(Intent.CATEGORY_BROWSABLE));
-                        } catch (ActivityNotFoundException ignored) {
+                        } catch (ActivityNotFoundException | SecurityException ignored) {
+                            showDialog();
+                            return;
                         }
+                        super.finish();
                     })
                     .setPositiveButton(ok, (dialog, which) -> finish()).show();
         });
@@ -145,12 +149,15 @@ public class DownloadActivity extends Activity {
                 } else {
                     var result = APKInstall.install(this, downloaded);
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         if (progress != null) progress.dismiss();
                         if (result.isInstalled()) {
                             finish();
                         } else {
                             try {
                                 startActivity(result.userAction);
+                            // Android owns confirmation now. Cancel should return to the launcher.
+                            super.finish();
                             } catch (ActivityNotFoundException | SecurityException e) {
                                 error(e);
                             }
