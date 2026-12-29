@@ -4,8 +4,7 @@ The Compose manager provides Hide/SuList, SU consent and System Mode. System Mod
 available in release and debug builds. From code 31024, installation uses explicit app consent
 and automatic on-device checks, with no required host authorization or full data snapshots.
 
-PR13 merged with scoped manager and SU lifecycle evidence. The acceptance record
-identifies tested commits, APKs, emulator lanes and limits. [PR13 acceptance](manager-pr13.json)
+[Historical manager and consent test results](manager-pr13.json) cover the listed builds and devices.
 
 ## Moving from the View manager to Compose
 
@@ -14,7 +13,7 @@ Use the [View sources at c35e91a37](https://github.com/Jordan231111/KitsuneMagis
 | View entry or dialog | Compose destination and required result |
 |---|---|
 | Main, Home, update notes and environment repair | Home and Settings remain reachable from the launcher and shortcuts. Show version, package and protocol problems distinctly. Check update, cancel, retry and rotate during transfer. The App card tracks the active manager download. Keep project and upstream links separate. |
-| Theme, dark mode and language | Settings → Color mode, Themes and Language. Keep the eight historical ordinals, light, dark and system choices, Android language override and Next defaults. Change a choice and restart. |
+| Theme, dark mode and language | Settings → Color mode, Themes and Language. Keep the eight historical ordinals, light, dark and system choices, Android language override and Next defaults. Preview both modes, rotate, cancel, then apply a theme and restart. |
 | App settings and downloads | Preserve channel, custom feed, DNS, checks, path, output naming, eligible shortcut and package actions. Test rejected URLs, denied permissions, missing file providers and retry. On API 23–29 request write access for public output. Check installation approval separately on API 26+. |
 | Install, URL, second-slot and uninstall dialogs | Home → Install retains file, URL, direct, inactive-slot and eligible System Mode paths. Require the relevant confirmation, check prior data and backup hashes and cancel without writes. Keep restore and uninstall distinct. |
 | Module picker, online install, Markdown, action and flash | Modules retains local confirmation, changelog, download, enable, removal, undo and action output. Check unavailable providers, offline updates, pending restart, interrupted operations and no replay after process death. |
