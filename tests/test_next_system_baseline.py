@@ -1243,6 +1243,34 @@ case "$*" in *"activity activities") exit 9;; esac
                     run("", values)
                 self.assertFalse(report.exists())
 
+    def test_avd_restart_requires_matching_console_and_flushed_userdata(self):
+        source = Path("scripts/avd.sh").read_text()
+        stop = source[source.index("stop_emulator()"):source.index("cleanup()")]
+        script = stop.split("<<'PY'\n")[1].split("\nPY\n")[0]
+        self.assertIn('stop_emulator preserve\n  launch_emulator "-ramdisk', source)
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text("""#!/bin/sh
+echo "$*" >> "$LOG"
+case "$*" in
+    "-s emulator-5556 emu avd name") echo "$GUEST" ;;
+    "-s emulator-5556 shell sync") exit "$SYNC" ;;
+    "-s emulator-5556 emu kill") exit 0 ;;
+    *) exit 9 ;;
+esac
+""")
+            adb.chmod(0o700)
+            log = Path(directory) / "log"
+            for guest, sync, ok in (("other", 0, False), ("owned", 1, False), ("owned", 0, True)):
+                log.write_text("")
+                result = subprocess.run([sys.executable, "-", "5556", "owned", "preserve"],
+                                        input=script, capture_output=True, text=True,
+                                        env=dict(os.environ, PATH=directory, GUEST=guest, SYNC=str(sync), LOG=str(log)))
+                with self.subTest(guest=guest, sync=sync):
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    self.assertEqual("shell sync" in log.read_text(), guest == "owned")
+                    self.assertEqual("emu kill" in log.read_text(), ok)
+
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
         test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]

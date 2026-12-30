@@ -58,7 +58,7 @@ stop_emulator() {
   if kill -0 "$emu_pid" >/dev/null 2>&1; then
     # Console commands require the emulator serial, not its ADB TCP alias.
     # Verify ownership before flushing and closing that console.
-    python3 - "$emu_port" "$avd_name" <<'PY'
+    python3 - "$emu_port" "$avd_name" "${1:-}" <<'PY'
 import subprocess
 import sys
 
@@ -67,11 +67,14 @@ try:
     result = subprocess.run(command + ["emu", "avd", "name"],
                             capture_output=True, text=True, timeout=5)
     names = result.stdout.splitlines()
-    if result.returncode == 0 and names and names[0].strip() == sys.argv[2]:
-        subprocess.run(command + ["shell", "sync"], capture_output=True, timeout=10)
-        subprocess.run(command + ["emu", "kill"], capture_output=True, timeout=5)
-except (OSError, subprocess.TimeoutExpired):
-    pass
+    if result.returncode or not names or names[0].strip() != sys.argv[2]:
+        raise RuntimeError("AVD console identity changed")
+    subprocess.run(command + ["shell", "sync"], check=True, capture_output=True, timeout=10)
+    subprocess.run(command + ["emu", "kill"], check=True, capture_output=True, timeout=5)
+except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+    # Cleanup may still terminate our own process. Never reuse unflushed userdata.
+    if sys.argv[3] == "preserve":
+        raise SystemExit(f"Cannot safely restart {sys.argv[2]}: {error}")
 PY
     local count=0
     while kill -0 "$emu_pid" >/dev/null 2>&1 && [ "$count" -lt 30 ]; do
@@ -575,7 +578,7 @@ test_emu() {
 
   # Restart the owned process, preserving userdata and the patched boot image.
   assert_no_native_crashes
-  stop_emulator
+  stop_emulator preserve
   launch_emulator "-ramdisk $image -feature -SystemAsRoot"
   capture_boot_graphics "$variant" restarted
   run_tests
@@ -1038,7 +1041,7 @@ PYSTOP
       python3 tools/adb_root.py --serial "$ANDROID_SERIAL" "$restore_adb" >> "$directory/boot-$index-framework.txt"
     fi
     if [ "$index" -lt "$count" ]; then
-      stop_emulator
+      stop_emulator preserve
       launch_emulator ""
     fi
     index=$((index + 1))
