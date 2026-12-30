@@ -12,7 +12,7 @@ The [signed feeds](https://github.com/Jordan231111/KitsuneMagisk/commit/709e16d2
 
 ## Product priorities
 
-**P0 · 0.1.1 remains private.** The emulator update guidance uses code 31036. [PR #128](https://github.com/Jordan231111/KitsuneMagisk/pull/128) merged the manager and tooling changes. [Release qualification](docs/release.md) is blocked by [#129](https://github.com/Jordan231111/KitsuneMagisk/issues/129). Two vendor root files stayed missing after uninstall on one MuMu guest tested with 31034. A second upgrade restored both. Resolve the discrepancy before promotion.
+**P0 · 0.1.1 (31036) remains private.** [Emulator upgrade guidance](https://github.com/Jordan231111/KitsuneMagisk/pull/131) distinguishes file repair from changing the boot image. Before [promotion](docs/release.md), resolve the [missing MuMu vendor files after uninstall](https://github.com/Jordan231111/KitsuneMagisk/issues/129) and require a [positive manager launch result](https://github.com/Jordan231111/KitsuneMagisk/issues/45#issuecomment-8217979754) for the current LSPosed fixture. The historical module matrix covers a different version.
 
 | Order | Deliverable | When to move on |
 |---|---|---|
