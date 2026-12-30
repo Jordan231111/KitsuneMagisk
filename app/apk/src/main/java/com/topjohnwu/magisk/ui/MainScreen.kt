@@ -3,16 +3,16 @@ package com.topjohnwu.magisk.ui
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -175,6 +175,9 @@ fun MainScreen(
             selectedIndicatorColor = scheme.secondaryContainer,
         )
     } else null
+    // Let short labels grow, but keep adjacent tabs separated at large font scales.
+    val labelFloor = with(LocalDensity.current) { 11.dp.toSp().value.coerceAtMost(11f).sp }
+    val labelSize = remember(labelFloor) { TextAutoSize.StepBased(labelFloor, 12.sp, 0.5.sp) }
     NavigationSuiteScaffold(
         modifier = modifier.fillMaxSize(),
         navigationSuiteType = navType,
@@ -192,9 +195,9 @@ fun MainScreen(
                         )
                     },
                     label = {
-                        Text(stringResource(tab.titleRes), maxLines = 1,
+                        Text(stringResource(tab.titleRes), Modifier.padding(horizontal = 3.dp), maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            autoSize = TextAutoSize.StepBased(9.sp, 12.sp, 0.5.sp))
+                            autoSize = labelSize)
                     },
                 )
             }

@@ -145,12 +145,17 @@ fun ModuleScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(CoreR.string.modules)) },
-                actions = {
-                    TextButton(onClick = filePicker) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Text(stringResource(CoreR.string.module_action_install_external),
-                            Modifier.padding(start = 4.dp))
+                title = {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(stringResource(CoreR.string.modules), Modifier.align(Alignment.CenterVertically))
+                        TextButton(onClick = filePicker) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Text(stringResource(CoreR.string.module_action_install_external),
+                                Modifier.padding(start = 4.dp))
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior

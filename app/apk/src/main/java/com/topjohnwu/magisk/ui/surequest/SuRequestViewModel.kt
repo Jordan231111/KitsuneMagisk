@@ -187,7 +187,7 @@ class SuRequestViewModel(
         override fun onTick(remains: Long) {
             _uiState.update {
                 it.copy(
-                    denyCountdown = (remains / 1000).toInt() + 1
+                    denyCountdown = ((remains + 999) / 1000).toInt()
                 )
             }
         }

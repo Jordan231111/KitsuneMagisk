@@ -122,6 +122,10 @@ FIFO file or remembered grant. The endpoint is removed after acceptance and the
 connection is answered once. Older FIFO requests fail closed: update core and
 manager together using the supported install route.
 
+The request starts on **Once** unless a valid duration was explicitly saved
+for that app. A remembered duration selects a choice, never a decision. Timeout,
+cancellation and failed authentication must leave that preference unchanged.
+
 The daemon bounds launcher retries and the complete response to seventy seconds,
 including partial writes. It accepts only deny, allow or restricted allow and
 known policy durations. It rejects disconnected callers, expired responses,
