@@ -8,15 +8,15 @@ Physical-phone testing is [deferred](https://github.com/Jordan231111/KitsuneMagi
 
 ## Updating an existing installation
 
-- **31026 Beta** can update in place to [0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0).
-  Beta and Stable offer the same signed 31031 APKs. An explicit channel selection
-  survives the upgrade. With no saved choice, 31031 defaults to Stable.
+- **0.1.0 (31031)** and **31026 Beta** can update in place to [0.1.1 (31036)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.1).
+  Beta and Stable offer the same signed 31036 APKs. An explicit channel selection
+  survives the upgrade. With no saved choice, 31036 defaults to Stable.
 - **31024** uses a different certificate. Its Beta and Canary feeds expired on
   November 2, 2026. A clean reinstall can erase manager preferences.
   Follow the [clean manager reinstall procedure](update-service.md#signer-transition)
   for your installation route.
 
-Updating the manager leaves the installed runtime in place. The 31031 app uses
+Updating the manager leaves the installed runtime in place. The 31036 app uses
 Magisk compatibility code 31100. [The two numbers serve different purposes](build-info.md).
 
 On Home, the app action updates the manager. To update an existing ordinary

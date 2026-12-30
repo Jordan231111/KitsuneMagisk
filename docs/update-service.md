@@ -1,7 +1,7 @@
 # Signed manager and stub updates
 
 The manager and stub verify updates against the project signing certificate.
-[0.1.0 (31031)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0) ships the same signed APKs on Stable and Beta. A clean stub
+[0.1.1 (31036)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.1) ships the same signed APKs on Stable and Beta. A clean stub
 downloads the Stable manager. The [31026 Beta](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.0-rc.1)
 offers the in-place upgrade on Beta. After installation, an explicit Beta selection stays on Beta.
 With no saved selection, the manager follows the new Stable default.
@@ -27,7 +27,7 @@ The files immediately under `v1/` belong to the earlier `io.github.huskydg.magis
 package. Preserve those paths and their sequence history. [Package migration](build-info.md#pr15-namespace-migration)
 
 Fresh managers and clean stubs use the channel in their packaged trust file. Version
-`0.1.0-rc.1` defaults to Beta. Release 31031 defaults to Stable. A saved choice
+`0.1.0-rc.1` defaults to Beta. Releases 31031 and 31036 default to Stable. A saved choice
 takes precedence over both the default and any leftover View-era channel.
 Opening Home checks that channel. Enabling background notifications schedules a fresh check
 every twelve hours when the device is idle and connected. Android retains the job across
@@ -212,7 +212,7 @@ Verify the public metadata and immutable APKs for the release's default channel 
 `verify-published --channel beta` for a Beta release or `--channel stable` for a Stable release.
 Start each check on a fresh unrooted guest.
 Verify both Beta and Stable metadata and compare the downloaded manager and stub
-digests across channels. Check the public 31031 manager on Beta and Stable.
+digests across channels. Check the public 31036 manager on Beta and Stable.
 The fresh final stub should use Stable.
 
 1. Install a lower-code full manager with the same signer and channel default. A lab-only
@@ -241,6 +241,18 @@ advertised installer/template for the new runtime. The [module contract](module-
 that API's tested migration.
 
 ## Acceptance evidence
+
+For [0.1.1 (31036)](https://github.com/Jordan231111/KitsuneMagisk/releases/tag/kitsune-v0.1.1),
+Beta sequence 7 and Stable sequence 2 delivered identical APKs. Both public upgrades
+from 31031 kept the UID, theme and channel. A clean installer downloaded the same
+manager and opened on Stable. On Android 15, reopen the installer if Android returns
+to the launcher after you allow installation from this source.
+
+The [31036 receipt](https://github.com/Jordan231111/KitsuneMagisk/releases/download/kitsune-v0.1.1/release-info.json)
+binds the maintainer's acceptance of the [MuMu uninstall risk](https://github.com/Jordan231111/KitsuneMagisk/issues/129)
+and [failed LSPosed embedded launch](https://github.com/Jordan231111/KitsuneMagisk/issues/45)
+to the exact source and signed APK hashes. The suite result remains false. Neither
+exception applies to another build.
 
 The [PR10 acceptance record](update-service-acceptance.json) retains the original package's
 public-download, clean-stub, manager-update and signer checks. The
