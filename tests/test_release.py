@@ -398,7 +398,7 @@ class ReleaseQualificationTest(unittest.TestCase):
             with self.subTest(failure=failure), self.assertRaises(ValueError):
                 self.verify()
 
-    def test_31034_discloses_only_the_four_unverified_physical_claims(self):
+    def test_31035_discloses_only_the_four_unverified_physical_claims(self):
         self.disposable_fixture()
         gaps = [{"kind": "unqualified-target", "feature": name}
                 for name in ("ZYG-003-device", "BOOT-006", "ORD-003", "ORD-004")]
@@ -406,7 +406,7 @@ class ReleaseQualificationTest(unittest.TestCase):
         self.assertTrue(release.stable_history_passes(self.info, ledger, self.policy))
         self.assertFalse(ledger["passed"])
         for change in (dict(source_dirty=True), dict(app_version_code=31032), dict(app_version_code=31033),
-                       dict(app_version_code=31035),
+                       dict(app_version_code=31034), dict(app_version_code=31036),
                        dict(protocol_version=2), dict(product_version="0.1.2"), dict(upstream_commit="e" * 40)):
             self.assertFalse(release.stable_history_passes(dict(self.info, **change), ledger, self.policy))
         for gap in (dict(kind="deferred-feature", feature="ORD-003"),

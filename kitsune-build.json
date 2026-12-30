@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "product_version": "0.1.1",
-  "app_version_code": 31034,
+  "app_version_code": 31035,
   "application_id": "io.github.jordan231111.magisk",
   "product_name": "KitsuneMagisk Next",
   "channel": "next-system",
