@@ -60,7 +60,16 @@ class BootstrapAuthorizationTest : BaseTest {
     }
 
     private fun checkDenial(malformed: Boolean) {
-        check(Info.isEmulator && appContext.packageName == "repackaged.${BuildConfig.APP_PACKAGE_NAME}")
+        check(appContext.packageName == "repackaged.${BuildConfig.APP_PACKAGE_NAME}")
+        val muMuBoot = InstrumentationRegistry.getArguments().getString("disposableMuMuBoot")
+        if (muMuBoot == null) {
+            check(Info.isEmulator)
+        } else {
+            // MuMu has no QEMU flags. Bind the test to the disposable guest's current boot.
+            BaseTest.prerequisite()
+            check(Info.isSystemMode && fastCmd("getprop init.svc.nemuinit") == "running")
+            check(UUID.fromString(muMuBoot).toString() == fastCmd("cat /proc/sys/kernel/random/boot_id"))
+        }
         val payload = StubApk.current(appContext)
         val original = Os.lstat(payload.path)
         check(OsConstants.S_ISREG(original.st_mode) && original.st_uid == Os.getuid())

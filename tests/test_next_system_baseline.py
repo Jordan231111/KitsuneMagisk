@@ -1508,6 +1508,36 @@ fi
                         self.assertEqual(["com.topjohnwu.magisk.test.First#method"], record["passed"])
                         self.assertEqual(["com.topjohnwu.magisk.test.First#optional"], record["unmet"])
 
+    def test_bootstrap_checks_require_the_selected_disposable_mumu_boot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text("""#!/bin/sh
+if [ "$4" = cat ]; then echo "$CURRENT"; exit; fi
+[ "$5" = instrument ] && [ "${14}" = disposableMuMuBoot ] && [ "${15}" = "$CURRENT" ] || exit 9
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.BootstrapAuthorizationTest'
+echo 'INSTRUMENTATION_STATUS: test=missingPayloadDeniesNewRequest'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 1'
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.BootstrapAuthorizationTest'
+echo 'INSTRUMENTATION_STATUS: test=missingPayloadDeniesNewRequest'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 0'
+echo 'OK (1 test)'
+echo 'INSTRUMENTATION_CODE: -1'
+""")
+            adb.chmod(0o700)
+            boot = "33333333-1111-4444-aaaa-111111111111"
+            for port, current, ok in ((26688, boot, True), (26721, boot, True), (26657, boot, False),
+                                      (26722, boot, False), (26689, boot.upper(), False)):
+                env = dict(os.environ, ANDROID_SERIAL=f"127.0.0.1:{port}", CURRENT=current,
+                           MUMU_TEST_BOOT_ID=boot, PATH=f"{directory}:{os.environ['PATH']}")
+                result = subprocess.run(
+                    ["bash", "-ec", "source scripts/test_common.sh; run_instrumentation "
+                     ".BootstrapAuthorizationTest#missingPayloadDeniesNewRequest runner"],
+                    env=env, capture_output=True, text=True, timeout=10)
+                with self.subTest(port=port, current=current):
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+
     def test_instrumentation_pins_the_foreground_profile(self):
         with tempfile.TemporaryDirectory() as directory:
             adb = Path(directory) / "adb"

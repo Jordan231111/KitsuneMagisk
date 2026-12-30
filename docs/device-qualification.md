@@ -57,6 +57,12 @@ a fresh client before and after the interruption, requires a permission
 denial during it, and restores the original file in a finally block.
 Do not run these destructive fixture steps on a personal installation.
 
+On a disposable MuMu guest, confirm the CLI instance, port and boot ID first.
+Pass that ID as `MUMU_TEST_BOOT_ID` to `run_tests` for this boot only. The
+runner checks the disposable port and boot, and the instrumented app requires
+System Mode, the MuMu init service and the same boot ID. The SDK and Cuttlefish
+path still requires the standard Android emulator flags.
+
 Count these two security cases separately from the historical conditional
 test, which also requires a specific visibility-policy configuration. The
 ordinary installation has no separate bootstrap payload. The guest capability
