@@ -23,6 +23,22 @@
     <string name="hide">Sakrij</string>
     <string name="home_package">Paket</string>
     <string name="home_app_title">Aplikacija</string>
+    <string name="app_update">Ažuriraj aplikaciju</string>
+    <string name="app_reinstall">Ponovno instaliraj aplikaciju</string>
+    <string name="runtime_title">Izvršno okruženje</string>
+    <string name="runtime_refresh">Osvježi stanje okruženja</string>
+    <string name="proxy_version">Verzija posrednika</string>
+    <string name="runtime_install">Instaliraj okruženje</string>
+    <string name="runtime_reinstall">Ponovno instaliraj okruženje</string>
+    <string name="runtime_update">Ažuriraj okruženje</string>
+    <string name="install_options">Mogućnosti instalacije</string>
+    <string name="runtime_no_access">Nema root pristupa. Stanje okruženja nije poznato.</string>
+    <string name="runtime_unavailable">Nema potvrđenog odgovora. Osvježi za novi pokušaj.</string>
+    <string name="runtime_incompatible">Ovo okruženje nije kompatibilno s aplikacijom.</string>
+    <string name="runtime_responding">Okruženje odgovara · %1$s</string>
+    <string name="runtime_previous">Zadnji odgovor · %1$s</string>
+    <string name="runtime_version">%1$s · Kompatibilnost s Magiskom %2$d</string>
+    <string name="boot_ramdisk">Ramdisk za pokretanje</string>
     <string name="reinstall">Ponovno instaliraj</string>
 
     <string name="home_support_title">Podržite nas</string>
@@ -101,6 +117,10 @@
     <string name="log_save_failed">Spremanje zapisnika nije uspjelo</string>
     <string name="menuClearLog">Izbriši zapisnik</string>
     <string name="logs_cleared">Zapisnik uspješno izbrisan.</string>
+    <string name="log_read_failed">Nije moguće pročitati zapisnike. Osvježi za novi pokušaj.</string>
+    <string name="log_android">Zapisnik aplikacije na Androidu</string>
+    <string name="log_fallback">Datoteka zapisnika okruženja nije dostupna. Prikazan je zapisnik Androida.</string>
+    <string name="log_no_entries">Još nema zapisa.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Ciljani UID: %1$d</string>
     <string name="target_pid">Ciljni PID: %s</string>
@@ -132,6 +152,9 @@
     <string name="reboot_safe_mode">Sigurni način rada</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Ukloni</string>
+    <string name="module_list_failed">Nije moguće pročitati instalirane module.</string>
+    <string name="module_staged">Ažuriranje čeka. Ponovno pokreni uređaj da se primijeni prije uklanjanja modula.</string>
+    <string name="module_removal_pending">Uklanjanje čeka. Za zadržavanje modula odaberi „Vrati” prije ponovnog pokretanja.</string>
     <string name="module_action">Radnja</string>
     <string name="module_state_restore">Vrati</string>
     <string name="module_action_install_external">Instaliraj iz pohrane</string>
@@ -270,6 +293,14 @@
     <string name="kitsune_upstream_support">KitsuneMagisk se temelji na Magisku. Donacije putem ovih poveznica pomažu timu koji održava izvorni Magisk.</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Prethodni rezultat, samo za čitanje.</string>
+    <string name="policy_read_failed">Nije moguće pročitati stanje pravila.</string>
+    <string name="policy_unavailable">Nije moguće pročitati popis aplikacija.</string>
+    <string name="policy_filtered">Nema odgovarajućih aplikacija ni procesa.</string>
+    <string name="policy_saved">Spremljeno · %1$s</string>
+    <string name="policy_running">Trenutačni način rada · %1$s</string>
+    <string name="policy_inactive">Pravila još nisu spremna. Osvježi za koji trenutak.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Način odabira</string>
     <string name="hide_summary">Za odabrane će se procese odspojiti datotečni sustavi Magiska i modula. Nakon izmjena ponovno pokrenite aplikacije.</string>
@@ -289,6 +320,14 @@
     <string name="su_auth_unavailable">Postavite zaključavanje zaslona uređaja. Dok provjera identiteta nije dostupna, novi zahtjevi za ovlastima koji je zahtijevaju bit će odbijeni.</string>
     <string name="system_mode_title">Sistemski način rada</string>
     <string name="system_mode_status_summary">Stanje instalacije i oporavak</string>
+    <string name="system_mode_record">Zapis o instalaciji</string>
+    <string name="system_mode_absent">Nema zapisa o instalaciji sistemskog načina rada.</string>
+    <string name="system_mode_pending">Sistemski način rada čeka provjeru pokretanja. Potpuno zatvori emulator i ponovno ga otvori.</string>
+    <string name="system_mode_verified">Zabilježeno je provjereno pokretanje u sistemskom načinu rada.</string>
+    <string name="system_mode_uninstalled">Zabilježeno je uklanjanje sistemskog načina rada.</string>
+    <string name="system_mode_incomplete">Instalacija sistemskog načina rada nije dovršena.</string>
+    <string name="system_mode_interrupted">Potreban je oporavak sistemskog načina rada. Najprije provjeri zapisnik instalacije.</string>
+    <string name="system_mode_unknown">Zapis sistemskog načina rada nije moguće provjeriti. Osvježi prije oporavka.</string>
     <string name="system_mode_running">Sistemski je način rada aktivan.</string>
     <string name="system_mode_ordinary">Ako uređaj to podržava, upotrijebite uobičajenu instalaciju putem slike za pokretanje.</string>
     <string name="system_mode_state">Zabilježena transakcija: %1$s</string>

@@ -18,6 +18,22 @@
     <string name="hide">Ocultar</string>
     <string name="home_package">Nombre de paquete:</string>
     <string name="home_app_title">App</string>
+    <string name="app_update">Actualizar app</string>
+    <string name="app_reinstall">Reinstalar app</string>
+    <string name="runtime_title">Entorno de ejecución</string>
+    <string name="runtime_refresh">Actualizar el estado del entorno</string>
+    <string name="proxy_version">Versión del proxy</string>
+    <string name="runtime_install">Instalar entorno</string>
+    <string name="runtime_reinstall">Reinstalar entorno</string>
+    <string name="runtime_update">Actualizar entorno</string>
+    <string name="install_options">Opciones de instalación</string>
+    <string name="runtime_no_access">Sin acceso root. Se desconoce el estado del entorno.</string>
+    <string name="runtime_unavailable">No se pudo verificar la respuesta. Actualiza para volver a intentarlo.</string>
+    <string name="runtime_incompatible">Este entorno es incompatible con la app.</string>
+    <string name="runtime_responding">El entorno responde · %1$s</string>
+    <string name="runtime_previous">Última respuesta · %1$s</string>
+    <string name="runtime_version">%1$s · Compatibilidad con Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk de arranque</string>
     <string name="kitsune_notice">KitsuneMagisk se basa en Magisk. Descarga las actualizaciones de las versiones verificadas de este proyecto.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk se basa en Magisk. Las donaciones de estos enlaces apoyan al equipo que mantiene el proyecto Magisk original.</string>
     <string name="home_support_title">Apóyanos</string>
@@ -80,6 +96,10 @@
     <string name="log_save_failed">No se pudo guardar el registro</string>
     <string name="menuClearLog">Limpiar registro</string>
     <string name="logs_cleared">Registros limpiados correctamente</string>
+    <string name="log_read_failed">No se pudieron leer los registros. Actualiza para volver a intentarlo.</string>
+    <string name="log_android">Registro de la app en Android</string>
+    <string name="log_fallback">Archivo de registro del entorno no disponible. Se muestra el registro de Android.</string>
+    <string name="log_no_entries">Aún no hay entradas.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Objetivo UID: %1$d</string>
     <string name="target_pid">Montar ns objetivo PID: %s</string>
@@ -102,7 +122,10 @@
     <string name="reboot_edl">Modo EDL</string>
     <string name="module_version_author">Versión %1$s, por %2$s</string>
     <string name="module_state_remove">Desinstalar</string>
-    <string name="module_state_restore">Reinstalar</string>
+    <string name="module_list_failed">No se pudieron leer los módulos instalados.</string>
+    <string name="module_staged">Actualización pendiente. Reinicia para aplicarla antes de eliminar el módulo.</string>
+    <string name="module_removal_pending">Eliminación pendiente. Elige «Restaurar» antes de reiniciar para conservar el módulo.</string>
+    <string name="module_state_restore">Restaurar</string>
     <string name="module_action_install_external">Instalar desde almacenamiento</string>
     <string name="update_available">Actualización disponible</string>
     <string name="suspend_text_riru">Módulo suspendido porque %1$s está activado</string>
@@ -268,6 +291,14 @@
     <string name="settings_random_name_description">Asignar nombres aleatorios a las imágenes y los archivos TAR parcheados para evitar que se detecten.</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Resultado anterior de solo lectura.</string>
+    <string name="policy_read_failed">No se pudo leer el estado de la política.</string>
+    <string name="policy_unavailable">No se pudo leer la lista de apps.</string>
+    <string name="policy_filtered">No hay apps ni procesos que coincidan.</string>
+    <string name="policy_saved">Guardado · %1$s</string>
+    <string name="policy_running">Modo actual · %1$s</string>
+    <string name="policy_inactive">La política aún no está lista. Actualiza en unos instantes.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Modo de selección</string>
     <string name="hide_summary">Los procesos seleccionados perderán los puntos de montaje de Magisk y de los módulos. Vuelve a abrir las apps después de editar la lista.</string>
@@ -289,6 +320,14 @@
 
     <string name="system_mode_title">Modo de sistema</string>
     <string name="system_mode_status_summary">Estado de la instalación y recuperación</string>
+    <string name="system_mode_record">Registro de instalación</string>
+    <string name="system_mode_absent">No hay registro de instalación del modo de sistema.</string>
+    <string name="system_mode_pending">Falta verificar el arranque del modo de sistema. Cierra por completo el emulador y vuelve a abrirlo.</string>
+    <string name="system_mode_verified">Se registró un arranque verificado en modo de sistema.</string>
+    <string name="system_mode_uninstalled">Se registró la eliminación del modo de sistema.</string>
+    <string name="system_mode_incomplete">La instalación del modo de sistema no ha terminado.</string>
+    <string name="system_mode_interrupted">Hay que recuperar el modo de sistema. Revisa antes el registro de instalación.</string>
+    <string name="system_mode_unknown">No se pudo verificar el registro del modo de sistema. Actualiza antes de intentar la recuperación.</string>
     <string name="system_mode_running">El modo de sistema está activo.</string>
     <string name="system_mode_ordinary">Usa la instalación normal mediante una imagen de arranque si es compatible con tu dispositivo.</string>
     <string name="system_mode_state">Transacción registrada: %1$s</string>

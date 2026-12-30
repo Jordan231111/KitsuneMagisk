@@ -22,6 +22,22 @@
     <string name="hide">Verstecken</string>
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
+    <string name="app_update">App aktualisieren</string>
+    <string name="app_reinstall">App neu installieren</string>
+    <string name="runtime_title">Laufzeitumgebung</string>
+    <string name="runtime_refresh">Status der Laufzeitumgebung aktualisieren</string>
+    <string name="proxy_version">Proxy-Version</string>
+    <string name="runtime_install">Laufzeitumgebung installieren</string>
+    <string name="runtime_reinstall">Laufzeitumgebung neu installieren</string>
+    <string name="runtime_update">Laufzeitumgebung aktualisieren</string>
+    <string name="install_options">Installationsoptionen</string>
+    <string name="runtime_no_access">Kein Root-Zugriff. Status der Laufzeitumgebung unbekannt.</string>
+    <string name="runtime_unavailable">Keine bestätigte Antwort. Zum erneuten Prüfen aktualisieren.</string>
+    <string name="runtime_incompatible">Diese Laufzeitumgebung ist mit der App inkompatibel.</string>
+    <string name="runtime_responding">Laufzeitumgebung antwortet · %1$s</string>
+    <string name="runtime_previous">Letzte Antwort · %1$s</string>
+    <string name="runtime_version">%1$s · Magisk-Kompatibilität %2$d</string>
+    <string name="boot_ramdisk">Boot-Ramdisk</string>
     <string name="reinstall">Neu installieren</string>
 
     <string name="kitsune_notice">KitsuneMagisk basiert auf Magisk. Lade Updates aus den verifizierten Veröffentlichungen dieses Projekts herunter.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Das Protokoll konnte nicht gespeichert werden</string>
     <string name="menuClearLog">Protokoll jetzt löschen</string>
     <string name="logs_cleared">Protokoll erfolgreich gelöscht.</string>
+    <string name="log_read_failed">Protokolle konnten nicht gelesen werden. Zum Wiederholen aktualisieren.</string>
+    <string name="log_android">Android-App-Protokoll</string>
+    <string name="log_fallback">Protokolldatei der Laufzeitumgebung nicht verfügbar. Das Android-Protokoll wird angezeigt.</string>
+    <string name="log_no_entries">Noch keine Protokolleinträge.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Ziel-UID: %1$d</string>
     <string name="target_pid">NS Target PID einbinden: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Abgesicherter Modus</string>
     <string name="module_version_author">%1$s von %2$s</string>
     <string name="module_state_remove">Entfernen</string>
+    <string name="module_list_failed">Installierte Module konnten nicht gelesen werden.</string>
+    <string name="module_staged">Update ausstehend. Vor dem Entfernen des Moduls neu starten, um es anzuwenden.</string>
+    <string name="module_removal_pending">Entfernung vorgemerkt. Vor dem Neustart „Wiederherstellen“ wählen, um das Modul zu behalten.</string>
     <string name="module_action">Aktion</string>
     <string name="module_state_restore">Wiederherstellen</string>
     <string name="module_action_install_external">Aus dem Speicher installieren</string>
@@ -270,6 +293,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Vorheriges Ergebnis, schreibgeschützt.</string>
+    <string name="policy_read_failed">Richtlinienstatus konnte nicht gelesen werden.</string>
+    <string name="policy_unavailable">App-Liste konnte nicht gelesen werden.</string>
+    <string name="policy_filtered">Keine passenden Apps oder Prozesse.</string>
+    <string name="policy_saved">Gespeichert · %1$s</string>
+    <string name="policy_running">Aktueller Modus · %1$s</string>
+    <string name="policy_inactive">Richtlinie noch nicht bereit. In Kürze aktualisieren.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Auswahlmodus</string>
     <string name="hide_summary">Für die ausgewählten Prozesse werden die Einbindungen von Magisk und den Modulen aufgehoben. Starte die Apps nach Änderungen neu.</string>
@@ -289,6 +320,14 @@
     <string name="su_auth_unavailable">Richte eine Displaysperre ein. Bis die Authentifizierung verfügbar ist, werden neue Anfragen abgelehnt, die sie erfordern.</string>
     <string name="system_mode_title">Systemmodus</string>
     <string name="system_mode_status_summary">Installationsstatus und Wiederherstellung</string>
+    <string name="system_mode_record">Installationseintrag</string>
+    <string name="system_mode_absent">Kein Installationseintrag für den Systemmodus gefunden.</string>
+    <string name="system_mode_pending">Die Startprüfung für den Systemmodus steht aus. Emulator vollständig schließen und erneut öffnen.</string>
+    <string name="system_mode_verified">Ein geprüfter Start im Systemmodus wurde protokolliert.</string>
+    <string name="system_mode_uninstalled">Entfernung des Systemmodus protokolliert.</string>
+    <string name="system_mode_incomplete">Die Installation im Systemmodus ist noch nicht abgeschlossen.</string>
+    <string name="system_mode_interrupted">Systemmodus muss wiederhergestellt werden. Zuerst das Installationsprotokoll prüfen.</string>
+    <string name="system_mode_unknown">Eintrag zum Systemmodus konnte nicht geprüft werden. Vor der Wiederherstellung aktualisieren.</string>
     <string name="system_mode_running">Der Systemmodus ist aktiv.</string>
     <string name="system_mode_ordinary">Verwende die reguläre Installation über das Boot-Image, sofern das Gerät sie unterstützt.</string>
     <string name="system_mode_state">Gespeicherte Transaktion: %1$s</string>

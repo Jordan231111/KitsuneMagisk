@@ -22,6 +22,22 @@
     <string name="hide">Ukryj</string>
     <string name="home_package">Pakiet</string>
     <string name="home_app_title">Aplikacja</string>
+    <string name="app_update">Zaktualizuj aplikację</string>
+    <string name="app_reinstall">Zainstaluj aplikację ponownie</string>
+    <string name="runtime_title">Środowisko wykonawcze</string>
+    <string name="runtime_refresh">Odśwież stan środowiska</string>
+    <string name="proxy_version">Wersja aplikacji pośredniczącej</string>
+    <string name="runtime_install">Zainstaluj środowisko</string>
+    <string name="runtime_reinstall">Zainstaluj środowisko ponownie</string>
+    <string name="runtime_update">Zaktualizuj środowisko</string>
+    <string name="install_options">Opcje instalacji</string>
+    <string name="runtime_no_access">Brak dostępu root. Stan środowiska nieznany.</string>
+    <string name="runtime_unavailable">Brak potwierdzonej odpowiedzi. Odśwież, aby spróbować ponownie.</string>
+    <string name="runtime_incompatible">To środowisko jest niezgodne z aplikacją.</string>
+    <string name="runtime_responding">Środowisko odpowiada · %1$s</string>
+    <string name="runtime_previous">Ostatnia odpowiedź · %1$s</string>
+    <string name="runtime_version">%1$s · Zgodność z Magisk %2$d</string>
+    <string name="boot_ramdisk">Dysk RAM rozruchu</string>
     <string name="reinstall">Zainstaluj ponownie</string>
 
     <string name="kitsune_notice">KitsuneMagisk bazuje na Magisku. Pobieraj aktualizacje ze zweryfikowanych wydań tego projektu.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Nie udało się zapisać dziennika</string>
     <string name="menuClearLog">Wyczyść log</string>
     <string name="logs_cleared">Log został pomyślnie wyczyszczony</string>
+    <string name="log_read_failed">Nie można odczytać dzienników. Odśwież, aby spróbować ponownie.</string>
+    <string name="log_android">Dziennik aplikacji w Androidzie</string>
+    <string name="log_fallback">Plik dziennika środowiska jest niedostępny. Wyświetlono dziennik Androida.</string>
+    <string name="log_no_entries">Brak wpisów w dzienniku.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Docelowy UID: %1$d</string>
     <string name="target_pid">Docelowy PID p.n. montowania: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Tryb awaryjny</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Usuń</string>
+    <string name="module_list_failed">Nie można odczytać zainstalowanych modułów.</string>
+    <string name="module_staged">Oczekuje aktualizacja. Przed usunięciem modułu uruchom urządzenie ponownie, aby ją zastosować.</string>
+    <string name="module_removal_pending">Moduł czeka na usunięcie. Aby go zachować, wybierz „Przywróć” przed ponownym uruchomieniem.</string>
     <string name="module_action">Działanie</string>
     <string name="module_state_restore">Przywróć</string>
     <string name="module_action_install_external">Zainstaluj z pamięci</string>
@@ -269,6 +292,14 @@
     <string name="restore_app_confirmation">Spowoduje to przywrócenie ukrytej aplikacji z powrotem do stanu oryginalnej aplikacji. Czy na pewno chcesz to zrobić?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Poprzedni wynik, tylko do odczytu.</string>
+    <string name="policy_read_failed">Nie można odczytać stanu zasad.</string>
+    <string name="policy_unavailable">Nie można odczytać listy aplikacji.</string>
+    <string name="policy_filtered">Brak pasujących aplikacji lub procesów.</string>
+    <string name="policy_saved">Zapisano · %1$s</string>
+    <string name="policy_running">Bieżący tryb · %1$s</string>
+    <string name="policy_inactive">Zasady nie są jeszcze gotowe. Odśwież za chwilę.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Tryb wyboru</string>
     <string name="hide_summary">W wybranych procesach zostaną odmontowane systemy plików Magisk i modułów. Po wprowadzeniu zmian uruchom aplikacje ponownie.</string>
@@ -288,6 +319,14 @@
     <string name="su_auth_unavailable">Skonfiguruj blokadę ekranu urządzenia. Do czasu udostępnienia uwierzytelniania nowe prośby o uprawnienia wymagające potwierdzenia będą odrzucane.</string>
     <string name="system_mode_title">Tryb systemowy</string>
     <string name="system_mode_status_summary">Stan instalacji i przywracanie</string>
+    <string name="system_mode_record">Zapis instalacji</string>
+    <string name="system_mode_absent">Brak zapisu instalacji w trybie systemowym.</string>
+    <string name="system_mode_pending">Tryb systemowy oczekuje na weryfikację rozruchu. Całkowicie zamknij i ponownie otwórz emulator.</string>
+    <string name="system_mode_verified">Zarejestrowano zweryfikowany rozruch w trybie systemowym.</string>
+    <string name="system_mode_uninstalled">Zarejestrowano usunięcie trybu systemowego.</string>
+    <string name="system_mode_incomplete">Instalacja w trybie systemowym nie została ukończona.</string>
+    <string name="system_mode_interrupted">Tryb systemowy wymaga odzyskania. Najpierw sprawdź dziennik instalacji.</string>
+    <string name="system_mode_unknown">Nie można sprawdzić zapisu trybu systemowego. Odśwież przed odzyskiwaniem.</string>
     <string name="system_mode_running">Tryb systemowy jest aktywny.</string>
     <string name="system_mode_ordinary">Jeśli urządzenie to obsługuje, użyj zwykłej instalacji przez obraz rozruchowy.</string>
     <string name="system_mode_state">Zapisana transakcja: %1$s</string>

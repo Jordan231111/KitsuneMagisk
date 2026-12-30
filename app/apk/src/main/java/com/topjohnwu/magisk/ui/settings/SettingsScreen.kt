@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,9 +53,8 @@ import com.topjohnwu.magisk.core.model.ColorMode
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
-import com.topjohnwu.magisk.core.utils.RootUtils
-import com.topjohnwu.magisk.ui.ManagerPalette
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.currentPalette
 import com.topjohnwu.magisk.ui.component.AdaptiveColumns
 import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
 import com.topjohnwu.magisk.ui.component.MagiskDialog
@@ -68,6 +66,9 @@ import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.component.rememberPermissionRequest
 import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
+import com.topjohnwu.magisk.ui.systemmode.connectionLabel
+import com.topjohnwu.magisk.ui.systemmode.description
+import com.topjohnwu.magisk.ui.systemmode.runtimeMonitor
 import com.topjohnwu.magisk.core.R as CoreR
 
 private enum class Section { Customization, App, SystemMode, Magisk, Superuser }
@@ -86,11 +87,11 @@ fun SettingsScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
     val listState = rememberLazyListState()
-    val serviceConnected by RootUtils.serviceConnections.collectAsStateWithLifecycle(RootUtils.hasConnectedService)
-    val canCheckSystemMode = Info.isRooted || serviceConnected
-    val showSystemMode by produceState(canCheckSystemMode, canCheckSystemMode) {
-        value = canCheckSystemMode || ManagerDiagnostics.hasVisibleSystemModeFiles()
-    }
+    val monitor = runtimeMonitor(isCurrentPage)
+    val runtime by monitor.status.collectAsStateWithLifecycle()
+    val record = runtime.record
+    val showSystemMode = Info.isRooted || Info.isSystemMode || record?.visibleFiles == true ||
+        (record != null && record.state != ManagerDiagnostics.UNAUTHORIZED)
     // Permission results and editors must outlive an offscreen card or a change of layout.
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
@@ -102,6 +103,8 @@ fun SettingsScreen(
         viewModel.setUpdateChecks(granted)
         if (!granted) context.toast(CoreR.string.post_notifications_denied, Toast.LENGTH_SHORT)
     }
+    var showThemePicker by rememberSaveable { mutableStateOf(false) }
+    if (showThemePicker) ThemePicker { showThemePicker = false }
     var showUrlDialog by rememberSaveable { mutableStateOf(false) }
     var showDownloadDialog by rememberSaveable { mutableStateOf(false) }
     if (showUrlDialog) {
@@ -136,7 +139,7 @@ fun SettingsScreen(
         key(section, configRevision) {
             Column {
                 when (section) {
-                    Section.Customization -> CustomizationSection(viewModel)
+                    Section.Customization -> CustomizationSection(viewModel, onTheme = { showThemePicker = true })
                     Section.App -> AppSettingsSection(
                         viewModel, settings, isHidden, onAppMigration,
                         onEditUrl = { showUrlDialog = true },
@@ -151,7 +154,7 @@ fun SettingsScreen(
                     )
                     Section.SystemMode -> SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
-                        summary = stringResource(CoreR.string.system_mode_status_summary),
+                        summary = listOfNotNull(runtime.connectionLabel(), record?.description()).joinToString("\n"),
                         onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
                     )
                     Section.Magisk -> MagiskSection(viewModel)
@@ -206,6 +209,7 @@ fun SettingsScreen(
 @Composable
 private fun CustomizationSection(
     viewModel: SettingsViewModel,
+    onTheme: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -249,7 +253,6 @@ private fun CustomizationSection(
         )
 
         val mode = ThemeState.mode
-        val supportsSystemColors = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         SettingsDropdown(
             title = stringResource(CoreR.string.settings_color_mode),
             items = listOf(stringResource(CoreR.string.color_mode_system),
@@ -262,23 +265,10 @@ private fun CustomizationSection(
             modifier = Modifier.padding(horizontal = 16.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
-        val palettes = remember(supportsSystemColors) {
-            buildList<ManagerPalette?> {
-                if (supportsSystemColors) add(null)
-                add(ManagerPalette.NEXT)
-                addAll(ManagerPalette.entries.filter { it != ManagerPalette.NEXT })
-            }
-        }
-        val selectedPalette = if (supportsSystemColors && mode.isMonet) null else ThemeState.palette
-        SettingsDropdown(
+        SettingsArrow(
             title = stringResource(CoreR.string.section_theme),
-            items = palettes.map { it?.label ?: stringResource(CoreR.string.theme_system_colors) },
-            selectedIndex = palettes.indexOf(selectedPalette),
-            onSelectedIndexChange = { index ->
-                val palette = palettes[index]
-                ThemeState.select(ColorMode.forAppearance(mode.appearanceIndex, palette == null),
-                    palette ?: ThemeState.palette)
-            }
+            summary = currentPalette?.label ?: stringResource(CoreR.string.theme_system_colors),
+            onClick = onTheme
         )
 
         if (isRunningAsStub && ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
@@ -441,10 +431,12 @@ private fun MagiskSection(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
 
-            Text(stringResource(CoreR.string.lite_migration), Modifier.padding(16.dp))
+            if (Info.env.identity == null) {
+                Text(stringResource(CoreR.string.lite_migration), Modifier.padding(16.dp))
+            }
             val state by viewModel.hideState.collectAsStateWithLifecycle()
             val status = state.status
-            // Zygisk
+            val editable = !state.busy && !state.reading && state.failure == null && status?.ready == true
             var zygisk by remember { mutableStateOf(Config.zygisk) }
             SettingsSwitch(
                 title = stringResource(CoreR.string.zygisk),
@@ -453,7 +445,7 @@ private fun MagiskSection(
                     else CoreR.string.settings_zygisk_summary
                 ),
                 checked = zygisk,
-                enabled = status?.ready == true,
+                enabled = editable,
                 onCheckedChange = {
                     if (it && status?.configuredProvider == "external") {
                         viewModel.showSnackbar(CoreR.string.hide_provider_error)
@@ -470,34 +462,62 @@ private fun MagiskSection(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
 
-            val busy = state.busy
-            state.failure?.let {
-                SettingsArrow(title = stringResource(it), onClick = viewModel::refreshHide)
+            when {
+                state.reading -> Text(stringResource(CoreR.string.loading), Modifier.padding(16.dp))
+                state.failure != null -> SettingsArrow(
+                    title = stringResource(CoreR.string.manager_refresh),
+                    summary = listOfNotNull(
+                        state.failure?.let { stringResource(it) },
+                        if (status != null) stringResource(CoreR.string.policy_stale) else null
+                    ).joinToString("\n"),
+                    onClick = viewModel::refreshHide
+                )
+                status?.ready == false -> SettingsArrow(
+                    title = stringResource(CoreR.string.manager_refresh),
+                    summary = stringResource(CoreR.string.policy_inactive),
+                    onClick = viewModel::refreshHide
+                )
             }
             status?.let { current ->
+                val modes = listOf(stringResource(CoreR.string.hide_title), stringResource(CoreR.string.sulist_title))
+                val providers = listOf(stringResource(CoreR.string.hide_provider_core),
+                    stringResource(CoreR.string.hide_provider_external))
+                val savedMode = if (current.configuredMode == "sulist") 1 else 0
+                val savedProvider = if (current.configuredProvider == "external") 1 else 0
+                val running = modes[if (current.isSuList) 1 else 0]
                 SettingsSwitch(
-                    title = stringResource(CoreR.string.hide_title),
-                    summary = stringResource(if (current.rebootRequired) CoreR.string.hide_restart_required
-                        else if (current.isSuList) CoreR.string.sulist_summary else CoreR.string.hide_summary),
+                    title = stringResource(CoreR.string.policy_title),
+                    summary = stringResource(if (current.isSuList) CoreR.string.sulist_summary else CoreR.string.hide_summary),
                     checked = current.enabled,
-                    enabled = !busy && current.ready,
+                    enabled = editable,
                     onCheckedChange = { viewModel.configureHide(if (it) "enable" else "disable") }
                 )
                 SettingsDropdown(
                     title = stringResource(CoreR.string.hide_mode),
-                    items = listOf(stringResource(CoreR.string.hide_title), stringResource(CoreR.string.sulist_title)),
-                    selectedIndex = if (current.configuredMode == "sulist") 1 else 0,
-                    enabled = !busy && current.ready,
+                    items = modes,
+                    selectedIndex = savedMode,
+                    summary = if (!editable) null else listOfNotNull(
+                        stringResource(CoreR.string.policy_running, running),
+                        if (current.mode != current.configuredMode)
+                            stringResource(CoreR.string.policy_saved, modes[savedMode]) else null
+                    ).joinToString("\n"),
+                    enabled = editable,
                     onSelectedIndexChange = { viewModel.configureHide("mode", if (it == 1) "sulist" else "hide") }
                 )
                 SettingsDropdown(
                     title = stringResource(CoreR.string.hide_provider),
-                    items = listOf(stringResource(CoreR.string.hide_provider_core), stringResource(CoreR.string.hide_provider_external)),
-                    selectedIndex = if (current.configuredProvider == "external") 1 else 0,
-                    summary = if (current.enabled) stringResource(CoreR.string.hide_engine, current.engine) else null,
-                    enabled = !busy && current.ready,
+                    items = providers,
+                    selectedIndex = savedProvider,
+                    summary = listOfNotNull(
+                        stringResource(CoreR.string.policy_saved, providers[savedProvider]),
+                        if (editable && current.enabled) stringResource(CoreR.string.hide_engine, current.engine) else null
+                    ).joinToString("\n"),
+                    enabled = editable,
                     onSelectedIndexChange = { viewModel.configureHide("provider", if (it == 1) "external" else "core") }
                 )
+                if (current.rebootRequired && state.failure == null) {
+                    Text(stringResource(CoreR.string.hide_restart_required), Modifier.padding(16.dp))
+                }
             }
             SettingsArrow(
                 title = stringResource(CoreR.string.hide_configure),
@@ -541,8 +561,9 @@ private fun SuperuserSection(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
 
-        Text(stringResource(CoreR.string.su_auth_migration), Modifier.padding(16.dp))
-        // Authentication
+        if (Config.legacyAuthenticationPending) {
+            Text(stringResource(CoreR.string.su_auth_migration), Modifier.padding(16.dp))
+        }
         var suAuth by remember { mutableStateOf(Config.suAuth) }
         SettingsSwitch(
             title = stringResource(CoreR.string.settings_su_auth_title),

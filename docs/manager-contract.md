@@ -4,8 +4,7 @@ The Compose manager provides Hide/SuList, SU consent and System Mode. System Mod
 available in release and debug builds. From code 31024, installation uses explicit app consent
 and automatic on-device checks, with no required host authorization or full data snapshots.
 
-PR13 merged with scoped manager and SU lifecycle evidence. The acceptance record
-identifies tested commits, APKs, emulator lanes and limits. [PR13 acceptance](manager-pr13.json)
+[Historical manager and consent test results](manager-pr13.json) cover the listed builds and devices.
 
 ## Moving from the View manager to Compose
 
@@ -14,7 +13,7 @@ Use the [View sources at c35e91a37](https://github.com/Jordan231111/KitsuneMagis
 | View entry or dialog | Compose destination and required result |
 |---|---|
 | Main, Home, update notes and environment repair | Home and Settings remain reachable from the launcher and shortcuts. Show version, package and protocol problems distinctly. Check update, cancel, retry and rotate during transfer. The App card tracks the active manager download. Keep project and upstream links separate. |
-| Theme, dark mode and language | Settings → Color mode, Themes and Language. Keep the eight historical ordinals, light, dark and system choices, Android language override and Next defaults. Change a choice and restart. |
+| Theme, dark mode and language | Settings → Color mode, Themes and Language. Keep the eight historical ordinals, light, dark and system choices, Android language override and Next defaults. Preview both modes, rotate, cancel, then apply a theme and restart. |
 | App settings and downloads | Preserve channel, custom feed, DNS, checks, path, output naming, eligible shortcut and package actions. Test rejected URLs, denied permissions, missing file providers and retry. On API 23–29 request write access for public output. Check installation approval separately on API 26+. |
 | Install, URL, second-slot and uninstall dialogs | Home → Install retains file, URL, direct, inactive-slot and eligible System Mode paths. Require the relevant confirmation, check prior data and backup hashes and cancel without writes. Keep restore and uninstall distinct. |
 | Module picker, online install, Markdown, action and flash | Modules retains local confirmation, changelog, download, enable, removal, undo and action output. Check unavailable providers, offline updates, pending restart, interrupted operations and no replay after process death. |
@@ -29,6 +28,8 @@ The View module had no separate test source set. Keep the shared Android runner 
 The list and settings use `magisk --hide`, never raw SQL or the upstream negative
 DenyList API. The running mode owns selection. A saved mode/provider change
 requires a cold boot; the screen disables edits until that change is applied.
+A failed read leaves the last loaded selection read-only. Refresh retries only the read.
+The provider selection shows the saved choice, and an engine name describes the reported runtime only.
 Every mutation is checked and followed by a fresh list read. A failed batch can
 partly succeed, and the displayed selection reflects that result. Process names
 are shell-quoted and validated again by the core. Custom/legacy process rows
@@ -83,6 +84,10 @@ Back from another top-level tab returns to Home. Back from Home leaves the
 manager. Check both the bar and the rail. A cancelled gesture must leave the
 page selected. A dialog or child screen handles its own Back action first.
 Background pages must not consume events intended for the current tab.
+
+The Runtime tab labels its Android log fallback. Only a successful file read enables
+clearing the runtime file. A failed refresh offers retry instead of reporting an
+empty history. Save log and Export diagnostics have separate outputs.
 
 Clear a log while a refresh is in progress. A successful clear removes the
 selected rows and their export text together. A late read must not restore
@@ -203,6 +208,13 @@ installed backend before claiming complete device support.
 
 ## System Mode, recovery and diagnostics
 
+Home, Settings and System Mode share the current runtime check. Refresh queries
+the running daemon through the existing shell and reads the installation record
+independently. A previous response is labeled as such. A missing reply or an
+unreadable record cannot trigger environment repair. A policy read has its own
+result, even if the runtime answered. A pending update can coexist with a reply
+from the previous build.
+
 The status screen asks the manager's already-authorized root service for the transaction state.
 This works while an update is pending and a new root shell cannot start. The service reads a
 bounded receipt without executing it and returns only the status. Malformed or duplicate fields
@@ -269,10 +281,12 @@ Its toggle is available on every API so trusted screen-reader users can opt out
 while retaining Android credential authentication. Android 12+ overlay blocking
 remains enabled independently.
 
-New product strings cover Simplified/Traditional Chinese, Vietnamese, Russian and
-Turkish, with Android's default-language fallback for other locales. The maintained
-libsu dispatcher remains in use; its root-service, parallel-request and hidden-
-manager tests qualify the replacement instead of reintroducing the old 5.x fork.
+Keep the [manager translations](build.md#reviewing-translations) complete. The five
+Kitsune catalogs for Simplified and Traditional Chinese, Vietnamese, Russian and
+Turkish also have a separate format-argument check. Run core lint for every locale.
+
+The maintained libsu dispatcher handles root-service, parallel-request and
+repackaged-manager operations. The legacy 5.x fork remains retired.
 
 A prepared MuMu boot exposed a missing standard `su` entry after vendor root was
 disabled, even though the owned runtime and daemon remained valid. The maintained

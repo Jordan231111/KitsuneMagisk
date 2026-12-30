@@ -29,6 +29,7 @@ class SettingsViewModel internal constructor(
     data class HideUiState(
         val status: HideStatus? = null,
         val failure: Int? = null,
+        val reading: Boolean = false,
         val busy: Boolean = false
     )
 
@@ -39,11 +40,15 @@ class SettingsViewModel internal constructor(
     @MainThread
     fun refreshHide() {
         if (hideState.value.busy || refreshJob?.isActive == true) return
+        val previous = hideState.value
+        _hideState.value = previous.copy(reading = true)
         refreshJob = viewModelScope.launch {
             val next = try {
                 HideUiState(status = readStatus())
             } catch (e: HideFailure) {
-                HideUiState(failure = e.messageRes)
+                previous.copy(failure = e.messageRes)
+            } catch (_: SecurityException) {
+                previous.copy(failure = R.string.policy_read_failed)
             }
             // A cancelled read can still return a result or an error from blocking I/O.
             ensureActive()
@@ -53,8 +58,8 @@ class SettingsViewModel internal constructor(
 
     @MainThread
     fun configureHide(operation: String, value: String? = null) {
-        val previous = hideState.value
-        if (previous.busy) return
+        val previous = hideState.value.copy(reading = false)
+        if (previous.busy || previous.failure != null || previous.status?.ready != true) return
         refreshJob?.cancel()
         _hideState.value = previous.copy(busy = true)
         viewModelScope.launch {
@@ -62,10 +67,12 @@ class SettingsViewModel internal constructor(
             try {
                 next = HideUiState(status = saveSetting(operation, value))
             } catch (e: HideFailure) {
-                val message = if (operation == "disable" && e.code == 8 && previous.status?.isSuList == true)
+                val message = if (operation == "disable" && e.code == 8 && previous.status.isSuList)
                     R.string.sulist_disable_required else e.messageRes
                 next = previous.copy(failure = message)
                 showSnackbar(message)
+            } catch (_: SecurityException) {
+                next = previous.copy(failure = R.string.hide_operation_error)
             } finally {
                 _hideState.value = next
             }

@@ -7,9 +7,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -53,7 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -205,11 +208,14 @@ fun ModuleScreen(
                         modifier = Modifier.size(64.dp)
                     )
                     Text(
-                        text = stringResource(CoreR.string.module_empty),
+                        text = stringResource(if (uiState.failed) CoreR.string.module_list_failed else CoreR.string.module_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
+                    if (uiState.failed) {
+                        TextButton(onClick = viewModel::reload) { Text(stringResource(CoreR.string.manager_refresh)) }
+                    }
                 }
             }
             return@Scaffold
@@ -261,21 +267,19 @@ private fun ModuleCard(
     onUpdateClick: (OnlineModule?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val infoAlpha = if (!item.isRemoved && item.isEnabled && !item.showNotice) 1f else 0.5f
     val strikeThrough = if (item.isRemoved) TextDecoration.LineThrough else TextDecoration.None
     val colorScheme = MaterialTheme.colorScheme
     var expanded by rememberSaveable(item.module.base.name) { mutableStateOf(false) }
     val hasDescription = item.module.description.isNotBlank()
 
     Card(
-        onClick = { expanded = !expanded },
-        enabled = hasDescription,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Column(modifier = Modifier.alpha(infoAlpha)) {
+            val details = if (hasDescription) Modifier.clickable { expanded = !expanded } else Modifier
+            Column(modifier = details.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -291,17 +295,22 @@ private fun ModuleCard(
                             style = MaterialTheme.typography.titleMedium,
                             textDecoration = strikeThrough,
                         )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(
-                                CoreR.string.module_version_author,
-                                item.module.version,
-                                item.module.author
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSurfaceVariant,
-                            textDecoration = strikeThrough,
-                        )
+                        val version = item.module.version
+                        val author = item.module.author
+                        val credit = when {
+                            version.isBlank() -> author
+                            author.isBlank() -> version
+                            else -> stringResource(CoreR.string.module_version_author, version, author)
+                        }
+                        if (credit.isNotBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = credit,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colorScheme.onSurfaceVariant,
+                                textDecoration = strikeThrough,
+                            )
+                        }
                     }
                     val switchLabel = stringResource(CoreR.string.module_enable_named, item.module.name)
                     Switch(
@@ -344,9 +353,10 @@ private fun ModuleCard(
                 }
             }
 
-            if (item.isUpdated) {
+            if (item.isUpdated || item.isRemoved) {
                 Text(
-                    text = stringResource(CoreR.string.reboot_apply_change),
+                    text = stringResource(if (item.isRemoved) CoreR.string.module_removal_pending
+                        else CoreR.string.module_staged),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp)
@@ -355,104 +365,63 @@ private fun ModuleCard(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val buttonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 AnimatedVisibility(
-                    visible = item.isEnabled && !item.isRemoved,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (item.showAction) {
-                            FilledTonalButton(
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                onClick = dropUnlessResumed { viewModel.runAction(item.module.base.name, item.module.name) },
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Icon(
-                                        modifier = Modifier.size(18.dp),
-                                        imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = null
-                                    )
-                                    Text(
-                                        text = stringResource(CoreR.string.module_action),
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.weight(1f))
-
-                AnimatedVisibility(
-                    visible = item.updateReady,
+                    visible = item.isEnabled && !item.isRemoved && item.showAction,
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
                     FilledTonalButton(
-                        modifier = Modifier.padding(end = 8.dp),
+                        contentPadding = buttonPadding,
+                        onClick = dropUnlessResumed { viewModel.runAction(item.module.base.name, item.module.name) },
+                    ) {
+                        ModuleButtonLabel(Icons.Default.PlayArrow, stringResource(CoreR.string.module_action))
+                    }
+                }
+
+                AnimatedVisibility(visible = item.updateReady, enter = fadeIn(), exit = fadeOut()) {
+                    FilledTonalButton(
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = colorScheme.tertiaryContainer,
                             contentColor = colorScheme.onTertiaryContainer
                         ),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        contentPadding = buttonPadding,
                         onClick = { onUpdateClick(item.updateInfo) },
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(18.dp),
-                                imageVector = Icons.Default.CloudUpload,
-                                contentDescription = null,
-                            )
-                            Text(
-                                text = stringResource(CoreR.string.update),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
+                        ModuleButtonLabel(Icons.Default.CloudUpload, stringResource(CoreR.string.update))
                     }
                 }
 
                 FilledTonalButton(
-                    colors = if (item.isRemoved) {
-                        ButtonDefaults.filledTonalButtonColors()
-                    } else {
-                        ButtonDefaults.filledTonalButtonColors(
+                    colors = if (item.isRemoved) ButtonDefaults.filledTonalButtonColors()
+                        else ButtonDefaults.filledTonalButtonColors(
                             containerColor = colorScheme.errorContainer,
                             contentColor = colorScheme.onErrorContainer
-                        )
-                    },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        ),
+                    contentPadding = buttonPadding,
                     onClick = { viewModel.toggleRemove(item) },
-                    enabled = !item.isUpdated
+                    enabled = item.isRemoved || !item.isUpdated
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            imageVector = if (item.isRemoved) Icons.AutoMirrored.Filled.Undo else Icons.Default.Delete,
-                            contentDescription = null
-                        )
-                        Text(
-                            text = stringResource(
-                                if (item.isRemoved) CoreR.string.module_state_restore
-                                else CoreR.string.module_state_remove
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
+                    ModuleButtonLabel(
+                        if (item.isRemoved) Icons.AutoMirrored.Filled.Undo else Icons.Default.Delete,
+                        stringResource(if (item.isRemoved) CoreR.string.module_state_restore
+                            else CoreR.string.module_state_remove)
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ModuleButtonLabel(icon: ImageVector, label: String) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Text(label, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelLarge)
 }
 
 @Composable

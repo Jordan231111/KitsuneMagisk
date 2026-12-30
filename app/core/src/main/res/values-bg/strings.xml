@@ -22,6 +22,22 @@
     <string name="hide">Скриване</string>
     <string name="home_package">Пакет</string>
     <string name="home_app_title">Приложение</string>
+    <string name="app_update">Актуализиране на приложението</string>
+    <string name="app_reinstall">Преинсталиране на приложението</string>
+    <string name="runtime_title">Среда за изпълнение</string>
+    <string name="runtime_refresh">Опресняване на състоянието на средата</string>
+    <string name="proxy_version">Версия на проксито</string>
+    <string name="runtime_install">Инсталиране на средата</string>
+    <string name="runtime_reinstall">Преинсталиране на средата</string>
+    <string name="runtime_update">Актуализиране на средата</string>
+    <string name="install_options">Опции за инсталиране</string>
+    <string name="runtime_no_access">Няма root достъп. Състоянието на средата е неизвестно.</string>
+    <string name="runtime_unavailable">Няма потвърден отговор. Опреснете за нов опит.</string>
+    <string name="runtime_incompatible">Средата е несъвместима с приложението.</string>
+    <string name="runtime_responding">Средата отговаря · %1$s</string>
+    <string name="runtime_previous">Последен отговор · %1$s</string>
+    <string name="runtime_version">%1$s · Съвместимост с Magisk %2$d</string>
+    <string name="boot_ramdisk">Зареждащ ramdisk</string>
     <string name="reinstall">Преинсталиране</string>
 
     <string name="kitsune_notice">KitsuneMagisk се основава на Magisk. Изтегляйте актуализациите от проверените издания на този проект.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Дневникът не можа да бъде запазен</string>
     <string name="menuClearLog">Изчистване на дневника</string>
     <string name="logs_cleared">Дневникът е изчистен</string>
+    <string name="log_read_failed">Дневниците не могат да се прочетат. Опреснете за нов опит.</string>
+    <string name="log_android">Дневник на приложението в Android</string>
+    <string name="log_fallback">Файлът с дневника на средата не е достъпен. Показан е дневникът на Android.</string>
+    <string name="log_no_entries">Все още няма записи.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Целеви UID: %1$d</string>
     <string name="target_pid">Целеви PID: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Безопасен режим</string>
     <string name="module_version_author">%1$s от %2$s</string>
     <string name="module_state_remove">Премахване</string>
+    <string name="module_list_failed">Инсталираните модули не могат да се прочетат.</string>
+    <string name="module_staged">Изчаква се актуализация. Рестартирайте, за да я приложите, преди да премахнете модула.</string>
+    <string name="module_removal_pending">Предстои премахване. Изберете „Възстановяване“ преди рестартиране, за да запазите модула.</string>
     <string name="module_action">Действие</string>
     <string name="module_state_restore">Възстановяване</string>
     <string name="module_action_install_external">Инсталиране от хранилището</string>
@@ -269,6 +292,14 @@
     <string name="restore_app_confirmation">По този начин ще възстановите скритото приложение в първоначалното му състояние. Това ли желаете да бъде направено?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Предишен резултат, само за четене.</string>
+    <string name="policy_read_failed">Състоянието на правилата не може да се прочете.</string>
+    <string name="policy_unavailable">Списъкът с приложения не може да се прочете.</string>
+    <string name="policy_filtered">Няма съответстващи приложения или процеси.</string>
+    <string name="policy_saved">Запазено · %1$s</string>
+    <string name="policy_running">Текущ режим · %1$s</string>
+    <string name="policy_inactive">Правилата не са готови. Опреснете след малко.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Режим на избор</string>
     <string name="hide_summary">Файловите системи на Magisk и модулите ще бъдат демонтирани за избраните процеси. След промените стартирайте приложенията отново.</string>
@@ -288,6 +319,14 @@
     <string name="su_auth_unavailable">Настройте заключване на екрана на устройството. Докато удостоверяването не е достъпно, новите заявки, които го изискват, ще се отхвърлят.</string>
     <string name="system_mode_title">Системен режим</string>
     <string name="system_mode_status_summary">Състояние на инсталацията и възстановяване</string>
+    <string name="system_mode_record">Запис за инсталирането</string>
+    <string name="system_mode_absent">Няма запис за инсталиране на системен режим.</string>
+    <string name="system_mode_pending">Системният режим очаква проверка на зареждането. Затворете напълно емулатора и го отворете отново.</string>
+    <string name="system_mode_verified">Записано е потвърдено зареждане в системен режим.</string>
+    <string name="system_mode_uninstalled">Премахването на системния режим е записано.</string>
+    <string name="system_mode_incomplete">Инсталирането на системния режим не е завършило.</string>
+    <string name="system_mode_interrupted">Системният режим изисква възстановяване. Първо проверете дневника на инсталирането.</string>
+    <string name="system_mode_unknown">Записът на системния режим не може да се провери. Опреснете преди възстановяване.</string>
     <string name="system_mode_running">Системният режим е активен.</string>
     <string name="system_mode_ordinary">Ако се поддържа, използвайте стандартната инсталация чрез образа за първоначално зареждане.</string>
     <string name="system_mode_state">Записана транзакция: %1$s</string>

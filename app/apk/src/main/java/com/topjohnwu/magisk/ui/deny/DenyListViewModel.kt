@@ -5,11 +5,12 @@ import android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.magisk.arch.AsyncLoadViewModel
 import com.topjohnwu.magisk.core.AppContext
+import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.ktx.concurrentMap
+import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HidePolicy
 import com.topjohnwu.magisk.core.model.HideStatus
-import com.topjohnwu.magisk.core.model.HideFailure
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.toCollection
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class SortBy { NAME, PACKAGE_NAME, INSTALL_TIME, UPDATE_TIME }
@@ -143,8 +145,9 @@ class DenyListViewModel : AsyncLoadViewModel() {
     }
 
     private fun edit(changes: List<Triple<String, String, Boolean>>) {
-        val mode = status.value?.mode ?: return
-        if (busy.value) return
+        val current = status.value ?: return
+        if (!current.ready || current.rebootRequired || busy.value || loading.value) return
+        val mode = current.mode
         busy.value = true
         viewModelScope.launch {
             try {
@@ -152,11 +155,13 @@ class DenyListViewModel : AsyncLoadViewModel() {
                 failure.value = null
             } catch (e: HideFailure) {
                 failure.value = e.messageRes
+            } catch (_: SecurityException) {
+                failure.value = R.string.hide_operation_error
             } finally {
                 // A batch can partially succeed. Always reload the daemon's result.
                 val operationFailure = failure.value
                 doLoadWork()
-                if (operationFailure != null) failure.value = operationFailure
+                if (failure.value == null && operationFailure != null) failure.value = operationFailure
                 busy.value = false
             }
         }
@@ -165,10 +170,10 @@ class DenyListViewModel : AsyncLoadViewModel() {
     @SuppressLint("InlinedApi")
     override suspend fun doLoadWork() {
         _loading.value = true
+        status.value = null
         failure.value = null
         try {
             val (current, rows) = HidePolicy.selection()
-            status.value = current
             val apps = withContext(Dispatchers.Default) {
                 val pm = AppContext.packageManager
                 val denyList = rows.map { CmdlineListItem(it) }
@@ -179,6 +184,10 @@ class DenyListViewModel : AsyncLoadViewModel() {
                         .filter { it.processes.isNotEmpty() }
                         .concurrentMap { DenyAppState(it) }
                         .toCollection(ArrayList(size + 1))
+                }
+                if (apps.isEmpty()) {
+                    // The synthetic WebView row cannot establish that Android returned an app list.
+                    throw IllegalStateException("No application packages available")
                 }
                 apps += DenyAppState(
                     AppProcessInfo.webViewZygote(
@@ -195,9 +204,13 @@ class DenyListViewModel : AsyncLoadViewModel() {
             }
             val expanded = _allApps.value.filter { it.isExpanded }.map { it.info.packageName }.toSet()
             _allApps.value = apps.map { it.copy(isExpanded = it.info.packageName in expanded) }
+            status.value = current
         } catch (e: HideFailure) {
-            status.value = null
             failure.value = e.messageRes
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: RuntimeException) {
+            failure.value = R.string.policy_unavailable
         } finally {
             _loading.value = false
         }

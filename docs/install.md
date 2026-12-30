@@ -19,8 +19,14 @@ Physical-phone qualification remains [open](https://github.com/Jordan231111/Kits
 Updating the manager leaves the installed runtime in place. The 31031 app uses
 Magisk compatibility code 31100. [The two numbers serve different purposes](build-info.md).
 
-For an ordinary boot-image installation already using this Kitsune line, open the app,
-choose **Install → Direct Install**, wait for completion and restart the phone.
+On Home, the app action updates the manager. To update an existing ordinary
+boot-image installation, open the runtime installation options, select
+**Direct Install**, wait for completion and restart the phone. **Boot ramdisk**
+describes the expected boot layout. It does not verify a System Mode installation.
+
+**Original Lite users** should review the [Lite migration steps](hide-policy.md#qualified-configurations-and-remaining-gates)
+before updating the runtime. Lite could apply its mode without saving that preference.
+The manager cannot identify an old Lite installation from its database alone.
 
 Switching from official Magisk, an older Kitsune package or a debug APK is a separate migration.
 Follow the [package and signing transition](build-info.md#pr15-namespace-migration);

@@ -21,6 +21,22 @@
     <string name="not_installed">Nenainstalováno</string>
     <string name="hide">Skrýt</string>    <string name="home_package">Balíček</string>
     <string name="home_app_title">Aplikace</string>    <string name="reinstall">Přeinstalovat</string>
+    <string name="app_update">Aktualizovat aplikaci</string>
+    <string name="app_reinstall">Přeinstalovat aplikaci</string>
+    <string name="runtime_title">Běhové prostředí</string>
+    <string name="runtime_refresh">Obnovit stav běhového prostředí</string>
+    <string name="proxy_version">Verze proxy</string>
+    <string name="runtime_install">Nainstalovat prostředí</string>
+    <string name="runtime_reinstall">Přeinstalovat prostředí</string>
+    <string name="runtime_update">Aktualizovat prostředí</string>
+    <string name="install_options">Možnosti instalace</string>
+    <string name="runtime_no_access">Přístup root není k dispozici. Stav prostředí není znám.</string>
+    <string name="runtime_unavailable">Odpověď nelze ověřit. Obnovte stav a zkuste to znovu.</string>
+    <string name="runtime_incompatible">Toto prostředí není s aplikací kompatibilní.</string>
+    <string name="runtime_responding">Prostředí odpovídá · %1$s</string>
+    <string name="runtime_previous">Poslední odpověď · %1$s</string>
+    <string name="runtime_version">%1$s · Kompatibilita s Magiskem %2$d</string>
+    <string name="boot_ramdisk">Spouštěcí ramdisk</string>
     <string name="kitsune_notice">KitsuneMagisk vychází z Magisku. Aktualizace stahujte z ověřených vydání tohoto projektu.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk vychází z Magisku. Příspěvky přes tyto odkazy podpoří správce původního Magisku.</string>
     <string name="home_support_title">Podpořte nás</string>
@@ -97,6 +113,10 @@
     <string name="log_save_failed">Protokol se nepodařilo uložit</string>
     <string name="menuClearLog">Smazat protokol</string>
     <string name="logs_cleared">Protokol byl smazán</string>    <string name="back">Zpět</string>    <string name="enabled">Zapnuto</string>
+    <string name="log_read_failed">Protokoly nelze načíst. Obnovte zobrazení a zkuste to znovu.</string>
+    <string name="log_android">Protokol aplikace v Androidu</string>
+    <string name="log_fallback">Soubor protokolu prostředí není dostupný. Zobrazuje se protokol Androidu.</string>
+    <string name="log_no_entries">Zatím žádné záznamy.</string>
     <string name="disabled">Vypnuto</string>
     <string name="pid">PID:%1$d</string>
     <string name="target_uid">Cílové UID: %1$d</string>
@@ -127,6 +147,9 @@
     <string name="reboot_safe_mode">Nouzový režim</string>
     <string name="module_version_author">%1$s od %2$s</string>
     <string name="module_state_remove">Odstranit</string>
+    <string name="module_list_failed">Nainstalované moduly nelze načíst.</string>
+    <string name="module_staged">Čeká se na aktualizaci. Před odebráním modulu ji použijte restartováním zařízení.</string>
+    <string name="module_removal_pending">Čeká se na odebrání. Chcete-li modul zachovat, zvolte před restartem „Obnovit“.</string>
     <string name="module_action">Akce</string>
     <string name="module_state_restore">Obnovit</string>
     <string name="module_action_install_external">Instalace z úložiště</string>
@@ -255,6 +278,14 @@
     <string name="restore_app_confirmation">Tímto skrytou aplikaci obnovíte zpět na původní aplikaci. Opravdu to chcete udělat?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Předchozí výsledek, jen pro čtení.</string>
+    <string name="policy_read_failed">Stav pravidel nelze načíst.</string>
+    <string name="policy_unavailable">Seznam aplikací nelze načíst.</string>
+    <string name="policy_filtered">Žádné odpovídající aplikace ani procesy.</string>
+    <string name="policy_saved">Uloženo · %1$s</string>
+    <string name="policy_running">Aktuální režim · %1$s</string>
+    <string name="policy_inactive">Pravidla ještě nejsou připravena. Za chvíli obnovte stav.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Režim výběru</string>
     <string name="hide_summary">Ve vybraných procesech se odpojí souborové systémy Magisku a modulů. Po úpravách spusťte aplikace znovu.</string>
@@ -274,6 +305,14 @@
     <string name="su_auth_unavailable">Nastavte zámek obrazovky zařízení. Dokud nebude ověření dostupné, nové žádosti o oprávnění vyžadující ověření budou zamítnuty.</string>
     <string name="system_mode_title">Systémový režim</string>
     <string name="system_mode_status_summary">Stav instalace a obnovení</string>
+    <string name="system_mode_record">Záznam o instalaci</string>
+    <string name="system_mode_absent">Záznam o instalaci systémového režimu nebyl nalezen.</string>
+    <string name="system_mode_pending">Systémový režim čeká na ověření spuštění. Zcela ukončete emulátor a znovu ho spusťte.</string>
+    <string name="system_mode_verified">Bylo zaznamenáno ověřené spuštění v systémovém režimu.</string>
+    <string name="system_mode_uninstalled">Odstranění systémového režimu zaznamenáno.</string>
+    <string name="system_mode_incomplete">Instalace systémového režimu není dokončena.</string>
+    <string name="system_mode_interrupted">Systémový režim vyžaduje obnovení. Nejprve zkontrolujte protokol instalace.</string>
+    <string name="system_mode_unknown">Záznam systémového režimu nelze ověřit. Před pokusem o obnovení aktualizujte stav.</string>
     <string name="system_mode_running">Systémový režim je aktivní.</string>
     <string name="system_mode_ordinary">Pokud to zařízení podporuje, použijte běžnou instalaci pomocí spouštěcího obrazu.</string>
     <string name="system_mode_state">Zaznamenaná transakce: %1$s</string>

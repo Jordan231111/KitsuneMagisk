@@ -17,6 +17,22 @@
     <string name="hide">Esconder</string>
     <string name="home_package">Paquete</string>
     <string name="home_app_title">Aplicación</string>
+    <string name="app_update">Anovar l’aplicación</string>
+    <string name="app_reinstall">Reinstalar l’aplicación</string>
+    <string name="runtime_title">Entornu d’execución</string>
+    <string name="runtime_refresh">Anovar l’estáu del entornu</string>
+    <string name="proxy_version">Versión del proxy</string>
+    <string name="runtime_install">Instalar l’entornu</string>
+    <string name="runtime_reinstall">Reinstalar l’entornu</string>
+    <string name="runtime_update">Anovar l’entornu</string>
+    <string name="install_options">Opciones d’instalación</string>
+    <string name="runtime_no_access">Nun hai accesu root. Desconozse l’estáu del entornu.</string>
+    <string name="runtime_unavailable">Nun pudo verificase la respuesta. Anueva pa tentalo otra vuelta.</string>
+    <string name="runtime_incompatible">Esti entornu ye incompatible cola aplicación.</string>
+    <string name="runtime_responding">L’entornu respuende · %1$s</string>
+    <string name="runtime_previous">Última respuesta · %1$s</string>
+    <string name="runtime_version">%1$s · Compatibilidá con Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk d’arranque</string>
     <string name="kitsune_notice">KitsuneMagisk básase en Magisk. Baxa los anovamientos de les versiones verificaes d’esti proyeutu.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk básase en Magisk. Los donativos d’estos enllaces son pa quien caltién el proyeutu orixinal Magisk.</string>
     <string name="home_support_title">Collaboración</string>
@@ -76,6 +92,10 @@
     <string name="log_save_failed">Nun pudo guardase’l rexistru</string>
     <string name="menuClearLog">Llimpiar el rexistru</string>
     <string name="logs_cleared">El rexistru borróse correutamente</string>
+    <string name="log_read_failed">Nun pudieron lleese los rexistros. Anueva pa volver tentalo.</string>
+    <string name="log_android">Rexistru de l’aplicación n’Android</string>
+    <string name="log_fallback">El ficheru de rexistru del entornu nun ta disponible. Amuésase’l rexistru d’Android.</string>
+    <string name="log_no_entries">Entá nun hai entraes.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID de destín: %1$d</string>
     <string name="target_pid">Mount ns target PID: %s</string>
@@ -96,6 +116,9 @@
     <string name="reboot_safe_mode">Mou seguru</string>
     <string name="module_version_author">%1$s por %2$s</string>
     <string name="module_state_remove">Quitar</string>
+    <string name="module_list_failed">Nun pudieron lleese los módulos instalaos.</string>
+    <string name="module_staged">Anovamientu pendiente. Reanicia p’aplicalu enantes de quitar el módulu.</string>
+    <string name="module_removal_pending">Desinstalación pendiente. Escueyi «Restaurar» enantes de reaniciar pa caltener el módulu.</string>
     <string name="module_action">Aición</string>
     <string name="module_state_restore">Restaurar</string>
     <string name="module_action_install_external">Instalar dende l\'almacenamientu</string>
@@ -255,6 +278,14 @@
     <string name="disabled">Desactiváu</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Resultáu anterior, de namái llectura.</string>
+    <string name="policy_read_failed">Nun pudo lleese l’estáu de la política.</string>
+    <string name="policy_unavailable">Nun pudo lleese la llista d’aplicaciones.</string>
+    <string name="policy_filtered">Nun hai aplicaciones nin procesos que coincidan.</string>
+    <string name="policy_saved">Guardáu · %1$s</string>
+    <string name="policy_running">Mou actual · %1$s</string>
+    <string name="policy_inactive">La política entá nun ta preparada. Anueva nun momentu.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Mou de seleición</string>
     <string name="hide_summary">Los procesos seleicionaos van perder los puntos de montaxe de Magisk y de los módulos. Volvi abrir les aplicaciones dempués d’editar la llista.</string>
@@ -276,6 +307,14 @@
 
     <string name="system_mode_title">Mou de sistema</string>
     <string name="system_mode_status_summary">Estáu de la instalación y recuperación</string>
+    <string name="system_mode_record">Rexistru d’instalación</string>
+    <string name="system_mode_absent">Nun s’alcontró’l rexistru d’instalación del mou de sistema.</string>
+    <string name="system_mode_pending">Falta verificar l’arranque del mou de sistema. Zarra dafechu l’emulador y vuelve abrilu.</string>
+    <string name="system_mode_verified">Rexistróse un arranque verificáu nel mou de sistema.</string>
+    <string name="system_mode_uninstalled">Rexistróse la desinstalación del mou de sistema.</string>
+    <string name="system_mode_incomplete">La instalación del mou de sistema nun finó.</string>
+    <string name="system_mode_interrupted">Hai que recuperar el mou de sistema. Revisa primero’l rexistru d’instalación.</string>
+    <string name="system_mode_unknown">Nun pudo verificase’l rexistru del mou de sistema. Anueva enantes de la recuperación.</string>
     <string name="system_mode_running">El mou de sistema ta activu.</string>
     <string name="system_mode_ordinary">Si’l preséu lo almite, usa la instalación normal cola imaxe d’arranque.</string>
     <string name="system_mode_state">Transaición rexistrada: %1$s</string>

@@ -22,6 +22,22 @@
     <string name="hide">Ficha</string>
     <string name="home_package">Kifurushi</string>
     <string name="home_app_title">Programu</string>
+    <string name="app_update">Sasisha programu</string>
+    <string name="app_reinstall">Sakinisha programu tena</string>
+    <string name="runtime_title">Mazingira ya utekelezaji</string>
+    <string name="runtime_refresh">Pakia upya hali ya mazingira</string>
+    <string name="proxy_version">Toleo la proksi</string>
+    <string name="runtime_install">Sakinisha mazingira</string>
+    <string name="runtime_reinstall">Sakinisha mazingira tena</string>
+    <string name="runtime_update">Sasisha mazingira</string>
+    <string name="install_options">Chaguo za usakinishaji</string>
+    <string name="runtime_no_access">Hakuna ufikiaji wa root. Hali ya mazingira haijulikani.</string>
+    <string name="runtime_unavailable">Hakuna jibu lililothibitishwa. Pakia upya ili ujaribu tena.</string>
+    <string name="runtime_incompatible">Mazingira haya hayaoani na programu.</string>
+    <string name="runtime_responding">Mazingira yanajibu · %1$s</string>
+    <string name="runtime_previous">Jibu la mwisho · %1$s</string>
+    <string name="runtime_version">%1$s · Uoanifu wa Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk ya kuwasha</string>
     <string name="reinstall">Sakinisha tena</string>
 
     <string name="kitsune_notice">KitsuneMagisk inategemea Magisk. Pakua masasisho kutoka kwenye matoleo yaliyothibitishwa ya mradi huu.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Imeshindikana kuhifadhi kumbukumbu</string>
     <string name="menuClearLog">Futa kumbukumbu</string>
     <string name="logs_cleared">Kumbukumbu imefutwa</string>
+    <string name="log_read_failed">Imeshindikana kusoma kumbukumbu. Pakia upya ili ujaribu tena.</string>
+    <string name="log_android">Kumbukumbu ya programu ya Android</string>
+    <string name="log_fallback">Faili ya kumbukumbu ya mazingira haipatikani. Inaonyesha kumbukumbu ya Android.</string>
+    <string name="log_no_entries">Bado hakuna rekodi.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID lengwa: %1$d</string>
     <string name="target_pid">PID lengwa: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Hali salama</string>
     <string name="module_version_author">%1$s ya %2$s</string>
     <string name="module_state_remove">Ondoa</string>
+    <string name="module_list_failed">Imeshindikana kusoma moduli zilizosakinishwa.</string>
+    <string name="module_staged">Sasisho linasubiri. Washa upya ili kulitumia kabla ya kuondoa moduli.</string>
+    <string name="module_removal_pending">Uondoaji unasubiri. Chagua “Rejesha” kabla ya kuwasha upya ili kubakiza moduli.</string>
     <string name="module_action">Kitendo</string>
     <string name="module_state_restore">Rejesha</string>
     <string name="module_action_install_external">Sakinisha kutoka kwenye hifadhi</string>
@@ -269,6 +292,14 @@
     <string name="restore_app_confirmation">Hii itarejesha programu iliyofichwa kuwa programu asili. Una uhakika unataka kuendelea?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Matokeo yaliyopita, kusoma tu.</string>
+    <string name="policy_read_failed">Imeshindikana kusoma hali ya sera.</string>
+    <string name="policy_unavailable">Imeshindikana kusoma orodha ya programu.</string>
+    <string name="policy_filtered">Hakuna programu au michakato inayolingana.</string>
+    <string name="policy_saved">Imehifadhiwa · %1$s</string>
+    <string name="policy_running">Hali ya sasa · %1$s</string>
+    <string name="policy_inactive">Sera haiko tayari. Pakia upya baada ya muda mfupi.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Hali ya uteuzi</string>
     <string name="hide_summary">Michakato iliyochaguliwa itapoteza ufikiaji wa sehemu zilizopachikwa za Magisk na moduli. Fungua programu upya baada ya kuhariri uteuzi.</string>
@@ -288,6 +319,14 @@
     <string name="su_auth_unavailable">Weka kufuli la skrini ya kifaa. Maombi mapya ya ruhusa yanayohitaji uthibitishaji yatakataliwa hadi uthibitishaji upatikane.</string>
     <string name="system_mode_title">Hali ya Mfumo</string>
     <string name="system_mode_status_summary">Hali ya usakinishaji na urejeshaji</string>
+    <string name="system_mode_record">Rekodi ya usakinishaji</string>
+    <string name="system_mode_absent">Hakuna rekodi ya usakinishaji wa Hali ya Mfumo.</string>
+    <string name="system_mode_pending">Hali ya Mfumo inasubiri uthibitishaji wa kuwasha. Funga kiigaji kabisa kisha ukifungue tena.</string>
+    <string name="system_mode_verified">Uwashaji uliothibitishwa umerekodiwa katika Hali ya Mfumo.</string>
+    <string name="system_mode_uninstalled">Kuondolewa kwa Hali ya Mfumo kumerekodiwa.</string>
+    <string name="system_mode_incomplete">Usakinishaji wa Hali ya Mfumo haujakamilika.</string>
+    <string name="system_mode_interrupted">Hali ya Mfumo inahitaji kurejeshwa. Kagua kumbukumbu ya usakinishaji kwanza.</string>
+    <string name="system_mode_unknown">Rekodi ya Hali ya Mfumo haikuthibitishwa. Pakia upya kabla ya kurejesha.</string>
     <string name="system_mode_running">Hali ya Mfumo inatumika.</string>
     <string name="system_mode_ordinary">Kifaa kikikubali, tumia usakinishaji wa kawaida kupitia faili ya taswira ya kuwasha kifaa.</string>
     <string name="system_mode_state">Shughuli iliyorekodiwa: %1$s</string>

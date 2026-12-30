@@ -31,6 +31,7 @@ import com.topjohnwu.magisk.core.model.HideFailure
 import com.topjohnwu.magisk.core.model.HideStatus
 import com.topjohnwu.magisk.core.model.su.SuLog
 import com.topjohnwu.magisk.core.model.su.SuPolicy
+import com.topjohnwu.magisk.core.repository.RuntimeLog
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils
 import com.topjohnwu.magisk.core.utils.MediaStoreUtils.moduleLabel
 import com.topjohnwu.magisk.core.utils.migrateLegacyLocale
@@ -83,6 +84,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -456,6 +458,30 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testFailedPolicyRefreshKeepsThePreviousChoiceReadOnly() {
+        val runner = InstrumentationRegistry.getInstrumentation()
+        var reads = 0
+        var writes = 0
+        val vm = SettingsViewModel(
+            readStatus = {
+                if (++reads == 2) throw HideFailure(7)
+                initial
+            },
+            saveSetting = { _, _ -> writes++; initial }
+        )
+        runner.runOnMainSync {
+            vm.refreshHide()
+            vm.refreshHide()
+            assertEquals(initial, vm.hideState.value.status)
+            assertNotNull(vm.hideState.value.failure)
+            vm.configureHide("test")
+            assertEquals(0, writes)
+            vm.refreshHide()
+            assertEquals(SettingsViewModel.HideUiState(status = initial), vm.hideState.value)
+        }
+    }
+
+    @Test
     fun testSettingsIgnoresLateResultsAfterSave() {
         val runner = InstrumentationRegistry.getInstrumentation()
         for (fail in listOf(false, true)) {
@@ -748,6 +774,29 @@ class ManagerPreferencesTest {
     }
 
     @Test
+    fun testLogcatFallbackCannotClearTheRuntimeFile() = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        var failed = true
+        val vm = LogViewModel(
+            readLogs = {
+                if (failed) throw java.io.IOException()
+                RuntimeLog("fallback", fromFile = false) to emptyList()
+            },
+            clearFile = { error("Unexpected file clear") },
+            clearHistory = { error("Unexpected history clear") },
+        )
+        withTimeout(5000) {
+            instrumentation.runOnMainSync { vm.startLoading() }
+            assertTrue(vm.uiState.first { !it.loading }.failed)
+            failed = false
+            instrumentation.runOnMainSync { vm.reload() }
+            assertEquals("fallback", vm.uiState.first { !it.failed }.magiskLog)
+            instrumentation.runOnMainSync { vm.clearMagiskLog() }
+            assertEquals("fallback", vm.uiState.value.magiskLog)
+        }
+    }
+
+    @Test
     fun testClearSupersedesAnOlderLogRefresh() = runBlocking {
         val runner = InstrumentationRegistry.getInstrumentation()
         val history = listOf(SuLog(0, 0, 0, "", "", "", 0, 0, "", "", 0))
@@ -761,17 +810,17 @@ class ManagerPreferencesTest {
             val vm = LogViewModel(
                 readLogs = {
                     when (++reads) {
-                        1 -> "visible" to history
+                        1 -> RuntimeLog("visible", fromFile = true) to history
                         2 -> {
                             reading.complete(checkNotNull(currentCoroutineContext()[Job]))
                             // Simulate blocking work that finishes even after cancellation.
                             withContext(NonCancellable) { releaseOld.await() }
-                            "stale" to history
+                            RuntimeLog("stale", fromFile = true) to history
                         }
                         else -> {
                             refreshing.complete(Unit)
                             releaseNew.await()
-                            "fresh" to if (file) history else emptyList()
+                            RuntimeLog("fresh", fromFile = true) to if (file) history else emptyList()
                         }
                     }
                 },

@@ -32,6 +32,10 @@
     <string name="log_save_failed">บันทึกไฟล์บันทึกไม่สำเร็จ</string>
     <string name="menuClearLog">ล้างบันทึก</string>
     <string name="logs_cleared">บันทึกถูกล้างแล้ว</string>
+    <string name="log_read_failed">อ่านบันทึกไม่ได้ รีเฟรชเพื่อลองอีกครั้ง</string>
+    <string name="log_android">บันทึกแอป Android</string>
+    <string name="log_fallback">ไฟล์บันทึกรันไทม์ไม่พร้อมใช้งาน กำลังแสดงบันทึกของ Android</string>
+    <string name="log_no_entries">ยังไม่มีรายการบันทึก</string>
 
     <!--About Activity-->
     <string name="app_changelog">สิ่งที่เพิ่มใหม่</string>
@@ -158,6 +162,22 @@
     <string name="hide">ปิดประกาศ</string>
     <string name="home_package">แพ็กเกจ</string>
     <string name="home_app_title">แอป</string>
+    <string name="app_update">อัปเดตแอป</string>
+    <string name="app_reinstall">ติดตั้งแอปอีกครั้ง</string>
+    <string name="runtime_title">รันไทม์</string>
+    <string name="runtime_refresh">รีเฟรชสถานะรันไทม์</string>
+    <string name="proxy_version">เวอร์ชันพร็อกซี</string>
+    <string name="runtime_install">ติดตั้งรันไทม์</string>
+    <string name="runtime_reinstall">ติดตั้งรันไทม์อีกครั้ง</string>
+    <string name="runtime_update">อัปเดตรันไทม์</string>
+    <string name="install_options">ตัวเลือกการติดตั้ง</string>
+    <string name="runtime_no_access">ไม่มีสิทธิ์รูท จึงไม่ทราบสถานะรันไทม์</string>
+    <string name="runtime_unavailable">ยืนยันการตอบกลับของรันไทม์ไม่ได้ รีเฟรชเพื่อลองอีกครั้ง</string>
+    <string name="runtime_incompatible">รันไทม์นี้เข้ากันไม่ได้กับแอป</string>
+    <string name="runtime_responding">รันไทม์ตอบกลับแล้ว · %1$s</string>
+    <string name="runtime_previous">การตอบกลับล่าสุด · %1$s</string>
+    <string name="runtime_version">%1$s · รหัสความเข้ากันได้ของ Magisk %2$d</string>
+    <string name="boot_ramdisk">แรมดิสก์สำหรับบูต</string>
     <string name="reinstall">ติดตั้งอีกครั้ง</string>
     <string name="home_support_title">สนับสนุนเรา</string>
     <string name="home_latest_version">รุ่นล่าสุด</string>
@@ -200,6 +220,14 @@
     <string name="system_mode_recovery">กู้คืน System Mode</string>
     <string name="system_mode_recovery_msg">กู้คืนการติดตั้ง System Mode ที่หยุดชะงักโดยใช้บันทึกการติดตั้งที่เก็บไว้ เมื่อเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
     <string name="system_mode_status_summary">สถานะการติดตั้งและการกู้คืน</string>
+    <string name="system_mode_record">บันทึกการติดตั้ง</string>
+    <string name="system_mode_absent">ไม่พบบันทึกการติดตั้ง System Mode</string>
+    <string name="system_mode_pending">System Mode กำลังรอการตรวจสอบการบูต ปิดโปรแกรมจำลองให้สนิทแล้วเปิดใหม่</string>
+    <string name="system_mode_verified">บันทึกการบูตที่ผ่านการตรวจสอบใน System Mode แล้ว</string>
+    <string name="system_mode_uninstalled">บันทึกการถอนการติดตั้ง System Mode แล้ว</string>
+    <string name="system_mode_incomplete">ยังติดตั้ง System Mode ไม่เสร็จ</string>
+    <string name="system_mode_interrupted">ต้องกู้คืน System Mode โปรดตรวจสอบบันทึกการติดตั้งก่อนดำเนินการต่อ</string>
+    <string name="system_mode_unknown">ยืนยันบันทึกของ System Mode ไม่ได้ โปรดรีเฟรชก่อนกู้คืน</string>
     <string name="system_mode_running">System Mode กำลังทำงาน</string>
     <string name="system_mode_ordinary">หากอุปกรณ์รองรับ ให้ติดตั้งผ่านอิมเมจบูตตามปกติ</string>
     <string name="system_mode_state">สถานะการดำเนินการที่บันทึกไว้: %1$s</string>
@@ -242,6 +270,9 @@
     <!-- Modules -->
     <string name="module_version_author">%1$s โดย %2$s</string>
     <string name="module_state_remove">ลบ</string>
+    <string name="module_list_failed">อ่านโมดูลที่ติดตั้งไม่ได้</string>
+    <string name="module_staged">มีการอัปเดตรอดำเนินการ รีสตาร์ทเพื่อใช้การอัปเดตก่อนลบโมดูล</string>
+    <string name="module_removal_pending">กำลังรอลบ หากต้องการเก็บโมดูลไว้ ให้เลือก “ยกเลิกการลบ” ก่อนรีสตาร์ท</string>
     <string name="module_action">เรียกใช้</string>
     <string name="module_state_restore">ยกเลิกการลบ</string>
     <string name="module_action_install_external">ติดตั้งจากพื้นที่เก็บข้อมูล</string>
@@ -311,6 +342,14 @@
     <string name="add_shortcut_msg">หลังจากซ่อนแอปแล้ว คุณอาจจำชื่อและไอคอนของแอปได้ยาก ต้องการเพิ่มทางลัดที่จำง่ายไว้ในหน้าหลักไหม</string>
     <string name="restore_app_confirmation">การดำเนินการนี้จะคืนค่าแอปที่ซ่อนไว้ให้เป็นแอปเดิม ต้องการดำเนินการต่อไหม</string>
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">ผลก่อนหน้า อ่านได้อย่างเดียว</string>
+    <string name="policy_read_failed">อ่านสถานะนโยบายไม่ได้</string>
+    <string name="policy_unavailable">อ่านรายการแอปไม่ได้</string>
+    <string name="policy_filtered">ไม่พบแอปหรือกระบวนการที่ตรงกัน</string>
+    <string name="policy_saved">ที่บันทึกไว้ · %1$s</string>
+    <string name="policy_running">โหมดปัจจุบัน · %1$s</string>
+    <string name="policy_inactive">นโยบายยังไม่พร้อม โปรดรีเฟรชอีกสักครู่</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">โหมดการเลือก</string>
     <string name="hide_summary">ระบบจะยกเลิกการเมานต์ Magisk และโมดูลสำหรับกระบวนการที่เลือก โปรดเปิดแอปใหม่หลังจากแก้ไขรายการ</string>
