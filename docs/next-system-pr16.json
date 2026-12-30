@@ -8,7 +8,7 @@
   "legacy_update_root_sha256": "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",
   "identity": {
     "launcher_label": "Kitsune Mask",
-    "version_code": 31035,
+    "version_code": 31036,
     "channel": "next-system",
     "version_pattern": "0.1.1-kitsune.<8-character-source-commit>[-dirty]",
     "compat_version_code": 31100

@@ -12,7 +12,7 @@ The [signed feeds](https://github.com/Jordan231111/KitsuneMagisk/commit/709e16d2
 
 ## Product priorities
 
-**P0 · 0.1.1 remains private.** The installer message changes use code 31035. [PR #128](https://github.com/Jordan231111/KitsuneMagisk/pull/128) merged the manager and tooling changes. [Release qualification](docs/release.md) is blocked by [#129](https://github.com/Jordan231111/KitsuneMagisk/issues/129). Two vendor root files stayed missing after uninstall on one MuMu guest tested with 31034. A second upgrade restored both. Resolve the discrepancy before promotion.
+**P0 · 0.1.1 remains private.** The emulator update guidance uses code 31036. [PR #128](https://github.com/Jordan231111/KitsuneMagisk/pull/128) merged the manager and tooling changes. [Release qualification](docs/release.md) is blocked by [#129](https://github.com/Jordan231111/KitsuneMagisk/issues/129). Two vendor root files stayed missing after uninstall on one MuMu guest tested with 31034. A second upgrade restored both. Resolve the discrepancy before promotion.
 
 | Order | Deliverable | When to move on |
 |---|---|---|

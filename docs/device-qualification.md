@@ -78,7 +78,7 @@ instrumentation reports success.
 
 ## What a virtual device proves
 
-For 31035, disposable AVDs and Cuttlefish are accepted as simulated
+For 31036, disposable AVDs and Cuttlefish are accepted as simulated
 phone targets. Report the actual installation and recovery route for each image.
 For example, patching an SDK ramdisk and completing Direct Install against a virtual
 `init_boot` exercise different workflows. A real OTA or recovery test requires that
@@ -315,7 +315,7 @@ Ordinary Magisk recovery and `addon.d` remain separate routes.
 
 Physical GrapheneOS (`ZYG-003-device`), legacy Sony (`BOOT-006`), A/B OTA (`ORD-003`) and recovery
 ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) tracks
-these physical claims separately from the local qualification of codes 31025, 31031 and 31035. A Mac host reboot and commercial-emulator
+these physical claims separately from the local qualification of codes 31025, 31031 and 31036. A Mac host reboot and commercial-emulator
 version upgrade also remain unqualified.
 
 ## CI controls and unresolved failures
