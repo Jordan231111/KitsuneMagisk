@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Połącz się z Internetem! Wymagane jest uaktualnienie KitsuneMagisk do pełnej wersji.</string>
     <string name="dling">Pobieranie</string>
     <string name="verification_error_msg">Nie udało się zweryfikować aktualizacji. Sprawdź połączenie i czas na urządzeniu, a następnie spróbuj ponownie lub zainstaluj pełną aplikację ze strony wydań projektu.</string>
+    <string name="installer_needs_newer_release">Ten instalator wymaga nowszej wersji. Spróbuj ponownie później.</string>
+    <string name="update_server_error">Usługa aktualizacji jest niedostępna. Spróbuj później.</string>
     <string name="manual_update">Wydania projektu</string>
 </resources>

@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Povežite se na Internet! Potrebna je nadogradnja na full KitsuneMagisk Manager.</string>
     <string name="dling">Preuzimanje</string>
     <string name="verification_error_msg">Provjera ažuriranja nije uspjela. Provjerite vezu i vrijeme na uređaju i pokušajte ponovno ili instalirajte cijelu aplikaciju iz izdanja projekta.</string>
+    <string name="installer_needs_newer_release">Ovaj instalacijski program zahtijeva noviju verziju. Pokušajte ponovno kasnije.</string>
+    <string name="update_server_error">Usluga ažuriranja nije dostupna. Pokušaj kasnije.</string>
     <string name="manual_update">Izdanja projekta</string>
 </resources>

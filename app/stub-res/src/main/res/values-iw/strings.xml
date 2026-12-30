@@ -4,5 +4,7 @@
     <string name="no_internet_msg">נא להתחבר לאינטרנט! עדכון לגירסה מלאה של מנהל KitsuneMagisk נדרש.</string>
     <string name="dling">מוריד</string>
     <string name="verification_error_msg">אימות העדכון נכשל. יש לבדוק את החיבור ואת השעה במכשיר ולנסות שוב, או להתקין את היישום המלא מגרסאות המיזם.</string>
+    <string name="installer_needs_newer_release">לתוכנית ההתקנה הזו דרושה גרסה חדשה יותר. כדאי לנסות שוב מאוחר יותר.</string>
+    <string name="update_server_error">שירות העדכונים אינו זמין. יש לנסות שוב מאוחר יותר.</string>
     <string name="manual_update">גרסאות המיזם</string>
 </resources>

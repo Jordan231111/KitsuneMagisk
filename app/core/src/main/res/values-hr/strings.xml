@@ -63,6 +63,7 @@
     <string name="direct_install">Izravna instalacija (preporučeno)</string>
     <string name="direct_install_system_mode">Sistemski način rada</string>
     <string name="system_mode_warning">Želite li instalirati Magisk na sistemsku particiju? Aplikacija će automatski provjeriti kompatibilnost. Nakon instalacije ponovno pokrenite uređaj.</string>
+    <string name="mumu_root_warning">Nakon deinstalacije ugrađeni root pristup u MuMuu može prestati raditi.</string>
     <string name="system_mode_unavailable">Za sistemski način rada potreban je početni root pristup koji omogućuje proizvođač ili postojeća instalacija u tom načinu rada. Ako ste root pristup dobili uobičajenom instalacijom Magiska, upotrijebite uobičajeni način instalacije.</string>
     <string name="system_mode_uninstall_msg">Uklonite ovu instalaciju u sistemskom načinu rada. Korisnički moduli, pravila za root pristup i skripte ostat će sačuvani. Nakon završetka ponovno pokrenite uređaj.</string>
     <string name="system_mode_recovery">Obnovi sistemski način rada</string>

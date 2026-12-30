@@ -256,6 +256,7 @@
     <string name="finish_current_operation">Acaba la operación actual y vuelve atrás enantes d’abrir otru módulu.</string>
     <string name="direct_install_system_mode">Mou de sistema</string>
     <string name="system_mode_warning">¿Quies instalar Magisk na partición del sistema? L’aplicación comprueba la compatibilidá automáticamente. Reanicia’l preséu cuando fine la instalación.</string>
+    <string name="mumu_root_warning">L’accesu root integráu de MuMu pue dexar de funcionar dempués de desinstalar.</string>
     <string name="system_mode_unavailable">El mou de sistema precisa l’accesu root inicial que da’l fabricante o una instalación previa nesti mou. Si consiguiste l’accesu root cola instalación normal de Magisk, usa’l métodu d’instalación normal.</string>
     <string name="system_mode_uninstall_msg">Va quitase esta instalación en mou de sistema. Van caltenese los módulos del usuariu, les regles d’accesu root y los scripts. Reanicia’l preséu al acabar.</string>
     <string name="system_mode_recovery">Recuperar el mou de sistema</string>

@@ -63,6 +63,7 @@
     <string name="direct_install">Direct installeren (aanbevolen)</string>
     <string name="direct_install_system_mode">Systeemmodus</string>
     <string name="system_mode_warning">Magisk op de systeempartitie installeren? De app controleert automatisch de compatibiliteit. Start je apparaat opnieuw op na de installatie.</string>
+    <string name="mumu_root_warning">De ingebouwde roottoegang van MuMu werkt mogelijk niet meer na het verwijderen.</string>
     <string name="system_mode_unavailable">Voor de systeemmodus heb je roottoegang via het opstartprogramma van de fabrikant of een bestaande installatie in de systeemmodus nodig. Gebruik de normale Magisk-installatie als je je apparaat op de gebruikelijke manier met Magisk hebt geroot.</string>
     <string name="system_mode_uninstall_msg">Verwijder deze installatie in de systeemmodus. Je modules, regels voor roottoegang en scripts blijven behouden. Start je apparaat daarna opnieuw op.</string>
     <string name="system_mode_recovery">Systeemmodus herstellen</string>

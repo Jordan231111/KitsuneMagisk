@@ -79,6 +79,7 @@ import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
+import com.topjohnwu.magisk.ui.systemmode.systemModeConfirmation
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,10 +108,12 @@ fun InstallDialog(
     val secondSlotTitle = stringResource(android.R.string.dialog_alert_title)
     val secondSlotMsg = stringResource(CoreR.string.install_inactive_slot_msg)
     val systemModeDialog = rememberConfirmDialog()
-    val systemModeMsg = stringResource(
-        if (installUiState.method == InstallViewModel.Method.SYSTEM_MODE_RECOVERY)
-            CoreR.string.system_mode_recovery_msg else CoreR.string.system_mode_warning
-    )
+    val systemModeMsg = when {
+        !installUiState.showSystemModeWarning -> ""
+        installUiState.method == InstallViewModel.Method.SYSTEM_MODE_RECOVERY ->
+            stringResource(CoreR.string.system_mode_recovery_msg)
+        else -> systemModeConfirmation(CoreR.string.system_mode_warning)
+    }
 
     LaunchedEffect(installUiState.showSystemModeWarning) {
         if (installUiState.showSystemModeWarning) {

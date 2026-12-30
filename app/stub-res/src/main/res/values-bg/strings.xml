@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Моля да се свържете към работеща интернет мрежа, защото надграждането до пълната версия на KitsuneMagisk Manager е задължително.</string>
     <string name="dling">Изтегляне</string>
     <string name="verification_error_msg">Проверката на актуализацията е неуспешна. Проверете връзката и часа на устройството и опитайте пак или инсталирайте пълното приложение от изданията на проекта.</string>
+    <string name="installer_needs_newer_release">Тази инсталираща програма изисква по-нова версия. Опитайте отново по-късно.</string>
+    <string name="update_server_error">Услугата за актуализации е недостъпна. Опитайте по-късно.</string>
     <string name="manual_update">Издания на проекта</string>
 </resources>

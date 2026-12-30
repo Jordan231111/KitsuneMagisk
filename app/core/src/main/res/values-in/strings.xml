@@ -63,6 +63,7 @@
     <string name="direct_install">Pasang langsung (Disarankan)</string>
     <string name="direct_install_system_mode">Mode Sistem</string>
     <string name="system_mode_warning">Pasang Magisk di partisi sistem? Aplikasi akan memeriksa kompatibilitas secara otomatis. Mulai ulang perangkat setelah pemasangan selesai.</string>
+    <string name="mumu_root_warning">Akses root bawaan MuMu mungkin berhenti berfungsi setelah pencopotan.</string>
     <string name="system_mode_unavailable">Mode Sistem memerlukan akses root awal dari vendor atau Mode Sistem yang sudah terpasang. Jika perangkat di-root dengan Magisk biasa, gunakan metode pemasangan Magisk biasa.</string>
     <string name="system_mode_uninstall_msg">Hapus instalasi Mode Sistem ini. Modul pengguna, kebijakan akses root, dan skrip tetap disimpan. Mulai ulang perangkat setelah selesai.</string>
     <string name="system_mode_recovery">Pulihkan Mode Sistem</string>

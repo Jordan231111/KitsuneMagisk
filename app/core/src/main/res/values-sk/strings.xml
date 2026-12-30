@@ -64,6 +64,7 @@
     <string name="direct_install">Priama inštalácia (Odporúča sa)</string>
     <string name="direct_install_system_mode">Systémový režim</string>
     <string name="system_mode_warning">Nainštalovať Magisk na systémový oddiel? Aplikácia automaticky overí kompatibilitu. Po dokončení inštalácie reštartujte zariadenie.</string>
+    <string name="mumu_root_warning">Po odinštalovaní môže prestať fungovať vstavaný prístup root v MuMu.</string>
     <string name="system_mode_unavailable">Systémový režim vyžaduje počiatočný prístup root od výrobcu alebo existujúcu inštaláciu v systémovom režime. Ak zariadenie získalo prístup root bežnou inštaláciou Magisku, použite bežný spôsob inštalácie.</string>
     <string name="system_mode_uninstall_msg">Odstrániť túto inštaláciu v systémovom režime. Používateľské moduly, pravidlá prístupu root a skripty sa zachovajú. Po dokončení reštartujte zariadenie.</string>
     <string name="system_mode_recovery">Obnoviť systémový režim</string>

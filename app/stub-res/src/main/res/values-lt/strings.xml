@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Prašome prisijungti prie interneto! Atsinaujinimas į pilną KitsuneMagisk Manager versiją yra privalomas.</string>
     <string name="dling">Atsiunčiama</string>
     <string name="verification_error_msg">Nepavyko patikrinti naujinio. Patikrinkite ryšį bei įrenginio laiką ir bandykite dar kartą arba įdiekite visą programėlę iš projekto laidų.</string>
+    <string name="installer_needs_newer_release">Šiai diegimo programai reikia naujesnės versijos. Bandykite vėliau.</string>
+    <string name="update_server_error">Naujinimo paslauga nepasiekiama. Bandykite vėliau.</string>
     <string name="manual_update">Projekto laidos</string>
 </resources>

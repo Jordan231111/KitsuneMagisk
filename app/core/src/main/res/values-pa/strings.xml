@@ -62,6 +62,7 @@
     <string name="direct_install">ਸਿੱਦਾ ਇੰਸਟਾਲ (ਸਿਫਾਰਸ਼ੀ)</string>
     <string name="direct_install_system_mode">ਸਿਸਟਮ ਮੋਡ</string>
     <string name="system_mode_warning">ਕੀ ਸਿਸਟਮ ਪਾਰਟੀਸ਼ਨ ’ਤੇ Magisk ਇੰਸਟਾਲ ਕਰਨਾ ਹੈ? ਐਪ ਆਪਣੇ ਆਪ ਜਾਂਚ ਕਰੇਗੀ ਕਿ ਡਿਵਾਈਸ ਅਨੁਕੂਲ ਹੈ ਜਾਂ ਨਹੀਂ। ਇੰਸਟਾਲੇਸ਼ਨ ਤੋਂ ਬਾਅਦ ਡਿਵਾਈਸ ਮੁੜ ਚਾਲੂ ਕਰੋ।</string>
+    <string name="mumu_root_warning">ਅਣਇੰਸਟੌਲ ਕਰਨ ਤੋਂ ਬਾਅਦ MuMu ਦੀ ਬਿਲਟ-ਇਨ ਰੂਟ ਪਹੁੰਚ ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਸਕਦੀ ਹੈ।</string>
     <string name="system_mode_unavailable">ਸਿਸਟਮ ਮੋਡ ਲਈ ਨਿਰਮਾਤਾ ਦਾ ਬੂਟਸਟਰੈਪ ਰੂਟ ਚਾਹੀਦਾ ਹੈ ਜਾਂ ਸਿਸਟਮ ਮੋਡ ਪਹਿਲਾਂ ਹੀ ਇੰਸਟਾਲ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਜੇ ਡਿਵਾਈਸ ਨੂੰ ਆਮ ਤਰੀਕੇ ਨਾਲ Magisk ਰਾਹੀਂ ਰੂਟ ਕੀਤਾ ਗਿਆ ਹੈ ਤਾਂ Magisk ਦੀ ਆਮ ਇੰਸਟਾਲੇਸ਼ਨ ਵਰਤੋ।</string>
     <string name="system_mode_uninstall_msg">ਸਿਸਟਮ ਮੋਡ ਦੀ ਇਹ ਇੰਸਟਾਲੇਸ਼ਨ ਹਟਾਓ। ਤੁਹਾਡੇ ਮੋਡੀਊਲ, ਰੂਟ ਨੀਤੀਆਂ ਤੇ ਸਕ੍ਰਿਪਟਾਂ ਬਰਕਰਾਰ ਰਹਿਣਗੀਆਂ। ਕੰਮ ਪੂਰਾ ਹੋਣ ’ਤੇ ਡਿਵਾਈਸ ਮੁੜ ਚਾਲੂ ਕਰੋ।</string>
     <string name="system_mode_recovery">ਸਿਸਟਮ ਮੋਡ ਬਹਾਲ ਕਰੋ</string>

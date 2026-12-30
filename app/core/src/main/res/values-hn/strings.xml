@@ -72,6 +72,7 @@
     <string name="direct_install">Seedha install karo (sujhaaya gaya tareeka)</string>
     <string name="direct_install_system_mode">System mode</string>
     <string name="system_mode_warning">Magisk ko system partition par install karein? App khud check karega ki device compatible hai ya nahi. Installation ke baad restart karo.</string>
+    <string name="mumu_root_warning">Uninstall ke baad MuMu ka built-in root access kaam karna band kar sakta hai.</string>
     <string name="system_mode_unavailable">System mode ke liye vendor ka bootstrap root chahiye ya system mode pehle se install hona chahiye. Agar device par normal Magisk root hai, toh normal Magisk installation use karo.</string>
     <string name="system_mode_uninstall_msg">Is system mode installation ko hatao. Aapke modules, root policies aur scripts nahi hatengi. Kaam poora hone par device restart karo.</string>
     <string name="system_mode_recovery">System mode recover karo</string>

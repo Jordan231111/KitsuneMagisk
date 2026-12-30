@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Vennligst koble deg på internettet! Å oppgradere til den komplette versjonen av KitsuneMagisk Manager er påkrevd.</string>
     <string name="dling">Laster ned</string>
     <string name="verification_error_msg">Kunne ikke bekrefte oppdateringen. Sjekk tilkoblingen og klokken på enheten og prøv igjen, eller installer hele appen fra prosjektets utgivelser.</string>
+    <string name="installer_needs_newer_release">Dette installasjonsprogrammet krever en nyere versjon. Prøv igjen senere.</string>
+    <string name="update_server_error">Oppdateringstjenesten er utilgjengelig. Prøv igjen senere.</string>
     <string name="manual_update">Prosjektutgivelser</string>
 </resources>

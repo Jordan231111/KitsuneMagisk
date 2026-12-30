@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Ju lutemi lidhuni me internetin! Kërkohet internet për të shkarkuar KitsuneMagisk në versionin e plotë.</string>
     <string name="dling">Duke shkarkuar</string>
     <string name="verification_error_msg">Përditësimi nuk u verifikua. Kontrolloni lidhjen dhe orën e pajisjes, pastaj provoni sërish ose instaloni aplikacionin e plotë nga versionet e projektit.</string>
+    <string name="installer_needs_newer_release">Ky instalues kërkon një version më të ri. Provo sërish më vonë.</string>
+    <string name="update_server_error">Shërbimi i përditësimit nuk është i disponueshëm. Provo më vonë.</string>
     <string name="manual_update">Versionet e projektit</string>
 </resources>

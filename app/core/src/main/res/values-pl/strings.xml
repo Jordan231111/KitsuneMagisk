@@ -64,6 +64,7 @@
     <string name="direct_install">Bezpośrednia instalacja (zalecana)</string>
     <string name="direct_install_system_mode">Tryb systemowy</string>
     <string name="system_mode_warning">Zainstalować Magisk na partycji systemowej? Aplikacja automatycznie sprawdzi zgodność. Po zakończeniu instalacji uruchom urządzenie ponownie.</string>
+    <string name="mumu_root_warning">Po odinstalowaniu wbudowany dostęp root w MuMu może przestać działać.</string>
     <string name="system_mode_unavailable">Tryb systemowy wymaga wstępnego dostępu do roota zapewnionego przez producenta lub istniejącej instalacji w trybie systemowym. Jeśli urządzenie ma dostęp do roota dzięki zwykłej instalacji Magisk, użyj standardowej metody instalacji.</string>
     <string name="system_mode_uninstall_msg">Usuń tę instalację w trybie systemowym. Moduły użytkownika, reguły dostępu do roota i skrypty zostaną zachowane. Po zakończeniu uruchom urządzenie ponownie.</string>
     <string name="system_mode_recovery">Przywróć tryb systemowy</string>

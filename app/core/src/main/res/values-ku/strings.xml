@@ -271,6 +271,7 @@
     <string name="finish_current_operation">پێش کردنەوەی زیادکراوێکی تر، کارەکەی ئێستا تەواو بکە و بگەڕێوە.</string>
     <string name="direct_install_system_mode">دۆخی سیستەم</string>
     <string name="system_mode_warning">ئایا Magisk لەسەر بەشی سیستەم دابمەزرێت؟ ئەپەکە بە خۆکار لێکگونجان دەپشکنێت. دوای تەواوبوونی دامەزراندن، ئامێرەکە ڕێستارت بکە.</string>
+    <string name="mumu_root_warning">Piştî rakirinê dibe ku gihîştina root a navxweyî ya MuMu êdî nexebite.</string>
     <string name="system_mode_unavailable">دۆخی سیستەم پێویستی بە دەسەڵاتی سەرەتایی ڕووتی دابینکراو لەلایەن بەرهەمهێنەرەوە هەیە، یان دەبێت پێشتر لە دۆخی سیستەمدا دامەزرابێت. ئەگەر ئامێرەکەت بە شێوازی ئاسایی Magisk ڕووت کراوە، دامەزراندنی ئاسایی Magisk بەکاربهێنە.</string>
     <string name="system_mode_uninstall_msg">ئەم دامەزراندنەی دۆخی سیستەم بسڕەوە. زیادکراوەکانی بەکارهێنەر، یاساکانی دەسەڵاتی ڕووت و سکریپتەکان دەمێننەوە. لە کۆتاییدا ئامێرەکە ڕێستارت بکە.</string>
     <string name="system_mode_recovery">گەڕاندنەوەی دۆخی سیستەم</string>

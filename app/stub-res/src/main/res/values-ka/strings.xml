@@ -4,5 +4,7 @@
     <string name="no_internet_msg">გთხოვთ დაუკავშირდით ინტერნეტს! საჭიროა KitsuneMagisk მენეჯერის სრულ ვერსიამდე განახლება.</string>
     <string name="dling">მიმდინარეობს გადმოწერა</string>
     <string name="verification_error_msg">განახლება ვერ დადასტურდა. შეამოწმეთ კავშირი და მოწყობილობის დრო. სცადეთ ხელახლა ან დააყენეთ სრული აპი პროექტის გამოშვებებიდან.</string>
+    <string name="installer_needs_newer_release">ამ ინსტალერს უფრო ახალი ვერსია სჭირდება. სცადეთ მოგვიანებით.</string>
+    <string name="update_server_error">განახლების სერვისი მიუწვდომელია. სცადეთ მოგვიანებით.</string>
     <string name="manual_update">პროექტის გამოშვებები</string>
 </resources>

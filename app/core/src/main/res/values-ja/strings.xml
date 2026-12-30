@@ -64,6 +64,7 @@
     <string name="direct_install">直接インストール (推奨)</string>
     <string name="direct_install_system_mode">システムモード</string>
     <string name="system_mode_warning">システムパーティションに Magisk をインストールしますか？ アプリが自動で互換性を確認します。インストール後に端末を再起動してください。</string>
+    <string name="mumu_root_warning">アンインストール後に MuMu 内蔵の root 権限が使えなくなる場合があります。</string>
     <string name="system_mode_unavailable">システムモードには、ベンダーが提供する初期設定用の root 権限、または既存のシステムモード環境が必要です。通常の Magisk で root 化した端末では、通常のインストール方法を使用してください。</string>
     <string name="system_mode_uninstall_msg">このシステムモードをアンインストールします。ユーザーのモジュール、root 権限のポリシー、スクリプトは保持されます。完了後に端末を再起動してください。</string>
     <string name="system_mode_recovery">システムモードを復旧</string>

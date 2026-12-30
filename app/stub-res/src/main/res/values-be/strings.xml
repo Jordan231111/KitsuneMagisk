@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Калі ласка, падлучыцеся да інтэрнэту! Патрабуецца абнаўленне KitsuneMagisk Manager.</string>
     <string name="dling">Спампоўванне</string>
     <string name="verification_error_msg">Не ўдалося спраўдзіць абнаўленне. Праверце злучэнне і час на прыладзе, затым паўтарыце спробу або ўсталюйце поўную праграму з выпускаў праекта.</string>
+    <string name="installer_needs_newer_release">Для гэтага ўсталёўшчыка патрэбна навейшая версія. Паўтарыце спробу пазней.</string>
+    <string name="update_server_error">Служба абнаўлення недаступная. Паспрабуйце пазней.</string>
     <string name="manual_update">Выпускі праекта</string>
 </resources>

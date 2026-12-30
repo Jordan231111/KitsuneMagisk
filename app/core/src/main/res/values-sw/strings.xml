@@ -64,6 +64,7 @@
     <string name="direct_install">Sakinisha moja kwa moja (inapendekezwa)</string>
     <string name="direct_install_system_mode">Hali ya Mfumo</string>
     <string name="system_mode_warning">Je, ungependa kusakinisha Magisk kwenye kizigeu cha mfumo? Programu itakagua uoanifu kiotomatiki. Anzisha kifaa upya usakinishaji utakapokamilika.</string>
+    <string name="mumu_root_warning">Ufikiaji wa root uliojengewa ndani ya MuMu unaweza kuacha kufanya kazi baada ya kuondoa programu.</string>
     <string name="system_mode_unavailable">Ili kutumia Hali ya Mfumo, unahitaji ruhusa za awali za root kutoka kwa mtengenezaji au usakinishaji uliopo wa Hali ya Mfumo. Ikiwa kifaa kilipata ruhusa za root kwa njia ya kawaida ya Magisk, tumia usakinishaji wa kawaida wa Magisk.</string>
     <string name="system_mode_uninstall_msg">Ondoa usakinishaji huu wa Hali ya Mfumo. Moduli za mtumiaji, sera za ruhusa za root na hati za amri zitahifadhiwa. Anzisha kifaa upya ukimaliza.</string>
     <string name="system_mode_recovery">Rejesha Hali ya Mfumo</string>

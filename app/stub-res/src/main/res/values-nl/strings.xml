@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Maak verbinding met het internet! Het installeren van de volledige KitsuneMagisk Manager is vereist.</string>
     <string name="dling">Bezig met downloaden...</string>
     <string name="verification_error_msg">De update kon niet worden geverifieerd. Controleer de verbinding en de tijd op je apparaat en probeer het opnieuw, of installeer de volledige app via de projectversies.</string>
+    <string name="installer_needs_newer_release">Dit installatieprogramma heeft een nieuwere versie nodig. Probeer het later opnieuw.</string>
+    <string name="update_server_error">Updateservice niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="manual_update">Projectversies</string>
 </resources>

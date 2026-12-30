@@ -4,5 +4,7 @@
     <string name="no_internet_msg">يرجى الإتصال بالإنترنت! تحديث KitsuneMagisk مطلوب.</string>
     <string name="dling">جارٍ التنزيل</string>
     <string name="verification_error_msg">تعذّر التحقق من التحديث. تحقق من الاتصال ووقت الجهاز ثم أعد المحاولة، أو ثبّت التطبيق الكامل من إصدارات المشروع.</string>
+    <string name="installer_needs_newer_release">يحتاج برنامج التثبيت هذا إلى إصدار أحدث. حاول مرة أخرى لاحقًا.</string>
+    <string name="update_server_error">خدمة التحديث غير متاحة. حاول لاحقًا.</string>
     <string name="manual_update">إصدارات المشروع</string>
 </resources>

@@ -270,6 +270,7 @@
     <string name="finish_current_operation">Finalizează operația în curs și revino la ecranul anterior înainte de a deschide alt modul.</string>
     <string name="direct_install_system_mode">Mod sistem</string>
     <string name="system_mode_warning">Instalezi Magisk pe partiția de sistem? Aplicația verifică automat compatibilitatea. Repornește dispozitivul după instalare.</string>
+    <string name="mumu_root_warning">Accesul root integrat în MuMu poate înceta să funcționeze după dezinstalare.</string>
     <string name="system_mode_unavailable">Modul sistem necesită acces root inițial oferit de producător sau o instalare existentă în acest mod. Dacă ai obținut acces root prin instalarea obișnuită a Magisk, folosește metoda obișnuită de instalare.</string>
     <string name="system_mode_uninstall_msg">Această instalare în modul sistem va fi eliminată. Modulele utilizatorului, regulile de acces root și scripturile vor fi păstrate. La final, repornește dispozitivul.</string>
     <string name="system_mode_recovery">Recuperează modul sistem</string>

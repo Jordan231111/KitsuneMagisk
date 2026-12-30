@@ -64,6 +64,7 @@
     <string name="direct_install">Direkte Installation (empfohlen)</string>
     <string name="direct_install_system_mode">Systemmodus</string>
     <string name="system_mode_warning">Magisk auf der Systempartition installieren? Die App prüft die Kompatibilität automatisch. Starte das Gerät nach der Installation neu.</string>
+    <string name="mumu_root_warning">Nach der Deinstallation funktioniert der integrierte Root-Zugriff von MuMu möglicherweise nicht mehr.</string>
     <string name="system_mode_unavailable">Der Systemmodus erfordert Root-Zugriff über den Bootstrap des Herstellers oder eine bestehende Installation im Systemmodus. Wenn du dein Gerät regulär mit Magisk gerootet hast, verwende die normale Magisk-Installation.</string>
     <string name="system_mode_uninstall_msg">Diese Installation im Systemmodus entfernen. Deine Module, Root-Richtlinien und Skripte bleiben erhalten. Starte das Gerät anschließend neu.</string>
     <string name="system_mode_recovery">Systemmodus wiederherstellen</string>

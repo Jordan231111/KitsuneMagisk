@@ -4,6 +4,8 @@
     <string name="no_internet_msg">Lütfen internete bağlanın! KitsuneMagisk Manager\'ın tam sürümüne yükseltmek gerekiyor.</string>
     <string name="dling">İndiriliyor</string>
     <string name="verification_error_msg">Güncelleme doğrulanamadı. Bağlantıyı ve cihaz saatini kontrol edip tekrar deneyin veya uygulamanın tam sürümünü proje sürümlerinden yükleyin.</string>
+    <string name="installer_needs_newer_release">Bu yükleyici daha yeni bir sürüm gerektiriyor. Daha sonra tekrar deneyin.</string>
+    <string name="update_server_error">Güncelleme hizmeti kullanılamıyor. Daha sonra tekrar deneyin.</string>
     <string name="manual_update">Proje sürümleri</string>
 </resources>
 

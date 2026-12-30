@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Palun ühendu Internetti! Nõutud on KitsuneMagiski täisversioonile täiendamine.</string>
     <string name="dling">Allalaadimine</string>
     <string name="verification_error_msg">Uuendust ei saanud kontrollida. Kontrolli ühendust ja seadme kellaaega ning proovi uuesti või paigalda rakenduse täisversioon projekti väljalasete lehelt.</string>
+    <string name="installer_needs_newer_release">See paigaldaja vajab uuemat versiooni. Proovi hiljem uuesti.</string>
+    <string name="update_server_error">Uuendusteenus pole saadaval. Proovi hiljem uuesti.</string>
     <string name="manual_update">Projekti väljalasked</string>
 </resources>

@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Будь ласка, підключіться до Інтернету! Потрібно оновити додаток KitsuneMagisk.</string>
     <string name="dling">Завантаження</string>
     <string name="verification_error_msg">Не вдалося перевірити оновлення. Перевірте з’єднання та час на пристрої і спробуйте ще раз або встановіть повну програму зі сторінки випусків проєкту.</string>
+    <string name="installer_needs_newer_release">Цей інсталятор потребує новішої версії. Спробуйте ще раз пізніше.</string>
+    <string name="update_server_error">Служба оновлень недоступна. Спробуйте пізніше.</string>
     <string name="manual_update">Випуски проєкту</string>
 </resources>

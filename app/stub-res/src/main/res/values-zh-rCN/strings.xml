@@ -4,5 +4,7 @@
     <string name="no_internet_msg">请连接互联网以安装完整版 KitsuneMagisk。</string>
     <string name="dling">正在下载</string>
     <string name="verification_error_msg">无法验证更新。请检查网络连接和设备时间后重试，或从项目发布页安装完整版应用。</string>
+    <string name="installer_needs_newer_release">此安装程序需要更新的版本。请稍后重试。</string>
+    <string name="update_server_error">更新服务不可用，请稍后重试。</string>
     <string name="manual_update">项目发布页</string>
 </resources>

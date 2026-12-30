@@ -4,5 +4,7 @@
     <string name="no_internet_msg">ਕਿਰਪਾ ਕਰਕੇ ਇੰਟਰਨੈਟ ਨਾਲ ਜੁੜੋ! ਪੂਰਾ KitsuneMagisk ਮੈਨੇਜਰ ਅਪਗ੍ਰੇਡ ਕਰਨ ਦੀ ਲੋੜ ਹੈ।</string>
     <string name="dling">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
     <string name="verification_error_msg">ਅੱਪਡੇਟ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਨੈਕਸ਼ਨ ਅਤੇ ਡਿਵਾਈਸ ਦਾ ਸਮਾਂ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਪ੍ਰੋਜੈਕਟ ਦੀਆਂ ਰਿਲੀਜ਼ਾਂ ਤੋਂ ਪੂਰੀ ਐਪ ਸਥਾਪਤ ਕਰੋ।</string>
+    <string name="installer_needs_newer_release">ਇਸ ਇੰਸਟੌਲਰ ਲਈ ਨਵਾਂ ਵਰਜਨ ਚਾਹੀਦਾ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="update_server_error">ਅੱਪਡੇਟ ਸੇਵਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="manual_update">ਪ੍ਰੋਜੈਕਟ ਦੀਆਂ ਰਿਲੀਜ਼ਾਂ</string>
 </resources>

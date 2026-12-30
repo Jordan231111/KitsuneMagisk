@@ -73,6 +73,7 @@
     <string name="direct_install">प्रत्यक्ष इंस्टॉल (अनुशंसित)</string>
     <string name="direct_install_system_mode">सिस्टम मोड</string>
     <string name="system_mode_warning">क्या सिस्टम पार्टिशन पर Magisk इंस्टॉल करें? ऐप अपने आप जाँचेगा कि डिवाइस संगत है या नहीं। इंस्टॉलेशन पूरा होने पर रीस्टार्ट करें।</string>
+    <string name="mumu_root_warning">अनइंस्टॉल करने के बाद MuMu का बिल्ट-इन रूट ऐक्सेस काम करना बंद कर सकता है।</string>
     <string name="system_mode_unavailable">सिस्टम मोड के लिए निर्माता का बूटस्ट्रैप रूट चाहिए या सिस्टम मोड पहले से इंस्टॉल होना चाहिए। अगर डिवाइस को Magisk के सामान्य तरीके से रूट किया गया है, तो Magisk का सामान्य इंस्टॉलेशन चुनें।</string>
     <string name="system_mode_uninstall_msg">सिस्टम मोड का यह इंस्टॉलेशन हटाएँ। आपके मॉड्यूल, रूट की नीतियाँ और स्क्रिप्ट बनी रहेंगी। काम पूरा होने पर डिवाइस रीस्टार्ट करें।</string>
     <string name="system_mode_recovery">सिस्टम मोड बहाल करें</string>

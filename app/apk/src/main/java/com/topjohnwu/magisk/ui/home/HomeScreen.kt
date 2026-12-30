@@ -105,6 +105,7 @@ import com.topjohnwu.magisk.ui.navigation.Route
 import com.topjohnwu.magisk.ui.systemmode.connectionLabel
 import com.topjohnwu.magisk.ui.systemmode.description
 import com.topjohnwu.magisk.ui.systemmode.runtimeMonitor
+import com.topjohnwu.magisk.ui.systemmode.systemModeConfirmation
 import kotlinx.coroutines.flow.first
 import java.io.File
 import com.topjohnwu.magisk.core.R as CoreR
@@ -983,7 +984,8 @@ private fun UninstallComposableDialog(
         onNeutral = if (Info.isSystemMode) null else onRestoreImage,
         scrollable = true,
     ) {
-        Text(text = stringResource(if (Info.isSystemMode) CoreR.string.system_mode_uninstall_msg else CoreR.string.uninstall_magisk_msg))
+        Text(if (Info.isSystemMode) systemModeConfirmation(CoreR.string.system_mode_uninstall_msg)
+            else stringResource(CoreR.string.uninstall_magisk_msg))
     }
 }
 

@@ -4,5 +4,7 @@
     <string name="no_internet_msg">تکایە پەیوەست ببە بە ئینتەرنێتەوە، پێویستە KitsuneMagisk ڕێک بخەیت.</string>
     <string name="dling">داگرتن</string>
     <string name="verification_error_msg">نوێکردنەوەکە پشتڕاست نەکرایەوە. پەیوەندی و کاتی ئامێرەکە بپشکنە و دیسان هەوڵ بدەوە، یان بەرنامەی تەواو لە وەشانەکانی پڕۆژە دابمەزرێنە.</string>
+    <string name="installer_needs_newer_release">Ji bo vê sazkerê guhertoyeke nûtir pêwîst e. Paşê dîsa biceribîne.</string>
+    <string name="update_server_error">خزمەتگوزاری نوێکردنەوە بەردەست نییە. دواتر هەوڵ بدەرەوە.</string>
     <string name="manual_update">وەشانەکانی پڕۆژە</string>
 </resources>

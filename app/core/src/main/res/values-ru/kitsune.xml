@@ -42,6 +42,7 @@
     <string name="hidden_restore_defaults">При восстановлении полной версии приложения его настройки будут сброшены.</string>
     <string name="direct_install_system_mode">Системный режим</string>
     <string name="system_mode_warning">Установить Magisk в системный раздел? Приложение автоматически проверит совместимость. После установки перезапустите устройство.</string>
+    <string name="mumu_root_warning">После удаления встроенный root-доступ MuMu может перестать работать.</string>
     <string name="system_mode_status_summary">Состояние установки и восстановление</string>
     <string name="system_mode_install_summary">На главном экране откройте варианты установки и выберите «Системный режим». Совместимость проверяется автоматически.</string>
     <string name="system_mode_emulator_install">Чтобы обновить установленные файлы, на главном экране откройте варианты установки и выберите «%1$s».</string>

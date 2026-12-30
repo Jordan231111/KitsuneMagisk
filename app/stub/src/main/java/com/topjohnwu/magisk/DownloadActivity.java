@@ -34,6 +34,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -56,6 +59,8 @@ public class DownloadActivity extends Activity {
     private int no_internet_msg;
     private int upgrade_msg;
     private int verification_error_msg;
+    private int installer_needs_newer_release;
+    private int update_server_error;
     private int manual_update;
     private ProgressDialog progress;
 
@@ -100,12 +105,23 @@ public class DownloadActivity extends Activity {
     // BROWSABLE excludes the private ACTION_VIEW root-request activity.
     @SuppressLint("UnsafeImplicitIntentLaunch")
     private void error(Throwable e) {
-        Log.e(getClass().getSimpleName(), Log.getStackTraceString(e));
+        final int message;
+        if (e instanceof UpdateClient.OlderRelease) {
+            message = installer_needs_newer_release;
+        } else if (e instanceof UpdateClient.ServiceUnavailable) {
+            message = update_server_error;
+        } else if (e instanceof UnknownHostException || e instanceof SocketTimeoutException
+                || e instanceof SocketException) {
+            message = no_internet_msg;
+        } else {
+            Log.e(getClass().getSimpleName(), Log.getStackTraceString(e));
+            message = verification_error_msg;
+        }
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (progress != null) progress.dismiss();
             new AlertDialog.Builder(this).setTitle(APP_NAME)
-                    .setMessage(verification_error_msg != 0 ? getString(verification_error_msg)
+                    .setMessage(message != 0 ? getString(message)
                             : "Unable to verify the update. Check your connection and device time, then retry.")
                     .setOnCancelListener(dialog -> finish())
                     .setNeutralButton(manual_update != 0 ? getString(manual_update) : "Project releases", (dialog, which) -> {
@@ -216,6 +232,8 @@ public class DownloadActivity extends Activity {
         no_internet_msg = res.getIdentifier("no_internet_msg", "string", RES_PKG_NAME);
         upgrade_msg = res.getIdentifier("upgrade_msg", "string", RES_PKG_NAME);
         verification_error_msg = res.getIdentifier("verification_error_msg", "string", RES_PKG_NAME);
+        installer_needs_newer_release = res.getIdentifier("installer_needs_newer_release", "string", RES_PKG_NAME);
+        update_server_error = res.getIdentifier("update_server_error", "string", RES_PKG_NAME);
         manual_update = res.getIdentifier("manual_update", "string", RES_PKG_NAME);
     }
 }

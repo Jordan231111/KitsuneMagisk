@@ -64,6 +64,7 @@
     <string name="direct_install">Direkte installasjon (anbefalt)</string>
     <string name="direct_install_system_mode">Systemmodus</string>
     <string name="system_mode_warning">Vil du installere Magisk på systempartisjonen? Programmet sjekker kompatibiliteten automatisk. Start enheten på nytt når installasjonen er ferdig.</string>
+    <string name="mumu_root_warning">MuMus innebygde root-tilgang kan slutte å fungere etter avinstallering.</string>
     <string name="system_mode_unavailable">Systemmodus krever rottilgang fra produsentens oppstartsprogram eller en eksisterende installasjon i systemmodus. Bruk vanlig Magisk-installasjon hvis du har fått rottilgang med Magisk på vanlig måte.</string>
     <string name="system_mode_uninstall_msg">Fjern denne installasjonen i systemmodus. Brukerens moduler, regler for rottilgang og skript beholdes. Start enheten på nytt etterpå.</string>
     <string name="system_mode_recovery">Gjenopprett systemmodus</string>

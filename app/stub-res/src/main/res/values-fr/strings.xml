@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Veuillez vous connecter à Internet ! Une mise à niveau complète de KitsuneMagisk Manager est requise.</string>
     <string name="dling">Téléchargement en cours</string>
     <string name="verification_error_msg">Impossible de vérifier la mise à jour. Vérifiez la connexion et l’heure de l’appareil, puis réessayez ou installez l’application complète depuis les versions du projet.</string>
+    <string name="installer_needs_newer_release">Cet installateur nécessite une version plus récente. Réessayez plus tard.</string>
+    <string name="update_server_error">Service de mise à jour indisponible. Réessayez plus tard.</string>
     <string name="manual_update">Versions du projet</string>
 </resources>

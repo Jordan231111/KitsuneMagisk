@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Anslut till internet för att installera hela KitsuneMagisk.</string>
     <string name="dling">Hämtar</string>
     <string name="verification_error_msg">Det gick inte att verifiera uppdateringen. Kontrollera anslutningen och enhetens klocka och försök igen, eller installera hela appen från projektets utgåvor.</string>
+    <string name="installer_needs_newer_release">Installationsprogrammet kräver en nyare version. Försök igen senare.</string>
+    <string name="update_server_error">Uppdateringstjänsten är inte tillgänglig. Försök igen senare.</string>
     <string name="manual_update">Projektutgåvor</string>
 </resources>

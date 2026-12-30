@@ -279,6 +279,7 @@
     <string name="finish_current_operation">Završite tekuću radnju i vratite se pre nego što otvorite drugi modul.</string>
     <string name="direct_install_system_mode">Sistemski režim</string>
     <string name="system_mode_warning">Instalirati Magisk na sistemsku particiju? Aplikacija automatski proverava kompatibilnost. Ponovo pokrenite uređaj po završetku instalacije.</string>
+    <string name="mumu_root_warning">Ugrađeni root pristup u MuMu-u može prestati da radi nakon deinstalacije.</string>
     <string name="system_mode_unavailable">Sistemski režim zahteva početni root pristup koji obezbeđuje proizvođač ili postojeću instalaciju u sistemskom režimu. Ako uređaj već ima uobičajeni Magisk root pristup, koristite standardnu instalaciju.</string>
     <string name="system_mode_uninstall_msg">Ukloniti ovu instalaciju u sistemskom režimu? Korisnički moduli, pravila za root pristup i skripte ostaju sačuvani. Zatim ponovo pokrenite uređaj.</string>
     <string name="system_mode_recovery">Oporavi sistemski režim</string>

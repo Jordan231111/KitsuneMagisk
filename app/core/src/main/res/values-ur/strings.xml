@@ -70,6 +70,7 @@
     <string name="direct_install">براہ راست انسٹال (تجویز کردہ)</string>
     <string name="direct_install_system_mode">سسٹم موڈ</string>
     <string name="system_mode_warning">کیا سسٹم پارٹیشن پر Magisk انسٹال کریں؟ ایپ خود بخود مطابقت کی جانچ کرے گی۔ انسٹالیشن مکمل ہونے پر آلہ ری اسٹارٹ کریں۔</string>
+    <string name="mumu_root_warning">ان انسٹال کرنے کے بعد MuMu کی بلٹ اِن روٹ رسائی کام کرنا بند کر سکتی ہے۔</string>
     <string name="system_mode_unavailable">سسٹم موڈ کے لیے بنانے والی کمپنی کا بوٹ اسٹریپ روٹ درکار ہے یا سسٹم موڈ پہلے سے انسٹال ہونا چاہیے۔ اگر آلے کو Magisk کے عام طریقے سے روٹ کیا گیا ہے تو Magisk کی عام انسٹالیشن منتخب کریں۔</string>
     <string name="system_mode_uninstall_msg">سسٹم موڈ کی یہ انسٹالیشن ہٹائیں۔ آپ کے ماڈیولز، روٹ کی پالیسیاں اور اسکرپٹس برقرار رہیں گی۔ کام مکمل ہونے پر آلہ ری اسٹارٹ کریں۔</string>
     <string name="system_mode_recovery">سسٹم موڈ بحال کریں</string>

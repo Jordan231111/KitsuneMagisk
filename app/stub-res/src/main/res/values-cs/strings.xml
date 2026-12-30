@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Připojte se prosím k internetu! Je nutné aktualizovat na plnou verzi KitsuneMagisku.</string>
     <string name="dling">Stahuji</string>
     <string name="verification_error_msg">Aktualizaci nelze ověřit. Zkontrolujte připojení a čas zařízení a zkuste to znovu, nebo si nainstalujte plnou aplikaci z vydání projektu.</string>
+    <string name="installer_needs_newer_release">Tento instalátor vyžaduje novější verzi. Zkuste to znovu později.</string>
+    <string name="update_server_error">Služba aktualizací není dostupná. Zkuste to později.</string>
     <string name="manual_update">Vydání projektu</string>
 </resources>

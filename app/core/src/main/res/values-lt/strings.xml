@@ -64,6 +64,7 @@
     <string name="direct_install">Tiesioginis įdiegimas (rekomenduojama)</string>
     <string name="direct_install_system_mode">Sistemos režimas</string>
     <string name="system_mode_warning">Įdiegti „Magisk“ į sistemos skaidinį? Programėlė automatiškai patikrins suderinamumą. Baigę diegti paleiskite įrenginį iš naujo.</string>
+    <string name="mumu_root_warning">Pašalinus programą, įtaisytoji „MuMu“ root prieiga gali nustoti veikti.</string>
     <string name="system_mode_unavailable">Sistemos režimui reikia gamintojo suteiktų „root“ teisių pradinio paleidimo metu arba jau įdiegto sistemos režimo. Jei „root“ teisės gautos įprastai įdiegus „Magisk“, rinkitės įprastą „Magisk“ diegimą.</string>
     <string name="system_mode_uninstall_msg">Pašalinti šį sistemos režimo dieginį. Naudotojo moduliai, „root“ prieigos taisyklės ir scenarijai bus išsaugoti. Baigę paleiskite įrenginį iš naujo.</string>
     <string name="system_mode_recovery">Atkurti sistemos režimą</string>

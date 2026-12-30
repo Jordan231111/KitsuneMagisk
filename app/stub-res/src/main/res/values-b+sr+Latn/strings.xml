@@ -5,5 +5,7 @@
     <string name="no_internet_msg">Molimo povežite se na internet! Neophodno je ažuriranje KitsuneMagisk-a.</string>
     <string name="dling">Preuzimanje</string>
     <string name="verification_error_msg">Provera ažuriranja nije uspela. Proverite vezu i vreme na uređaju pa pokušajte ponovo ili instalirajte punu aplikaciju iz izdanja projekta.</string>
+    <string name="installer_needs_newer_release">Za ovaj instalacioni program potrebna je novija verzija. Pokušajte ponovo kasnije.</string>
+    <string name="update_server_error">Usluga ažuriranja nije dostupna. Pokušaj kasnije.</string>
     <string name="manual_update">Izdanja projekta</string>
 </resources>

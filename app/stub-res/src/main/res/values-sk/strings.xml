@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Pripojte sa na internet! Upgrade KitsuneMagisk Managera je potrebný.</string>
     <string name="dling">Sťahuje sa</string>
     <string name="verification_error_msg">Aktualizáciu sa nepodarilo overiť. Skontrolujte pripojenie a čas zariadenia a skúste to znova alebo nainštalujte úplnú aplikáciu z vydaní projektu.</string>
+    <string name="installer_needs_newer_release">Tento inštalátor vyžaduje novšiu verziu. Skúste to znova neskôr.</string>
+    <string name="update_server_error">Služba aktualizácií je nedostupná. Skúste to neskôr.</string>
     <string name="manual_update">Vydania projektu</string>
 </resources>

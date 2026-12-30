@@ -267,6 +267,7 @@
     <string name="finish_current_operation">پیش از باز کردن ماژولی دیگر، عملیات فعلی را تمام کنید و به صفحهٔ قبل برگردید.</string>
     <string name="direct_install_system_mode">حالت سیستم</string>
     <string name="system_mode_warning">Magisk روی پارتیشن سیستم نصب شود؟ برنامه سازگاری را خودکار بررسی می‌کند. پس از پایان نصب، دستگاه را دوباره راه‌اندازی کنید.</string>
+    <string name="mumu_root_warning">ممکن است دسترسی روت داخلی MuMu پس از حذف از کار بیفتد.</string>
     <string name="system_mode_unavailable">حالت سیستم به دسترسی روت اولیه از طرف سازنده یا نصب قبلی در حالت سیستم نیاز دارد. برای دستگاهی که با روش عادی Magisk روت شده است، از نصب عادی Magisk استفاده کنید.</string>
     <string name="system_mode_uninstall_msg">این نصب در حالت سیستم را حذف کنید. ماژول‌های کاربر، سیاست‌های روت و اسکریپت‌ها حفظ می‌شوند. پس از پایان کار، دستگاه را دوباره راه‌اندازی کنید.</string>
     <string name="system_mode_recovery">بازیابی حالت سیستم</string>

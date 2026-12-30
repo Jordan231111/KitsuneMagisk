@@ -64,6 +64,7 @@
     <string name="direct_install">Otsene install (soovitatud)</string>
     <string name="direct_install_system_mode">Süsteemirežiim</string>
     <string name="system_mode_warning">Kas installida Magisk süsteemipartitsioonile? Rakendus kontrollib ühilduvust automaatselt. Pärast installimist taaskäivita seade.</string>
+    <string name="mumu_root_warning">Pärast eemaldamist ei pruugi MuMu sisseehitatud juurkasutaja õigused enam toimida.</string>
     <string name="system_mode_unavailable">Süsteemirežiim eeldab tootja antud juurõigusi alglaadimisel või olemasolevat installi süsteemirežiimis. Kui said seadmes juurõigused Magiski tavainstalliga, kasuta Magiski tavainstalli.</string>
     <string name="system_mode_uninstall_msg">Eemalda see süsteemirežiimi install. Kasutaja moodulid, juurõiguste reeglid ja skriptid säilivad. Pärast eemaldamist taaskäivita seade.</string>
     <string name="system_mode_recovery">Taasta süsteemirežiim</string>

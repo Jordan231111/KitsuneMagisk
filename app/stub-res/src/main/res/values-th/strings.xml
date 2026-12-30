@@ -4,5 +4,7 @@
     <string name="no_internet_msg">โปรดเชื่อมต่ออินเทอร์เน็ตเพื่อติดตั้ง KitsuneMagisk ตัวเต็ม</string>
     <string name="dling">กำลังดาวน์โหลด</string>
     <string name="verification_error_msg">ยืนยันการอัปเดตไม่ได้ ตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์แล้วลองอีกครั้ง หรือติดตั้งแอปตัวเต็มจากหน้ารุ่นที่เผยแพร่ของโครงการ</string>
+    <string name="installer_needs_newer_release">ตัวติดตั้งนี้ต้องใช้เวอร์ชันใหม่กว่า โปรดลองอีกครั้งภายหลัง</string>
+    <string name="update_server_error">บริการอัปเดตไม่พร้อมใช้งาน โปรดลองอีกครั้งภายหลัง</string>
     <string name="manual_update">รุ่นที่เผยแพร่</string>
 </resources>

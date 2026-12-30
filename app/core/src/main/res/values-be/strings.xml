@@ -61,6 +61,7 @@
     <string name="direct_install">Непасрэдная ўсталёўка (рэкамендуецца)</string>
     <string name="direct_install_system_mode">Сістэмны рэжым</string>
     <string name="system_mode_warning">Усталяваць Magisk у сістэмны раздзел? Праграма аўтаматычна праверыць сумяшчальнасць. Пасля ўсталёўкі перазапусціце прыладу.</string>
+    <string name="mumu_root_warning">Пасля выдалення ўбудаваны root-доступ MuMu можа перастаць працаваць.</string>
     <string name="system_mode_unavailable">Для сістэмнага рэжыму патрэбны пачатковы root-доступ ад вытворцы або ўжо ўсталяваны ў сістэмным рэжыме Magisk. Калі прылада атрымала root-доступ праз звычайную ўсталёўку Magisk, скарыстайцеся звычайным спосабам усталёўкі.</string>
     <string name="system_mode_uninstall_msg">Выдаліць Magisk, усталяваны ў сістэмным рэжыме. Модулі карыстальніка, правілы root-доступу і скрыпты захаваюцца. Пасля завяршэння перазапусціце прыладу.</string>
     <string name="system_mode_recovery">Аднавіць сістэмны рэжым</string>
