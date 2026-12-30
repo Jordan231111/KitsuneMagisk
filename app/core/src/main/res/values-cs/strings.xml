@@ -267,7 +267,7 @@
     <string name="setup_fail">Nastavení selhalo</string>
     <string name="env_fix_title">Vyžadováno dodatečné nastavení</string>
     <string name="env_fix_msg">Aby mohl Magisk správně fungovat, je třeba zařízení dodatečně nastavit. Chcete pokračovat a restartovat zařízení?</string>
-    <string name="env_full_fix_msg">Aby vaše zařízení správně fungovalo, potřebuje se Magisk znovu flashnout. Nainstalujte znovu Magisk v aplikaci, režim Recovery nemůže získat správné informace o zařízení.</string>
+    <string name="env_full_fix_msg">Přeinstalujte Magisk z této aplikace. Režim obnovení může uvádět nesprávné údaje o zařízení.</string>
     <string name="unsupport_magisk_title">Nepodporovaná verze Magisk</string>
     <string name="unsupport_magisk_msg">Tato verze aplikace nepodporuje Magisk ve verzi nižší než %1$s.\n\nAplikace se bude chovat, jako by žádný Magisk nebyl nainstalován. Aktualizujte prosím Magisk co nejdříve.</string>
     <string name="unsupport_general_title">Abnormální stav</string>
@@ -345,7 +345,7 @@
     <string name="hidden_restore_defaults">Při obnovení plné verze aplikace se její nastavení vrátí na výchozí hodnoty.</string>
     <string name="module_update_failed">Nepodařilo se aktualizovat všechna nastavení modulu. Obnovte seznam a zkuste to znovu.</string>
     <string name="emulator_update_runtime">Aktualizovat soubory běhového prostředí emulátoru</string>
-    <string name="emulator_update_runtime_summary">Aktualizovat nainstalované soubory Magisku a zachovat současný spouštěcí obraz.</string>
+    <string name="emulator_update_runtime_summary">Aktualizace souborů zachová aktuální spouštěcí obraz. Chcete-li změnit verzi, spusťte emulátor s obrazem upraveným touto aplikací.</string>
     <string name="recovery_patch_disk">Upravit obraz pro obnovení?</string>
     <string name="recovery_patch_summary">Změní se pouze init_boot_a. Verified Boot může obraz odmítnout. Obnovení může smazat data. Uložením souboru na USB disk z něj nevytvoříte spouštěcí disk.</string>
     <string name="recovery_save_file">Uložit do Stažených</string>

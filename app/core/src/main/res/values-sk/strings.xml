@@ -281,7 +281,7 @@
     <string name="setup_fail">Nastavenie zlyhalo</string>
     <string name="env_fix_title">Vyžaduje sa ďalšie nastavenie</string>
     <string name="env_fix_msg">Aby Magisk fungoval správne, vaše zariadenie potrebuje ďalšie nastavenie. Chcete pokračovať a reštartovať?</string>
-    <string name="env_full_fix_msg">Vaše zariadenie potrebuje na správne fungovanie reflash Magisku. Preinštalujte Magisk priamo z aplikácie, režim obnovenia nemôže získať správne informácie o zariadení.</string>
+    <string name="env_full_fix_msg">Preinštalujte Magisk z tejto aplikácie. Režim obnovenia môže uvádzať nesprávne údaje o zariadení.</string>
     <string name="unsupport_magisk_title">Nepodporovaná verzia Magisku</string>
     <string name="unsupport_magisk_msg">Táto verzia aplikácie nepodporuje Magisk s verziou nižšou ako %1$s.\n\nAplikácia sa bude správať, akoby Magisk nebol nainštalový, aktualizujte Magisk čo najskôr.</string>
     <string name="unsupport_general_title">Abnormálny stav</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">Pri obnovení plnej verzie aplikácie sa jej nastavenia vrátia na predvolené hodnoty.</string>
     <string name="module_update_failed">Nepodarilo sa aktualizovať všetky nastavenia modulu. Obnovte zoznam a skúste to znova.</string>
     <string name="emulator_update_runtime">Aktualizovať súbory behového prostredia emulátora</string>
-    <string name="emulator_update_runtime_summary">Aktualizovať nainštalované súbory Magisku a zachovať aktuálny zavádzací obraz.</string>
+    <string name="emulator_update_runtime_summary">Aktualizácia súborov zachová aktuálny spúšťací obraz. Ak chcete zmeniť verziu, spustite emulátor s obrazom upraveným touto aplikáciou.</string>
     <string name="recovery_patch_disk">Upraviť obraz na obnovenie?</string>
     <string name="recovery_patch_summary">Zmení sa iba init_boot_a. Verified Boot môže obraz odmietnuť. Obnovenie môže vymazať údaje. Uložením súboru na USB kľúč z neho nevytvoríte spúšťací disk.</string>
     <string name="recovery_save_file">Uložiť medzi stiahnuté súbory</string>

@@ -50,7 +50,7 @@
     <string name="hidden_restore_defaults">पूरा ऐप बहाल करने पर ऐप की सेटिंग्स वापस डिफ़ॉल्ट पर आ जाएँगी।</string>
     <string name="module_update_failed">मॉड्यूल की सभी सेटिंग्स अपडेट नहीं हो सकीं। सूची रीफ़्रेश करके फिर से कोशिश करें।</string>
     <string name="emulator_update_runtime">एम्युलेटर की रनटाइम फ़ाइलें अपडेट करें</string>
-    <string name="emulator_update_runtime_summary">इंस्टॉल की गई Magisk फ़ाइलें रीफ़्रेश करें और मौजूदा बूट इमेज बनाए रखें।</string>
+    <string name="emulator_update_runtime_summary">फ़ाइलें अपडेट करने पर मौजूदा बूट इमेज बनी रहती है। वर्शन बदलने के लिए इस ऐप से पैच की गई इमेज के साथ एम्युलेटर शुरू करें।</string>
     <string name="home_support_title">हमें सहयोग दीजिये</string>
     <string name="home_item_source">स्रोत</string>
     <string name="home_installed_version">इंस्टॉल्ड</string>
@@ -290,7 +290,7 @@
     <string name="setup_fail">सेटअप असफल हुआ</string>
     <string name="env_fix_title">अतिरिक्त सेटअप की आवश्यकता</string>
     <string name="env_fix_msg">मैजिस्क के ठीक से काम करने के लिए आपके डिवाइस को अतिरिक्त सेटअप की आवश्यकता है। क्या आप आगे बढ़ना और रिबूट करना चाहते हैं?</string>
-    <string name="env_full_fix_msg">Magisk के सही ढंग से काम करने के लिए इसे फिर से फ़्लैश करना होगा। ऐप से ही Magisk दोबारा इंस्टॉल करें। रिकवरी मोड में डिवाइस की सही जानकारी नहीं मिल पाती।</string>
+    <string name="env_full_fix_msg">इस ऐप से Magisk फिर से इंस्टॉल करें। रिकवरी मोड में डिवाइस की जानकारी गलत हो सकती है।</string>
     <string name="unsupport_magisk_title">असमर्थित मैजिस्क संस्करण</string>
     <string name="unsupport_magisk_msg">ऐप का यह संस्करण %1$s से कम के मैजिस्क संस्करणों का समर्थन नहीं करता है।\n\nऐप ऐसा व्यवहार करेगा जैसे कोई मैजिस्क इंस्टॉल नहीं है, कृपया जितनी जल्दी हो सके मैजिस्क को अपग्रेड करें।</string>
     <string name="unsupport_general_title">असामान्य अवस्था</string>

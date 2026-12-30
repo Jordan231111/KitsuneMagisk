@@ -279,7 +279,7 @@
     <string name="setup_fail">ਸੈਟਅਪ ਅਸਫਲ ਹੋਇਆ</string>
     <string name="env_fix_title">ਵਾਧੂ ਸੈਟਅਪ ਚਾਹੀਦਾ ਹੈ</string>
     <string name="env_fix_msg">Magisk ਨੂੰ ਠੀਕ ਤਰ੍ਹਾਂ ਚਲਾਉਣ ਲਈ ਤੁਹਾਡੀ ਡਿਵਾਈਸ ’ਤੇ ਹੋਰ ਸੈੱਟਅੱਪ ਦੀ ਲੋੜ ਹੈ। ਕੀ ਤੁਸੀਂ ਅੱਗੇ ਵਧ ਕੇ ਡਿਵਾਈਸ ਰੀਬੂਟ ਕਰਨੀ ਚਾਹੁੰਦੇ ਹੋ?</string>
-    <string name="env_full_fix_msg">Magisk ਨੂੰ ਠੀਕ ਤਰ੍ਹਾਂ ਚਲਾਉਣ ਲਈ ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਫਲੈਸ਼ ਕਰਨਾ ਪਵੇਗਾ। ਐਪ ਵਿੱਚੋਂ ਹੀ Magisk ਮੁੜ ਇੰਸਟਾਲ ਕਰੋ। ਰਿਕਵਰੀ ਮੋਡ ਵਿੱਚ ਡਿਵਾਈਸ ਦੀ ਸਹੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲਦੀ।</string>
+    <string name="env_full_fix_msg">ਇਸ ਐਪ ਰਾਹੀਂ Magisk ਮੁੜ ਇੰਸਟਾਲ ਕਰੋ। ਰਿਕਵਰੀ ਮੋਡ ਵਿੱਚ ਡੀਵਾਈਸ ਦੀ ਜਾਣਕਾਰੀ ਗ਼ਲਤ ਹੋ ਸਕਦੀ ਹੈ।</string>
     <string name="unsupport_magisk_title">ਗ਼ੈਰ ਮੈਜਿਸਕ ਵਰਜਨ</string>
     <string name="unsupport_magisk_msg">ਐਪ ਦਾ ਇਹ ਵਰਜਨ %1$s ਤੋਂ ਪੁਰਾਣੇ Magisk ਵਰਜਨਾਂ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ।\n\nਐਪ ਇੰਝ ਕੰਮ ਕਰੇਗੀ ਜਿਵੇਂ Magisk ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ। ਜਿੰਨੀ ਛੇਤੀ ਹੋ ਸਕੇ Magisk ਅੱਪਡੇਟ ਕਰੋ।</string>
     <string name="unsupport_general_title">ਅਸਧਾਰਨ ਹਾਲਤ</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">ਪੂਰੀ ਐਪ ਬਹਾਲ ਕਰਨ ’ਤੇ ਐਪ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਮੂਲ ਮੁੱਲਾਂ ’ਤੇ ਵਾਪਸ ਆ ਜਾਣਗੀਆਂ।</string>
     <string name="module_update_failed">ਮੋਡੀਊਲ ਦੀਆਂ ਸਾਰੀਆਂ ਸੈਟਿੰਗਾਂ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਸੂਚੀ ਤਾਜ਼ਾ ਕਰ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="emulator_update_runtime">ਇਮੂਲੇਟਰ ਦੀਆਂ ਰਨਟਾਈਮ ਫ਼ਾਈਲਾਂ ਅੱਪਡੇਟ ਕਰੋ</string>
-    <string name="emulator_update_runtime_summary">ਇੰਸਟਾਲ ਕੀਤੀਆਂ Magisk ਫ਼ਾਈਲਾਂ ਤਾਜ਼ਾ ਕਰੋ ਤੇ ਮੌਜੂਦਾ ਬੂਟ ਇਮੇਜ ਰੱਖੋ।</string>
+    <string name="emulator_update_runtime_summary">ਫ਼ਾਈਲਾਂ ਅੱਪਡੇਟ ਕਰਨ ਨਾਲ ਮੌਜੂਦਾ ਬੂਟ ਇਮੇਜ ਨਹੀਂ ਬਦਲਦੀ। ਵਰਜਨ ਬਦਲਣ ਲਈ ਇਸ ਐਪ ਨਾਲ ਪੈਚ ਕੀਤੀ ਇਮੇਜ ਨਾਲ ਇਮੂਲੇਟਰ ਸ਼ੁਰੂ ਕਰੋ।</string>
     <string name="recovery_patch_disk">ਰਿਕਵਰੀ ਇਮੇਜ ਪੈਚ ਕਰਨਾ ਹੈ?</string>
     <string name="recovery_patch_summary">ਸਿਰਫ਼ init_boot_a ਬਦਲੇਗਾ। Verified Boot ਇਸ ਇਮੇਜ ਨੂੰ ਰੱਦ ਕਰ ਸਕਦਾ ਹੈ। ਰਿਕਵਰੀ ਨਾਲ ਡਾਟਾ ਮਿਟ ਸਕਦਾ ਹੈ। USB ਡਰਾਈਵ ਉੱਤੇ ਫ਼ਾਈਲ ਸੰਭਾਲਣ ਨਾਲ ਇਹ ਬੂਟ ਕਰਨ ਯੋਗ ਨਹੀਂ ਬਣਦੀ।</string>
     <string name="recovery_save_file">ਡਾਊਨਲੋਡਾਂ ਵਿੱਚ ਸੰਭਾਲੋ</string>

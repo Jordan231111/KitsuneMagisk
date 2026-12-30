@@ -236,7 +236,7 @@
     <string name="setup_fail">Орнату сәтсіз аяқталды</string>
     <string name="env_fix_title">Қосымша баптау керек</string>
     <string name="env_fix_msg">Magisk дұрыс жұмыс істеуі үшін қосымша әрекет қажет. Орнатуды жалғастырып, құрылғыны қайта қосасыз ба?</string>
-    <string name="env_full_fix_msg">Magisk дұрыс жұмыс істеуі үшін оны қайта орнату керек. Magisk-ті қолданба арқылы қайта орнатыңыз; Recovery режімі құрылғыңыз туралы дұрыс ақпаратты таба алмайды.</string>
+    <string name="env_full_fix_msg">Magisk қолданбасын осы қолданба арқылы қайта орнатыңыз. Қалпына келтіру режимі құрылғы туралы қате ақпарат беруі мүмкін.</string>
     <string name="unsupport_magisk_title">Үйлеспейтін Magisk нұсқасы</string>
     <string name="unsupport_magisk_msg">Қолданбаның осы нұсқасы Magisk-тің %1$s дейінгі нұсқаларына үйлеспейді.\n\nҚолданба Magisk орнатылмағандай жұмыс істейді; Magisk-ті жақын арада жаңартыңыз.</string>
     <string name="unsupport_general_title">Қалыпты емес жағдай</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Қолданбаның толық нұсқасы қалпына келтірілгенде оның баптаулары әдепкі мәндеріне қайтарылады.</string>
     <string name="module_update_failed">Модуль баптаулары толық жаңартылмады. Тізімді жаңартып, қайталап көріңіз.</string>
     <string name="emulator_update_runtime">Эмулятордың орындалу ортасы файлдарын жаңарту</string>
-    <string name="emulator_update_runtime_summary">Ағымдағы жүктеу образын сақтай отырып, орнатылған Magisk файлдарын жаңартыңыз.</string>
+    <string name="emulator_update_runtime_summary">Файлдарды жаңартқанда ағымдағы жүктеу бейнесі сақталады. Нұсқаны өзгерту үшін эмуляторды осы қолданба түзеткен бейнемен іске қосыңыз.</string>
     <string name="recovery_patch_disk">Қалпына келтіру кескінін өзгерту керек пе?</string>
     <string name="recovery_patch_summary">Тек init_boot_a өзгереді. Verified Boot бұл кескінді қабылдамауы мүмкін. Қалпына келтіру кезінде деректер өшірілуі мүмкін. Файлды USB дискісіне сақтау оны жүктеу дискісіне айналдырмайды.</string>
     <string name="recovery_save_file">Жүктеп алынғандарға сақтау</string>

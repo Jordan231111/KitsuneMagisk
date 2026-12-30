@@ -250,7 +250,7 @@
     <string name="setup_fail">Configurazione fallita</string>
     <string name="env_fix_title">Configurazione aggiuntiva richiesta</string>
     <string name="env_fix_msg">Il tuo dispositivo necessita di una configurazione aggiuntiva per far funzionare Magisk correttamente. Vuoi procedere e riavviare il dispositivo?</string>
-    <string name="env_full_fix_msg">È necessario eseguire di nuovo il flash di Magisk per farlo funzionare correttamente. Reinstalla Magisk utilizzando l\'app, in modalità recovery non è possibile ottenere informazioni corrette sul dispositivo.</string>
+    <string name="env_full_fix_msg">Reinstalla Magisk da questa app. La modalità di ripristino potrebbe fornire dati errati sul dispositivo.</string>
     <string name="unsupport_magisk_title">Versione di Magisk non supportata</string>
     <string name="unsupport_magisk_msg">Questa versione dell\'app non supporta le versioni di Magisk inferiori a %1$s.\n\nL\'app si comporterà come se Magisk non fosse installato: aggiornalo il prima possibile.</string>
     <string name="unsupport_general_title">Stato anomalo rilevato</string>
@@ -352,7 +352,7 @@
     <string name="hidden_restore_defaults">Quando ripristini l’app completa, le preferenze tornano ai valori predefiniti.</string>
     <string name="module_update_failed">Non è stato possibile aggiornare tutte le impostazioni del modulo. Aggiorna l’elenco e riprova.</string>
     <string name="emulator_update_runtime">Aggiorna i file di runtime dell’emulatore</string>
-    <string name="emulator_update_runtime_summary">Aggiorna i file di Magisk installati mantenendo l’immagine di avvio attuale.</string>
+    <string name="emulator_update_runtime_summary">L’aggiornamento dei file mantiene l’immagine di avvio attuale. Per cambiare versione, avvia l’emulatore con un’immagine modificata da questa app.</string>
     <string name="recovery_patch_disk">Applicare la patch all’immagine di ripristino?</string>
     <string name="recovery_patch_summary">Viene modificata solo init_boot_a. Verified Boot potrebbe rifiutare l’immagine. Il ripristino può cancellare dati. Salvare un file su un’unità USB non la rende avviabile.</string>
     <string name="recovery_save_file">Salva in Download</string>

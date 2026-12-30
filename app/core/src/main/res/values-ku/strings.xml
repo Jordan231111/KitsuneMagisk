@@ -239,7 +239,7 @@
     <string name="setup_fail">ڕێکخستن شکستی هێنا</string>
     <string name="env_fix_title">پێویستی بە ڕێکخستنی زیاترە</string>
     <string name="env_fix_msg">مۆبایلەکەت پێویستی بە ڕێکخستنی زیاترە، ئایا ئەتەوێت بەردەوام بیت و ڕێستارتی بکەیتەوە؟</string>
-    <string name="env_full_fix_msg"> پێویستە دوبارە ماجیسک دابگریتەوە بۆ ئەوەی بەباشی کاربکات تکایە ماجیسک دابگرەوە لەناو ئەپەکە خۆی چونکە لە ڕیکەڤەرییەوە ناتوانرێ زانیاری تەواو لەسەر ئامێرەکە دەستبخرێت </string>
+    <string name="env_full_fix_msg">Magisk لەم ئەپەوە دووبارە دابمەزرێنە. دۆخی گەڕاندنەوە لەوانەیە زانیاریی هەڵە لەبارەی ئامێرەکەوە بدات.</string>
     <string name="unsupport_magisk_title">وەشانی ماجیسک پاڵپشتینەکراوە</string>
     <string name="unsupport_magisk_msg">ئەم ئەپە پشتگیری لە وەشانەکانی ماجیسک کە لە %1$s کۆنترن ناکات. تکایە ماجیسک نوێ بکەوە.</string>
     <string name="unsupport_general_title">باری نائاسایی</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">لە کاتی گەڕاندنەوەی ئەپە تەواوەکەدا، ڕێکخستنەکانی ئەپەکە دەگەڕێنەوە بۆ بەها بنەڕەتییەکان.</string>
     <string name="module_update_failed">ڕێکخستنەکانی زیادکراوەکە بە تەواوی نوێ نەکرانەوە. لیستەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.</string>
     <string name="emulator_update_runtime">نوێکردنەوەی فایلەکانی ژینگەی جێبەجێکردنی لاساییکەرەوە</string>
-    <string name="emulator_update_runtime_summary">فایلە دامەزراوەکانی Magisk نوێ بکەرەوە و وێنەی بووتی ئێستا بهێڵەرەوە.</string>
+    <string name="emulator_update_runtime_summary">نوێکردنەوەی فایلەکان وێنەی بووتی ئێستا دەهێڵێتەوە. بۆ گۆڕینی وەشان، لاساییکەرەوەکە بە وێنەیەک دەست پێ بکە کە بەو ئەپە پینە کراوە.</string>
     <string name="recovery_patch_disk">پینە بە وێنەی گەڕاندنەوە بکرێت؟</string>
     <string name="recovery_patch_summary">تەنیا init_boot_a دەگۆڕێت. لەوانەیە Verified Boot ئەم وێنەیە ڕەت بکاتەوە. گەڕاندنەوە دەکرێت داتا بسڕێتەوە. پاشەکەوتکردنی فایل لەسەر USB نایکات بە ئامێری بووت.</string>
     <string name="recovery_save_file">پاشەکەوتکردن لە داگیراوەکان</string>

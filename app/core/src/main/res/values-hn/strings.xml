@@ -49,7 +49,7 @@
     <string name="hidden_restore_defaults">Poora app restore karne par app ki settings default par wapas aa jaayengi.</string>
     <string name="module_update_failed">Module ki sabhi settings update nahi ho paayin. List refresh karke dobara try karo.</string>
     <string name="emulator_update_runtime">Emulator ki runtime files update karo</string>
-    <string name="emulator_update_runtime_summary">Install hui Magisk files refresh karo aur abhi ki boot image rakho.</string>
+    <string name="emulator_update_runtime_summary">Files update karne se boot image wahi rehti hai. Version badalne ke liye is app se patch ki hui image ke saath emulator start karo.</string>
     <string name="home_support_title">Humein Support karo</string>
     <string name="home_item_source">Source</string>
     <string name="home_installed_version">Jo version install hai</string>
@@ -283,7 +283,7 @@
     <string name="setup_fail">Setup fail ho gaya</string>
     <string name="env_fix_title">Iske liye thoda extra setup chahiye</string>
     <string name="env_fix_msg">Magisk ko sahi se chalane ke liye thoda aur setup karna padega. Kya aap proceed karke device reboot karna chahte ho?</string>
-    <string name="env_full_fix_msg">Magisk ko properly chalane ke liye aapko usse dubara flash karna padega. App ke andar se Magisk reinstall karo, kyunki Recovery mode sahi device info nahi de pata.</string>
+    <string name="env_full_fix_msg">Isi app se Magisk dobara install karo. Recovery mode mein device ki jaankari galat ho sakti hai.</string>
     <string name="unsupport_magisk_title">Magisk version supported nahi hain</string>
     <string name="unsupport_magisk_msg">Is app version ko %1$s se purani Magisk versions support nahi karti.\n\nApp aise behave karega jaise Magisk install hi nahi hai. Jaldi se Magisk ko update karo.</string>
     <string name="unsupport_general_title">System thoda alag behave kar raha hai</string>

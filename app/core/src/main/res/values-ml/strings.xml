@@ -50,7 +50,7 @@
     <string name="hidden_restore_defaults">മുഴുവൻ ആപ്പും പുനഃസ്ഥാപിക്കുമ്പോൾ ആപ്പിന്റെ ക്രമീകരണങ്ങൾ സ്വതവേയുള്ള മൂല്യങ്ങളിലേക്ക് മടങ്ങും.</string>
     <string name="module_update_failed">മൊഡ്യൂളിന്റെ എല്ലാ ക്രമീകരണങ്ങളും അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല. പട്ടിക പുതുക്കി വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="emulator_update_runtime">എമുലേറ്ററിന്റെ റൺടൈം ഫയലുകൾ അപ്‌ഡേറ്റ് ചെയ്യുക</string>
-    <string name="emulator_update_runtime_summary">ഇൻസ്റ്റാൾ ചെയ്ത Magisk ഫയലുകൾ പുതുക്കി നിലവിലുള്ള ബൂട്ട് ഇമേജ് നിലനിർത്തുക.</string>
+    <string name="emulator_update_runtime_summary">ഫയലുകൾ അപ്‌ഡേറ്റ് ചെയ്താലും നിലവിലെ ബൂട്ട് ഇമേജ് മാറില്ല. പതിപ്പ് മാറ്റാൻ ഈ ആപ്പ് ഉപയോഗിച്ച് പാച്ച് ചെയ്ത ഇമേജ് ഉപയോഗിച്ച് എമുലേറ്റർ ആരംഭിക്കുക.</string>
     <string name="home_support_title">ഞങ്ങളെ തുണയ്‌ക്കുക</string>
     <string name="home_item_source">സോഴ്സ്</string>
     <string name="home_installed_version">ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പ്</string>
@@ -290,7 +290,7 @@
     <string name="setup_fail">സെറ്റപ്പ് പരാജയപ്പെട്ടു</string>
     <string name="env_fix_title">കൂടുതൽ സജ്ജീകരണം ആവശ്യമാണ്</string>
     <string name="env_fix_msg">മജിസ്‌ക് ശരിയായി പ്രവർത്തിക്കാൻ നിങ്ങളുടെ ഉപകരണത്തിന് കൂടുതൽ സജ്ജീകരണം ആവശ്യമാണ്. നിങ്ങൾക്ക് തുടരാനും റീബൂട്ട് ചെയ്യാനും താൽപ്പര്യമുണ്ടോ?</string>
-    <string name="env_full_fix_msg">Magisk ശരിയായി പ്രവർത്തിക്കാൻ വീണ്ടും ഫ്ലാഷ് ചെയ്യണം. റിക്കവറി മോഡിൽ ഉപകരണത്തിന്റെ ശരിയായ വിവരങ്ങൾ ലഭിക്കില്ല. ആപ്പിൽനിന്നുതന്നെ Magisk വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
+    <string name="env_full_fix_msg">ഈ ആപ്പിൽ നിന്ന് Magisk വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യുക. റിക്കവറി മോഡിൽ ഉപകരണ വിവരങ്ങൾ തെറ്റായിരിക്കാം.</string>
     <string name="unsupport_magisk_title">പിന്തുണയ്ക്കാത്ത മജിസ്‌ക് പതിപ്പ്</string>
     <string name="unsupport_magisk_msg">ആപ്പിന്റെ ഈ പതിപ്പ് %1$s-ൽ താഴെയുള്ള മജിസ്‌ക് പതിപ്പുകളെ പിന്തുണയ്‌ക്കുന്നില്ല.\n\nമജിസ്‌ക് ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ലെന്ന മട്ടിൽ ആപ്പ് പ്രവർത്തിക്കും, ദയവായി മജിസ്‌ക് എത്രയും വേഗം അപ്‌ഗ്രേഡ് ചെയ്യുക.</string>
     <string name="unsupport_general_title">അസാധാരണമായ നില</string>

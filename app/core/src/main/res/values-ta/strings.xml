@@ -50,7 +50,7 @@
     <string name="hidden_restore_defaults">முழுப் பயன்பாட்டையும் மீட்டமைக்கும்போது அதன் அமைப்புகள் இயல்புநிலைக்குத் திரும்பும்.</string>
     <string name="module_update_failed">தொகுதியின் எல்லா அமைப்புகளையும் புதுப்பிக்க முடியவில்லை. பட்டியலைப் புதுப்பித்து மீண்டும் முயலவும்.</string>
     <string name="emulator_update_runtime">எமுலேட்டரின் இயக்கநேரக் கோப்புகளைப் புதுப்பி</string>
-    <string name="emulator_update_runtime_summary">நிறுவிய Magisk கோப்புகளைப் புதுப்பித்து தற்போதைய பூட் இமேஜைத் தக்கவைக்கவும்.</string>
+    <string name="emulator_update_runtime_summary">கோப்புகளைப் புதுப்பித்தாலும் தற்போதைய துவக்கப் படிமம் மாறாது. பதிப்பை மாற்ற இந்தச் செயலியால் திருத்தப்பட்ட படிமத்துடன் முன்மாதிரியைத் தொடங்கவும்.</string>
     <string name="home_support_title">எங்களை ஆதரியுங்கள்</string>
     <string name="home_item_source">ஆரம்ப இடம்</string>
     <string name="home_installed_version">நிறுவப்பட்டுள்ளது</string>
@@ -290,7 +290,7 @@
     <string name="setup_fail">அமைப்பு தோல்வியுற்றது</string>
     <string name="env_fix_title">கூடுதல் அமைப்பு தேவை</string>
     <string name="env_fix_msg">மேகிஸ்க் சரியாக வேலை செய்ய உங்கள் சாதனத்திற்கு கூடுதல் அமைப்பு தேவை. மறுதொடக்கம் செய்ய விரும்புகிறீர்களா??</string>
-    <string name="env_full_fix_msg">Magisk சரியாகச் செயல்பட அதை மீண்டும் ஃபிளாஷ் செய்ய வேண்டும். மீட்புப் பயன்முறையில் சாதனத்தின் சரியான விவரங்கள் கிடைக்காது. பயன்பாட்டிலிருந்தே Magisk-ஐ மீண்டும் நிறுவவும்.</string>
+    <string name="env_full_fix_msg">இந்தச் செயலி மூலம் Magisk ஐ மீண்டும் நிறுவவும். மீட்பு முறையில் சாதனத் தகவல்கள் தவறாக இருக்கலாம்.</string>
     <string name="unsupport_magisk_title">ஆதரிக்கப்படாத மேஜிஸ்க் பதிப்பு</string>
     <string name="unsupport_magisk_msg">பயன்பாட்டின் இந்த பதிப்பு மேஜிஸ்க் பதிப்பை %1$s ஐ விடக் குறைவாக ஆதரிக்காது.</string>
     <string name="unsupport_general_title">இயல்பற்ற நிலை</string>

@@ -235,7 +235,7 @@
     <string name="setup_fail">ההתקנה כשלה</string>
     <string name="env_fix_title">דורש התקנה נוספת</string>
     <string name="env_fix_msg">ההתקן שלך זקוק להתקנה נוספת כדי ש-Magisk יפעל כראוי. האם ברצונך להמשיך ולהפעיל מחדש?</string>
-    <string name="env_full_fix_msg">ההתקן שלך זקוק לצריבה מחדש של Magisk כדי לעבוד כראוי. נא להתקין מחדש את Magisk בתוך היישום, מצב הRecovery אינו יכול לקבל מידע נכון על ההתקן.</string>
+    <string name="env_full_fix_msg">יש להתקין מחדש את Magisk דרך האפליקציה הזו. מצב השחזור עלול לספק מידע שגוי על המכשיר.</string>
     <string name="unsupport_magisk_title">גרסת Magisk אינה נתמכת</string>
     <string name="unsupport_magisk_msg">גרסה זו של היישום אינה תומכת ביישום  Magisk הנמוך מ- %1$s.\n\nהיישום יתנהג כאילו Magisk אינו מותקן,יש לשדרג את Magisk במהירות האפשריות.</string>
     <string name="unsupport_general_title">מצב לא תקין</string>
@@ -356,7 +356,7 @@
     <string name="hidden_restore_defaults">בעת שחזור היישום המלא, העדפות היישום חוזרות לברירות המחדל.</string>
     <string name="module_update_failed">עדכון הגדרות המודול הושלם רק בחלקו. יש לרענן את הרשימה ולנסות שוב.</string>
     <string name="emulator_update_runtime">עדכון קובצי סביבת הריצה של האמולטור</string>
-    <string name="emulator_update_runtime_summary">עדכון קובצי Magisk המותקנים תוך שמירה על תמונת האתחול הנוכחית.</string>
+    <string name="emulator_update_runtime_summary">עדכון הקבצים משאיר את תמונת האתחול הנוכחית. כדי להחליף גרסה, יש להפעיל את האמולטור עם תמונה שתוקנה באפליקציה הזו.</string>
     <string name="recovery_patch_disk">להחיל תיקון על תמונת השחזור?</string>
     <string name="recovery_patch_summary">רק init_boot_a ישתנה. ייתכן ש־Verified Boot ידחה את התמונה. השחזור עלול למחוק נתונים. שמירת קובץ בכונן USB לא הופכת אותו לכונן אתחול.</string>
     <string name="recovery_save_file">שמירה בהורדות</string>

@@ -58,7 +58,7 @@
     <string name="module_enable_named">Включить %1$s</string>
     <string name="su_access_named">Права суперпользователя для %1$s</string>
     <string name="emulator_update_runtime">Обновить файлы Magisk в эмуляторе</string>
-    <string name="emulator_update_runtime_summary">Обновить установленные файлы Magisk и сохранить текущий загрузочный образ.</string>
+    <string name="emulator_update_runtime_summary">При обновлении файлов загрузочный образ не меняется. Чтобы сменить версию, запустите эмулятор с образом, пропатченным в этом приложении.</string>
     <string name="app_update">Обновить приложение</string>
     <string name="app_reinstall">Переустановить приложение</string>
     <string name="runtime_title">Среда выполнения</string>

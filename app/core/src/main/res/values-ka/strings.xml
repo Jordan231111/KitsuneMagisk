@@ -289,7 +289,7 @@
     <string name="disabled">გამორთულია</string>
     <string name="repo_install_title">%1$s %2$s (%3$d) — ინსტალაცია</string>
     <string name="close">დახურვა</string>
-    <string name="env_full_fix_msg">მოწყობილობის გამართულად მუშაობისთვის საჭიროა Magisk-ის ხელახლა დაყენება. დააინსტალირეთ Magisk აპიდან, რადგან აღდგენის რეჟიმში მოწყობილობის შესახებ სწორი ინფორმაციის მიღება ვერ ხერხდება.</string>
+    <string name="env_full_fix_msg">ხელახლა დააყენეთ Magisk ამ აპიდან. აღდგენის რეჟიმში მოწყობილობის მონაცემები შეიძლება არასწორი იყოს.</string>
     <string name="unsupport_general_title">უჩვეულო მდგომარეობა</string>
     <string name="unsupport_system_app_msg">ამ აპის სისტემურ აპად გაშვება მხარდაჭერილი არ არის. დააბრუნეთ ის მომხმარებლის აპის სტატუსში.</string>
     <string name="unsupport_other_su_msg">აღმოჩენილია „su“ პროგრამა, რომელიც Magisk-ს არ ეკუთვნის. წაშალეთ სხვა root-პროგრამები ან ხელახლა დააინსტალირეთ Magisk. საჭიროების შემთხვევაში გააკეთეთ ორივე.</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">აპის სრული ვერსიის აღდგენისას მისი პარამეტრები ნაგულისხმევ მნიშვნელობებს დაუბრუნდება.</string>
     <string name="module_update_failed">მოდულის პარამეტრები სრულად ვერ განახლდა. განაახლეთ სია და ხელახლა სცადეთ.</string>
     <string name="emulator_update_runtime">ემულატორის სამუშაო გარემოს ფაილების განახლება</string>
-    <string name="emulator_update_runtime_summary">განაახლეთ Magisk-ის დაყენებული ფაილები და შეინარჩუნეთ ჩატვირთვის მიმდინარე ასლი.</string>
+    <string name="emulator_update_runtime_summary">ფაილების განახლებისას ჩატვირთვის მიმდინარე ასლი შენარჩუნდება. ვერსიის შესაცვლელად ემულატორი ამ აპით შესწორებული ასლით გაუშვით.</string>
     <string name="recovery_patch_disk">შეიცვალოს აღდგენის დისკის ასლი?</string>
     <string name="recovery_patch_summary">იცვლება მხოლოდ init_boot_a. Verified Boot-მა შეიძლება უარყოს ეს ასლი. აღდგენამ შეიძლება წაშალოს მონაცემები. USB დისკზე ფაილის შენახვა მას ჩატვირთვად დისკად არ აქცევს.</string>
     <string name="recovery_save_file">ჩამოტვირთვებში შენახვა</string>

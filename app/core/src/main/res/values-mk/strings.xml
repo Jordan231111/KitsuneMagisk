@@ -129,7 +129,7 @@
     <string name="flash_screen_title">Инсталација</string>
     <string name="ota_restart">Инсталацијата заврши. За да го завршите ажурирањето, изберете „Рестартирај“ во поставките за системски ажурирања на Android.</string>
     <string name="emulator_update_runtime">Ажурирај ги извршните датотеки на емулаторот</string>
-    <string name="emulator_update_runtime_summary">Ажурирајте ги инсталираните датотеки на Magisk и задржете ја тековната слика за подигнување.</string>
+    <string name="emulator_update_runtime_summary">Ажурирањето на датотеките ја задржува тековната слика за подигнување. За да ја смените верзијата, стартувајте го емулаторот со слика изменета со оваа апликација.</string>
     <string name="manager_download_install">Притисни за преземање и инсталирање.</string>
     <string name="direct_install">Директна инсталација (Препорачано)</string>
     <string name="install_inactive_slot">Инсталирај во неактивен слот (по ОТА)</string>
@@ -151,7 +151,7 @@
     <string name="hide_app_title">Се крие апликацијата Magisk…</string>
     <string name="manager_refresh">Освежи</string>
     <string name="env_fix_msg">На уредот му е потребно дополнително поставување за Magisk да работи правилно. Дали сакате да продолжите и да го рестартирате уредот?</string>
-    <string name="env_full_fix_msg">За Magisk да работи правилно, потребна е повторна инсталација. Инсталирајте го повторно преку апликацијата. Во режимот за обновување не може да се добијат точни податоци за уредот.</string>
+    <string name="env_full_fix_msg">Повторно инсталирајте го Magisk од оваа апликација. Режимот за обновување може да даде неточни податоци за уредот.</string>
     <string name="unsupport_magisk_msg">Оваа верзија на апликацијата не поддржува верзии на Magisk постари од %1$s.\n\nАпликацијата ќе работи како Magisk да не е инсталиран. Ажурирајте го Magisk што е можно поскоро.</string>
     <string name="unsupport_general_title">Неочекувана состојба</string>
     <string name="unsupport_system_app_msg">Оваа апликација не може да работи како системска апликација. Вратете ја како корисничка апликација.</string>

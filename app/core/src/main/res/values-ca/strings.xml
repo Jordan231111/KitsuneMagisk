@@ -289,7 +289,7 @@
     <string name="enabled">Activat</string>
     <string name="disabled">Desactivat</string>
     <string name="close">Tanca</string>
-    <string name="env_full_fix_msg">Perquè el dispositiu funcioni correctament, torneu a instal·lar el Magisk des de l’aplicació. En mode de recuperació no es pot obtenir la informació correcta del dispositiu.</string>
+    <string name="env_full_fix_msg">Torneu a instal·lar Magisk des d’aquesta aplicació. El mode de recuperació pot donar informació incorrecta del dispositiu.</string>
     <string name="unsupport_general_title">Estat anòmal</string>
     <string name="unsupport_system_app_msg">No s’admet executar aquesta aplicació com a aplicació del sistema. Torneu-la a instal·lar com a aplicació d’usuari.</string>
     <string name="unsupport_other_su_msg">S’ha detectat un binari «su» que no pertany al Magisk. Suprimiu les altres solucions d’accés root o torneu a instal·lar el Magisk, o feu totes dues coses.</string>
@@ -364,7 +364,7 @@
     <string name="hidden_restore_defaults">En restaurar l’aplicació completa, les preferències tornaran als valors predeterminats.</string>
     <string name="module_update_failed">No s’han pogut actualitzar tots els paràmetres del mòdul. Actualitzeu la llista i torneu-ho a provar.</string>
     <string name="emulator_update_runtime">Actualitza els fitxers d’execució de l’emulador</string>
-    <string name="emulator_update_runtime_summary">Actualitza els fitxers del Magisk instal·lats i conserva la imatge d’arrencada actual.</string>
+    <string name="emulator_update_runtime_summary">Actualitzar els fitxers manté la imatge d’arrencada actual. Per canviar de versió, inicieu l’emulador amb una imatge apedaçada amb aquesta aplicació.</string>
     <string name="recovery_patch_disk">Voleu aplicar un pedaç a la imatge de recuperació?</string>
     <string name="recovery_patch_summary">Només es modifica init_boot_a. Verified Boot pot rebutjar la imatge. La recuperació pot esborrar dades. Desar un fitxer en una unitat USB no la converteix en una unitat d’arrencada.</string>
     <string name="recovery_save_file">Desa a Baixades</string>

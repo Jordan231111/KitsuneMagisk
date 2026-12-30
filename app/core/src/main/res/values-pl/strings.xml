@@ -281,7 +281,7 @@
     <string name="setup_fail">Konfiguracja nieudana</string>
     <string name="env_fix_title">Wymagana dodatkowa konfiguracja</string>
     <string name="env_fix_msg">Twoje urządzenie wymaga dodatkowej konfiguracji, aby Magisk działał poprawnie. Czy chcesz kontynuować i uruchomić ponownie?</string>
-    <string name="env_full_fix_msg">Twoje urządzenie wymaga ponownej instalacji Magisk, aby działać poprawnie. Zainstaluj ponownie Magisk używając aplikacji, tryb recovery nie może uzyskać prawidłowych informacji o urządzeniu.</string>
+    <string name="env_full_fix_msg">Zainstaluj ponownie Magisk z tej aplikacji. Tryb odzyskiwania może podać błędne informacje o urządzeniu.</string>
     <string name="unsupport_magisk_title">Nieobsługiwana wersja Magisk</string>
     <string name="unsupport_magisk_msg">Ta wersja aplikacji nie obsługuje Magisk w wersji niższej niż %1$s.\n\nAplikacja będzie zachowywać się tak, jakby Magisk nie był zainstalowany, zaktualizuj Magisk tak szybko, jak to możliwe.</string>
     <string name="unsupport_general_title">Nieprawidłowy stan</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">Przywrócenie pełnej wersji aplikacji przywróci też jej ustawienia domyślne.</string>
     <string name="module_update_failed">Nie udało się zaktualizować wszystkich ustawień modułu. Odśwież listę i spróbuj ponownie.</string>
     <string name="emulator_update_runtime">Zaktualizuj pliki środowiska wykonawczego emulatora</string>
-    <string name="emulator_update_runtime_summary">Odśwież zainstalowane pliki Magisk i zachowaj bieżący obraz rozruchowy.</string>
+    <string name="emulator_update_runtime_summary">Aktualizacja plików zachowuje bieżący obraz rozruchowy. Aby zmienić wersję, uruchom emulator z obrazem zmodyfikowanym przez tę aplikację.</string>
     <string name="recovery_patch_disk">Zmodyfikować obraz odzyskiwania?</string>
     <string name="recovery_patch_summary">Zmieni się tylko init_boot_a. Verified Boot może odrzucić obraz. Odzyskiwanie może usunąć dane. Zapisanie pliku na dysku USB nie zmienia go w dysk rozruchowy.</string>
     <string name="recovery_save_file">Zapisz w Pobranych</string>

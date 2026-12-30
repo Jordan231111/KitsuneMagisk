@@ -283,7 +283,7 @@
     <string name="setup_fail">Installation misslyckades</string>
     <string name="env_fix_title">Kräver ytterligare installation</string>
     <string name="env_fix_msg">Din enhet behöver ytterligare installation för att Magisk ska fungera korrekt. Vill du fortsätta och starta om enheten?</string>
-    <string name="env_full_fix_msg">Magisk måste skrivas till enheten på nytt för att fungera korrekt. Installera om Magisk från appen. I återställningsläget går det inte att hämta rätt enhetsinformation.</string>
+    <string name="env_full_fix_msg">Installera om Magisk från den här appen. Återställningsläget kan ge felaktig information om enheten.</string>
     <string name="unsupport_magisk_title">Magisk-versionen stöds ej</string>
     <string name="unsupport_magisk_msg">Denna version utav appen stödjer inte Magisk-versioner lägre än %1$s.\n\nAppen kommer att bete sig som att Magisk inte är installerat. Vänligen uppgradera din Magisk-version så snart som möjligt.</string>
     <string name="unsupport_general_title">Oväntat tillstånd</string>
@@ -362,7 +362,7 @@
     <string name="hidden_restore_defaults">Appinställningarna återgår till standardvärdena när den fullständiga appen återställs.</string>
     <string name="module_update_failed">Det gick inte att uppdatera alla modulinställningar. Läs in listan igen och försök på nytt.</string>
     <string name="emulator_update_runtime">Uppdatera emulatorns körningsfiler</string>
-    <string name="emulator_update_runtime_summary">Uppdatera de installerade Magisk-filerna och behåll den aktuella startavbildningen</string>
+    <string name="emulator_update_runtime_summary">När filerna uppdateras behålls den aktuella startavbilden. Byt version genom att starta emulatorn med en avbild som har patchats med den här appen.</string>
     <string name="recovery_patch_disk">Patcha återställningsavbildningen?</string>
     <string name="recovery_patch_summary">Endast init_boot_a ändras. Verified Boot kan avvisa avbildningen. Återställning kan radera data. Att spara en fil på en USB-enhet gör den inte startbar.</string>
     <string name="recovery_save_file">Spara i Hämtade filer</string>

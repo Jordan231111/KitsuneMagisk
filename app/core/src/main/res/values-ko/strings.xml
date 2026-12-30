@@ -281,7 +281,7 @@
     <string name="setup_fail">설치 실패</string>
     <string name="env_fix_title">추가 설정 필요</string>
     <string name="env_fix_msg">Magisk가 제대로 작동하려면 추가 설정이 필요합니다. 다시 시작 하시겠습니까?</string>
-    <string name="env_full_fix_msg">기기가 정상적으로 작동하려면 Magisk를 다시 플래시해야 합니다. 복구 모드에서는 기기 정보를 정확히 가져올 수 없으므로 앱에서 Magisk를 다시 설치하세요.</string>
+    <string name="env_full_fix_msg">이 앱에서 Magisk를 다시 설치하세요. 복구 모드에서는 기기 정보가 잘못 표시될 수 있습니다.</string>
     <string name="unsupport_magisk_title">지원되지 않는 Magisk 버전</string>
     <string name="unsupport_magisk_msg">이 버전의 앱은 %1$s 미만의 Magisk 버전을 지원하지 않습니다.\n\n해당앱은 Magisk가 설치되지 않은것처럼 동작할것입니다. 가능한 빨리 Magisk 를 업데이트 하세요.</string>
     <string name="unsupport_general_title">비정상적인 상태</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">전체 버전 앱을 복원하면 앱 설정이 기본값으로 돌아갑니다.</string>
     <string name="module_update_failed">일부 모듈 설정을 업데이트하지 못했습니다. 목록을 새로고침하고 다시 시도하세요.</string>
     <string name="emulator_update_runtime">에뮬레이터 런타임 파일 업데이트</string>
-    <string name="emulator_update_runtime_summary">현재 부트 이미지를 유지하면서 설치된 Magisk 파일을 업데이트합니다.</string>
+    <string name="emulator_update_runtime_summary">파일을 업데이트해도 현재 부팅 이미지는 그대로 유지됩니다. 버전을 변경하려면 이 앱으로 패치한 이미지로 에뮬레이터를 시작하세요.</string>
     <string name="recovery_patch_disk">복구 이미지에 패치를 적용할까요?</string>
     <string name="recovery_patch_summary">init_boot_a만 변경됩니다. Verified Boot에서 이미지를 거부할 수 있습니다. 복구 중에 데이터가 삭제될 수 있습니다. USB 드라이브에 파일을 저장해도 부팅 드라이브가 되지는 않습니다.</string>
     <string name="recovery_save_file">다운로드에 저장</string>

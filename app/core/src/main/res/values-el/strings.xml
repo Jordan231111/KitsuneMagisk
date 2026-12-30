@@ -281,7 +281,7 @@
     <string name="setup_fail">Η εγκατάσταση απέτυχε</string>
     <string name="env_fix_title">Απαιτείται πρόσθετη εγκατάσταση</string>
     <string name="env_fix_msg">Η συσκευή σας χρειάζεται πρόσθετη ρύθμιση για να λειτουργεί σωστά το Magisk. Θέλετε να συνεχίσετε και να επανεκκινήσετε;</string>
-    <string name="env_full_fix_msg">Για να λειτουργήσει σωστά το Magisk, πρέπει να εγγραφεί ξανά στη συσκευή. Εγκαταστήστε το εκ νέου από την εφαρμογή, καθώς η λειτουργία ανάκτησης δεν μπορεί να λάβει τα σωστά στοιχεία της συσκευής.</string>
+    <string name="env_full_fix_msg">Εγκαταστήστε ξανά το Magisk από αυτή την εφαρμογή. Η λειτουργία ανάκτησης μπορεί να δώσει λανθασμένα στοιχεία για τη συσκευή.</string>
     <string name="unsupport_magisk_title">Μη υποστηριζόμενη έκδοση Magisk</string>
     <string name="unsupport_magisk_msg">Αυτή η έκδοση της εφαρμογής δεν υποστηρίζει έκδοση Magisk χαμηλότερη από %1$s.\n\nΗ εφαρμογή θα συμπεριφέρεται σαν να μην έχει εγκατασταθεί το Magisk, αναβαθμίστε το Magisk το συντομότερο δυνατό.</string>
     <string name="unsupport_general_title">Μη Φυσιολογική Κατάσταση</string>
@@ -361,7 +361,7 @@
     <string name="hidden_restore_defaults">Όταν επαναφέρετε την πλήρη εφαρμογή, οι ρυθμίσεις της επιστρέφουν στις προεπιλεγμένες τιμές.</string>
     <string name="module_update_failed">Δεν ήταν δυνατή η ενημέρωση όλων των ρυθμίσεων της επέκτασης. Ανανεώστε τη λίστα και δοκιμάστε ξανά.</string>
     <string name="emulator_update_runtime">Ενημέρωση αρχείων περιβάλλοντος εκτέλεσης του εξομοιωτή</string>
-    <string name="emulator_update_runtime_summary">Ενημερώστε τα εγκατεστημένα αρχεία του Magisk και διατηρήστε την τρέχουσα εικόνα εκκίνησης</string>
+    <string name="emulator_update_runtime_summary">Η ενημέρωση των αρχείων διατηρεί την τρέχουσα εικόνα εκκίνησης. Για να αλλάξετε έκδοση, ξεκινήστε τον εξομοιωτή με μια εικόνα τροποποιημένη από αυτή την εφαρμογή.</string>
     <string name="recovery_patch_disk">Τροποποίηση εικόνας ανάκτησης;</string>
     <string name="recovery_patch_summary">Αλλάζει μόνο το init_boot_a. Το Verified Boot μπορεί να απορρίψει την εικόνα. Η ανάκτηση μπορεί να διαγράψει δεδομένα. Η αποθήκευση αρχείου σε μονάδα USB δεν την καθιστά εκκινήσιμη.</string>
     <string name="recovery_save_file">Αποθήκευση στις Λήψεις</string>

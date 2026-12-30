@@ -235,7 +235,7 @@
     <string name="setup_fail">Falha na instalação</string>
     <string name="env_fix_title">Configuração adicional exigida</string>
     <string name="env_fix_msg">Seu dispositivo exige uma configuração adicional para o Magisk funcionar corretamente. Deseja continuar e reiniciar?</string>
-    <string name="env_full_fix_msg">O seu dispositivo precisa de refazer o flash do Magisk para funcionar corretamente. Por favor, reinstale o Magisk no app, o modo Recovery não consegue obter as devidas informações do dispositivo.</string>
+    <string name="env_full_fix_msg">Reinstale o Magisk a partir desta aplicação. O modo de recuperação pode fornecer informações incorretas sobre o dispositivo.</string>
     <string name="unsupport_magisk_title">Versão do Magisk não suportada</string>
     <string name="unsupport_magisk_msg">Esta versão do app não suporta versões do Magisk inferiores a %1$s.\n\nO app irá comportar-se como se nenhum Magisk estivesse instalado. Por favor, atualize o Magisk assim que possível.</string>
     <string name="unsupport_general_title">Estado anormal</string>
@@ -357,7 +357,7 @@
     <string name="hidden_restore_defaults">Ao restaurar a aplicação completa, as preferências voltam aos valores predefinidos.</string>
     <string name="module_update_failed">Não foi possível atualizar todas as definições do módulo. Atualize a lista e tente novamente.</string>
     <string name="emulator_update_runtime">Atualizar ficheiros de execução do emulador</string>
-    <string name="emulator_update_runtime_summary">Atualiza os ficheiros do Magisk instalados e mantém a imagem de arranque atual.</string>
+    <string name="emulator_update_runtime_summary">A atualização dos ficheiros mantém a imagem de arranque atual. Para mudar de versão, inicie o emulador com uma imagem corrigida por esta aplicação.</string>
     <string name="recovery_patch_disk">Aplicar patch à imagem de recuperação?</string>
     <string name="recovery_patch_summary">Apenas init_boot_a será alterada. O Verified Boot pode rejeitar a imagem. A recuperação pode apagar dados. Guardar um ficheiro na unidade USB não a torna numa unidade de arranque.</string>
     <string name="recovery_save_file">Guardar em Transferências</string>

@@ -280,7 +280,7 @@
     <string name="setup_fail">Installatie mislukt</string>
     <string name="env_fix_title">Installatie nog niet afgerond</string>
     <string name="env_fix_msg">Je apparaat heeft extra instellingen nodig om Magisk goed te laten werken. Wil je doorgaan en opnieuw opstarten?</string>
-    <string name="env_full_fix_msg">Magisk moet opnieuw worden geflasht om goed te werken. Installeer Magisk opnieuw vanuit de app. In de herstelmodus zijn de juiste apparaatgegevens niet beschikbaar.</string>
+    <string name="env_full_fix_msg">Installeer Magisk opnieuw vanuit deze app. De herstelmodus kan onjuiste apparaatgegevens doorgeven.</string>
     <string name="unsupport_magisk_title">Niet-ondersteunde Magisk-versie</string>
     <string name="unsupport_magisk_msg">Deze versie van de app ondersteunt geen Magisk-versies ouder dan %1$s.\n\nDe app werkt alsof Magisk niet is geïnstalleerd. Werk Magisk zo snel mogelijk bij.</string>
     <string name="unsupport_general_title">Onverwachte situatie</string>
@@ -362,7 +362,7 @@
     <string name="hidden_restore_defaults">Bij herstel van de volledige app worden de standaardinstellingen van de app teruggezet.</string>
     <string name="module_update_failed">De module-instellingen konden niet volledig worden bijgewerkt. Vernieuw de lijst en probeer het opnieuw.</string>
     <string name="emulator_update_runtime">Runtimebestanden van de emulator bijwerken</string>
-    <string name="emulator_update_runtime_summary">Werk de geïnstalleerde Magisk-bestanden bij en behoud de huidige opstartimage</string>
+    <string name="emulator_update_runtime_summary">Bij het bijwerken van bestanden blijft de huidige opstartimage behouden. Start de emulator met een door deze app gepatchte image om van versie te wisselen.</string>
     <string name="recovery_patch_disk">Herstelimage patchen?</string>
     <string name="recovery_patch_summary">Alleen init_boot_a wordt gewijzigd. Verified Boot kan de image weigeren. Bij herstel kunnen gegevens worden gewist. Een bestand opslaan op een USB-station maakt het niet opstartbaar.</string>
     <string name="recovery_save_file">Opslaan in Downloads</string>

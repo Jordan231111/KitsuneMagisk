@@ -235,7 +235,7 @@
     <string name="setup_fail">نصب انجام نشد</string>
     <string name="env_fix_title">به تنظیمات اضافی نیاز دارد</string>
     <string name="env_fix_msg">دستگاه شما به پیکربندی اضافی نیاز دارد تا Magisk به درستی کار کند. آیا می‌خواهید ادامه دهید و راه‌اندازی مجدد انجام شود؟</string>
-    <string name="env_full_fix_msg">دستگاه شما نیاز به نصب دوباره Magisk دارد تا به درستی کار کند. لطفاً Magisk را از داخل برنامه دوباره نصب کنید، حالت Recovery نمی‌تواند اطلاعات دستگاه را به درستی بگیرد.</string>
+    <string name="env_full_fix_msg">Magisk را از داخل این برنامه دوباره نصب کنید. حالت بازیابی ممکن است اطلاعات دستگاه را اشتباه گزارش کند.</string>
     <string name="unsupport_magisk_title">نسخه پشتیبانی نشده Magisk</string>
     <string name="unsupport_magisk_msg">این نسخه از برنامه از نسخه‌های Magisk پایین‌تر از %1$s پشتیبانی نمی‌کند.\n\nبرنامه طوری رفتار می‌کند که انگار Magisk نصب نشده است. لطفاً هرچه سریع‌تر Magisk را به‌روزرسانی کنید.</string>
     <string name="unsupport_general_title">وضعیت غیرعادی</string>
@@ -354,7 +354,7 @@
     <string name="hidden_restore_defaults">با بازیابی برنامهٔ کامل، تنظیمات برنامه به حالت پیش‌فرض برمی‌گردند.</string>
     <string name="module_update_failed">تنظیمات ماژول به‌طور کامل به‌روز نشد. فهرست را تازه‌سازی و دوباره تلاش کنید.</string>
     <string name="emulator_update_runtime">به‌روزرسانی فایل‌های محیط اجرای شبیه‌ساز</string>
-    <string name="emulator_update_runtime_summary">فایل‌های نصب‌شدهٔ Magisk را به‌روز کنید و ایمیج بوت فعلی را نگه دارید.</string>
+    <string name="emulator_update_runtime_summary">با به‌روزرسانی فایل‌ها، تصویر راه‌اندازی فعلی حفظ می‌شود. برای تغییر نسخه، شبیه‌ساز را با تصویری که این برنامه وصله کرده است اجرا کنید.</string>
     <string name="recovery_patch_disk">تصویر بازیابی وصله شود؟</string>
     <string name="recovery_patch_summary">فقط init_boot_a تغییر می‌کند. ممکن است Verified Boot این تصویر را نپذیرد. بازیابی ممکن است داده‌ها را پاک کند. ذخیرهٔ فایل روی درایو USB آن را قابل راه‌اندازی نمی‌کند.</string>
     <string name="recovery_save_file">ذخیره در بارگیری‌ها</string>

@@ -218,7 +218,7 @@
     <string name="setup_fail">Kurulum başarısız</string>
     <string name="env_fix_title">Ek kurulum gerektiriyor</string>
     <string name="env_fix_msg">Cihazınızın Magisk\'in düzgün çalışabilmesi için ek kuruluma ihtiyacı var. Devam edip yeniden başlatmak istiyor musunuz?</string>
-    <string name="env_full_fix_msg">Magisk\'in düzgün çalışması için cihazınıza yeniden flaşlanması gerekiyor. Lütfen Magisk\'i uygulama içinden yeniden yükleyin, Kurtarma (Recovery) modu doğru cihaz bilgisini alamıyor.</string>
+    <string name="env_full_fix_msg">Magisk’i bu uygulamadan yeniden yükleyin. Kurtarma modu yanlış cihaz bilgileri verebilir.</string>
     <string name="unsupport_magisk_title">Desteklenmeyen Magisk sürümü</string>
     <string name="unsupport_magisk_msg">Uygulamanın bu sürümü %1$s sürümünden daha eski Magisk sürümlerini desteklemiyor.\n\nUygulama, Magisk hiç yüklenmemiş gibi davranacaktır. Lütfen Magisk\'i en kısa sürede güncelleyin.</string>
     <string name="unsupport_general_title">Anormal durum</string>

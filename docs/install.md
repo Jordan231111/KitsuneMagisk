@@ -24,6 +24,13 @@ boot-image installation, open the runtime installation options, select
 **Direct Install**, wait for completion and restart the phone. **Boot ramdisk**
 describes the expected boot layout. It does not verify a System Mode installation.
 
+On an Android SDK emulator, **Update emulator runtime files** refreshes files in
+the guest. The emulator still boots the ramdisk chosen on the host. To change
+runtime versions, start it with the corresponding patched ramdisk, then check
+the responding version on Home. Restarting with the old ramdisk keeps the old
+runtime and can bring back the setup prompt. MuMu System Mode has a separate
+restart procedure below.
+
 **Original Lite users** should review the [Lite migration steps](hide-policy.md#qualified-configurations-and-remaining-gates)
 before updating the runtime. Lite could apply its mode without saving that preference.
 The manager cannot identify an old Lite installation from its database alone.

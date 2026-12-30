@@ -281,7 +281,7 @@
     <string name="setup_fail">Usanidi umeshindikana</string>
     <string name="env_fix_title">Usanidi wa ziada unahitajika</string>
     <string name="env_fix_msg">Kifaa chako kinahitaji usanidi wa ziada ili Magisk ifanye kazi vizuri. Ungependa kuendelea na kuanzisha kifaa upya?</string>
-    <string name="env_full_fix_msg">Ili kifaa kifanye kazi vizuri, unahitaji kusakinisha Magisk tena. Isakinishe kupitia programu kwa sababu hali ya urejeshaji haiwezi kupata taarifa sahihi za kifaa.</string>
+    <string name="env_full_fix_msg">Sakinisha Magisk tena kupitia programu hii. Hali ya urejeshaji inaweza kutoa taarifa zisizo sahihi za kifaa.</string>
     <string name="unsupport_magisk_title">Toleo hili la Magisk halitumiki</string>
     <string name="unsupport_magisk_msg">Toleo hili la programu halitumii matoleo ya Magisk yaliyo chini ya %1$s.\n\nProgramu itafanya kazi kana kwamba Magisk haijasakinishwa. Tafadhali sasisha Magisk haraka iwezekanavyo.</string>
     <string name="unsupport_general_title">Hali isiyo ya kawaida</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">Unaporejesha programu kamili, mapendeleo ya programu hurudi kwenye mipangilio chaguomsingi.</string>
     <string name="module_update_failed">Baadhi ya mipangilio ya moduli haikuweza kusasishwa. Onyesha orodha upya na ujaribu tena.</string>
     <string name="emulator_update_runtime">Sasisha faili za mazingira ya utekelezaji ya kiigaji</string>
-    <string name="emulator_update_runtime_summary">Sasisha faili za Magisk zilizosakinishwa bila kubadilisha taswira inayotumika kuwasha kifaa.</string>
+    <string name="emulator_update_runtime_summary">Kusasisha faili hakubadilishi taswira ya kuwasha mfumo. Ili kubadili toleo, anzisha kiigaji kwa taswira iliyorekebishwa na programu hii.</string>
     <string name="recovery_patch_disk">Rekebisha picha ya urejeshaji?</string>
     <string name="recovery_patch_summary">init_boot_a pekee ndiyo itakayobadilika. Verified Boot inaweza kukataa picha hii. Urejeshaji unaweza kufuta data. Kuhifadhi faili kwenye USB hakufanyi kiendeshi kiweze kuwasha mfumo.</string>
     <string name="recovery_save_file">Hifadhi kwenye Vipakuliwa</string>
