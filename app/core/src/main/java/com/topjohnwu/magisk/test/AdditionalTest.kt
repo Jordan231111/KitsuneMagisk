@@ -170,14 +170,13 @@ class AdditionalTest : BaseTest {
         module!!
         assertFalse("zygisk_lsposed is not enabled", module.zygiskUnloaded)
 
-        // Launch lsposed manager to ensure the module is active
         uiAutomation.executeShellCommand(
             "am start -c $LSPOSED_CATEGORY $SHELL_PKG/.BugreportWarningActivity"
         ).let { pfd -> AutoCloseInputStream(pfd).use { it.readBytes() } }
 
         val pattern = Pattern.compile("$LSPOSED_PKG:id/.*")
-        assertNotNull(
-            "LSPosed manager launch failed",
+        assertTrue(
+            "No LSPosed manager UI appeared within 10 seconds",
             device.wait(Until.hasObject(By.res(pattern)), TimeUnit.SECONDS.toMillis(10))
         )
     }
