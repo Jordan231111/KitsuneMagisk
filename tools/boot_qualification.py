@@ -724,6 +724,10 @@ class Runner:
             struct.pack_into("<I", head, 192, end - 192 - 4)
             # A known but non-compressed magic must not mask the actual payload.
             head[64:72] = b"ANDROID!"
+            # Bad compression methods and reserved flag bits can occur before
+            # a real gzip stream in both aligned and unaligned kernels.
+            head[76:80] = bytes((0x1f, 0x9e, 0, 0))
+            head[88:92] = bytes((0x1f, 0x9e, 8, 0x20))
             kernel = bytes(head) + compressed + bytes(64)
             image = boot_image(0, kernel, cpio({"init": b"fixture"}))
             self.put("zimage.img", image)
