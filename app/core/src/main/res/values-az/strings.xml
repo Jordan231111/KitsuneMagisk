@@ -264,6 +264,7 @@
     <string name="finish_current_operation">Başqa modul açmazdan əvvəl cari əməliyyatı bitirin və geri qayıdın.</string>
     <string name="direct_install_system_mode">Sistem rejimi</string>
     <string name="system_mode_warning">Magisk sistem bölməsinə quraşdırılsın? Tətbiq uyğunluğu avtomatik yoxlayır. Quraşdırma bitdikdən sonra cihazı yenidən başladın.</string>
+    <string name="mumu_root_warning">Silindikdən sonra MuMu-nun daxili root girişi işləməyə bilər.</string>
     <string name="system_mode_unavailable">Sistem rejimi üçün istehsalçının təmin etdiyi ilkin root icazəsi və ya mövcud Sistem rejimi quraşdırması tələb olunur. Magisk ilə adi qaydada root edilmiş cihazda standart Magisk quraşdırmasından istifadə edin.</string>
     <string name="system_mode_uninstall_msg">Cari Sistem rejimi quraşdırmasını silin. İstifadəçi modulları, root icazəsi qaydaları və skriptlər saxlanılır. Əməliyyat bitdikdən sonra cihazı yenidən başladın.</string>
     <string name="system_mode_recovery">Sistem rejimini bərpa et</string>

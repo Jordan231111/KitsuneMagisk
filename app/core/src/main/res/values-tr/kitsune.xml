@@ -42,6 +42,7 @@
     <string name="hidden_restore_defaults">Tam uygulama geri yüklendiğinde uygulama tercihleri varsayılana döner.</string>
     <string name="direct_install_system_mode">Sistem Modu</string>
     <string name="system_mode_warning">Magisk sistem bölümüne kurulsun mu? Uygulama uyumluluğu otomatik denetler. Kurulum bitince yeniden başlatın.</string>
+    <string name="mumu_root_warning">Kaldırma işleminden sonra MuMu’nun yerleşik root erişimi çalışmayabilir.</string>
     <string name="system_mode_status_summary">Kurulum durumu ve kurtarma</string>
     <string name="system_mode_install_summary">Ana ekrandaki kurulum seçeneklerini açıp “Sistem Modu” seçeneğini seçin. Uyumluluk otomatik olarak denetlenir.</string>
     <string name="system_mode_emulator_install">Yüklü dosyaları güncellemek için ana ekrandaki kurulum seçeneklerini açıp “%1$s” seçeneğini seçin.</string>

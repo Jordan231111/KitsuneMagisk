@@ -278,6 +278,7 @@
     <string name="finish_current_operation">أكمل العملية الحالية وارجع قبل فتح إضافة أخرى.</string>
     <string name="direct_install_system_mode">وضع النظام</string>
     <string name="system_mode_warning">هل تريد تثبيت Magisk على قسم النظام؟ يتحقّق التطبيق من التوافق تلقائيًا. أعد التشغيل بعد اكتمال التثبيت.</string>
+    <string name="mumu_root_warning">قد تتوقف صلاحيات الروت المدمجة في MuMu عن العمل بعد إلغاء التثبيت.</string>
     <string name="system_mode_unavailable">يتطلّب وضع النظام صلاحية روت أولية من الشركة المصنّعة أو تثبيتًا سابقًا في وضع النظام. إذا كان جهازك يستخدم روت Magisk العادي، فاستخدم طريقة التثبيت العادية.</string>
     <string name="system_mode_uninstall_msg">أزِل تثبيت وضع النظام هذا. ستُحفظ إضافات المستخدم وسياسات الروت والبرامج النصية. أعد تشغيل الجهاز بعد الانتهاء.</string>
     <string name="system_mode_recovery">استعادة وضع النظام</string>

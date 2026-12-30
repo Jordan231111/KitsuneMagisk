@@ -60,6 +60,7 @@
     <string name="direct_install">Пряме встановлення (рекомендовано)</string>    <string name="install_inactive_slot">Встановити в неактивний слот (після OTA)</string>    <string name="install_inactive_slot_msg">Ваш пристрій буде примусово перезавантажено в неактивний слот!\nВикористовуйте цю опцію тільки для встановлення OTA.\nПродовжити?</string>
     <string name="direct_install_system_mode">Системний режим</string>
     <string name="system_mode_warning">Встановити Magisk у системний розділ? Застосунок автоматично перевірить сумісність. Після встановлення перезавантажте пристрій.</string>
+    <string name="mumu_root_warning">Після видалення вбудований root-доступ MuMu може перестати працювати.</string>
     <string name="system_mode_unavailable">Для системного режиму потрібен початковий root-доступ від виробника або вже встановлений у системному режимі Magisk. Якщо на пристрої отримано root-доступ звичайним способом через Magisk, скористайтеся звичайним встановленням.</string>
     <string name="system_mode_uninstall_msg">Видалити Magisk, встановлений у системному режимі. Модулі користувача, правила root-доступу та скрипти збережуться. Після завершення перезавантажте пристрій.</string>
     <string name="system_mode_recovery">Відновити системний режим</string>

@@ -2,8 +2,10 @@ package com.topjohnwu.magisk.ui.systemmode
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -14,6 +16,7 @@ import com.topjohnwu.magisk.arch.VMFactory
 import com.topjohnwu.magisk.core.Info
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.RuntimeIdentity
+import com.topjohnwu.magisk.core.ktx.getProperty
 import com.topjohnwu.magisk.core.model.InstallationRecord
 import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.model.RuntimeMonitor
@@ -78,3 +81,10 @@ internal fun InstallationRecord.description(): String = stringResource(when (sta
     ManagerDiagnostics.MISSING_RECEIPT -> R.string.system_mode_missing_receipt
     else -> R.string.system_mode_unknown
 })
+
+@Composable
+internal fun systemModeConfirmation(@StringRes message: Int): String {
+    val text = stringResource(message)
+    val muMu = remember { getProperty("init.svc.nemuinit", "").isNotEmpty() }
+    return if (muMu) text + "\n\n" + stringResource(R.string.mumu_root_warning) else text
+}

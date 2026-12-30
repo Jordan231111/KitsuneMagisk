@@ -42,6 +42,7 @@
     <string name="hidden_restore_defaults">恢复完整应用后，应用偏好设置将恢复默认值。</string>
     <string name="direct_install_system_mode">系统模式</string>
     <string name="system_mode_warning">将 Magisk 安装到系统分区？应用会自动检查兼容性。安装完成后请重启。</string>
+    <string name="mumu_root_warning">卸载后，MuMu 自带的 Root 权限可能会失效。</string>
     <string name="system_mode_status_summary">安装状态与恢复</string>
     <string name="system_mode_install_summary">在主屏幕上打开安装选项，然后选择“系统模式”。应用会自动检查兼容性。</string>
     <string name="system_mode_emulator_install">要更新已安装的文件，请在主屏幕上打开安装选项，然后选择“%1$s”。</string>

@@ -288,6 +288,7 @@
     <string name="finish_current_operation">יש לסיים את הפעולה הנוכחית ולחזור למסך הקודם לפני פתיחת מודול נוסף.</string>
     <string name="direct_install_system_mode">מצב מערכת</string>
     <string name="system_mode_warning">להתקין את Magisk במחיצת המערכת? היישום יבדוק את התאימות באופן אוטומטי. בסיום ההתקנה יש להפעיל את המכשיר מחדש.</string>
+    <string name="mumu_root_warning">לאחר ההסרה, גישת ה־root המובנית של MuMu עלולה להפסיק לפעול.</string>
     <string name="system_mode_unavailable">מצב מערכת דורש הרשאת Root ראשונית מהיצרן או התקנה קיימת במצב מערכת. במכשיר עם הרשאת Root רגילה דרך Magisk יש להשתמש בהתקנה הרגילה של Magisk.</string>
     <string name="system_mode_uninstall_msg">הסרת ההתקנה הנוכחית במצב מערכת. המודולים של המשתמש, כללי הגישה ל־Root והתסריטים יישמרו. בסיום יש להפעיל את המכשיר מחדש.</string>
     <string name="system_mode_recovery">שחזור מצב מערכת</string>

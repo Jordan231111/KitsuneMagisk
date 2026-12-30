@@ -64,6 +64,7 @@
     <string name="direct_install">Közvetlen telepítés (ajánlott)</string>
     <string name="direct_install_system_mode">Rendszermód</string>
     <string name="system_mode_warning">Telepíted a Magisket a rendszerpartícióra? Az alkalmazás automatikusan ellenőrzi a kompatibilitást. A telepítés befejezése után indítsd újra az eszközt.</string>
+    <string name="mumu_root_warning">Az eltávolítás után előfordulhat, hogy a MuMu beépített root hozzáférése nem működik tovább.</string>
     <string name="system_mode_unavailable">A rendszermódhoz a gyártó által rendszerindításkor biztosított rootjog vagy már meglévő rendszermódú telepítés szükséges. Ha a szokásos módon rootoltad az eszközt a Magiskkel, használd a normál Magisk-telepítést.</string>
     <string name="system_mode_uninstall_msg">A rendszermódban telepített példány eltávolítása. A felhasználói modulok, a roothozzáférési szabályok és a parancsfájlok megmaradnak. A művelet után indítsd újra az eszközt.</string>
     <string name="system_mode_recovery">Rendszermód helyreállítása</string>

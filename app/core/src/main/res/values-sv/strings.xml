@@ -63,6 +63,7 @@
     <string name="direct_install">Direkt installation (Rekommenderas)</string>
     <string name="direct_install_system_mode">Systemläge</string>
     <string name="system_mode_warning">Vill du installera Magisk på systempartitionen? Appen kontrollerar kompatibiliteten automatiskt. Starta om enheten när installationen är klar.</string>
+    <string name="mumu_root_warning">MuMus inbyggda rootåtkomst kan sluta fungera efter avinstallationen.</string>
     <string name="system_mode_unavailable">Systemläge kräver rootåtkomst via tillverkarens startprogram eller en befintlig installation i systemläge. Om du har fått rootåtkomst med Magisk på vanligt sätt använder du den vanliga Magisk-installationen.</string>
     <string name="system_mode_uninstall_msg">Ta bort den här installationen i systemläge. Användarens moduler, regler för rootåtkomst och skript sparas. Starta om enheten när åtgärden är klar.</string>
     <string name="system_mode_recovery">Återställ systemläge</string>

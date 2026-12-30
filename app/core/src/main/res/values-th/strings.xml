@@ -222,6 +222,7 @@
     <string name="direct_install_system_mode">System Mode</string>
     <string name="system_mode_title">System Mode</string>
     <string name="system_mode_warning">ต้องการติดตั้ง Magisk ในพาร์ทิชันระบบไหม แอปจะตรวจสอบความเข้ากันได้โดยอัตโนมัติ เมื่อติดตั้งเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
+    <string name="mumu_root_warning">สิทธิ์รูทในตัวของ MuMu อาจหยุดทำงานหลังถอนการติดตั้ง</string>
     <string name="system_mode_unavailable">System Mode ต้องใช้สิทธิ์ root เริ่มต้นจากผู้ผลิต หรือต้องมี System Mode ติดตั้งอยู่แล้ว หากอุปกรณ์ได้รับสิทธิ์ root จาก Magisk ตามปกติ ให้ติดตั้ง Magisk แบบปกติ</string>
     <string name="system_mode_uninstall_msg">ถอนการติดตั้ง System Mode นี้ โดยเก็บโมดูล นโยบายสิทธิ์ root และสคริปต์ของผู้ใช้ไว้ เมื่อเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์</string>
     <string name="system_mode_recovery">กู้คืน System Mode</string>

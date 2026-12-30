@@ -287,6 +287,7 @@
     <string name="finish_current_operation">Finaliza la operación actual y vuelve atrás antes de abrir otro módulo.</string>
     <string name="direct_install_system_mode">Modo de sistema</string>
     <string name="system_mode_warning">¿Quieres instalar Magisk en la partición del sistema? La app comprueba la compatibilidad automáticamente. Reinicia el dispositivo cuando termine la instalación.</string>
+    <string name="mumu_root_warning">El acceso root integrado de MuMu podría dejar de funcionar tras la desinstalación.</string>
     <string name="system_mode_unavailable">El modo de sistema requiere acceso root inicial proporcionado por el fabricante o una instalación previa en este modo. Si ya tienes acceso root mediante una instalación normal de Magisk, usa el método de instalación normal.</string>
     <string name="system_mode_uninstall_msg">Se eliminará esta instalación en modo de sistema. Se conservarán los módulos del usuario, las políticas de acceso root y los scripts. Reinicia el dispositivo al finalizar.</string>
     <string name="system_mode_recovery">Recuperar el modo de sistema</string>

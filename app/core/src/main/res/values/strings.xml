@@ -69,6 +69,7 @@
     <string name="direct_install">Direct install (Recommended)</string>
     <string name="direct_install_system_mode">System Mode</string>
     <string name="system_mode_warning">Install Magisk to the system partition? The app checks compatibility automatically. Restart when installation finishes.</string>
+    <string name="mumu_root_warning">MuMu’s built-in root may stop working after uninstall.</string>
     <string name="system_mode_unavailable">System Mode requires vendor bootstrap root or an existing System Mode installation. Use normal Magisk installation for an ordinary Magisk-rooted device.</string>
     <string name="system_mode_uninstall_msg">Remove this System Mode installation. User modules, root policies, and scripts are kept. Restart the device after completion.</string>
     <string name="system_mode_recovery">Recover System Mode</string>

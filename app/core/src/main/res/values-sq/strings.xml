@@ -274,6 +274,7 @@
     <string name="finish_current_operation">Përfundoni veprimin aktual dhe kthehuni pas para se të hapni një modul tjetër.</string>
     <string name="direct_install_system_mode">Mënyra e sistemit</string>
     <string name="system_mode_warning">Ta instaloni Magisk në ndarjen e sistemit? Aplikacioni kontrollon automatikisht përputhshmërinë. Riniseni pajisjen pasi të përfundojë instalimi.</string>
+    <string name="mumu_root_warning">Pas çinstalimit, qasja root e integruar në MuMu mund të mos funksionojë më.</string>
     <string name="system_mode_unavailable">Mënyra e sistemit kërkon qasje fillestare root nga prodhuesi ose një instalim ekzistues në këtë mënyrë. Për një pajisje me qasje të zakonshme root nga Magisk, përdorni instalimin standard.</string>
     <string name="system_mode_uninstall_msg">Ta hiqni këtë instalim në mënyrën e sistemit? Modulet e përdoruesit, rregullat e qasjes root dhe skriptet ruhen. Riniseni pajisjen pasi të përfundojë heqja.</string>
     <string name="system_mode_recovery">Rikthe mënyrën e sistemit</string>

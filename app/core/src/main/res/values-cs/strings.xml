@@ -60,6 +60,7 @@
     <string name="direct_install">Přímá instalace (doporučeno)</string>    <string name="install_inactive_slot">Instalace do druhého slotu (po OTA)</string>    <string name="install_inactive_slot_msg">Vaše zařízení bude po restartu VYNUCENĚ spuštěno do aktuálního neaktivního slotu!\nTuto možnost použijte pouze po dokončení OTA.\nChcete pokračovat?</string>
     <string name="direct_install_system_mode">Systémový režim</string>
     <string name="system_mode_warning">Nainstalovat Magisk do systémového oddílu? Aplikace automaticky ověří kompatibilitu. Po dokončení instalace restartujte zařízení.</string>
+    <string name="mumu_root_warning">Po odinstalaci může přestat fungovat vestavěný přístup root v MuMu.</string>
     <string name="system_mode_unavailable">Systémový režim vyžaduje počáteční přístup root od výrobce nebo stávající instalaci v systémovém režimu. Pokud zařízení získalo přístup root běžnou instalací Magisku, použijte běžný způsob instalace.</string>
     <string name="system_mode_uninstall_msg">Odstranit tuto instalaci v systémovém režimu. Uživatelské moduly, pravidla přístupu root a skripty zůstanou zachovány. Po dokončení restartujte zařízení.</string>
     <string name="system_mode_recovery">Obnovit systémový režim</string>

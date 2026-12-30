@@ -42,6 +42,7 @@
     <string name="hidden_restore_defaults">Khôi phục ứng dụng đầy đủ sẽ đặt lại các tùy chọn ứng dụng về mặc định.</string>
     <string name="direct_install_system_mode">Chế độ hệ thống</string>
     <string name="system_mode_warning">Cài Magisk vào phân vùng hệ thống? Ứng dụng tự kiểm tra tính tương thích. Khởi động lại sau khi cài đặt xong.</string>
+    <string name="mumu_root_warning">Quyền root tích hợp của MuMu có thể ngừng hoạt động sau khi gỡ cài đặt.</string>
     <string name="system_mode_status_summary">Trạng thái cài đặt và khôi phục</string>
     <string name="system_mode_install_summary">Trên màn hình chính, mở các tùy chọn cài đặt rồi chọn “Chế độ hệ thống”. Ứng dụng sẽ tự động kiểm tra khả năng tương thích.</string>
     <string name="system_mode_emulator_install">Để cập nhật các tệp đã cài đặt, hãy mở các tùy chọn cài đặt trên màn hình chính rồi chọn “%1$s”.</string>
