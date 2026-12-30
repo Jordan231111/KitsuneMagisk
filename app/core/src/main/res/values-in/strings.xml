@@ -46,7 +46,9 @@
     <string name="home_installed_version">Terpasang</string>
     <string name="home_latest_version">Terbaru</string>
     <string name="invalid_update_channel">Saluran pembaruan tidak valid</string>
-    <string name="update_unavailable">Tidak ada pembaruan terverifikasi yang tersedia. Periksa koneksi dan waktu perangkat, atau pasang secara manual rilis bertanda tangan yang sesuai.</string>
+    <string name="update_unavailable">Pembaruan tidak dapat diverifikasi. Periksa kanal dan waktu perangkat.</string>
+    <string name="update_ahead">Aplikasi ini lebih baru dari versi di kanal yang dipilih.</string>
+    <string name="update_server_error">Layanan pembaruan tidak tersedia. Coba lagi nanti.</string>
     <string name="update_review_required">Informasi pembaruan telah berubah atau kedaluwarsa. Periksa pembaruan lagi.</string>
     <string name="update_feed_hint">Gunakan sumber pembaruan HTTPS yang ditandatangani oleh pengelola proyek. Alamatnya harus diakhiri dengan stable.json, beta.json, atau canary.json.</string>
     <string name="uninstall_magisk_title">Copot Magisk</string>
@@ -70,6 +72,7 @@
     <string name="patch_format_outputs">Image boot, payload.bin, ZIP OTA lengkap, dan ZIP image pabrik menghasilkan berkas .img. Arsip AP Samsung menghasilkan berkas .tar.</string>
     <string name="select_patch_file">Pilih dan tambal berkas</string>
     <string name="patch_file_msg">Pilih image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
+    <string name="patch_saved">File hasil patch disimpan. Pasang secara terpisah di perangkat asal.</string>
     <string name="download_patch_file">Unduh dan tambal berkas</string>
     <string name="download_dialog_title">Masukkan URL image</string>
     <string name="download_dialog_msg">URL HTTPS untuk image, payload.bin, ZIP OTA lengkap, ZIP image pabrik, atau TAR AP Samsung</string>
@@ -82,6 +85,10 @@
     <string name="prompt">Ajukan</string>
     <string name="grant">Izinkan</string>
     <string name="su_warning">Berikan akses penuh ke perangkat Anda.\nTolak jika Anda tidak yakin!</string>
+    <string name="su_duration">Durasi</string>
+    <string name="su_until">Hingga %1$s</string>
+    <string name="su_restricted">Terbatas</string>
+    <string name="su_restricted_warning">Memberikan akses root terbatas. Tolak jika ragu.</string>
     <string name="forever">Selamanya</string>
     <string name="once">Sekali</string>
     <string name="tenmin">10 menit</string>
@@ -206,7 +213,7 @@
     <string name="settings_su_tapjack_title">Perlindungan tapjacking</string>
     <string name="settings_su_auth_title">Otentikasi pengguna</string>
     <string name="settings_su_restrict_title">Batasi kemampuan root</string>
-    <string name="settings_su_restrict_summary">Secara bawaan akan membatasi aplikasi superuser baru. Peringatan: dapat menyebabkan sebagian besar aplikasi tidak berfungsi. Jangan aktifkan kecuali Anda memahami risikonya.</string>
+    <string name="settings_su_restrict_summary">Batasi izin root baru. Banyak aplikasi memerlukan akses penuh agar berfungsi.</string>
     <string name="settings_customization">Personalisasi</string>
     <string name="settings_color_mode">Mode warna</string>
     <string name="color_mode_system">Sistem</string>
@@ -214,7 +221,7 @@
     <string name="color_mode_dark">Gelap</string>
     <string name="setting_add_shortcut_summary">Tambahkan pintasan yang menarik ke layar utama jika nama dan ikon sulit dikenali setelah menyembunyikan aplikasi</string>
     <string name="settings_doh_title">DNS melalui HTTPS</string>
-    <string name="settings_doh_description">Solusi mengatasi masalah DNS di beberapa negara</string>
+    <string name="settings_doh_description">Coba Cloudflare terlebih dahulu, lalu gunakan DNS sistem.</string>
     <string name="settings_random_name_title">Acak nama output</string>
     <string name="settings_random_name_description">Acak nama berkas output dari image yang ditambal dan berkas tar untuk mencegah deteksi</string>
     <string name="multiuser_mode">Mode multi pengguna</string>

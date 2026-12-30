@@ -56,7 +56,9 @@
     <string name="home_installed_version">इंस्टॉल्ड</string>
     <string name="home_latest_version">नवीनतम</string>
     <string name="invalid_update_channel">अमान्य अपडेट चैनल</string>
-    <string name="update_unavailable">कोई सत्यापित अपडेट उपलब्ध नहीं है। इंटरनेट कनेक्शन और डिवाइस का समय जाँचें या अपने डिवाइस के लिए सही हस्ताक्षरित रिलीज़ खुद इंस्टॉल करें।</string>
+    <string name="update_unavailable">अपडेट की पुष्टि नहीं हुई। चैनल और डिवाइस का समय जाँचें।</string>
+    <string name="update_ahead">यह ऐप चुने गए चैनल के वर्शन से नया है।</string>
+    <string name="update_server_error">अपडेट सेवा उपलब्ध नहीं है। बाद में कोशिश करें।</string>
     <string name="update_review_required">अपडेट की जानकारी बदल गई है या अब मान्य नहीं है। अपडेट के लिए फिर से जाँचें।</string>
     <string name="update_feed_hint">प्रोजेक्ट की हस्ताक्षरित HTTPS फ़ीड इस्तेमाल करें जिसका यूआरएल stable.json, beta.json या canary.json पर खत्म होता हो।</string>
     <string name="uninstall_magisk_title">मैजिस्क को अनइंस्टॉल करें</string>
@@ -80,6 +82,7 @@
     <string name="patch_format_outputs">बूट इमेज, payload.bin, पूरे OTA ZIP और फ़ैक्ट्री ZIP से .img फ़ाइल बनती है। Samsung AP आर्काइव से .tar फ़ाइल बनती है।</string>
     <string name="select_patch_file">एक फ़ाइल का चयन और पैच करें</string>
     <string name="patch_file_msg">इमेज, payload.bin, पूरा OTA ZIP, फ़ैक्ट्री ZIP या Samsung AP TAR चुनें</string>
+    <string name="patch_saved">पैच की गई फ़ाइल सेव हो गई। इसे मूल डिवाइस पर अलग से इंस्टॉल करें।</string>
     <string name="download_patch_file">फ़ाइल डाउनलोड करके पैच करें</string>
     <string name="download_dialog_title">इमेज का यूआरएल डालें</string>
     <string name="download_dialog_msg">इमेज, payload.bin, पूरे OTA ZIP, फ़ैक्ट्री ZIP या Samsung AP TAR का HTTPS लिंक</string>
@@ -92,6 +95,10 @@
     <string name="prompt">संकेत दिखाएँ</string>
     <string name="grant">अनुमति दें</string>
     <string name="su_warning">यह आपके डिवाइस की पूरी पहुँच की अनुमति देगा,\n यदि आप सुनिश्चित नहीं हैं तो इंकार करें!</string>
+    <string name="su_duration">अवधि</string>
+    <string name="su_until">%1$s तक</string>
+    <string name="su_restricted">सीमित</string>
+    <string name="su_restricted_warning">सीमित रूट ऐक्सेस देता है। संदेह हो तो मना करें।</string>
     <string name="forever">सदैव</string>
     <string name="once">एक बार</string>
     <string name="tenmin">10 मिनिट</string>
@@ -220,12 +227,12 @@
     <string name="settings_su_tapjack_title">टैपजैकिंग सुरक्षा</string>
     <string name="settings_su_auth_title">उपयोगकर्ता की पहचान की पुष्टि</string>
     <string name="settings_su_restrict_title">रूट की क्षमताएँ सीमित करें</string>
-    <string name="settings_su_restrict_summary">नए सुपरयूज़र ऐप्स की क्षमताएँ डिफ़ॉल्ट रूप से सीमित रहेंगी। चेतावनी! इससे ज़्यादातर ऐप्स काम करना बंद कर देंगे। इसके असर को समझे बिना इसे चालू न करें।</string>
+    <string name="settings_su_restrict_summary">नई रूट अनुमतियाँ सीमित करें। कई ऐप को काम करने के लिए पूरा ऐक्सेस चाहिए।</string>
     <string name="settings_customization">कस्टमाईजेशन</string>
     <string name="settings_color_mode">रंग मोड</string>
     <string name="setting_add_shortcut_summary">ऐप को छिपाने के बाद नाम और आइकन को पहचानना मुश्किल है, तो होम स्क्रीन में एक सुंदर शॉर्टकट जोड़ें</string>
     <string name="settings_doh_title">HTTPS पर DNS</string>
-    <string name="settings_doh_description">कुछ राष्ट्रों में चल रही DNS विषाक्तता का समाधान</string>
+    <string name="settings_doh_description">पहले Cloudflare और फिर सिस्टम DNS आज़माएँ।</string>
     <string name="settings_random_name_title">आउटपुट का नाम रैंडम रखें</string>
     <string name="settings_random_name_description">पैच की गई इमेज और TAR फ़ाइलों की पहचान होने से बचाने के लिए उनके आउटपुट का नाम रैंडम रखें</string>
 

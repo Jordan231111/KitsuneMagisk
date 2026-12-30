@@ -66,7 +66,6 @@ import com.topjohnwu.magisk.ui.component.UrlDraft
 import com.topjohnwu.magisk.ui.component.rememberPermissionRequest
 import com.topjohnwu.magisk.ui.component.useTwoColumns
 import com.topjohnwu.magisk.ui.component.verticalScrollbar
-import com.topjohnwu.magisk.ui.systemmode.connectionLabel
 import com.topjohnwu.magisk.ui.systemmode.description
 import com.topjohnwu.magisk.ui.systemmode.runtimeMonitor
 import com.topjohnwu.magisk.core.R as CoreR
@@ -122,8 +121,10 @@ fun SettingsScreen(
         )
     }
 
-    val showMagisk = Info.env.isActive
-    if (showMagisk && Const.Version.atLeast_24_0()) {
+    // The installer may have stopped the previous daemon. Keep the receipt and
+    // recovery accessible without reopening a privileged session for policy reads.
+    val showMagisk = Info.env.isActive && (!Info.isSystemMode || record != null) && !runtime.awaitingBoot
+    if (showMagisk && record != null && Const.Version.atLeast_24_0()) {
         LaunchedEffect(viewModel, isCurrentPage, configRevision) {
             if (isCurrentPage) viewModel.refreshHide()
         }
@@ -133,7 +134,7 @@ fun SettingsScreen(
         add(Section.App)
         if (showSystemMode) add(Section.SystemMode)
         if (showMagisk) add(Section.Magisk)
-        if (Info.showSuperUser) add(Section.Superuser)
+        if (showMagisk && Info.showSuperUser) add(Section.Superuser)
     }
     val sectionContent: @Composable (Section) -> Unit = { section ->
         key(section, configRevision) {
@@ -141,7 +142,7 @@ fun SettingsScreen(
                 when (section) {
                     Section.Customization -> CustomizationSection(viewModel, onTheme = { showThemePicker = true })
                     Section.App -> AppSettingsSection(
-                        viewModel, settings, isHidden, onAppMigration,
+                        viewModel, settings, isHidden, onAppMigration.takeUnless { runtime.awaitingBoot },
                         onEditUrl = { showUrlDialog = true },
                         onEditPath = { showDownloadDialog = true },
                         onUpdateChecks = { enabled ->
@@ -154,7 +155,10 @@ fun SettingsScreen(
                     )
                     Section.SystemMode -> SettingsArrow(
                         title = stringResource(CoreR.string.system_mode_title),
-                        summary = listOfNotNull(runtime.connectionLabel(), record?.description()).joinToString("\n"),
+                        summary = when (record?.state) {
+                            null, "ABSENT" -> stringResource(CoreR.string.system_mode_status_summary)
+                            else -> record.description()
+                        },
                         onClick = dropUnlessResumed { viewModel.navigateTo(com.topjohnwu.magisk.ui.navigation.Route.SystemMode) }
                     )
                     Section.Magisk -> MagiskSection(viewModel)
@@ -412,7 +416,7 @@ private fun MagiskSection(
     viewModel: SettingsViewModel,
     modifier: Modifier = Modifier
 ) {
-    SmallTitle(text = stringResource(CoreR.string.magisk))
+    SmallTitle(text = stringResource(CoreR.string.runtime_title))
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -431,9 +435,6 @@ private fun MagiskSection(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
 
-            if (Info.env.identity == null) {
-                Text(stringResource(CoreR.string.lite_migration), Modifier.padding(16.dp))
-            }
             val state by viewModel.hideState.collectAsStateWithLifecycle()
             val status = state.status
             val editable = !state.busy && !state.reading && state.failure == null && status?.ready == true

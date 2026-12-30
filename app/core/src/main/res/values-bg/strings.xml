@@ -47,7 +47,9 @@
     <string name="home_installed_version">Инсталиранo</string>
     <string name="home_latest_version">Последно</string>
     <string name="invalid_update_channel">Каналът за обновяване е недействителен</string>
-    <string name="update_unavailable">Няма налична проверена актуализация. Проверете връзката и часа на устройството или инсталирайте ръчно съответното подписано издание.</string>
+    <string name="update_unavailable">Обновяването не е потвърдено. Проверете канала и часа.</string>
+    <string name="update_ahead">Приложението е по-ново от версията в избрания канал.</string>
+    <string name="update_server_error">Услугата за актуализации е недостъпна. Опитайте по-късно.</string>
     <string name="update_review_required">Данните за актуализацията са променени или вече не са валидни. Проверете отново за актуализации.</string>
     <string name="update_feed_hint">Използвайте подписан от проекта канал за актуализации с HTTPS адрес, завършващ на stable.json, beta.json или canary.json.</string>
     <string name="uninstall_magisk_title">Премахване на Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">От образи за зареждане, payload.bin, ZIP с пълна OTA актуализация и фабрични ZIP архиви се създава файл .img. От архиви Samsung AP се създава файл .tar.</string>
     <string name="select_patch_file">Избор и закърпване на файл</string>
     <string name="patch_file_msg">Изберете образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
+    <string name="patch_saved">Коригираният файл е запазен. Инсталирайте го отделно на първоначалното устройство.</string>
     <string name="download_patch_file">Изтегляне и закърпване на файл</string>
     <string name="download_dialog_title">Въведете URL адреса на образа</string>
     <string name="download_dialog_msg">HTTPS адрес за образ, payload.bin, ZIP с пълна OTA актуализация, ZIP с фабричен образ или Samsung AP TAR</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Запитване</string>
     <string name="grant">Разрешаване</string>
     <string name="su_warning">Дава пълен достъп до устройството.\nОткажете, ако не сте сигурни.</string>
+    <string name="su_duration">Продължителност</string>
+    <string name="su_until">До %1$s</string>
+    <string name="su_restricted">Ограничен достъп</string>
+    <string name="su_restricted_warning">Дава ограничен root достъп. При съмнение откажете.</string>
     <string name="forever">Винаги</string>
     <string name="once">Веднъж</string>
     <string name="tenmin">10 мин.</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Предпазване от измамно докосване</string>
     <string name="settings_su_auth_title">Удостоверяване на потребителя</string>
     <string name="settings_su_restrict_title">Ограничаване на правата за root достъп</string>
-    <string name="settings_su_restrict_summary">По подразбиране ще се налагат ограничения на новите приложения с права на суперпотребител. Внимание! Повечето приложения ще спрат да работят правилно. Включете тази настройка само ако знаете какво правите.</string>
+    <string name="settings_su_restrict_summary">Ограничаване на новите root права. Много приложения изискват пълен достъп.</string>
     <string name="settings_customization">Приспособяване</string>
     <string name="settings_color_mode">Цветови режим</string>
     <string name="setting_add_shortcut_summary">Добавя красив пряк път на началния екран ако името или текущата икона на скритото приложение са трудни за разпознаване</string>
     <string name="settings_doh_title">DNS през HTTPS</string>
-    <string name="settings_doh_description">Заобикаля „отравянето“ на DNS в някои държави</string>
+    <string name="settings_doh_description">Първо Cloudflare, след това системният DNS.</string>
     <string name="settings_random_name_title">Случайно име на изходния файл</string>
     <string name="settings_random_name_description">Задаване на случайни имена на закърпените образи и TAR файлове, за да не бъдат откривани по име</string>
 

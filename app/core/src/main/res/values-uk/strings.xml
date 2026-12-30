@@ -44,7 +44,9 @@
     <string name="home_installed_version">Встановлено</string>
     <string name="home_latest_version">Найновіша</string>
     <string name="invalid_update_channel">Невірний канал оновлення</string>    <string name="uninstall_magisk_title">Видалити Magisk</string>
-    <string name="update_unavailable">Немає перевіреного оновлення. Перевірте підключення до мережі й час на пристрої або вручну встановіть відповідний підписаний випуск.</string>
+    <string name="update_unavailable">Не вдалося перевірити оновлення. Перевірте канал і час.</string>
+    <string name="update_ahead">Версія застосунку новіша за версію у вибраному каналі.</string>
+    <string name="update_server_error">Служба оновлень недоступна. Спробуйте пізніше.</string>
     <string name="update_review_required">Дані про оновлення змінилися або втратили чинність. Перевірте наявність оновлень ще раз.</string>
     <string name="update_feed_hint">Використовуйте підписаний проєктом канал оновлень HTTPS, адреса якого закінчується на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_msg">Ця дія призведе до вимкнення/видалення всіх модулів! Рут буде повністю видалено!\nВаші дані можуть зашифруватися, якщо вони не зашифровані!\nВпевнені, що бажаєте продовжити?</string>
@@ -65,6 +67,7 @@
     <string name="patch_format_outputs">Із завантажувальних образів, payload.bin, ZIP із повним OTA-оновленням і ZIP із заводським образом створюється файл .img. З архівів Samsung AP створюється файл .tar.</string>
     <string name="select_patch_file">Вибрати і пропатчити файл</string>
     <string name="patch_file_msg">Виберіть образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
+    <string name="patch_saved">Виправлений файл збережено. Установіть його окремо на початковому пристрої.</string>
     <string name="download_patch_file">Завантажити і пропатчити файл</string>
     <string name="download_dialog_title">Введіть URL образу</string>
     <string name="download_dialog_msg">HTTPS-посилання на образ, payload.bin, ZIP з повним OTA-оновленням, ZIP із заводським образом або Samsung AP TAR</string>
@@ -77,6 +80,10 @@
     <string name="prompt">Запитувати</string>
     <string name="grant">Надати</string>
     <string name="su_warning">Надати повний доступ до пристрою.\nЯкщо не впевнені, відмовте в доступі!</string>
+    <string name="su_duration">Тривалість</string>
+    <string name="su_until">До %1$s</string>
+    <string name="su_restricted">Обмежено</string>
+    <string name="su_restricted_warning">Надає обмежений доступ root. Якщо сумніваєтеся, відмовте.</string>
     <string name="forever">Назавжди</string>
     <string name="once">Одноразово</string>
     <string name="tenmin">10 хв.</string>
@@ -202,7 +209,7 @@
     <string name="settings_su_tapjack_title">Увімкнути захист від підміни натискань</string>
     <string name="settings_su_auth_title">Автентифікація користувача</string>
     <string name="settings_su_restrict_title">Обмежити можливості root</string>
-    <string name="settings_su_restrict_summary">Типово обмежуватиме нові застосунки з правами суперкористувача. Попередження: це порушить роботу більшості застосунків. Не вмикайте це, якщо не знаєте, що робите.</string>
+    <string name="settings_su_restrict_summary">Обмежувати нові дозволи root. Багатьом застосункам потрібен повний доступ.</string>
     <string name="settings_customization">Оформлення</string>
     <string name="settings_color_mode">Кольоровий режим</string>
     <string name="color_mode_system">Системний</string>
@@ -210,7 +217,7 @@
     <string name="color_mode_dark">Темний</string>
     <string name="setting_add_shortcut_summary">Додати ярлик на домашній екран для зручного сприйняття застосунку після його приховування</string>
     <string name="settings_doh_title">DNS поверх HTTPS</string>
-    <string name="settings_doh_description">Відключити DoH (при нестабільному підключенні)</string>
+    <string name="settings_doh_description">Спершу використовувати Cloudflare, потім системний DNS.</string>
     <string name="settings_random_name_title">Робити випадковим ім\’я вихідного файлу</string>
     <string name="settings_random_name_description">Робити випадковим ім\’я вихідного файлу пропатчених образів та tar-файлів, щоб запобігти виявленню</string>
     <string name="multiuser_mode">Багатокористувацький режим</string>

@@ -61,6 +61,8 @@ class FlashViewModel : BaseViewModel() {
     internal val input = FileInputControl(interactiveRecovery = true)
     val canCancelInput = input.canCancel
 
+    private var restoredOutputName: String? = null
+    val outputName get() = input.outputName ?: restoredOutputName
     fun cancelInput() = input.cancel()
 
     private val _showReboot = MutableStateFlow(Info.isRooted)
@@ -171,6 +173,7 @@ class FlashViewModel : BaseViewModel() {
     private fun restoreResult(fileResult: State?, name: String?) {
         if (isFileOperation && fileResult != null && fileResult != State.FLASHING) {
             outItems.add(AppContext.getString(fileResult.resultLabel))
+            restoredOutputName = name
             if (name != null) outItems.add(name)
             _flashState.value = fileResult
             return

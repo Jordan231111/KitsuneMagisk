@@ -47,7 +47,9 @@
     <string name="home_installed_version">Nainštalované</string>
     <string name="home_latest_version">Posledná</string>
     <string name="invalid_update_channel">Neplatný aktualizačný kanál</string>
-    <string name="update_unavailable">Nie je k dispozícii žiadna overená aktualizácia. Skontrolujte pripojenie a čas na zariadení alebo ručne nainštalujte zodpovedajúce podpísané vydanie.</string>
+    <string name="update_unavailable">Aktualizáciu nemožno overiť. Skontrolujte kanál a čas.</string>
+    <string name="update_ahead">Aplikácia je novšia než verzia vo vybranom kanáli.</string>
+    <string name="update_server_error">Služba aktualizácií je nedostupná. Skúste to neskôr.</string>
     <string name="update_review_required">Údaje o aktualizácii sa zmenili alebo už neplatia. Znova vyhľadajte aktualizácie.</string>
     <string name="update_feed_hint">Použite zdroj aktualizácií podpísaný projektom. Jeho adresa HTTPS sa musí končiť na stable.json, beta.json alebo canary.json.</string>
     <string name="uninstall_magisk_title">Odinštalovať Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Zo zavádzacích obrazov, súboru payload.bin, úplných OTA ZIP a výrobných ZIP vznikne súbor .img. Z archívov Samsung AP vznikne súbor .tar.</string>
     <string name="select_patch_file">Vybrať a zaplátať súbor</string>
     <string name="patch_file_msg">Vyberte obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
+    <string name="patch_saved">Upravený súbor sa uložil. Nainštalujte ho samostatne na pôvodné zariadenie.</string>
     <string name="download_patch_file">Stiahnuť a zaplátať súbor</string>
     <string name="download_dialog_title">Zadajte adresu URL obrazu</string>
     <string name="download_dialog_msg">Adresa HTTPS pre obraz, payload.bin, ZIP s úplnou aktualizáciou OTA, ZIP s výrobným obrazom alebo Samsung AP TAR</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Výzva</string>
     <string name="grant">Udeliť</string>
     <string name="su_warning">Udelí úplný prístup k vášmu zariadeniu.\nZamietnite, ak si nie ste istý!</string>
+    <string name="su_duration">Trvanie</string>
+    <string name="su_until">Do %1$s</string>
+    <string name="su_restricted">Obmedzené</string>
+    <string name="su_restricted_warning">Udelí obmedzený prístup root. Ak si nie ste istí, zamietnite.</string>
     <string name="forever">Navždy</string>
     <string name="once">Raz</string>
     <string name="tenmin">10 min</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Ochrana pred tapjackingom</string>
     <string name="settings_su_auth_title">Overenie používateľa</string>
     <string name="settings_su_restrict_title">Obmedziť oprávnenia roota</string>
-    <string name="settings_su_restrict_summary">Predvolene obmedzí nové aplikácie s právami superužívateľa. Upozornenie! Väčšina aplikácií prestane fungovať správne. Túto možnosť zapnite iba vtedy, ak viete, čo robíte.</string>
+    <string name="settings_su_restrict_summary">Obmedziť nové oprávnenia root. Mnohé aplikácie potrebujú úplný prístup.</string>
     <string name="settings_customization">Prispôsobenie</string>
     <string name="settings_color_mode">Farebný režim</string>
     <string name="setting_add_shortcut_summary">V prípade, že sa po skrytí apky názov a ikona ťažko rozpoznávajú, pridať na domovskú obrazovku odkaz</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Riešenie otravy DNS v niektorých krajinách</string>
+    <string name="settings_doh_description">Najprv skúsiť Cloudflare, potom systémové DNS.</string>
     <string name="settings_random_name_title">Náhodný názov výstupu</string>
     <string name="settings_random_name_description">Na zabránenie detekcie sa vygeneruje náhodný názov výstupných zaplátaných obrazov a súborov tar</string>
 

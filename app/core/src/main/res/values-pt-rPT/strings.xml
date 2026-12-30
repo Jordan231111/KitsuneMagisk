@@ -55,6 +55,7 @@
     <string name="patch_format_outputs">As imagens de arranque, o payload.bin, os ZIP de atualização OTA completa e os ZIP de fábrica geram um ficheiro .img. Os arquivos AP da Samsung geram um ficheiro .tar.</string>
     <string name="select_patch_file">Selecione e corrija um ficheiro</string>
     <string name="patch_file_msg">Selecione uma imagem, payload.bin, um ZIP de atualização OTA completa, um ZIP de fábrica ou um TAR AP da Samsung</string>
+    <string name="patch_saved">Ficheiro corrigido guardado. Instale-o separadamente no dispositivo original.</string>
     <string name="reboot_delay_toast">A reiniciar em 5 segundos…</string>
     <string name="flash_screen_title">Instalação</string>
 
@@ -64,6 +65,10 @@
     <string name="prompt">Perguntar</string>
     <string name="grant">Permitir</string>
     <string name="su_warning">Permite o acesso total ao seu dispositivo.\nNão o permita se não tiver a certeza do que está a fazer!</string>
+    <string name="su_duration">Duração</string>
+    <string name="su_until">Até %1$s</string>
+    <string name="su_restricted">Restrito</string>
+    <string name="su_restricted_warning">Concede acesso root limitado. Em caso de dúvida, recuse.</string>
     <string name="forever">Sempre</string>
     <string name="once">Uma vez</string>
     <string name="tenmin">10 mins</string>
@@ -177,11 +182,11 @@
     <string name="settings_su_tapjack_title">Proteção contra atividades sobrepostas</string>
     <string name="settings_su_auth_title">Autenticação de usuário</string>
     <string name="settings_su_restrict_title">Restringir recursos root</string>
-    <string name="settings_su_restrict_summary">Restringirá novos apps de SuperUsuário por predefinição. Aviso: isto quebrará a maioria dos apps. Não ative se você não souber o que está a fazer.</string>
+    <string name="settings_su_restrict_summary">Limitar novas permissões root. Muitas apps precisam de acesso total.</string>
     <string name="settings_customization">Personalizações</string>
     <string name="setting_add_shortcut_summary">Adicione um atalho no ecrã inicial, caso o nome e o ícone sejam difíceis de reconhecer logo após ocultar o app.</string>
     <string name="settings_doh_title">DNS sobre HTTPS</string>
-    <string name="settings_doh_description">Solução alternativa para envenenamento de DNS em alguns países</string>
+    <string name="settings_doh_description">Tentar primeiro a Cloudflare e depois o DNS do sistema.</string>
     <string name="settings_random_name_title">Randomizar nome de saída</string>
     <string name="settings_random_name_description">Randomize o nome do ficheiro de saída de imagens corrigidas e ficheiros tar (*.tar) para evitar a deteção</string>
     <string name="multiuser_mode">Modo multiusuário</string>
@@ -254,7 +259,9 @@
     <string name="su_access_named">Acesso de superutilizador para %1$s</string>
     <string name="not_installed">Não instalado</string>
     <string name="reinstall">Reinstalar</string>
-    <string name="update_unavailable">Não há atualizações verificadas disponíveis. Verifique a ligação e a hora do dispositivo ou instale manualmente a versão assinada correspondente.</string>
+    <string name="update_unavailable">Não foi possível verificar a atualização. Verifique o canal e a hora.</string>
+    <string name="update_ahead">A app é mais recente do que a versão do canal escolhido.</string>
+    <string name="update_server_error">Serviço de atualizações indisponível. Tente mais tarde.</string>
     <string name="update_review_required">Os dados da atualização foram alterados ou perderam a validade. Volte a procurar atualizações.</string>
     <string name="update_feed_hint">Utilize um feed HTTPS assinado pelo projeto cujo endereço termine em stable.json, beta.json ou canary.json.</string>
     <string name="finish_current_operation">Conclua a operação em curso e volte atrás antes de abrir outro módulo.</string>

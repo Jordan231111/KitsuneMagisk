@@ -3,8 +3,8 @@ package com.topjohnwu.magisk.ui.surequest
 import android.view.MotionEvent
 import android.widget.Toast
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,22 +19,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,16 +59,6 @@ fun SuRequestScreen(
     val denyCountdown = uiState.denyCountdown
     val selectedPosition = uiState.selectedItemPosition
     val timeoutEntries = stringArrayResource(CoreR.array.allow_timeout).toList()
-    // Slider order: Once(1), 10min(2), 20min(3), 30min(4), 60min(5), Forever(0)
-    val sliderToIndex = intArrayOf(1, 2, 3, 4, 5, 0)
-    val indexToSlider = remember {
-        IntArray(sliderToIndex.size).also { arr ->
-            sliderToIndex.forEachIndexed { slider, orig -> arr[orig] = slider }
-        }
-    }
-    val sliderValue = indexToSlider[selectedPosition].toFloat()
-    val sliderLabel = timeoutEntries[selectedPosition]
-
     val denyText = if (denyCountdown > 0) {
         "${stringResource(CoreR.string.deny)} ($denyCountdown)"
     } else {
@@ -82,7 +68,7 @@ fun SuRequestScreen(
     MagiskDialog(
         modifier = modifier,
         dismissOnClickOutside = false,
-        onDismissRequest = { viewModel.denyPressed() },
+        onDismissRequest = viewModel::cancelRequest,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -114,10 +100,10 @@ fun SuRequestScreen(
                         Text(stringResource(CoreR.string.su_user_label, it), style = MaterialTheme.typography.bodySmall)
                     }
                     Text(
-                        text = packageName,
+                        text = "\u2066$packageName\u2069",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -172,7 +158,7 @@ fun SuRequestScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             ) {
                 Text(
-                    text = stringResource(CoreR.string.su_warning),
+                    text = stringResource(if (uiState.restricted) CoreR.string.su_restricted_warning else CoreR.string.su_warning),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     fontWeight = FontWeight.Medium,
@@ -183,28 +169,20 @@ fun SuRequestScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                text = "${stringResource(CoreR.string.grant)}: $sliderLabel",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp),
-            )
-            Spacer(Modifier.height(8.dp))
-            Slider(
-                value = sliderValue,
-                onValueChange = { value ->
-                    viewModel.spinnerTouched()
-                    val pos = value.toInt().coerceIn(0, sliderToIndex.lastIndex)
-                    viewModel.setSelectedItemPosition(sliderToIndex[pos])
-                },
-                valueRange = 0f..5f,
-                steps = 4,
-                modifier = Modifier.fillMaxWidth().semantics { stateDescription = sliderLabel }
-            )
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(CoreR.string.su_duration),
+                Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Stored indices follow the historical spinner, with Forever first.
+                for (index in 1..timeoutEntries.size) {
+                    val choice = index % timeoutEntries.size
+                    FilterChip(
+                        selected = selectedPosition == choice,
+                        onClick = { viewModel.setSelectedItemPosition(choice) },
+                        label = { Text(timeoutEntries[choice]) }
+                    )
+                }
+            }
         }
     }
 }

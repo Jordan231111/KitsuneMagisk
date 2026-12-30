@@ -47,7 +47,9 @@
     <string name="home_installed_version">Toleo lililosakinishwa</string>
     <string name="home_latest_version">Toleo la hivi karibuni</string>
     <string name="invalid_update_channel">Njia ya masasisho si sahihi</string>
-    <string name="update_unavailable">Hakuna sasisho lililothibitishwa. Kagua muunganisho wako na saa ya kifaa, au usakinishe mwenyewe toleo linalolingana lenye sahihi ya kidijitali.</string>
+    <string name="update_unavailable">Sasisho halijathibitishwa. Kagua kituo na saa ya kifaa.</string>
+    <string name="update_ahead">Programu hii ni mpya kuliko toleo la kituo kilichochaguliwa.</string>
+    <string name="update_server_error">Huduma ya masasisho haipatikani. Jaribu tena baadaye.</string>
     <string name="update_review_required">Maelezo ya sasisho yamebadilika au muda wake wa matumizi umeisha. Angalia tena kama kuna masasisho.</string>
     <string name="update_feed_hint">Tumia chanzo cha masasisho cha HTTPS kilichotiwa sahihi na mradi. Anwani yake iishie kwa stable.json, beta.json au canary.json.</string>
     <string name="uninstall_magisk_title">Ondoa Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Taswira za kuwasha kifaa, payload.bin, ZIP za sasisho kamili la OTA na ZIP za kiwandani hutoa faili ya .img. Kumbukumbu za AP za Samsung hutoa faili ya .tar.</string>
     <string name="select_patch_file">Chagua faili na utie kiraka</string>
     <string name="patch_file_msg">Chagua taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
+    <string name="patch_saved">Faili iliyorekebishwa imehifadhiwa. Isakinishe kando kwenye kifaa cha awali.</string>
     <string name="download_patch_file">Pakua faili na utie kiraka</string>
     <string name="download_dialog_title">Weka URL ya faili ya taswira</string>
     <string name="download_dialog_msg">Kiungo cha HTTPS cha taswira, payload.bin, ZIP ya sasisho kamili la OTA, ZIP ya kiwandani au TAR ya AP ya Samsung</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Uliza</string>
     <string name="grant">Ruhusu</string>
     <string name="su_warning">Chaguo hili linatoa ruhusa kamili ya kufikia kifaa chako.\nKataa ombi ikiwa huna uhakika!</string>
+    <string name="su_duration">Muda</string>
+    <string name="su_until">Hadi %1$s</string>
+    <string name="su_restricted">Imezuiwa</string>
+    <string name="su_restricted_warning">Hutoa ufikiaji mdogo wa root. Kataa ikiwa huna uhakika.</string>
     <string name="forever">Daima</string>
     <string name="once">Mara moja</string>
     <string name="tenmin">Dakika 10</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Ulinzi dhidi ya miguso ya udanganyifu</string>
     <string name="settings_su_auth_title">Uthibitishaji wa mtumiaji</string>
     <string name="settings_su_restrict_title">Wekea mipaka uwezo wa root</string>
-    <string name="settings_su_restrict_summary">Kwa chaguomsingi, uwezo wa programu zinazopewa ruhusa za mtumiaji mkuu kwa mara ya kwanza utawekewa mipaka. Onyo: programu nyingi zitaacha kufanya kazi. Washa chaguo hili ikiwa tu unaelewa athari zake.</string>
+    <string name="settings_su_restrict_summary">Punguza ruhusa mpya za root. Programu nyingi zinahitaji ufikiaji kamili.</string>
     <string name="settings_customization">Mapendeleo</string>
     <string name="settings_color_mode">Hali ya rangi</string>
     <string name="setting_add_shortcut_summary">Ongeza njia ya mkato inayotambulika kwa urahisi kwenye skrini ya kwanza iwapo itakuwa vigumu kutambua jina na aikoni ya programu baada ya kuificha</string>
     <string name="settings_doh_title">DNS kupitia HTTPS</string>
-    <string name="settings_doh_description">Husaidia kuepuka upotoshaji wa majibu ya DNS katika baadhi ya nchi</string>
+    <string name="settings_doh_description">Jaribu Cloudflare kwanza, kisha DNS ya mfumo.</string>
     <string name="settings_random_name_title">Tumia jina la nasibu kwa faili la matokeo</string>
     <string name="settings_random_name_description">Tumia majina ya nasibu kwa faili za taswira na za tar zilizotiwa viraka ili zisigunduliwe.</string>
 

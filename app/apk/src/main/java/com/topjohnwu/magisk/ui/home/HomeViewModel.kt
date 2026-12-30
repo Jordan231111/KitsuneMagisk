@@ -16,6 +16,7 @@ import com.topjohnwu.magisk.core.model.RuntimeStatus
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.repository.NetworkService
 import com.topjohnwu.magisk.core.tasks.MagiskInstaller
+import com.topjohnwu.magisk.update.UpdateClient
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -27,6 +28,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import com.topjohnwu.magisk.core.R as CoreR
 
 internal class SafeModeSelection(
@@ -100,6 +105,7 @@ class HomeViewModel(
         val isNoticeVisible: Boolean = Config.safetyNotice,
         val appState: State = State.LOADING,
         val managerRemoteVersion: String = "",
+        val updateMessage: Int = CoreR.string.update_unavailable,
         val showUninstall: Boolean = false,
         val managerUpdate: UpdateInfo? = null,
         val showManagerInstall: UpdateInfo? = null,
@@ -142,19 +148,29 @@ class HomeViewModel(
     override suspend fun doLoadWork() {
         _uiState.update { it.copy(appState = State.LOADING) }
         val revision = Info.updateRevision.value
-        val update = Info.fetchUpdate(svc, expectedRevision = revision)
+        var message = CoreR.string.update_unavailable
+        val update = Info.fetchUpdate(svc, expectedRevision = revision) { error ->
+            message = when (error) {
+                is UpdateClient.OlderRelease -> CoreR.string.update_ahead
+                is UpdateClient.ServiceUnavailable -> CoreR.string.update_server_error
+                is UnknownHostException, is SocketTimeoutException, is SocketException -> CoreR.string.no_connection
+                else -> {
+                    Timber.e(error)
+                    CoreR.string.update_unavailable
+                }
+            }
+        }
         if (revision != Info.updateRevision.value) return
         update?.apply {
-            val isDebug = Config.updateChannel == Config.Value.DEBUG_CHANNEL
             _uiState.update {
                 it.copy(
                     appState = if (BuildConfig.APP_VERSION_CODE < versionCode) State.OUTDATED else State.UP_TO_DATE,
                     managerUpdate = this,
-                    managerRemoteVersion = "$version ($versionCode)" + if (isDebug) " (D)" else ""
+                    managerRemoteVersion = "$version ($versionCode)"
                 )
             }
         } ?: run {
-            _uiState.update { it.copy(appState = State.INVALID, managerRemoteVersion = "", managerUpdate = null) }
+            _uiState.update { it.copy(appState = State.INVALID, managerRemoteVersion = "", managerUpdate = null, updateMessage = message) }
         }
     }
 

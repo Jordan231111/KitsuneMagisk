@@ -55,7 +55,9 @@
     <string name="home_installed_version">Jo version install hai</string>
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Galat update channel</string>
-    <string name="update_unavailable">Koi verified update nahi mila. Internet connection aur device ka time check karo ya sahi signed release khud install karo.</string>
+    <string name="update_unavailable">Update verify nahi hua. Channel aur device ka time check karo.</string>
+    <string name="update_ahead">Yeh app chune hue channel ke version se naya hai.</string>
+    <string name="update_server_error">Update service abhi uplabdh nahi hai. Baad mein koshish karo.</string>
     <string name="update_review_required">Update ki details badal gayi hain ya expire ho gayi hain. Updates dobara check karo.</string>
     <string name="update_feed_hint">Project ki digitally signed HTTPS feed use karo jiska URL stable.json, beta.json ya canary.json par khatam hota ho.</string>
     <string name="uninstall_magisk_title">Magisk uninstall karo</string>
@@ -79,6 +81,7 @@
     <string name="patch_format_outputs">Boot image, payload.bin, full OTA ZIP aur factory ZIP se .img file banti hai. Samsung AP archive se .tar file banti hai.</string>
     <string name="select_patch_file">File select karke patch karo</string>
     <string name="patch_file_msg">Image, payload.bin, full OTA ZIP, factory ZIP ya Samsung AP TAR select karo</string>
+    <string name="patch_saved">Patched file save ho gayi. Ise original device par alag se install karo.</string>
     <string name="download_patch_file">File download karke patch karo</string>
     <string name="download_dialog_title">Image ka URL daalo</string>
     <string name="download_dialog_msg">Image, payload.bin, full OTA ZIP, factory ZIP ya Samsung AP TAR ka HTTPS URL</string>
@@ -91,6 +94,10 @@
     <string name="prompt">Poocho</string>
     <string name="grant">Haan Theek hai</string>
     <string name="su_warning">Yeh full access dega device ko.\nAgar sure nahi ho toh deny kar do!</string>
+    <string name="su_duration">Avadhi</string>
+    <string name="su_until">%1$s tak</string>
+    <string name="su_restricted">Seemit</string>
+    <string name="su_restricted_warning">Seemit root access milta hai. Shak ho to mana karo.</string>
     <string name="forever">Hamesha ke liye</string>
     <string name="once">Ek baar ke liye</string>
     <string name="tenmin">10 mins</string>
@@ -216,12 +223,12 @@
     <string name="settings_su_tapjack_title">Tapjacking se protection</string>
     <string name="settings_su_auth_title">User authentication</string>
     <string name="settings_su_restrict_title">Root access ko limit karo</string>
-    <string name="settings_su_restrict_summary">Nayeapps ko ROOT access maangne se block karega. Warning: Isse zyada tarr apps kaam karna band kar denge. Sirf tab enable karo jab aapko pata ho aap kya kar rahe ho.</string>
+    <string name="settings_su_restrict_summary">Nayi root permissions ko seemit rakho. Kai apps ko poora access chahiye.</string>
     <string name="settings_customization">Customization</string>
     <string name="settings_color_mode">Rang ka mode</string>
     <string name="setting_add_shortcut_summary">Agar app hide karne ke baad uska naam ya icon samajhne mein dikkat ho rahi ho, toh home screen pe ek shortcut add kar lo</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">DNS poisoning se bachne ke liye (kuch countries mein zaroori padti hai)</string>
+    <string name="settings_doh_description">Pehle Cloudflare, phir system DNS istemal karo.</string>
     <string name="settings_random_name_title">Output file ka naam random karo</string>
     <string name="settings_random_name_description">Patched images aur tar files ka naam random bana ke detection se bachao</string>
     <string name="multiuser_mode">Multiuser mode</string>

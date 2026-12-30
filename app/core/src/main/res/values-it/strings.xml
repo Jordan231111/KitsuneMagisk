@@ -51,6 +51,7 @@
     <string name="patch_format_outputs">Le immagini di avvio, payload.bin, gli ZIP degli aggiornamenti OTA completi e gli ZIP di fabbrica generano un file .img. Gli archivi AP Samsung generano un file .tar.</string>
     <string name="select_patch_file">Seleziona e aggiorna un file</string>
     <string name="patch_file_msg">Seleziona un’immagine, payload.bin, uno ZIP con l’aggiornamento OTA completo, uno ZIP di fabbrica o un TAR AP Samsung</string>
+    <string name="patch_saved">File modificato salvato. Installalo separatamente sul dispositivo originale.</string>
     <string name="download_patch_file">Scarica e applica una patch a un file</string>
     <string name="download_dialog_title">Inserisci l\'URL dell\'immagine</string>
     <string name="download_dialog_msg">URL HTTPS di un’immagine, di payload.bin, di uno ZIP con l’aggiornamento OTA completo, di uno ZIP di fabbrica o di un TAR AP Samsung</string>
@@ -63,6 +64,10 @@
     <string name="prompt">Chiedi</string>
     <string name="grant">Consenti</string>
     <string name="su_warning">Concede il pieno accesso al dispositivo.\nNega se non sei sicuro!</string>
+    <string name="su_duration">Durata</string>
+    <string name="su_until">Fino a %1$s</string>
+    <string name="su_restricted">Limitato</string>
+    <string name="su_restricted_warning">Concede accesso root limitato. Se hai dubbi, nega.</string>
     <string name="forever">Sempre</string>
     <string name="once">Una volta</string>
     <string name="tenmin">10 minuti</string>
@@ -186,7 +191,7 @@
     <string name="settings_su_tapjack_title">Protezione anti-tapjacking</string>
     <string name="settings_su_auth_title">Autenticazione utente</string>
     <string name="settings_su_restrict_title">Limita capacità root</string>
-    <string name="settings_su_restrict_summary">Limita per impostazione predefinita le nuove app che richiedono accesso root. Attenzione: ciò causerà malfunzionamenti nella maggior parte delle app. Non abilitare a meno che tu non sappia cosa stai facendo.</string>
+    <string name="settings_su_restrict_summary">Limita i nuovi permessi di root. Molte app richiedono accesso completo.</string>
     <string name="settings_customization">Personalizzazione</string>
     <string name="settings_color_mode">Modalità colore</string>
     <string name="color_mode_system">Sistema</string>
@@ -194,7 +199,7 @@
     <string name="color_mode_dark">Scuro</string>
     <string name="setting_add_shortcut_summary">Aggiungi un collegamento alla schermata iniziale se il nome e l\'icona sono difficili da riconoscere dopo aver nascosto l\'app</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Aggira il DNS poisoning in alcune nazioni</string>
+    <string name="settings_doh_description">Prova prima Cloudflare, poi il DNS di sistema.</string>
     <string name="settings_random_name_title">Genera un nome casuale per l\’output</string>
     <string name="settings_random_name_description">Rendi casuale il nome del file di output delle immagini con patch e dei file tar per evitarne il rilevamento</string>
 
@@ -268,7 +273,9 @@
     <string name="module_enable_named">Attiva %1$s</string>
     <string name="su_access_named">Accesso root per %1$s</string>
     <string name="not_installed">Non installato</string>
-    <string name="update_unavailable">Non sono disponibili aggiornamenti verificati. Controlla la connessione e l’ora del dispositivo oppure installa manualmente la versione firmata corrispondente.</string>
+    <string name="update_unavailable">Verifica dell’aggiornamento non riuscita. Controlla canale e ora.</string>
+    <string name="update_ahead">L’app è più recente della versione sul canale scelto.</string>
+    <string name="update_server_error">Servizio di aggiornamento non disponibile. Riprova più tardi.</string>
     <string name="update_review_required">I dati dell’aggiornamento sono cambiati o scaduti. Cerca di nuovo gli aggiornamenti.</string>
     <string name="update_feed_hint">Usa un feed HTTPS firmato dal progetto con un URL che termini con stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Completa l’operazione in corso e torna indietro prima di aprire un altro modulo.</string>

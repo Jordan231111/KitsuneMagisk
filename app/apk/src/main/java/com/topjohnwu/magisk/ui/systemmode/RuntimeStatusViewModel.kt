@@ -43,24 +43,25 @@ internal fun runtimeMonitor(active: Boolean = true): RuntimeMonitor {
 }
 
 @Composable
-private fun RuntimeIdentity.versionLabel(): String {
+private fun RuntimeIdentity.versionLabel(compact: Boolean): String {
     val version = productVersion?.let { "$it ($appVersionCode)" } ?: appVersionCode.toString()
+    if (compact) return version
     return compatVersionCode?.let { stringResource(R.string.runtime_version, version, it) } ?: version
 }
 
 @Composable
-internal fun RuntimeStatus.connectionLabel(): String {
+internal fun RuntimeStatus.connectionLabel(compact: Boolean = false): String {
     val message = when (val result = reply) {
         null -> return stringResource(R.string.loading)
         RuntimeReply.NoAccess -> stringResource(R.string.runtime_no_access)
         RuntimeReply.Unavailable -> stringResource(R.string.runtime_unavailable)
         is RuntimeReply.Answered -> {
-            val response = stringResource(R.string.runtime_responding, result.identity.versionLabel())
+            val response = stringResource(R.string.runtime_responding, result.identity.versionLabel(compact))
             return if (result.identity.isCompatible) response
                 else response + "\n" + stringResource(R.string.runtime_incompatible)
         }
     }
-    val previous = lastKnown?.versionLabel() ?: Info.env.versionString.takeIf { it.isNotBlank() }
+    val previous = lastKnown?.versionLabel(compact) ?: Info.env.versionString.takeIf { it.isNotBlank() }
     return if (previous == null) message else message + "\n" + stringResource(R.string.runtime_previous, previous)
 }
 

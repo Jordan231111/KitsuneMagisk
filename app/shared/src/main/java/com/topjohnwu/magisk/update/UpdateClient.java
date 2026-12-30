@@ -130,9 +130,17 @@ public final class UpdateClient {
         }
     }
 
+    public static final class OlderRelease extends IOException {
+        private OlderRelease() { super("Update would downgrade the manager"); }
+    }
+
+    public static final class ServiceUnavailable extends IOException {
+        private ServiceUnavailable(int status) { super("Update service returned HTTP " + status); }
+    }
+
     public UpdateMetadata accept(String envelope, String channel) throws IOException {
         long now = clock.seconds();
-        UpdateMetadata metadata = UpdateMetadata.verify(envelope, certificate, channel, applicationId, now, minimumCode);
+        UpdateMetadata metadata = UpdateMetadata.verifyEnvelope(envelope, certificate, channel, applicationId, now);
         if (!localCertificate.equals(metadata.fields.get("certificate_sha256")))
             throw new IOException("This installation uses a different signing identity; a verified reinstall is required");
         artifactUrl(metadata.manager.url, (String) metadata.fields.get("tag"));
@@ -165,15 +173,19 @@ public final class UpdateClient {
                 }
                 if (now + UpdateMetadata.CLOCK_SKEW < state.optLong("clock", 0))
                     throw new IOException("Device clock moved behind the accepted update state");
-                if (metadata.versionCode < state.optInt("highest_code", minimumCode))
-                    throw new IOException("Update would roll back an accepted release");
-                if (metadata.versionCode == state.optInt("highest_code", minimumCode) &&
-                        !state.optString("highest_hash").isEmpty() && !metadata.manager.sha256.equals(state.optString("highest_hash")))
+                int highest = state.optInt("highest_code", minimumCode);
+                String highestHash = state.optString("highest_hash");
+                if (metadata.versionCode == highest && !highestHash.isEmpty() && !metadata.manager.sha256.equals(highestHash))
                     throw new IOException("Conflicting APKs use the same upgrade code");
                 long sequence = state.optLong(channel + "_sequence", 0);
                 if (metadata.sequence < sequence || (metadata.sequence == sequence &&
                         !metadata.payloadHash.equals(state.optString(channel + "_hash"))))
                     throw new IOException("Replayed or conflicting update metadata");
+                // An empty hash is the initial installation floor, not an accepted APK.
+                if (metadata.versionCode < highest && (highest != minimumCode || !highestHash.isEmpty()))
+                    throw new IOException("Update would roll back an accepted release");
+                if (metadata.versionCode < minimumCode)
+                    throw new OlderRelease();
                 state.put("clock", Math.max(now, state.optLong("clock", 0)));
                 state.put("highest_code", metadata.versionCode);
                 state.put("highest_hash", metadata.manager.sha256);
@@ -290,7 +302,7 @@ public final class UpdateClient {
                     if (location == null) throw new IOException("Missing update redirect target");
                     address = target.resolve(location).toString();
                 } else {
-                    throw new IOException("Update service returned HTTP " + status);
+                    throw new ServiceUnavailable(status);
                 }
             } catch (IOException | RuntimeException e) {
                 connection.disconnect();

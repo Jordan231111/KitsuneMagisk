@@ -303,16 +303,17 @@ fun HomeScreen(
                     state = uiState.appState,
                     version = uiState.managerInstalledVersion,
                     remoteVersion = uiState.managerRemoteVersion,
+                    updateMessage = uiState.updateMessage,
                     progress = viewModel.managerProgress.collectAsStateWithLifecycle().value,
                     isHidden = isHidden,
                     onManagerPressed = viewModel::onManagerPressed,
-                    onHideRestorePressed = onAppMigration,
+                    onHideRestorePressed = onAppMigration.takeUnless { runtime.awaitingBoot },
                 )
             }
 
             item("status") { StatusCard(runtime) }
 
-            if (uiState.isNoticeVisible) {
+            if (uiState.isNoticeVisible && runtime.lastKnown?.matchesApp != true) {
                 item("notice", span = { GridItemSpan(maxLineSpan) }) {
                     NoticeCard(onHide = viewModel::hideNotice)
                 }
@@ -574,8 +575,8 @@ private fun CoreCard(
                     Icon(Icons.Default.Refresh, stringResource(CoreR.string.runtime_refresh))
                 }
             }
-            Text(runtime.connectionLabel(), style = MaterialTheme.typography.bodyMedium)
-            if (showRecord) {
+            Text(runtime.connectionLabel(compact = true), style = MaterialTheme.typography.bodyMedium)
+            if (showRecord && record.state != "BOOT_VERIFIED") {
                 Text(record.description(), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -596,7 +597,7 @@ private fun CoreCard(
                     if (showRecord || Info.isSystemMode) {
                         TextButton(onClick = onSystemMode) { Text(stringResource(CoreR.string.system_mode_title)) }
                     }
-                    if (Info.env.isActive) {
+                    if (Info.env.isActive && !runtime.awaitingBoot) {
                         TextButton(onClick = onUninstall) {
                             Text(stringResource(CoreR.string.uninstall_magisk_title), color = MaterialTheme.colorScheme.error)
                         }
@@ -612,6 +613,7 @@ private fun AppCard(
     state: HomeViewModel.State,
     version: String,
     remoteVersion: String,
+    updateMessage: Int,
     progress: Int?,
     isHidden: Boolean,
     onManagerPressed: () -> Unit,
@@ -689,12 +691,12 @@ private fun AppCard(
 
             if (state == HomeViewModel.State.INVALID) {
                 Text(
-                    text = stringResource(CoreR.string.update_unavailable),
+                    text = stringResource(updateMessage),
                     modifier = Modifier.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else if (state != HomeViewModel.State.LOADING) {
+            } else if (state == HomeViewModel.State.OUTDATED) {
                 AppDetailRow(label = stringResource(CoreR.string.home_latest_version), value = remoteVersion)
             }
             AppDetailRow(label = stringResource(CoreR.string.home_installed_version), value = version)
@@ -739,7 +741,7 @@ private fun AppDetailRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = value,
+            text = "\u2066$value\u2069",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -975,8 +977,10 @@ private fun UninstallComposableDialog(
         title = stringResource(CoreR.string.uninstall_magisk_title),
         confirmText = stringResource(CoreR.string.complete_uninstall),
         onConfirm = onCompleteUninstall,
-        dismissText = stringResource(if (Info.isSystemMode) android.R.string.cancel else CoreR.string.restore_img),
-        onDismiss = if (Info.isSystemMode) onDismiss else onRestoreImage,
+        dismissText = stringResource(android.R.string.cancel),
+        onDismiss = onDismiss,
+        neutralText = if (Info.isSystemMode) null else stringResource(CoreR.string.restore_img),
+        onNeutral = if (Info.isSystemMode) null else onRestoreImage,
         scrollable = true,
     ) {
         Text(text = stringResource(if (Info.isSystemMode) CoreR.string.system_mode_uninstall_msg else CoreR.string.uninstall_magisk_msg))

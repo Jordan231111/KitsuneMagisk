@@ -39,6 +39,7 @@
     <string name="patch_format_outputs">Ảnh khởi động, payload.bin, ZIP OTA đầy đủ và ZIP ảnh gốc tạo ra tệp .img. Gói AP Samsung tạo ra tệp .tar.</string>
     <string name="select_patch_file">Chọn và vá tệp</string>
     <string name="patch_file_msg">Chọn tệp ảnh, payload.bin, ZIP OTA đầy đủ, ZIP ảnh gốc hoặc TAR AP Samsung</string>
+    <string name="patch_saved">Đã lưu tệp đã vá. Hãy cài riêng tệp này trên thiết bị gốc.</string>
     <string name="reboot_delay_toast">Khởi động lại sau 5 giây…</string>
     <string name="flash_screen_title">Cài đặt</string>
 
@@ -48,6 +49,10 @@
     <string name="prompt">Nhắc nhở</string>
     <string name="grant">Cấp phép</string>
     <string name="su_warning">Cấp toàn quyền truy cập vào thiết bị của bạn.\nTừ chối nếu bạn không chắc chắn!</string>
+    <string name="su_duration">Thời hạn</string>
+    <string name="su_until">Đến %1$s</string>
+    <string name="su_restricted">Bị giới hạn</string>
+    <string name="su_restricted_warning">Cấp quyền root có giới hạn. Nếu không chắc, hãy từ chối.</string>
     <string name="forever">Mãi mãi</string>
     <string name="once">Một lần</string>
     <string name="tenmin">10 phút</string>
@@ -153,7 +158,7 @@
     <string name="settings_customization">Tùy biến</string>
     <string name="setting_add_shortcut_summary">Thêm một phím tắt đẹp vào màn hình trong trường hợp khó tìm ra tên và biểu tượng sau khi ẩn ứng dụng</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Giúp tránh tình trạng giả mạo kết quả tra cứu DNS ở một số quốc gia</string>
+    <string name="settings_doh_description">Thử Cloudflare trước, sau đó dùng DNS hệ thống.</string>
     <string name="settings_random_name_title">Đặt tên ngẫu nhiên cho tệp đầu ra</string>
     <string name="settings_random_name_description">Đặt tên ngẫu nhiên cho tệp ảnh và tệp TAR sau khi vá để tránh bị phát hiện</string>
 
@@ -246,7 +251,7 @@
     <string name="confirm_install_title">Xác nhận cài đặt</string>
     <string name="settings_su_auth_title">Xác thực người dùng</string>
     <string name="settings_su_restrict_title">Giới hạn quyền root</string>
-    <string name="settings_su_restrict_summary">Mặc định giới hạn quyền root của các ứng dụng mới được cấp quyền Superuser. Cảnh báo: Hầu hết ứng dụng sẽ không hoạt động đúng cách. Chỉ bật khi bạn hiểu rõ tác động của tùy chọn này.</string>
+    <string name="settings_su_restrict_summary">Giới hạn quyền root mới cấp. Nhiều ứng dụng cần toàn quyền để hoạt động.</string>
     <string name="settings_color_mode">Chế độ màu</string>
     <string name="su_notification_channel">Thông báo của Superuser</string>
     <string name="su_notification_granted_title">Đã cấp quyền Superuser</string>

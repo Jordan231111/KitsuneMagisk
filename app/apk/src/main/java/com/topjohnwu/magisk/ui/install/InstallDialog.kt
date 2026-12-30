@@ -437,7 +437,7 @@ fun DownloadComposableDialog(
                 label = { Text(stringResource(CoreR.string.download_dialog_title)) },
                 supportingText = {
                     val limit = if (draft.overflow) " (≤ $MAX_URL_LENGTH)" else ""
-                    Text(stringResource(CoreR.string.download_dialog_msg) + limit)
+                    Text(if (isError || draft.overflow) stringResource(CoreR.string.download_dialog_msg) + limit else "HTTPS")
                 },
                 isError = isError || draft.overflow,
                 singleLine = true,

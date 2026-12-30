@@ -14,7 +14,6 @@ import retrofit2.HttpException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-import timber.log.Timber
 import java.io.IOException
 
 private fun selectedUpdateUrl(client: UpdateClient): String =
@@ -36,17 +35,18 @@ internal fun selectedUpdateChannel(client: UpdateClient): String = UpdateClient.
 class NetworkService(
     private val raw: RawUrl,
 ) {
-    suspend fun fetchUpdate(): UpdateInfo? = try {
-        runInterruptible(Dispatchers.IO) {
-            val metadata = fetchUpdateMetadata(VerifiedUpdates.client(com.topjohnwu.magisk.core.AppContext))
-            UpdateInfo(metadata.versionName, metadata.versionCode, metadata.manager.url,
-                metadata.notes, metadata.envelope, metadata.channel, metadata.expiresAt)
+    suspend fun fetchUpdate(): UpdateInfo = runInterruptible(Dispatchers.IO) {
+        val metadata = try {
+            fetchUpdateMetadata(VerifiedUpdates.client(com.topjohnwu.magisk.core.AppContext))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            throw e
+        } catch (e: Exception) {
+            throw IOException("Cannot read signed update", e)
         }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Timber.e(e)
-        null
+        UpdateInfo(metadata.versionName, metadata.versionCode, metadata.manager.url,
+            metadata.notes, metadata.envelope, metadata.channel, metadata.expiresAt)
     }
 
     private inline fun <T> wrap(factory: () -> T): T {

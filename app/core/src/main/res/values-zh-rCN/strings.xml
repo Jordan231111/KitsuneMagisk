@@ -40,6 +40,7 @@
     <string name="patch_format_outputs">启动映像、payload.bin、完整 OTA ZIP 包和出厂映像 ZIP 包会生成 .img 文件。三星 AP 压缩包会生成 .tar 文件。</string>
     <string name="select_patch_file">选择并修补文件</string>
     <string name="patch_file_msg">选择映像文件、payload.bin、完整 OTA ZIP 包、出厂映像 ZIP 包或三星 AP TAR 包</string>
+    <string name="patch_saved">已保存修补后的文件。请在原设备上单独安装。</string>
     <string name="download_patch_file">下载并修补映像</string>
     <string name="download_dialog_title">输入映像链接</string>
     <string name="download_dialog_msg">映像文件、payload.bin、完整 OTA ZIP 包、出厂映像 ZIP 包或三星 AP TAR 包的 HTTPS 链接</string>
@@ -52,6 +53,10 @@
     <string name="prompt">提示</string>
     <string name="grant">允许</string>
     <string name="su_warning">将授予对该设备的最高权限。\n如果不确定，请拒绝！</string>
+    <string name="su_duration">有效期</string>
+    <string name="su_until">截至 %1$s</string>
+    <string name="su_restricted">受限</string>
+    <string name="su_restricted_warning">授予有限的 root 权限。不确定时请拒绝。</string>
     <string name="forever">永久</string>
     <string name="once">仅此一次</string>
     <string name="tenmin">10 分钟</string>
@@ -166,7 +171,7 @@
     <string name="settings_su_tapjack_title">点按劫持保护</string>
     <string name="settings_su_auth_title">身份验证</string>
     <string name="settings_su_restrict_title">限制超级用户权能</string>
-    <string name="settings_su_restrict_summary">默认限制新的超级用户应用。警告，这会破坏大多数应用，不建议启用。</string>
+    <string name="settings_su_restrict_summary">默认限制新授予的 root 权限。许多应用需要完整权限才能运行。</string>
     <string name="settings_customization">个性化</string>
     <string name="settings_color_mode">主题颜色</string>
     <string name="color_mode_system">跟随系统</string>
@@ -174,7 +179,7 @@
     <string name="color_mode_dark">深色主题</string>
     <string name="setting_add_shortcut_summary">在隐藏后难以识别名称和图标的情况下，添加快捷方式到桌面</string>
     <string name="settings_doh_title">安全 DNS（DoH）</string>
-    <string name="settings_doh_description">解决某些地区的 DNS 污染问题</string>
+    <string name="settings_doh_description">优先使用 Cloudflare，失败时使用系统 DNS。</string>
     <string name="settings_random_name_title">随机文件名</string>
     <string name="settings_random_name_description">随机修补映像和 tar 文件的文件名以防止检测</string>
     <string name="multiuser_mode">多用户模式</string>

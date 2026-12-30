@@ -6,6 +6,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,6 +64,7 @@ fun FlashScreen(
 
     val statusText = stringResource(flashState.statusLabel(reading = canCancelInput))
 
+    val output = viewModel.outputName?.takeIf { viewModel.isFileOperation && flashState == FlashViewModel.State.SUCCESS }
     com.topjohnwu.magisk.utils.LockOperationOrientation()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
@@ -109,13 +114,28 @@ fun FlashScreen(
             )
         }
     ) { padding ->
-        TerminalScreen(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            retainedEmulator = viewModel.emulator,
-            onEmulatorCreated = { viewModel.onEmulatorCreated(it) },
-        )
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (output != null) {
+                Column(Modifier.fillMaxWidth().heightIn(max = 148.dp)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(stringResource(CoreR.string.patch_saved), style = MaterialTheme.typography.bodyMedium)
+                    SelectionContainer {
+                        Text("\u2066$output\u2069", style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            } else if (flashState == FlashViewModel.State.SUCCESS && showReboot) {
+                Text(stringResource(if (viewModel.flashAction == com.topjohnwu.magisk.core.Const.Value.FLASH_SYSTEM_MODE)
+                    CoreR.string.system_mode_pending else CoreR.string.reboot_apply_change),
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            TerminalScreen(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                retainedEmulator = viewModel.emulator,
+                wrapToWindow = viewModel.isFileOperation,
+                onEmulatorCreated = { viewModel.onEmulatorCreated(it) },
+            )
+        }
     }
 }
 

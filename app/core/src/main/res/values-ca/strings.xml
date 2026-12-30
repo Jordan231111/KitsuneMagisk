@@ -56,6 +56,7 @@
     <string name="patch_format_outputs">Les imatges d’arrencada, payload.bin, els ZIP d’actualització OTA completa i els ZIP de fàbrica generen un fitxer .img. Els arxius AP de Samsung generen un fitxer .tar.</string>
     <string name="select_patch_file">Selecciona i arranja un arxiu</string>
     <string name="patch_file_msg">Seleccioneu una imatge, payload.bin, un ZIP d’actualització OTA completa, un ZIP de fàbrica o un TAR d’AP de Samsung</string>
+    <string name="patch_saved">S’ha desat el fitxer modificat. Instal·la’l per separat al dispositiu original.</string>
     <string name="reboot_delay_toast">Reinici en 5 segons…</string>
     <string name="flash_screen_title">Instal·lació</string>
 
@@ -65,6 +66,10 @@
     <string name="prompt">Preguntar</string>
     <string name="grant">Permetre</string>
     <string name="su_warning">Permet accés total al seu dispositiu.\nDenegui si no n\'està segur!</string>
+    <string name="su_duration">Durada</string>
+    <string name="su_until">Fins a %1$s</string>
+    <string name="su_restricted">Restringit</string>
+    <string name="su_restricted_warning">Concedeix accés root limitat. Si tens dubtes, denega’l.</string>
     <string name="forever">Sempre</string>
     <string name="once">Un cop </string>
     <string name="tenmin">10 mins</string>
@@ -171,7 +176,7 @@
     <string name="settings_customization">Personalització</string>
     <string name="setting_add_shortcut_summary">Afegeix una bonica drecera a la pantalla d\'inici en cas que el nom i la icona siguin difícils de reconèixer després d\'amagar l\'aplicació.</string>
     <string name="settings_doh_title">DNS sobre HTTPS</string>
-    <string name="settings_doh_description">Solució per enverinament de DNS en algunes nacions</string>
+    <string name="settings_doh_description">Prova primer Cloudflare i després el DNS del sistema.</string>
 
     <string name="multiuser_mode">Mode Multiusuari</string>
     <string name="settings_owner_only">Només Administrador del Dispositiu</string>
@@ -230,7 +235,9 @@
     <string name="su_access_named">Accés de superusuari per a %1$s</string>
     <string name="not_installed">No instal·lat</string>
     <string name="reinstall">Torna a instal·lar</string>
-    <string name="update_unavailable">No hi ha cap actualització verificada disponible. Comproveu la connexió i l’hora del dispositiu o instal·leu manualment la versió signada corresponent.</string>
+    <string name="update_unavailable">No s’ha pogut verificar l’actualització. Revisa el canal i l’hora.</string>
+    <string name="update_ahead">L’aplicació és més recent que la versió del canal triat.</string>
+    <string name="update_server_error">Servei d’actualitzacions no disponible. Torna-ho a provar més tard.</string>
     <string name="update_review_required">Les dades de l’actualització han canviat o han caducat. Torneu a cercar actualitzacions.</string>
     <string name="update_feed_hint">Feu servir un canal HTTPS signat pel projecte amb un URL que acabi en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acabeu l’operació actual i torneu enrere abans d’obrir un altre mòdul.</string>
@@ -268,7 +275,7 @@
     <string name="settings_zygisk_summary">Executa parts del Magisk en el dimoni Zygote</string>
     <string name="settings_su_auth_title">Autenticació de l’usuari</string>
     <string name="settings_su_restrict_title">Limita les capacitats de root</string>
-    <string name="settings_su_restrict_summary">Per defecte, es limitaran les aplicacions noves amb accés de superusuari. Això farà que la majoria d’aplicacions deixin de funcionar. Activeu aquesta opció només si sabeu què feu.</string>
+    <string name="settings_su_restrict_summary">Limita els permisos root nous. Moltes aplicacions necessiten accés complet.</string>
     <string name="settings_color_mode">Mode de color</string>
     <string name="settings_random_name_title">Nom de sortida aleatori</string>
     <string name="settings_random_name_description">Assigna noms aleatoris a les imatges i als fitxers TAR amb pedaços per evitar que es detectin.</string>

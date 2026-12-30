@@ -55,6 +55,7 @@
     <string name="patch_format_outputs">Las imágenes de arranque, payload.bin, los ZIP de actualización OTA completa y los ZIP de fábrica generan un archivo .img. Los archivos AP de Samsung generan un archivo .tar.</string>
     <string name="select_patch_file">Seleccionar y parchar un archivo</string>
     <string name="patch_file_msg">Selecciona una imagen, payload.bin, un ZIP de actualización OTA completa, un ZIP de fábrica o un TAR de AP de Samsung</string>
+    <string name="patch_saved">Archivo parcheado guardado. Instálalo por separado en el dispositivo original.</string>
     <string name="reboot_delay_toast">Reiniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
 
@@ -64,6 +65,10 @@
     <string name="prompt">Preguntar</string>
     <string name="grant">Conceder</string>
     <string name="su_warning">Le concedes a esta app acceso completo a tu dispositivo.\n¡Rechaza la solicitud si desconfías de ella!</string>
+    <string name="su_duration">Duración</string>
+    <string name="su_until">Hasta %1$s</string>
+    <string name="su_restricted">Restringido</string>
+    <string name="su_restricted_warning">Concede acceso root limitado. Si tienes dudas, deniega el acceso.</string>
     <string name="forever">Siempre</string>
     <string name="once">Una vez</string>
     <string name="tenmin">10 minutos</string>
@@ -179,7 +184,7 @@
     <string name="settings_customization">Personalización</string>
     <string name="setting_add_shortcut_summary">Añade un atajo a la app con el ícono de Magisk a la pantalla de inicio en caso de que te resulte difícil reconocerla tras haberle cambiado el nombre y el ícono</string>
     <string name="settings_doh_title">DNS sobre HTTPS</string>
-    <string name="settings_doh_description">Proporciona una solución alternativa (workaround) contra el envenenamiento de DNS en algunos países</string>
+    <string name="settings_doh_description">Probar primero Cloudflare y luego el DNS del sistema.</string>
     <string name="multiuser_mode">Modo multiusuario</string>
     <string name="settings_owner_only">Propietario del dispositivo</string>
     <string name="settings_owner_manage">Administrado por el propietario del dispositivo</string>
@@ -261,7 +266,7 @@
     <string name="reboot_safe_mode">Modo seguro</string>
     <string name="module_action">Acción</string>
     <string name="settings_su_restrict_title">Restringir las capacidades de root</string>
-    <string name="settings_su_restrict_summary">Restringirá por defecto las nuevas apps de superusuario. Advertencia: esto hará que la mayoría de las apps dejen de funcionar. No lo actives a menos que sepas lo que haces.</string>
+    <string name="settings_su_restrict_summary">Limita los nuevos permisos root. Muchas apps necesitan acceso completo.</string>
     <string name="settings_color_mode">Modo de color</string>
     <string name="su_notification_channel">Notificaciones de superusuario</string>
     <string name="su_notification_granted_title">Superusuario concedido</string>
@@ -274,7 +279,9 @@
     <string name="theme_system_colors">Colores del sistema</string>
     <string name="module_enable_named">Activar %1$s</string>
     <string name="su_access_named">Acceso de superusuario para %1$s</string>
-    <string name="update_unavailable">No hay ninguna actualización verificada disponible. Comprueba la conexión y la hora del dispositivo o instala manualmente la versión firmada correspondiente.</string>
+    <string name="update_unavailable">No se pudo verificar la actualización. Revisa el canal y la hora.</string>
+    <string name="update_ahead">La app es más reciente que la versión del canal elegido.</string>
+    <string name="update_server_error">Servicio de actualizaciones no disponible. Inténtalo más tarde.</string>
     <string name="update_review_required">Los datos de la actualización han cambiado o han caducado. Vuelve a buscar actualizaciones.</string>
     <string name="update_feed_hint">Usa una fuente de actualizaciones HTTPS firmada por el proyecto cuya URL termine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Finaliza la operación actual y vuelve atrás antes de abrir otro módulo.</string>

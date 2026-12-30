@@ -33,6 +33,7 @@
     <string name="patch_format_outputs">Önyükleme imajları, payload.bin, tam OTA ZIP ve fabrika imajı ZIP dosyalarından .img dosyası oluşturulur. Samsung AP arşivlerinden .tar dosyası oluşturulur.</string>
     <string name="select_patch_file">Bir dosya seçin ve yamalayın</string>
     <string name="patch_file_msg">İmaj, payload.bin, tam OTA ZIP, fabrika imajı ZIP veya Samsung AP TAR dosyası seçin</string>
+    <string name="patch_saved">Yamalı dosya kaydedildi. Asıl cihaza ayrıca yükleyin.</string>
     <string name="reboot_delay_toast">5 saniye içinde yeniden başlatılıyor…</string>
     <string name="flash_screen_title">Kurulum</string>
 
@@ -42,6 +43,10 @@
     <string name="prompt">Sor</string>
     <string name="grant">İzin Ver</string>
     <string name="su_warning">Cihazınıza tam erişim sağlar.\nEmin değilseniz reddedin!</string>
+    <string name="su_duration">Süre</string>
+    <string name="su_until">%1$s tarihine kadar</string>
+    <string name="su_restricted">Kısıtlı</string>
+    <string name="su_restricted_warning">Sınırlı root erişimi verir. Emin değilseniz reddedin.</string>
     <string name="forever">Süresiz</string>
     <string name="once">Bir Kez</string>
     <string name="tenmin">10 dk</string>
@@ -156,7 +161,7 @@
     <string name="settings_su_tapjack_title">Dokunma hırsızlığı (Tapjacking) koruması</string>
     <string name="settings_su_auth_title">Kullanıcı kimlik doğrulaması</string>
     <string name="settings_su_restrict_title">Root yeteneklerini kısıtla</string>
-    <string name="settings_su_restrict_summary">Varsayılan olarak yeni Süper Kullanıcı uygulamalarını kısıtlar. Uyarı: Bu, çoğu uygulamayı bozacaktır. Ne yaptığınızı bilmiyorsanız etkinleştirmeyin.</string>
+    <string name="settings_su_restrict_summary">Yeni root izinlerini sınırla. Birçok uygulamanın tam erişime ihtiyacı vardır.</string>
     <string name="settings_customization">Özelleştirme</string>
     <string name="settings_color_mode">Renk modu</string>
     <string name="color_mode_system">Sistem</string>
@@ -164,7 +169,7 @@
     <string name="color_mode_dark">Koyu</string>
     <string name="setting_add_shortcut_summary">Uygulamayı gizledikten sonra adının ve simgesinin tanınması zorlaşması ihtimaline karşı ana ekrana güzel bir kısayol ekleyin</string>
     <string name="settings_doh_title">HTTPS üzerinden DNS (DoH)</string>
-    <string name="settings_doh_description">Bazı ülkelerdeki DNS zehirlenmesine karşı geçici çözüm</string>
+    <string name="settings_doh_description">Önce Cloudflare, ardından sistem DNS hizmetini dene.</string>
     <string name="settings_random_name_title">Çıktı adını rastgele yap</string>
     <string name="settings_random_name_description">Algılanmayı önlemek için yamalanmış imajların ve tar dosyalarının çıktı adını rastgele oluşturun</string>
     <string name="multiuser_mode">Çoklu kullanıcı modu</string>

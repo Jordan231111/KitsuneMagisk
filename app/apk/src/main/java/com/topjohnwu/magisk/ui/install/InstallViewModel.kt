@@ -2,13 +2,11 @@ package com.topjohnwu.magisk.ui.install
 
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import com.topjohnwu.magisk.arch.BaseViewModel
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig.APP_VERSION_CODE
 import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.Info
-import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.model.UpdateInfo
 import com.topjohnwu.magisk.core.tasks.SystemModeConsent
 import com.topjohnwu.magisk.ui.component.MAX_URL_LENGTH
@@ -118,7 +116,6 @@ class InstallViewModel(
         _uiState.update { it.copy(method = method) }
         when (method) {
             Method.PATCH -> {
-                AppContext.toast(CoreR.string.patch_file_msg, Toast.LENGTH_LONG)
                 _uiState.update { it.copy(requestFilePicker = true) }
             }
             Method.INACTIVE_SLOT -> {

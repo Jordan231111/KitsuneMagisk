@@ -2,6 +2,7 @@ package com.topjohnwu.magisk.core.utils
 
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
@@ -20,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.BufferedWriter
@@ -413,7 +415,20 @@ object MediaStoreUtils {
         val name = label?.takeIf { it.isNotEmpty() }
             ?: lastPathSegment?.sanitizeDisplayName()?.takeIf { it.isNotEmpty() }
             ?: "module.zip"
-        return if (provider.isNullOrEmpty()) name else "$name ($provider)"
+        if (provider.isNullOrEmpty()) return name
+        // Keep third-party authorities visible. Only system providers may
+        // substitute a localized label for their package identifier.
+        val source = withContext(Dispatchers.IO) {
+            try {
+                val pm = AppContext.packageManager
+                pm.resolveContentProvider(provider, 0)
+                    ?.takeIf { it.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
+                    ?.loadLabel(pm)?.toString()?.sanitizeDisplayName()?.takeIf { it.isNotBlank() }
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+        return "$name (${source ?: provider})"
     }
 
     interface UriFile {

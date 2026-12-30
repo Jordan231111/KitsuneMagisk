@@ -89,7 +89,7 @@ fun SuperuserDetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(CoreR.string.settings)) },
+                title = { Text(stringResource(CoreR.string.superuser_access)) },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack
@@ -164,8 +164,9 @@ fun SuperuserDetailScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            PolicySummary(app.policy)
                             Text(
-                                text = "UID: ${app.policy.uid}",
+                                text = "UID ${app.policy.uid}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

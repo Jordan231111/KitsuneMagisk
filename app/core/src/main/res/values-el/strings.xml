@@ -47,7 +47,9 @@
     <string name="home_installed_version">Τρέχουσα έκδοση</string>
     <string name="home_latest_version">Διαθέσιμη έκδοση</string>
     <string name="invalid_update_channel">Λανθασμένο κανάλι ενημέρωσης</string>
-    <string name="update_unavailable">Δεν υπάρχει διαθέσιμη επαληθευμένη ενημέρωση. Ελέγξτε τη σύνδεση και την ώρα της συσκευής ή εγκαταστήστε χειροκίνητα την κατάλληλη υπογεγραμμένη έκδοση.</string>
+    <string name="update_unavailable">Δεν επαληθεύτηκε η ενημέρωση. Ελέγξτε το κανάλι και την ώρα.</string>
+    <string name="update_ahead">Η εφαρμογή είναι νεότερη από την έκδοση στο επιλεγμένο κανάλι.</string>
+    <string name="update_server_error">Η υπηρεσία ενημερώσεων δεν είναι διαθέσιμη. Δοκιμάστε αργότερα.</string>
     <string name="update_review_required">Τα στοιχεία της ενημέρωσης άλλαξαν ή έπαψαν να ισχύουν. Ελέγξτε ξανά για ενημερώσεις.</string>
     <string name="update_feed_hint">Χρησιμοποιήστε ροή HTTPS υπογεγραμμένη από το έργο, με διεύθυνση που τελειώνει σε stable.json, beta.json ή canary.json.</string>
     <string name="uninstall_magisk_title">Απεγκατάσταση Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Από εικόνες εκκίνησης, payload.bin, ZIP πλήρους ενημέρωσης OTA και εργοστασιακά ZIP δημιουργείται αρχείο .img. Από αρχεία Samsung AP δημιουργείται αρχείο .tar.</string>
     <string name="select_patch_file">Επέλεξε και κάνε Patch ένα αρχείο</string>
     <string name="patch_file_msg">Επιλέξτε αρχείο εικόνας, payload.bin, ZIP πλήρους ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή Samsung AP TAR</string>
+    <string name="patch_saved">Το τροποποιημένο αρχείο αποθηκεύτηκε. Εγκαταστήστε το χωριστά στην αρχική συσκευή.</string>
     <string name="download_patch_file">Λήψη και τροποποίηση αρχείου</string>
     <string name="download_dialog_title">Εισαγάγετε το URL του αρχείου εικόνας</string>
     <string name="download_dialog_msg">Διεύθυνση HTTPS για αρχείο εικόνας, payload.bin, ZIP πλήρους ενημέρωσης OTA, ZIP εργοστασιακής εικόνας ή Samsung AP TAR</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Προτροπή</string>
     <string name="grant">Αποδοχή</string>
     <string name="su_warning">Δίνει πλήρη πρόσβαση στη συσκευή σας.\nΑρνηθείτε αν δεν είστε σίγουρος/η!</string>
+    <string name="su_duration">Διάρκεια</string>
+    <string name="su_until">Μέχρι %1$s</string>
+    <string name="su_restricted">Περιορισμένη πρόσβαση</string>
+    <string name="su_restricted_warning">Δίνει περιορισμένη πρόσβαση root. Σε περίπτωση αμφιβολίας επιλέξτε απόρριψη.</string>
     <string name="forever">Μόνιμα</string>
     <string name="once">Μία φορά</string>
     <string name="tenmin">10 λεπτά</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Ενεργοποίηση προστασίας Tapjacking</string>
     <string name="settings_su_auth_title">Έλεγχος ταυτότητας χρήστη</string>
     <string name="settings_su_restrict_title">Περιορισμός δικαιωμάτων root</string>
-    <string name="settings_su_restrict_summary">Περιορίζει από προεπιλογή τα δικαιώματα των νέων εφαρμογών με πρόσβαση υπερχρήστη. Προσοχή! Οι περισσότερες εφαρμογές θα σταματήσουν να λειτουργούν. Ενεργοποιήστε την επιλογή μόνο αν γνωρίζετε τι κάνετε.</string>
+    <string name="settings_su_restrict_summary">Περιορισμός νέων αδειών root. Πολλές εφαρμογές χρειάζονται πλήρη πρόσβαση.</string>
     <string name="settings_customization">Προσαρμογή</string>
     <string name="settings_color_mode">Λειτουργία χρωμάτων</string>
     <string name="setting_add_shortcut_summary">Προσθέστε μια όμορφη συντόμευση στην αρχική οθόνη σε περίπτωση που το όνομα και το εικονίδιο είναι δύσκολο να αναγνωριστούν αφού κρύψετε την εφαρμογή</string>
     <string name="settings_doh_title">DNS μέσω HTTPS</string>
-    <string name="settings_doh_description">Λύση DNS poisoning για μερικά έθνη</string>
+    <string name="settings_doh_description">Πρώτα Cloudflare, έπειτα το DNS του συστήματος.</string>
     <string name="settings_random_name_title">Τυχαίο όνομα αρχείου εξόδου</string>
     <string name="settings_random_name_description">Απόδοση τυχαίων ονομάτων στα τροποποιημένα αρχεία εικόνας και TAR ώστε να αποφεύγεται η ανίχνευσή τους</string>
 

@@ -47,7 +47,9 @@
     <string name="home_installed_version">Zainstalowany</string>
     <string name="home_latest_version">Ostatni</string>
     <string name="invalid_update_channel">Nieprawidłowy kanał aktualizacji</string>
-    <string name="update_unavailable">Brak zweryfikowanej aktualizacji. Sprawdź połączenie i godzinę na urządzeniu lub ręcznie zainstaluj odpowiednie podpisane wydanie.</string>
+    <string name="update_unavailable">Nie można zweryfikować aktualizacji. Sprawdź kanał i czas.</string>
+    <string name="update_ahead">Aplikacja jest nowsza niż wersja w wybranym kanale.</string>
+    <string name="update_server_error">Usługa aktualizacji jest niedostępna. Spróbuj później.</string>
     <string name="update_review_required">Dane aktualizacji zmieniły się lub straciły ważność. Ponownie sprawdź dostępność aktualizacji.</string>
     <string name="update_feed_hint">Użyj podpisanego przez projekt kanału aktualizacji HTTPS, którego adres kończy się na stable.json, beta.json lub canary.json.</string>
     <string name="uninstall_magisk_title">Odinstalowywanie Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Z obrazów rozruchowych, pliku payload.bin, archiwów ZIP z pełną aktualizacją OTA i fabrycznych archiwów ZIP powstaje plik .img. Z archiwów Samsung AP powstaje plik .tar.</string>
     <string name="select_patch_file">Wybierz i załataj plik</string>
     <string name="patch_file_msg">Wybierz obraz, payload.bin, ZIP z pełną aktualizacją OTA, ZIP z obrazem fabrycznym lub plik Samsung AP TAR</string>
+    <string name="patch_saved">Zapisano zmodyfikowany plik. Zainstaluj go osobno na urządzeniu źródłowym.</string>
     <string name="download_patch_file">Pobierz i załataj plik</string>
     <string name="download_dialog_title">Wprowadź adres URL obrazu</string>
     <string name="download_dialog_msg">Adres HTTPS obrazu, pliku payload.bin, archiwum ZIP z pełną aktualizacją OTA, archiwum ZIP z obrazem fabrycznym lub pliku Samsung AP TAR</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Zapytaj</string>
     <string name="grant">Zezwól</string>
     <string name="su_warning">Udziela pełnego dostępu do urządzenia.\nOdmów, jeżeli nie jesteś pewien!</string>
+    <string name="su_duration">Czas trwania</string>
+    <string name="su_until">Do %1$s</string>
+    <string name="su_restricted">Ograniczony dostęp</string>
+    <string name="su_restricted_warning">Przyznaje ograniczony dostęp root. W razie wątpliwości odmów.</string>
     <string name="forever">Zawsze</string>
     <string name="once">Raz</string>
     <string name="tenmin">10 min</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Ochrona przed Tapjackingiem (niezamierzonym kliknięciem)</string>
     <string name="settings_su_auth_title">Uwierzytelnianie użytkownika</string>
     <string name="settings_su_restrict_title">Ogranicz możliwości roota</string>
-    <string name="settings_su_restrict_summary">Nowe aplikacje z uprawnieniami superużytkownika będą domyślnie podlegać ograniczeniom. Uwaga! Większość aplikacji przestanie działać poprawnie. Włącz tę opcję tylko wtedy, gdy wiesz, co robisz.</string>
+    <string name="settings_su_restrict_summary">Ogranicz nowe uprawnienia root. Wiele aplikacji wymaga pełnego dostępu.</string>
     <string name="settings_customization">Personalizacja</string>
     <string name="settings_color_mode">Tryb kolorów</string>
     <string name="setting_add_shortcut_summary">Umieść ładny skrót na ekranie głównym na wypadek, gdyby nazwa i ikona były trudne do rozpoznania po ukryciu aplikacji</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Zapobiegaj zatruwaniu DNS (DNS poisoning) w niektórych krajach</string>
+    <string name="settings_doh_description">Najpierw użyj Cloudflare, potem systemowego DNS.</string>
     <string name="settings_random_name_title">Losowa nazwa pliku wynikowego</string>
     <string name="settings_random_name_description">Nadawaj załatanym obrazom i plikom TAR losowe nazwy, aby zapobiec ich wykryciu na podstawie nazwy</string>
 

@@ -44,6 +44,7 @@ import com.topjohnwu.magisk.ui.PendingDownload
 import com.topjohnwu.magisk.ui.PendingDestination
 import com.topjohnwu.magisk.ui.module.OnlineModuleSubject
 import com.topjohnwu.magisk.ui.ThemeState
+import com.topjohnwu.magisk.ui.surequest.requestDuration
 import com.topjohnwu.magisk.ui.component.ConfirmDialogHandleImpl
 import com.topjohnwu.magisk.ui.component.ConfirmResult
 import com.topjohnwu.magisk.ui.component.guardedPermissionRequest
@@ -861,6 +862,14 @@ class ManagerPreferencesTest {
                 releaseOld.complete(Unit)
             }
         }
+    }
+
+    @Test
+    fun newRequestsStartAtOnceAndKeepExplicitDurations() {
+        for (value in listOf(null, -1, Config.Value.TIMEOUT_LIST.size, Int.MAX_VALUE)) {
+            assertEquals(-1L, Config.Value.TIMEOUT_LIST[requestDuration(value)])
+        }
+        for (saved in Config.Value.TIMEOUT_LIST.indices) assertEquals(saved, requestDuration(saved))
     }
 
     @Test
