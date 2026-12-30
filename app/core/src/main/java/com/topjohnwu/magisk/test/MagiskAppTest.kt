@@ -9,6 +9,7 @@ import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.StubApk
+import com.topjohnwu.magisk.core.App
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
@@ -18,6 +19,7 @@ import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.su.SuCallbackHandler
+import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
@@ -28,6 +30,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -115,6 +118,20 @@ class MagiskAppTest : BaseTest {
             assertEquals(android.os.Process.myUid().toString(), fastCmd(delayed, "id -u"))
         }
         assertTrue("The existing session must stay active", Shell.getShell() === main)
+    }
+
+    @Test
+    fun testResolvingRootServiceLeavesApplicationStateUntouched() {
+        val active = Info.stub
+        val placeholder = MagiskAppTest::class.java
+        val data = StubApk.Data().apply {
+            classToComponent = HashMap()
+            rootService = placeholder
+        }
+        App(data.getObject())
+        assertSame(RootUtils::class.java, data.rootService)
+        assertEquals(placeholder.name, data.classToComponent[RootUtils::class.java.name])
+        assertSame(active, Info.stub)
     }
 
     @Test
