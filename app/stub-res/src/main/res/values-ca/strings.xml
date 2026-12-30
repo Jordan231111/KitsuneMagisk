@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Si us plau, connecta\'t a internet! Es necessari fer una actualització total de KitsuneMagisk Manager.</string>
     <string name="dling">Baixant</string>
     <string name="verification_error_msg">No s’ha pogut verificar l’actualització. Comproveu la connexió i l’hora del dispositiu i torneu-ho a provar, o instal·leu l’aplicació completa des de les versions del projecte.</string>
+    <string name="installer_needs_newer_release">Aquest instal·lador necessita una versió més recent. Torna-ho a provar més tard.</string>
+    <string name="update_server_error">Servei d’actualitzacions no disponible. Torna-ho a provar més tard.</string>
     <string name="manual_update">Versions del projecte</string>
 </resources>

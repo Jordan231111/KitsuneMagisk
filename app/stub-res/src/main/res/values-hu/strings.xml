@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Csatlakozz az internethez! Frissíteni kell a teljes KitsuneMagiskre.</string>
     <string name="dling">Letöltés</string>
     <string name="verification_error_msg">A frissítés ellenőrzése sikertelen. Ellenőrizd a kapcsolatot és a készülék óráját, majd próbáld újra, vagy telepítsd a teljes alkalmazást a projekt kiadásaiból.</string>
+    <string name="installer_needs_newer_release">Ehhez a telepítőhöz újabb verzió szükséges. Próbáld újra később.</string>
+    <string name="update_server_error">A frissítési szolgáltatás nem érhető el. Próbálja később.</string>
     <string name="manual_update">A projekt kiadásai</string>
 </resources>

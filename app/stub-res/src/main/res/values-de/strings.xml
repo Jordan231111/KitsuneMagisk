@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Bitte Internetverbindung herstellen! Das Upgrade zum vollständigen KitsuneMagisk Manager ist erforderlich.</string>
     <string name="dling">Herunterladen...</string>
     <string name="verification_error_msg">Das Update konnte nicht verifiziert werden. Prüfe Verbindung und Gerätezeit und versuche es erneut oder installiere die vollständige App aus den Projektveröffentlichungen.</string>
+    <string name="installer_needs_newer_release">Dieses Installationsprogramm benötigt eine neuere Version. Versuche es später erneut.</string>
+    <string name="update_server_error">Update-Dienst nicht verfügbar. Später erneut versuchen.</string>
     <string name="manual_update">Projektversionen</string>
 </resources>

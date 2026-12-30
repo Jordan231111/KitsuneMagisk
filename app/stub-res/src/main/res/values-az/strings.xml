@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Lütfən internetə qoşulun! Full KitsuneMagisk Manager\'ə yüksəltmə lazımidir.</string>
     <string name="dling">Endirilir</string>
     <string name="verification_error_msg">Yeniləməni doğrulamaq mümkün olmadı. Bağlantını və cihazın vaxtını yoxlayıb yenidən cəhd edin və ya tam tətbiqi layihənin buraxılışlarından quraşdırın.</string>
+    <string name="installer_needs_newer_release">Bu quraşdırıcıya daha yeni versiya lazımdır. Daha sonra yenidən cəhd edin.</string>
+    <string name="update_server_error">Yeniləmə xidməti əlçatan deyil. Sonra yenidən cəhd edin.</string>
     <string name="manual_update">Layihə buraxılışları</string>
 </resources>

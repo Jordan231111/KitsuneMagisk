@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Интернетке қосылыңызшы! KitsuneMagisk қолданбасын жаңарту керек.</string>
     <string name="dling">Жүктеп алуда</string>
     <string name="verification_error_msg">Жаңартуды тексеру мүмкін болмады. Байланыс пен құрылғы уақытын тексеріп, қайталап көріңіз немесе жоба шығарылымдарынан қолданбаның толық нұсқасын орнатыңыз.</string>
+    <string name="installer_needs_newer_release">Бұл орнатқышқа жаңарақ нұсқа қажет. Кейінірек қайталап көріңіз.</string>
+    <string name="update_server_error">Жаңарту қызметі қолжетімсіз. Кейінірек қайталаңыз.</string>
     <string name="manual_update">Жоба шығарылымдары</string>
 </resources>

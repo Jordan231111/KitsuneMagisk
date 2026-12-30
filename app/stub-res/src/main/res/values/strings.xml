@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Connect to the internet to install the full KitsuneMagisk app.</string>
     <string name="dling">Downloading</string>
     <string name="verification_error_msg">Unable to verify the update. Check your connection and device time, then retry or install the full manager from the project releases.</string>
+    <string name="installer_needs_newer_release">This installer needs a newer release. Try again later.</string>
+    <string name="update_server_error">Update service unavailable. Try again later.</string>
     <string name="manual_update">Project releases</string>
 </resources>

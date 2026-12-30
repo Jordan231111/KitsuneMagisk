@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Controlla la connessione a Internet! È necessaria per l\'aggiornamento alla versione completa di KitsuneMagisk.</string>
     <string name="dling">Download in corso</string>
     <string name="verification_error_msg">Impossibile verificare l’aggiornamento. Controlla la connessione e l’ora del dispositivo e riprova, oppure installa l’app completa dalle versioni del progetto.</string>
+    <string name="installer_needs_newer_release">Questo programma di installazione richiede una versione più recente. Riprova più tardi.</string>
+    <string name="update_server_error">Servizio di aggiornamento non disponibile. Riprova più tardi.</string>
     <string name="manual_update">Versioni del progetto</string>
 </resources>

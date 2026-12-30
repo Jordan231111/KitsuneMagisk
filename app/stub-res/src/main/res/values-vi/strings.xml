@@ -3,5 +3,7 @@
     <string name="no_internet_msg">Hãy kết nối Internet để cài đặt bản KitsuneMagisk đầy đủ.</string>
     <string name="dling">Đang tải xuống</string>
     <string name="verification_error_msg">Không thể xác minh bản cập nhật. Hãy kiểm tra kết nối và giờ của thiết bị rồi thử lại hoặc cài ứng dụng đầy đủ từ bản phát hành của dự án.</string>
+    <string name="installer_needs_newer_release">Trình cài đặt này cần phiên bản mới hơn. Vui lòng thử lại sau.</string>
+    <string name="update_server_error">Dịch vụ cập nhật không khả dụng. Vui lòng thử lại sau.</string>
     <string name="manual_update">Bản phát hành</string>
 </resources>

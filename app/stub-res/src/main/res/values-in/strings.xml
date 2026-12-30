@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Harap sambungkan ke Internet! Peningkatan ke KitsuneMagisk penuh diperlukan.</string>
     <string name="dling">Mengunduh</string>
     <string name="verification_error_msg">Pembaruan tidak dapat diverifikasi. Periksa koneksi dan waktu perangkat, lalu coba lagi atau instal aplikasi lengkap dari rilis proyek.</string>
+    <string name="installer_needs_newer_release">Penginstal ini memerlukan versi yang lebih baru. Coba lagi nanti.</string>
+    <string name="update_server_error">Layanan pembaruan tidak tersedia. Coba lagi nanti.</string>
     <string name="manual_update">Rilis proyek</string>
 </resources>

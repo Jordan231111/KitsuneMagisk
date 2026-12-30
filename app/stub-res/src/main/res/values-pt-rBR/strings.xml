@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Por favor, conecte-se à internet! É necessário atualizar para o KitsuneMagisk completo.</string>
     <string name="dling">Baixando</string>
     <string name="verification_error_msg">Não foi possível verificar a atualização. Confira a conexão e a hora do dispositivo e tente de novo ou instale o aplicativo completo pelas versões do projeto.</string>
+    <string name="installer_needs_newer_release">Este instalador precisa de uma versão mais recente. Tente novamente mais tarde.</string>
+    <string name="update_server_error">Serviço de atualização indisponível. Tente mais tarde.</string>
     <string name="manual_update">Versões do projeto</string>
 </resources>

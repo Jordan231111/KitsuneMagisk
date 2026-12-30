@@ -3,5 +3,7 @@
     <string name="dling">ダウンロード中</string>
     <string name="no_internet_msg">インターネットに接続してください！フルバージョンの KitsuneMagisk Manager が必要です。</string>
     <string name="verification_error_msg">更新を検証できませんでした。接続と端末の時刻を確認して再試行するか、プロジェクトのリリースから完全版アプリをインストールしてください。</string>
+    <string name="installer_needs_newer_release">このインストーラーには新しいバージョンが必要です。後でもう一度お試しください。</string>
+    <string name="update_server_error">更新サービスを利用できません。しばらくしてから再試行してください。</string>
     <string name="manual_update">プロジェクトのリリース</string>
 </resources>

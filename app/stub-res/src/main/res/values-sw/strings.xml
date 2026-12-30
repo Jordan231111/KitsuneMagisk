@@ -4,5 +4,7 @@
     <string name="no_internet_msg">Tafadhali unganisha kwenye Mtandao! Kusasisha hadi KitsuneMagisk kamili inahitajika.</string>
     <string name="dling">Inapakua</string>
     <string name="verification_error_msg">Imeshindikana kuthibitisha sasisho. Angalia muunganisho na saa ya kifaa, kisha ujaribu tena au usakinishe programu kamili kutoka kwenye matoleo ya mradi.</string>
+    <string name="installer_needs_newer_release">Kisakinishi hiki kinahitaji toleo jipya zaidi. Jaribu tena baadaye.</string>
+    <string name="update_server_error">Huduma ya masasisho haipatikani. Jaribu tena baadaye.</string>
     <string name="manual_update">Matoleo ya mradi</string>
 </resources>

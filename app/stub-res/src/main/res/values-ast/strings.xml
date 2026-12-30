@@ -4,5 +4,7 @@
     <string name="no_internet_msg">¡Conéctate a internet! Tienes d\'instalar la versión completa de KitsuneMagisk.</string>
     <string name="dling">Baxando</string>
     <string name="verification_error_msg">Nun se pudo verificar l’anovamientu. Revisa la conexón y la hora del preséu y volvi tentalo, o instala la aplicación completa dende les versiones del proyeutu.</string>
+    <string name="installer_needs_newer_release">Esti instalador precisa una versión más nueva. Volvi tentalo más sero.</string>
+    <string name="update_server_error">El serviciu d’anovamientos nun ta disponible. Vuelve tentalo más tarde.</string>
     <string name="manual_update">Versiones del proyeutu</string>
 </resources>
