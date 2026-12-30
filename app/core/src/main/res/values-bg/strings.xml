@@ -281,7 +281,7 @@
     <string name="setup_fail">Грешка при първоначална настройка</string>
     <string name="env_fix_title">Необходима е допълнителна настройка</string>
     <string name="env_fix_msg">За да работи Magisk нормално, устройството се нуждае от допълнителна настройка. Да бъде ли продължено след рестарт?</string>
-    <string name="env_full_fix_msg">За да работи Magisk нормално, е необходимо да бъде инсталиран отново. Преинсталирайте Magisk от приложението, защото режимът за възстановяване не получава необходимата информация за устройството.</string>
+    <string name="env_full_fix_msg">Преинсталирайте Magisk от това приложение. Режимът за възстановяване може да даде грешни данни за устройството.</string>
     <string name="unsupport_magisk_title">Неподдържано издание на Magisk</string>
     <string name="unsupport_magisk_msg">Това издание на приложението не поддържа издания на Magisk преди %1$s.\n\nПриложението ще се държи все едно няма инсталиран Magisk. Обновете Magisk възможно най-скоро.</string>
     <string name="unsupport_general_title">Неочаквано състояние</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">При възстановяване на пълната версия на приложението настройките му се връщат към стойностите по подразбиране.</string>
     <string name="module_update_failed">Неуспешно актуализиране на част от настройките на модула. Опреснете списъка и опитайте отново.</string>
     <string name="emulator_update_runtime">Обновяване на файловете на средата за изпълнение на емулатора</string>
-    <string name="emulator_update_runtime_summary">Обновяване на инсталираните файлове на Magisk и запазване на текущия образ за първоначално зареждане.</string>
+    <string name="emulator_update_runtime_summary">Обновяването на файловете запазва текущия образ за зареждане. За да смените версията, стартирайте емулатора с образ, коригиран от това приложение.</string>
     <string name="recovery_patch_disk">Да се модифицира ли образът за възстановяване?</string>
     <string name="recovery_patch_summary">Променя се само init_boot_a. Verified Boot може да отхвърли образа. Възстановяването може да изтрие данни. Записването на файл на USB устройство не го прави стартиращо.</string>
     <string name="recovery_save_file">Запазване в Изтеглени</string>

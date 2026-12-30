@@ -281,7 +281,7 @@
     <string name="setup_fail">Sąranka nepavyko</string>
     <string name="env_fix_title">Reikalinga išplėstinė sąranka</string>
     <string name="env_fix_msg">Jūsų įrenginiui reikalinga išplėstinė sąranka, kad Magisk veiktų tinkamai. Norite tęsti ir įrenginį paleisti iš naujo?</string>
-    <string name="env_full_fix_msg">Jūsų įrenginiui reikia iš naujo įdiegti Magisk, kad jis veiktų tinkamai. Iš naujo įdiekite Magisk su programėle, atkūrimo režimas negali gauti teisingos įrenginio informacijos.</string>
+    <string name="env_full_fix_msg">Iš naujo įdiekite „Magisk“ per šią programą. Atkūrimo režimu įrenginio duomenys gali būti netikslūs.</string>
     <string name="unsupport_magisk_title">Nepalaikoma Magisk versija</string>
     <string name="unsupport_magisk_msg">Ši programėlės versija nepalaiko Magisk versijų, žemesnių už %1$s.\n\nProgramėlė veiks taip, lyg Magisk yra neįdiegtas. Kuo greičiau atnaujinkite Magisk.</string>
     <string name="unsupport_general_title">Nenormali būsena</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Atkūrus visą programėlę grąžinami numatytieji programėlės nustatymai.</string>
     <string name="module_update_failed">Nepavyko atnaujinti visų modulio nustatymų. Atnaujinkite sąrašą ir bandykite dar kartą.</string>
     <string name="emulator_update_runtime">Atnaujinti emuliatoriaus vykdymo aplinkos failus</string>
-    <string name="emulator_update_runtime_summary">Atnaujinti įdiegtus „Magisk“ failus ir palikti dabartinį paleidimo atvaizdį</string>
+    <string name="emulator_update_runtime_summary">Atnaujinus failus lieka dabartinis įkrovos atvaizdas. Norėdami pakeisti versiją, paleiskite emuliatorių su šia programa pataisytu atvaizdu.</string>
     <string name="recovery_patch_disk">Pataisyti atkūrimo atvaizdą?</string>
     <string name="recovery_patch_summary">Keičiama tik init_boot_a. „Verified Boot“ gali atmesti atvaizdą. Atkuriant gali būti ištrinti duomenys. Įrašius failą į USB laikmeną, ji netampa paleidimo laikmena.</string>
     <string name="recovery_save_file">Įrašyti į atsisiuntimų aplanką</string>

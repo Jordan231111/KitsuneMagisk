@@ -58,7 +58,7 @@
     <string name="module_enable_named">Bật %1$s</string>
     <string name="su_access_named">Quyền siêu người dùng cho %1$s</string>
     <string name="emulator_update_runtime">Cập nhật tệp hệ thống chạy Magisk trên trình giả lập</string>
-    <string name="emulator_update_runtime_summary">Cập nhật các tệp Magisk đã cài đặt và giữ nguyên ảnh khởi động hiện tại.</string>
+    <string name="emulator_update_runtime_summary">Cập nhật tệp sẽ giữ nguyên ảnh khởi động hiện tại. Để đổi phiên bản, hãy khởi động trình giả lập bằng ảnh đã vá bằng ứng dụng này.</string>
     <string name="app_update">Cập nhật ứng dụng</string>
     <string name="app_reinstall">Cài lại ứng dụng</string>
     <string name="runtime_title">Môi trường chạy</string>

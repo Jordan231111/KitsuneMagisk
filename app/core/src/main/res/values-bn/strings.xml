@@ -50,7 +50,7 @@
     <string name="hidden_restore_defaults">সম্পূর্ণ অ্যাপ পুনরুদ্ধার করলে অ্যাপের সেটিংস ডিফল্ট মানে ফিরে যাবে।</string>
     <string name="module_update_failed">মডিউলের সব সেটিংস আপডেট করা যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।</string>
     <string name="emulator_update_runtime">এমুলেটরের রানটাইম ফাইল আপডেট করুন</string>
-    <string name="emulator_update_runtime_summary">ইনস্টল করা Magisk ফাইলগুলো রিফ্রেশ করুন এবং বর্তমান বুট ইমেজ রেখে দিন।</string>
+    <string name="emulator_update_runtime_summary">ফাইল আপডেট করলে বর্তমান বুট ইমেজ অপরিবর্তিত থাকে। সংস্করণ বদলাতে এই অ্যাপ দিয়ে প্যাচ করা ইমেজসহ এমুলেটর চালু করুন।</string>
     <string name="home_support_title">আমাদের সমর্থন</string>
     <string name="home_item_source">সূত্র</string>
     <string name="home_installed_version">ইনস্টল করা হয়েছে</string>
@@ -289,7 +289,7 @@
     <string name="setup_fail">সেটআপ ব্যর্থ হয়েছে৷</string>
     <string name="env_fix_title">অতিরিক্ত সেটআপ প্রয়োজন</string>
     <string name="env_fix_msg">ম্যাজিস্ক সঠিকভাবে কাজ করার জন্য আপনার ডিভাইসের অতিরিক্ত সেটআপ প্রয়োজন। আপনি কি এগিয়ে যেতে এবং রিবুট করতে চান?</string>
-    <string name="env_full_fix_msg">Magisk ঠিকমতো কাজ করার জন্য আবার ফ্ল্যাশ করা দরকার। অ্যাপ থেকে Magisk আবার ইনস্টল করুন। রিকভারি মোডে ডিভাইসের সঠিক তথ্য পাওয়া যায় না।</string>
+    <string name="env_full_fix_msg">এই অ্যাপ থেকে Magisk আবার ইনস্টল করুন। রিকভারি মোডে ডিভাইসের তথ্য ভুল হতে পারে।</string>
     <string name="unsupport_magisk_title">অসমর্থিত ম্যাজিস্ক সংস্করণ</string>
     <string name="unsupport_magisk_msg">অ্যাপটির এই সংস্করণটি %1$s-এর চেয়ে কম ম্যাগিস্ক সংস্করণগুলিকে সমর্থন করে না৷\n\nঅ্যাপটি এমন আচরণ করবে যেন কোনও ম্যাজিস্ক ইনস্টল করা নেই, দয়া করে যত তাড়াতাড়ি সম্ভব ম্যাজিস্ক আপগ্রেড করুন।</string>
     <string name="unsupport_general_title">অস্বাভাবিক অবস্থা</string>

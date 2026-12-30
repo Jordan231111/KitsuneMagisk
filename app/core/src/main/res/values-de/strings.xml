@@ -281,7 +281,7 @@
     <string name="setup_fail">Setup fehlgeschlagen</string>
     <string name="env_fix_title">Zusätzliche Einrichtung erforderlich</string>
     <string name="env_fix_msg">Magisk braucht ein zusätzliches Setup, um auf deinem Gerät zu funktionieren. Willst du fortfahren und dein Gerät neustarten?</string>
-    <string name="env_full_fix_msg">Dein Gerät benötigt einen Reflash von Magisk, um richtig zu funktionieren. Bitte Magisk innerhalb der App neu installieren, der Wiederherstellungsmodus kann keine korrekten Geräteinformationen abrufen.</string>
+    <string name="env_full_fix_msg">Installiere Magisk über diese App neu. Der Wiederherstellungsmodus kann falsche Geräteinformationen liefern.</string>
     <string name="unsupport_magisk_title">Nicht unterstützte Magisk-Version</string>
     <string name="unsupport_magisk_msg">Diese App-Version unterstützt keine Magisk-Version kleiner als %1$s.\n\nDie App verhält sich so, als ob kein Magisk installiert wäre. Bitte Magisk so bald wie möglich aktualisieren.</string>
     <string name="unsupport_general_title">Abnormaler Zustand</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Bei der Wiederherstellung der vollständigen App werden die App-Einstellungen auf ihre Standardwerte zurückgesetzt.</string>
     <string name="module_update_failed">Die Moduleinstellungen konnten nicht vollständig aktualisiert werden. Lade die Liste neu und versuche es erneut.</string>
     <string name="emulator_update_runtime">Laufzeitdateien des Emulators aktualisieren</string>
-    <string name="emulator_update_runtime_summary">Die installierten Magisk-Dateien aktualisieren und das aktuelle Boot-Image beibehalten</string>
+    <string name="emulator_update_runtime_summary">Beim Aktualisieren der Dateien bleibt das Boot-Image gleich. Starte den Emulator zum Versionswechsel mit einem von dieser App gepatchten Image.</string>
     <string name="recovery_patch_disk">Wiederherstellungsabbild patchen?</string>
     <string name="recovery_patch_summary">Nur init_boot_a wird geändert. Verified Boot kann das Abbild ablehnen. Die Wiederherstellung kann Daten löschen. Das Speichern einer Datei auf einem USB-Laufwerk macht es nicht startfähig.</string>
     <string name="recovery_save_file">In Downloads speichern</string>

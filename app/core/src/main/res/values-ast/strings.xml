@@ -225,7 +225,7 @@
     <string name="setup_fail">La configuración falló</string>
     <string name="env_fix_title">Configuración adicional</string>
     <string name="env_fix_msg">El preséu precisa una configuración adicional pa que Magisk funcione afayadizamente. ¿Quies siguir y reaniciar?</string>
-    <string name="env_full_fix_msg">El preséu precisa volver flaxar Magisk pa que funcione afayadizamente. Volvi instalar Magisk dientro de l\'aplicación porque\'l mou de recuperación nun pue consiguir la información correuta del preséu.</string>
+    <string name="env_full_fix_msg">Reinstala Magisk dende esta aplicación. El mou de recuperación pue dar información incorreuta del dispositivu.</string>
     <string name="unsupport_magisk_title">Versión non compatible</string>
     <string name="unsupport_magisk_msg">Esta versión de l\'aplicación nun ye compatible coles versiones de Magisk anteriores a la %1$s.\n\nL\'aplicación va comportase como si Magisk nun tuviere instaláu, anueva Magisk namás que puedas.</string>
     <string name="unsupport_general_title">Estáu anormal</string>
@@ -348,7 +348,7 @@
     <string name="hidden_restore_defaults">Al restaurar l’aplicación completa, les preferencies vuelven a los valores predeterminaos.</string>
     <string name="module_update_failed">Nun pudieron anovase tolos axustes del módulu. Anueva la llista y tentalo otra vuelta.</string>
     <string name="emulator_update_runtime">Anovar los ficheros d’execución del emulador</string>
-    <string name="emulator_update_runtime_summary">Anueva los ficheros de Magisk instalaos y caltién la imaxe d’arranque actual.</string>
+    <string name="emulator_update_runtime_summary">Anovar los ficheros caltién la imaxe d’arranque actual. Pa cambiar de versión, anicia l’emulador con una imaxe parcheada con esta aplicación.</string>
     <string name="recovery_patch_disk">¿Parchiar la imaxe de recuperación?</string>
     <string name="recovery_patch_summary">Namás se modifica init_boot_a. Verified Boot pue refugar la imaxe. La recuperación pue desaniciar datos. Guardar un ficheru nuna unidá USB nun la convierte nuna unidá d’arranque.</string>
     <string name="recovery_save_file">Guardar en Descargues</string>

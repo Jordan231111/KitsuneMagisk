@@ -1027,14 +1027,19 @@ private fun EnvFixComposableDialog(
     onFixEnv: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val needsFullFix = Info.isSystemMode || code == 2 ||
-        !Info.env.matchesApp
+    val needsFullFix = Info.isSystemMode || code == 2 || !Info.env.matchesApp
+    val message = when {
+        !needsFullFix -> CoreR.string.env_fix_msg
+        Info.isEmulator && !Info.isSystemMode && !Info.env.matchesApp ->
+            CoreR.string.emulator_update_runtime_summary
+        else -> CoreR.string.env_full_fix_msg
+    }
 
     MagiskDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = stringResource(CoreR.string.env_fix_title),
-        confirmText = stringResource(android.R.string.ok),
+        confirmText = stringResource(if (needsFullFix) CoreR.string.install_options else android.R.string.ok),
         onConfirm = {
             if (needsFullFix) onNavigateInstall() else onFixEnv()
         },
@@ -1042,10 +1047,6 @@ private fun EnvFixComposableDialog(
         onDismiss = onDismiss,
         scrollable = true,
     ) {
-        Text(
-            text = stringResource(
-                if (needsFullFix) CoreR.string.env_full_fix_msg else CoreR.string.env_fix_msg
-            )
-        )
+        Text(stringResource(message))
     }
 }

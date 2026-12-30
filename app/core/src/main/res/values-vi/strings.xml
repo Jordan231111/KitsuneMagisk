@@ -259,7 +259,7 @@
     <string name="enabled">Đã bật</string>
     <string name="disabled">Đã tắt</string>
     <string name="close">Đóng</string>
-    <string name="env_full_fix_msg">Để thiết bị hoạt động bình thường, bạn cần cài đặt lại Magisk. Hãy cài đặt lại Magisk ngay trong ứng dụng vì chế độ khôi phục không thể lấy chính xác thông tin thiết bị.</string>
+    <string name="env_full_fix_msg">Cài đặt lại Magisk từ ứng dụng này. Chế độ khôi phục có thể cung cấp sai thông tin thiết bị.</string>
     <string name="post_notifications_denied">Hãy cho phép gửi thông báo để dùng tính năng này</string>
     <string name="module_update_failed">Không thể cập nhật một số tùy chọn của mô-đun. Hãy làm mới danh sách rồi thử lại.</string>
     <string name="recovery_patch_disk">Vá ảnh khôi phục?</string>

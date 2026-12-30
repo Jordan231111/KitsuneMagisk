@@ -299,7 +299,7 @@
     <string name="enabled">Aktiv</string>
     <string name="disabled">Deaktiv</string>
     <string name="close">Bağla</string>
-    <string name="env_full_fix_msg">Cihazın düzgün işləməsi üçün Magisk yenidən quraşdırılmalıdır. Magisk-i tətbiq vasitəsilə yenidən quraşdırın. Bərpa rejimi cihaz haqqında düzgün məlumat ala bilmir.</string>
+    <string name="env_full_fix_msg">Magisk-i bu tətbiqdən yenidən quraşdırın. Bərpa rejimi cihaz haqqında yanlış məlumat verə bilər.</string>
     <string name="hide_title">MagiskHide</string>
     <string name="policy_title">MagiskHide / SuList</string>
     <string name="policy_stale">Əvvəlki nəticə, yalnız oxumaq üçün.</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Tam tətbiq bərpa edildikdə tətbiqin ayarları ilkin dəyərlərinə qayıdır.</string>
     <string name="module_update_failed">Modul ayarlarını tam yeniləmək mümkün olmadı. Siyahını təzələyib yenidən cəhd edin.</string>
     <string name="emulator_update_runtime">Emulyatorun icra mühiti fayllarını yenilə</string>
-    <string name="emulator_update_runtime_summary">Cari yükləmə obrazını saxlayaraq quraşdırılmış Magisk fayllarını yeniləyin.</string>
+    <string name="emulator_update_runtime_summary">Fayllar yenilənəndə cari yükləmə obrazı saxlanır. Versiyanı dəyişmək üçün emulyatoru bu tətbiqlə yamaqlanmış obrazla başladın.</string>
     <string name="recovery_patch_disk">Bərpa təsvirinə yamaq tətbiq edilsin?</string>
     <string name="recovery_patch_summary">Yalnız init_boot_a dəyişir. Verified Boot bu təsviri rədd edə bilər. Bərpa zamanı məlumatlar silinə bilər. USB diskə fayl yazmaq onu yükləmə diskinə çevirmir.</string>
     <string name="recovery_save_file">Endirmələrə saxla</string>

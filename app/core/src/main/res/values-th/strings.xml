@@ -212,7 +212,7 @@
     <string name="flash_screen_title">การติดตั้ง</string>
     <string name="ota_restart">ติดตั้งเสร็จแล้ว ให้เลือกรีสตาร์ทในหน้าการอัปเดตระบบของ Android เพื่ออัปเดตให้เสร็จสมบูรณ์</string>
     <string name="env_fix_msg">ต้องตั้งค่าอุปกรณ์เพิ่มเติมเพื่อให้ Magisk ทำงานได้ตามปกติ ต้องการดำเนินการต่อแล้วรีสตาร์ทไหม</string>
-    <string name="env_full_fix_msg">ต้องแฟลช Magisk อีกครั้งจึงจะทำงานได้ตามปกติ โปรดติดตั้ง Magisk อีกครั้งผ่านแอป เนื่องจากโหมดกู้คืนอ่านข้อมูลอุปกรณ์ได้ไม่ถูกต้อง</string>
+    <string name="env_full_fix_msg">ติดตั้ง Magisk อีกครั้งจากแอปนี้ โหมดกู้คืนอาจให้ข้อมูลอุปกรณ์ที่ไม่ถูกต้อง</string>
     <string name="reboot_apply_change">รีสตาร์ทเพื่อให้การเปลี่ยนแปลงมีผล</string>
     <string name="reboot_userspace">ซอฟต์รีบูต</string>
     <string name="reboot_edl">รีสตาร์ทเข้าโหมด EDL</string>
@@ -246,7 +246,7 @@
     <string name="system_mode_recovery_help">เมื่อกู้คืนเสร็จแล้ว ให้รีสตาร์ทอุปกรณ์ หากใช้โปรแกรมจำลอง ให้ปิดอินสแตนซ์นั้นโดยสมบูรณ์แล้วเปิดใหม่</string>
     <string name="system_mode_missing_receipt">ยังมีไฟล์อยู่ในตำแหน่งติดตั้ง System Mode แต่ไม่พบบันทึกการติดตั้ง หากรีเซ็ตพาร์ทิชันข้อมูลผู้ใช้ไปแล้ว ให้กู้คืนอิมเมจระบบเดิมที่ตรงกันก่อนติดตั้ง System Mode อีกครั้ง</string>
     <string name="emulator_update_runtime">อัปเดตไฟล์รันไทม์ของโปรแกรมจำลอง</string>
-    <string name="emulator_update_runtime_summary">อัปเดตไฟล์ Magisk ที่ติดตั้งไว้ โดยเก็บอิมเมจบูตปัจจุบันไว้</string>
+    <string name="emulator_update_runtime_summary">การอัปเดตไฟล์จะคงอิมเมจบูตเดิมไว้ หากต้องการเปลี่ยนเวอร์ชัน ให้เริ่มอีมูเลเตอร์ด้วยอิมเมจที่แพตช์จากแอปนี้</string>
 
     <!-- Superuser and accessibility -->
     <string name="touch_filtered_warning">มีแอปบังหน้าต่างขอสิทธิ์ Superuser อยู่ Magisk จึงตรวจสอบคำตอบของคุณไม่ได้</string>

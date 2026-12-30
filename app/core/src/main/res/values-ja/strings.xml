@@ -281,7 +281,7 @@
     <string name="setup_fail">セットアップに失敗しました</string>
     <string name="env_fix_title">追加のセットアップが必要です</string>
     <string name="env_fix_msg">Magisk を正常に動作させるためには追加のセットアップが必要です。今すぐ再起動しますか？</string>
-    <string name="env_full_fix_msg">端末を正常に動作させるには、Magisk を再度書き込む必要があります。リカバリーモードでは端末の情報を正しく取得できないため、アプリ内から Magisk を再インストールしてください。</string>
+    <string name="env_full_fix_msg">このアプリから Magisk を再インストールしてください。リカバリーモードでは端末情報を正しく取得できない場合があります。</string>
     <string name="unsupport_magisk_title">対応していない Magisk バージョンです</string>
     <string name="unsupport_magisk_msg">このバージョンのアプリではバージョン %1$s 以下の Magisk に対応していません。\n\nアプリで Magisk を使えないため、すぐに Magisk を更新してください</string>
     <string name="unsupport_general_title">異常な状態です</string>
@@ -359,7 +359,7 @@
     <string name="hidden_restore_defaults">完全版アプリを復元すると、アプリの設定はデフォルトに戻ります。</string>
     <string name="module_update_failed">モジュール設定の一部を更新できませんでした。リストを更新して、もう一度お試しください。</string>
     <string name="emulator_update_runtime">エミュレータのランタイムファイルを更新</string>
-    <string name="emulator_update_runtime_summary">現在のブートイメージを維持したまま、インストール済みの Magisk ファイルを更新します。</string>
+    <string name="emulator_update_runtime_summary">ファイルを更新しても現在のブートイメージは変わりません。バージョンを変更するには、このアプリでパッチを適用したイメージでエミュレータを起動してください。</string>
     <string name="recovery_patch_disk">復元イメージにパッチを適用しますか？</string>
     <string name="recovery_patch_summary">変更するのは init_boot_a のみです。Verified Boot で拒否される場合があります。復元によりデータが消去されることがあります。USB ドライブにファイルを保存しても起動用ドライブにはなりません。</string>
     <string name="recovery_save_file">ダウンロードに保存</string>

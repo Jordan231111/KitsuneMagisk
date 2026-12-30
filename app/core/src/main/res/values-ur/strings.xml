@@ -48,7 +48,7 @@
     <string name="hidden_restore_defaults">مکمل ایپ بحال کرنے پر ایپ کی سیٹنگز اپنی ڈیفالٹ حالت میں واپس آ جائیں گی۔</string>
     <string name="module_update_failed">ماڈیول کی تمام سیٹنگز اپ ڈیٹ نہیں ہو سکیں۔ فہرست ریفریش کر کے دوبارہ کوشش کریں۔</string>
     <string name="emulator_update_runtime">ایمولیٹر کی رن ٹائم فائلیں اپ ڈیٹ کریں</string>
-    <string name="emulator_update_runtime_summary">انسٹال شدہ Magisk فائلیں ریفریش کریں اور موجودہ بوٹ امیج برقرار رکھیں۔</string>
+    <string name="emulator_update_runtime_summary">فائلیں اپ ڈیٹ کرنے سے موجودہ بوٹ امیج برقرار رہتی ہے۔ ورژن تبدیل کرنے کے لیے ایمولیٹر کو اس ایپ سے پیچ کی گئی امیج کے ساتھ شروع کریں۔</string>
     <string name="home_support_title">ہماری مدد کریں</string>
     <string name="home_item_source">ذریعہ</string>
     <string name="home_installed_version">انسٹال شدہ</string>
@@ -274,7 +274,7 @@
     <string name="restore_done">بحالی مکمل ہو گئی!</string>
     <string name="restore_fail">اسٹاک بیک اپ موجود نہیں ہے!</string>
     <string name="setup_fail">سیٹ اپ ناکام ہو گیا</string>
-    <string name="env_full_fix_msg">Magisk کو صحیح طریقے سے کام کرنے کے لیے آپ کے آلے کو دوبارہ فلیش کرنے کی ضرورت ہے۔ براہ کرم ایپ کے اندر Magisk کو دوبارہ انسٹال کریں، ریکوری موڈ درست ڈیوائس کی معلومات حاصل نہیں کر سکتا۔</string>
+    <string name="env_full_fix_msg">اسی ایپ سے Magisk دوبارہ انسٹال کریں۔ ریکوری موڈ میں آلے کی معلومات غلط ہو سکتی ہیں۔</string>
     <string name="env_fix_title">اضافی سیٹ اپ درکار ہے</string>
     <string name="env_fix_msg">Magisk کو صحیح طریقے سے کام کرنے کے لیے آپ کے آلے کو اضافی سیٹ اپ کی ضرورت ہے۔ کیا آپ جاری رکھنا چاہتے ہیں اور ریبوٹ کرنا چاہتے ہیں؟</string>
     <string name="unsupport_magisk_title">Magisk کا غیر تعاون یافتہ ورژن</string>

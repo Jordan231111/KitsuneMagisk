@@ -243,7 +243,7 @@
     <string name="setup_fail">Konfigurimi dështoi</string>
     <string name="env_fix_title">Kërkohet konfigurim shtesë</string>
     <string name="env_fix_msg">Pajisja juaj ka nevojë për konfigurim shtesë që Magisk të punojë siç duhet. Dëshironi të vazhdoni dhe të rinisni pajisjen?</string>
-    <string name="env_full_fix_msg">Pajisja juaj ka nevojë të riflash-ojë Magisk që të punojë siç duhet. Ju lutemi ri-instaloni Magisk brenda aplikacionit, mënyra Recovery nuk mund të marrë informacionin e saktë të pajisjes.</string>
+    <string name="env_full_fix_msg">Riinstaloni Magisk nga ky aplikacion. Mënyra e rikuperimit mund të japë të dhëna të gabuara për pajisjen.</string>
     <string name="unsupport_magisk_title">Version i Magisk i pambështetur</string>
     <string name="unsupport_magisk_msg">Ky version i aplikacionit nuk mbështet versione të Magisk më të ulëta se %1$s.\n\nAplikacioni do të sillet sikur nuk ka Magisk të instaluar. Ju lutemi përditësoni Magisk sa më shpejt të jetë e mundur.</string>
     <string name="unsupport_general_title">Gjendje jonormale</string>
@@ -346,7 +346,7 @@
     <string name="hidden_restore_defaults">Kur rikthehet aplikacioni i plotë, cilësimet e tij kthehen në vlerat e parazgjedhura.</string>
     <string name="module_update_failed">Cilësimet e modulit nuk u përditësuan plotësisht. Rifreskoni listën dhe provoni përsëri.</string>
     <string name="emulator_update_runtime">Përditëso skedarët e ekzekutimit të emulatorit</string>
-    <string name="emulator_update_runtime_summary">Rifreskoni skedarët e instaluar të Magisk dhe mbani imazhin aktual të nisjes.</string>
+    <string name="emulator_update_runtime_summary">Përditësimi i skedarëve ruan imazhin aktual të nisjes. Për të ndryshuar versionin, nisni emulatorin me një imazh të modifikuar nga ky aplikacion.</string>
     <string name="recovery_patch_disk">Të ndryshohet imazhi i rikuperimit?</string>
     <string name="recovery_patch_summary">Ndryshon vetëm init_boot_a. Verified Boot mund ta refuzojë imazhin. Rikuperimi mund të fshijë të dhëna. Ruajtja e një skedari në USB nuk e bën atë të nisshme.</string>
     <string name="recovery_save_file">Ruaj te Shkarkimet</string>

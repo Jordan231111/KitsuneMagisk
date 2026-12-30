@@ -236,7 +236,7 @@
     <string name="restore_done">Restauration effectuée !</string>
     <string name="restore_fail">La sauvegarde par défaut n’existe pas !</string>
     <string name="setup_fail">Échec de l’installation</string>
-    <string name="env_full_fix_msg">Votre périphérique nécessite de réinstaller Magisk pour fonctionner correctement. Merci de réinstaller Magisk par l’application, le mode de récupération ne pouvant pas récupérer les informations correctement.</string>
+    <string name="env_full_fix_msg">Réinstallez Magisk depuis cette application. Le mode de récupération peut fournir des informations erronées sur l’appareil.</string>
     <string name="env_fix_title">Installation supplémentaire requise</string>
     <string name="env_fix_msg">Votre appareil a besoin d’une installation supplémentaire afin que Magisk fonctionne correctement. Voulez‑vous effectuer cette installation maintenant puis redémarrer ?</string>
     <string name="unsupport_magisk_title">Version de Magisk non prise en charge</string>
@@ -364,7 +364,7 @@
     <string name="hidden_restore_defaults">La restauration de l’application complète rétablit les préférences par défaut.</string>
     <string name="module_update_failed">Certains paramètres du module n’ont pas pu être mis à jour. Actualisez la liste et réessayez.</string>
     <string name="emulator_update_runtime">Mettre à jour les fichiers d’exécution de l’émulateur</string>
-    <string name="emulator_update_runtime_summary">Actualiser les fichiers Magisk installés et conserver l’image de démarrage actuelle.</string>
+    <string name="emulator_update_runtime_summary">La mise à jour des fichiers conserve l’image de démarrage actuelle. Pour changer de version, démarrez l’émulateur avec une image corrigée par cette application.</string>
     <string name="recovery_patch_disk">Modifier l’image de récupération ?</string>
     <string name="recovery_patch_summary">Seule la partition init_boot_a sera modifiée. Verified Boot peut refuser cette image. La récupération peut effacer des données. Enregistrer un fichier sur un support USB ne le rend pas amorçable.</string>
     <string name="recovery_save_file">Enregistrer dans Téléchargements</string>

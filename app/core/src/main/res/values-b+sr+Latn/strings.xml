@@ -249,7 +249,7 @@
     <string name="setup_fail">Neuspešna postavka</string>
     <string name="env_fix_title">Potrebno dodatno podešavanje</string>
     <string name="env_fix_msg">Vaš uređaj zahteva dodatno podešavanje da bi Magisk radio kako treba. Da li želite nastaviti i pokrenuti ponovo?</string>
-    <string name="env_full_fix_msg">Vaš uređaj zahteva ponovno flešovanje da bi Magisk radio kako treba. Reinstalirajte Magisk kroz aplikaciju, režim oporavka ne može dobiti tačne informacije o uređaju.</string>
+    <string name="env_full_fix_msg">Ponovo instalirajte Magisk iz ove aplikacije. Režim oporavka može dati pogrešne podatke o uređaju.</string>
     <string name="unsupport_magisk_title">Nepodržana verzija Magisk-a</string>
     <string name="unsupport_magisk_msg">Ova verzija aplikacije ne podržava Magisk verzije manje od %1$s.\n\nAplikacija će se ponašati kao da Magisk nije instaliran. Molimo ažurirajte Magisk što pre.</string>
     <string name="unsupport_general_title">Nenormalno stanje</string>
@@ -346,7 +346,7 @@
     <string name="hidden_restore_defaults">Kad vratite punu aplikaciju, njena podešavanja se vraćaju na podrazumevane vrednosti.</string>
     <string name="module_update_failed">Podešavanja modula nisu u potpunosti ažurirana. Osvežite spisak i pokušajte ponovo.</string>
     <string name="emulator_update_runtime">Ažuriraj izvršne datoteke emulatora</string>
-    <string name="emulator_update_runtime_summary">Osvežite instalirane datoteke Magisk-a i zadržite trenutnu sliku za pokretanje.</string>
+    <string name="emulator_update_runtime_summary">Ažuriranje datoteka zadržava trenutnu sliku za pokretanje. Da biste promenili verziju, pokrenite emulator sa slikom koju je zakrpila ova aplikacija.</string>
     <string name="recovery_patch_disk">Izmeniti sliku za oporavak?</string>
     <string name="recovery_patch_summary">Menja se samo init_boot_a. Verified Boot može da odbije sliku. Oporavak može da izbriše podatke. Čuvanje datoteke na USB uređaju ne omogućava pokretanje sistema sa njega.</string>
     <string name="recovery_save_file">Sačuvaj u Preuzimanjima</string>

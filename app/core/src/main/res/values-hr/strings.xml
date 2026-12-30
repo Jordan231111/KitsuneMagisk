@@ -280,7 +280,7 @@
     <string name="setup_fail">Postavljanje nije uspjelo</string>
     <string name="env_fix_title">Zahtijeva dodatno postavljanje</string>
     <string name="env_fix_msg">Za ispravan rad Magiska potrebno je dodatno postaviti uređaj. Želite li nastaviti i ponovno pokrenuti uređaj?</string>
-    <string name="env_full_fix_msg">Za ispravan rad potrebno je ponovno instalirati Magisk. Učinite to iz aplikacije jer u načinu rada za oporavak nije moguće dobiti točne podatke o uređaju.</string>
+    <string name="env_full_fix_msg">Ponovno instalirajte Magisk iz ove aplikacije. Način oporavka može dati netočne podatke o uređaju.</string>
     <string name="unsupport_magisk_title">Nepodržana Magisk verzija</string>
     <string name="unsupport_magisk_msg">Ova verzija aplikacije ne podržava verzije Magiska starije od %1$s.\n\nAplikacija će se ponašati kao da Magisk nije instaliran. Ažurirajte Magisk što prije.</string>
     <string name="unsupport_general_title">Neuobičajeno stanje</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Pri vraćanju pune verzije aplikacije postavke se vraćaju na zadane vrijednosti.</string>
     <string name="module_update_failed">Nije bilo moguće ažurirati sve postavke modula. Osvježite popis i pokušajte ponovno.</string>
     <string name="emulator_update_runtime">Ažuriraj datoteke izvršnog okruženja emulatora</string>
-    <string name="emulator_update_runtime_summary">Osvježi instalirane datoteke Magiska i zadrži trenutačnu sliku za pokretanje.</string>
+    <string name="emulator_update_runtime_summary">Ažuriranjem datoteka zadržava se trenutna slika za pokretanje. Za promjenu verzije pokrenite emulator sa slikom koju je zakrpala ova aplikacija.</string>
     <string name="recovery_patch_disk">Izmijeniti sliku za oporavak?</string>
     <string name="recovery_patch_summary">Mijenja se samo init_boot_a. Verified Boot može odbiti sliku. Oporavak može izbrisati podatke. Spremanje datoteke na USB pogon ne omogućuje pokretanje sustava s njega.</string>
     <string name="recovery_save_file">Spremi u Preuzimanja</string>

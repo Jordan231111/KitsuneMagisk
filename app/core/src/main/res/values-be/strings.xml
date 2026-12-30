@@ -267,7 +267,7 @@
     <string name="setup_fail">Усталяваць не атрымалася</string>
     <string name="env_fix_title">Патрабуецца дадатковая ўсталёўка</string>
     <string name="env_fix_msg">Для карэктнай працы на вашай прыладзе спатрэбіцца ўсталяваць дадатковыя кампаненты. Хочаце працягнуць?</string>
-    <string name="env_full_fix_msg">Для правільнай працы Magisk трэба паўторна прашыць прыладу. Пераўсталюйце Magisk праз праграму, бо ў рэжыме аднаўлення немагчыма атрымаць правільныя звесткі пра прыладу.</string>
+    <string name="env_full_fix_msg">Пераўсталюйце Magisk з гэтай праграмы. Рэжым аднаўлення можа падаваць няправільныя звесткі пра прыладу.</string>
     <string name="unsupport_magisk_title">Непадтрымліваемая версія Magisk</string>
     <string name="unsupport_magisk_msg">Гэтая версія праграмы не падтрымлівае Magisk версіі ніжэй за %1$s.\n\nПраграма будзе працаваць так, як быццам Magisk не ўсталяваны. Як мага хутчэй абнавіце Magisk.</string>
     <string name="unsupport_general_title">Анамальны стан</string>
@@ -345,7 +345,7 @@
     <string name="hidden_restore_defaults">Пры аднаўленні поўнай версіі праграмы яе налады вернуцца да прадвызначаных значэнняў.</string>
     <string name="module_update_failed">Не ўдалося абнавіць усе налады модуля. Абнавіце спіс і паўтарыце спробу.</string>
     <string name="emulator_update_runtime">Абнавіць файлы асяроддзя выканання эмулятара</string>
-    <string name="emulator_update_runtime_summary">Абнавіць усталяваныя файлы Magisk і захаваць бягучы загрузны вобраз.</string>
+    <string name="emulator_update_runtime_summary">Пры абнаўленні файлаў захоўваецца цяперашні загрузачны вобраз. Каб змяніць версію, запусціце эмулятар з вобразам, выпраўленым гэтай праграмай.</string>
     <string name="recovery_patch_disk">Змяніць вобраз аднаўлення?</string>
     <string name="recovery_patch_summary">Зменіцца толькі init_boot_a. Verified Boot можа адхіліць вобраз. Аднаўленне можа выдаліць даныя. Захаванне файла на USB-назапашвальніку не робіць яго загрузным.</string>
     <string name="recovery_save_file">Захаваць у «Спампоўкі»</string>

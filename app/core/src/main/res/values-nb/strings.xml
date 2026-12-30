@@ -281,7 +281,7 @@
     <string name="setup_fail">Oppsett mislyktes</string>
     <string name="env_fix_title">Krever ytterligere oppsett</string>
     <string name="env_fix_msg">Enheten din krever ytterligere oppsett for at Magisk skal fungere rett. Fortsett med omstart?</string>
-    <string name="env_full_fix_msg">Magisk må skrives til enheten på nytt for å fungere som det skal. Installer Magisk på nytt fra programmet. Gjenopprettingsmodus kan ikke hente riktig informasjon om enheten.</string>
+    <string name="env_full_fix_msg">Installer Magisk på nytt fra denne appen. Gjenopprettingsmodus kan gi feil informasjon om enheten.</string>
     <string name="unsupport_magisk_title">Ustøttet Magisk-versjon</string>
     <string name="unsupport_magisk_msg">Denne versjonen av programmet støtter ikke Magisk før versjon %1$s.\n\nProgrammet vil oppføre seg som om Magisk ikke er installert. Oppgrader Magisk så snart som mulig.</string>
     <string name="unsupport_general_title">Unormal tilstand</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Programinnstillingene tilbakestilles til standardverdiene når hele programmet gjenopprettes.</string>
     <string name="module_update_failed">Ikke alle modulinnstillingene kunne oppdateres. Last inn listen på nytt og prøv igjen.</string>
     <string name="emulator_update_runtime">Oppdater emulatorens kjøretidsfiler</string>
-    <string name="emulator_update_runtime_summary">Oppdater de installerte Magisk-filene og behold gjeldende oppstartsavbildning</string>
+    <string name="emulator_update_runtime_summary">Når du oppdaterer filene, beholdes det gjeldende oppstartsbildet. For å bytte versjon må du starte emulatoren med et bilde som er patchet med denne appen.</string>
     <string name="recovery_patch_disk">Oppdatere gjenopprettingsbildet?</string>
     <string name="recovery_patch_summary">Bare init_boot_a endres. Verified Boot kan avvise bildet. Gjenoppretting kan slette data. En USB-enhet blir ikke oppstartbar av at du lagrer en fil på den.</string>
     <string name="recovery_save_file">Lagre i Nedlastinger</string>

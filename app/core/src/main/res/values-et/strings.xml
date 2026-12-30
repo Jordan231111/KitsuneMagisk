@@ -281,7 +281,7 @@
     <string name="setup_fail">Seadistus ebaõnnnestus</string>
     <string name="env_fix_title">Vajab lisaseadistust</string>
     <string name="env_fix_msg">Sinu seade vajab Magiski korralikuks toimimiseks lisaseadistust. Kas soovid jätkata ning seadme taaskäivitada?</string>
-    <string name="env_full_fix_msg">Magiski korralikuks tööks tuleb see uuesti seadmesse kirjutada. Installi Magisk uuesti rakenduses, sest taasterežiimis ei saa seadme kohta õigeid andmeid hankida.</string>
+    <string name="env_full_fix_msg">Paigalda Magisk selle rakenduse kaudu uuesti. Taasterežiim võib anda seadme kohta vale teavet.</string>
     <string name="unsupport_magisk_title">Mittetoetatud Magiski versioon</string>
     <string name="unsupport_magisk_msg">See rakenduse versioon ei toeta Magiski versioone, mis on vanemad kui %1$s.\n\nRakendus käitub nii, nagu Magisk ei olekski installitud, palun täienda Magiskit esimesel võimalusel.</string>
     <string name="unsupport_general_title">Ebanormaalne seisund</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">Täisrakenduse taastamisel lähtestatakse rakenduse seaded vaikeväärtustele.</string>
     <string name="module_update_failed">Mooduli seadeid ei õnnestunud täielikult uuendada. Värskenda loendit ja proovi uuesti.</string>
     <string name="emulator_update_runtime">Uuenda emulaatori käituskeskkonna faile</string>
-    <string name="emulator_update_runtime_summary">Värskenda installitud Magiski faile ja säilita praegune alglaadimistõmmis</string>
+    <string name="emulator_update_runtime_summary">Failide uuendamisel jääb praegune alglaadimistõmmis alles. Versiooni vahetamiseks käivita emulaator selle rakendusega paigatud tõmmisega.</string>
     <string name="recovery_patch_disk">Kas paigata taasteketta tõmmis?</string>
     <string name="recovery_patch_summary">Muutub ainult init_boot_a. Verified Boot võib tõmmise tagasi lükata. Taastamine võib andmed kustutada. Faili salvestamine USB-seadmele ei tee seda buuditavaks.</string>
     <string name="recovery_save_file">Salvesta allalaadimiste hulka</string>

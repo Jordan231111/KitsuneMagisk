@@ -290,7 +290,7 @@
     <string name="setup_fail">Setup failed</string>
     <string name="env_fix_title">Requires additional setup</string>
     <string name="env_fix_msg">Your device needs additional setup for Magisk to work properly. Do you want to proceed and reboot?</string>
-    <string name="env_full_fix_msg">Your device needs reflash Magisk to work properly. Please reinstall Magisk within app, Recovery mode cannot get correct device info.</string>
+    <string name="env_full_fix_msg">Reinstall Magisk from this app. Recovery mode may report incorrect device information.</string>
     <string name="unsupport_magisk_title">Unsupported Magisk version</string>
     <string name="unsupport_magisk_msg">This version of the app doesn\'t support Magisk versions lower than %1$s.\n\nThe app will behave as if no Magisk is installed. Please update Magisk as soon as possible.</string>
     <string name="unsupport_general_title">Abnormal state</string>
@@ -363,5 +363,5 @@
     <string name="hidden_restore_defaults">App preferences return to their defaults when the full app is restored.</string>
     <string name="module_update_failed">Module settings could not be fully updated. Refresh the list and try again.</string>
     <string name="emulator_update_runtime">Update emulator runtime files</string>
-    <string name="emulator_update_runtime_summary">Refresh the installed Magisk files and keep the current boot image.</string>
+    <string name="emulator_update_runtime_summary">Updating files keeps the current boot image. To change versions, start the emulator with an image patched by this app.</string>
 </resources>

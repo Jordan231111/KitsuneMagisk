@@ -281,7 +281,7 @@
     <string name="setup_fail">A beállítás nem sikerült</string>
     <string name="env_fix_title">További beállítást igényel</string>
     <string name="env_fix_msg">A Magisk megfelelő működéséhez az eszközön további beállításokra van szükség. Folytatod és újraindítod?</string>
-    <string name="env_full_fix_msg">A megfelelő működéshez újra fel kell írni a Magisket az eszközre. Telepítsd újra a Magisket az alkalmazásból, mert helyreállítási módban nem olvashatók ki a helyes eszközadatok.</string>
+    <string name="env_full_fix_msg">Telepítse újra a Magisket ebből az alkalmazásból. A helyreállítási mód téves adatokat adhat az eszközről.</string>
     <string name="unsupport_magisk_title">Nem támogatott Magisk verzió</string>
     <string name="unsupport_magisk_msg">Az alkalmazás ezen verziója nem támogatja a %1$s-nál régebbi Magisk-verziókat.\n\nAz alkalmazás úgy fog viselkedni, mintha nem lenne telepítve a Magisk. A lehető leghamarabb frissítsd a Magisk-et..</string>
     <string name="unsupport_general_title">Rendellenes állapot</string>
@@ -360,7 +360,7 @@
     <string name="hidden_restore_defaults">A teljes alkalmazás visszaállításakor az alkalmazás beállításai visszaállnak az alapértékekre.</string>
     <string name="module_update_failed">Nem sikerült minden modulbeállítást frissíteni. Frissítsd a listát, és próbáld újra.</string>
     <string name="emulator_update_runtime">Az emulátor futtatókörnyezetének frissítése</string>
-    <string name="emulator_update_runtime_summary">A telepített Magisk-fájlok frissítése a jelenlegi rendszerindító lemezkép megtartásával</string>
+    <string name="emulator_update_runtime_summary">A fájlok frissítése megőrzi a jelenlegi rendszerindító képfájlt. Verzióváltáshoz indítsa az emulátort az alkalmazással javított képfájllal.</string>
     <string name="recovery_patch_disk">Módosítja a helyreállítási lemezképet?</string>
     <string name="recovery_patch_summary">Csak az init_boot_a változik. A Verified Boot elutasíthatja a lemezképet. A helyreállítás adatokat törölhet. Egy fájl mentése az USB-meghajtóra nem teszi azt rendszerindításra alkalmassá.</string>
     <string name="recovery_save_file">Mentés a Letöltések közé</string>

@@ -58,7 +58,7 @@
     <string name="module_enable_named">%1$s modülünü etkinleştir</string>
     <string name="su_access_named">%1$s için süper kullanıcı erişimi</string>
     <string name="emulator_update_runtime">Emülatör çalışma zamanı dosyalarını güncelle</string>
-    <string name="emulator_update_runtime_summary">Yüklü Magisk dosyalarını günceller ve mevcut önyükleme imajını korur.</string>
+    <string name="emulator_update_runtime_summary">Dosyaları güncellemek mevcut önyükleme görüntüsünü korur. Sürümü değiştirmek için emülatörü bu uygulamayla yamalanmış bir görüntüyle başlatın.</string>
     <string name="app_update">Uygulamayı güncelle</string>
     <string name="app_reinstall">Uygulamayı yeniden yükle</string>
     <string name="runtime_title">Çalışma ortamı</string>
