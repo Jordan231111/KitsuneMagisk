@@ -287,6 +287,131 @@ class ReleaseQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stable promotion"):
             release.verify_receipt(receipt, source, apk, stub, "stable")
 
+    def disposable_fixture(self):
+        self.policy = json.loads((release.ROOT / "docs/release-policy.json").read_text())
+        scope = self.policy["disposable_emulator_milestone"]
+        self.info.update(scope["identity"])
+        self.acceptance["runtime"] = {}
+        cert = self.policy["signing_recovery"]["certificate_sha256"]
+        self.artifacts["release"]["certificate_sha256"] = cert
+        lifecycle = json.loads(release.read_evidence(self.acceptance["mumu_lifecycle"], self.root))
+        del lifecycle["original_disks_restored"], lifecycle["original_settings_restored"]
+        lifecycle["runs"] = {}
+        for name, target in self.policy["runtime"].items():
+            variant = target["variant"]
+            sha = self.artifacts[variant]["sha256"]
+            build = build_info.variant_info(self.info, variant)
+            start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)
+            phases = ["setup"] + ["cold-boot"] * (target["cold_boots"] - 2) + ["accepted"]
+            boots = [{"id": str(uuid.uuid4()), "phase": phase,
+                      "at": (start + datetime.timedelta(minutes=i)).isoformat()}
+                     for i, phase in enumerate(phases)]
+            record = {"schema": release.device_qualification.SCHEMA, "boots": boots,
+                      "guest": dict(target["guest"], kernel="test", fingerprint="test"),
+                      "artifact": {"build": build, "sha256": sha}}
+            self.acceptance["runtime"][name] = self.save(name + ".json", record)
+            if name not in scope["runtime"].values():
+                continue
+            index = 2 if variant == "debug" else 3
+            stock = {"fingerprint": "test", "settings": {"vmRootEnable": True, "systemFilePermissionType": 1},
+                     "files": {**dict.fromkeys(release.SYSTEM_PATHS, "absent"),
+                               **dict.fromkeys(release.STOCK_CONTROLS, "d" * 64)}}
+            run = {"instance_id": index, "disposable": True, "suite_passed": True, "instance_deleted": True,
+                   "vendor_root_disabled": True, "uninstall_passed": True, "installed_sha256": sha,
+                   "backend": self.save(variant + "-backend.json", build),
+                   "launches": [{"instance_id": index, "adb_port": 26624 + 32 * index, "boot_id": boot["id"],
+                                 "vendor_root": False} for boot in boots]}
+            for phase in ("before", "after"):
+                run[phase] = self.save(f"{variant}-{phase}.json",
+                                       dict(instance_id=index, boot_id=str(uuid.uuid4()),
+                                            state=stock, runtime_absent=True))
+            lifecycle["runs"][variant] = self.save(variant + "-run.json", run)
+            if variant == "release":
+                before = dict(scope["upgrade_from"], application_id=self.info["application_id"], uid=10101,
+                              certificate_sha256=cert, theme="FRAXURE", channel="beta")
+                lifecycle["upgrade"] = self.save("upgrade.json", {
+                    "before": before, "after": dict(before, app_version_code=self.info["app_version_code"], sha256=sha),
+                    "instance_id": index, "boot_id": boots[0]["id"]})
+        self.acceptance["mumu_lifecycle"] = self.save("lifecycle.json", lifecycle)
+        return scope
+
+    def test_disposable_guests_require_both_signers_and_the_full_avd_matrix(self):
+        scope = self.disposable_fixture()
+        self.verify()
+        self.assertEqual(10, len(self.acceptance["runtime"]))
+        self.assertIsNone(release.single_guest_milestone(self.info, self.policy))
+        self.assertEqual(31031, scope["upgrade_from"]["app_version_code"])
+        self.assertEqual("a44023c6025137211d4bfbab4cd1cb19ec8f8722b5fcd80250994ce085903dfb",
+                         scope["upgrade_from"]["sha256"])
+        for name in list(self.acceptance["runtime"]):
+            value = self.acceptance["runtime"].pop(name)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "matrix"):
+                self.verify()
+            self.acceptance["runtime"][name] = value
+
+    def test_disposable_matrix_rejects_reused_or_stale_avd_boots(self):
+        self.disposable_fixture()
+        runtime = self.acceptance["runtime"]
+        name = "avd-35-4k-debug"
+        record = json.loads(release.read_evidence(runtime[name], self.root))
+        other = json.loads(release.read_evidence(runtime["avd-29-4k-debug"], self.root))
+        original = record["boots"][0].copy()
+        for change, error in ((dict(id=other["boots"][0]["id"].upper()), "Reused"),
+                              (dict(at="2020-01-01T00:00:00+00:00"), "seven days")):
+            record["boots"][0] = dict(original, **change)
+            runtime[name] = self.save("changed.json", record)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, error):
+                self.verify()
+
+    def test_disposable_lifecycle_rejects_missing_evidence_and_stock_drift(self):
+        self.disposable_fixture()
+        for failure in ("permanent", "reused", "adb", "boot", "vendor", "settings", "residue",
+                        "stock", "daemon", "version", "instance_deleted", "suite_passed", "uninstall_passed"):
+            run = json.loads((self.root / "release-run.json").read_text())
+            lifecycle = json.loads((self.root / "lifecycle.json").read_text())
+            after = json.loads((self.root / "release-after.json").read_text())
+            if failure == "permanent":
+                run["instance_id"] = 1
+            elif failure == "reused":
+                run["instance_id"] = 2
+            elif failure == "adb":
+                run["launches"][1]["adb_port"] = 26657
+            elif failure == "boot":
+                after["boot_id"] = run["launches"][0]["boot_id"]
+            elif failure == "vendor":
+                run["launches"][2]["vendor_root"] = True
+            elif failure == "settings":
+                after["state"]["settings"]["vmRootEnable"] = False
+            elif failure == "residue":
+                after["state"]["files"]["/system/etc/init/magisk"] = "present"
+            elif failure == "stock":
+                after["state"]["files"]["/system/bin/su"] = "f" * 64
+            elif failure == "daemon":
+                after["runtime_absent"] = False
+            elif failure == "version":
+                run["installed_sha256"] = "d" * 64
+            else:
+                run[failure] = False
+            run["after"] = self.save("changed-after.json", after)
+            lifecycle["runs"]["release"] = self.save("changed-run.json", run)
+            self.acceptance["mumu_lifecycle"] = self.save("changed-lifecycle.json", lifecycle)
+            with self.subTest(failure=failure), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_31033_discloses_only_the_four_unverified_physical_claims(self):
+        self.disposable_fixture()
+        gaps = [{"kind": "unqualified-target", "feature": name}
+                for name in ("ZYG-003-device", "BOOT-006", "ORD-003", "ORD-004")]
+        ledger = {"passed": False, "gaps": gaps}
+        self.assertTrue(release.stable_history_passes(self.info, ledger, self.policy))
+        self.assertFalse(ledger["passed"])
+        for change in (dict(source_dirty=True), dict(app_version_code=31032), dict(app_version_code=31034),
+                       dict(protocol_version=2), dict(product_version="0.1.2"), dict(upstream_commit="e" * 40)):
+            self.assertFalse(release.stable_history_passes(dict(self.info, **change), ledger, self.policy))
+        for gap in (dict(kind="deferred-feature", feature="ORD-003"),
+                    dict(kind="unqualified-target", feature="unknown")):
+            self.assertFalse(release.stable_history_passes(self.info, dict(ledger, gaps=gaps+[gap]), self.policy))
+
     def single_guest_fixture(self):
         self.policy = json.loads((release.ROOT / "docs/release-policy.json").read_text())
         scope = self.policy["single_guest_milestone"]

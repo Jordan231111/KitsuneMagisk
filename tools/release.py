@@ -41,17 +41,27 @@ def read_evidence(entry: dict, directory: Path) -> bytes:
     return data
 
 
-def single_guest_milestone(info: dict, policy: dict) -> dict | None:
-    scope = policy.get("single_guest_milestone")
+def device_scope(info: dict, policy: dict, name: str) -> dict | None:
+    scope = policy.get(name)
     if scope is None:
         return None
     fields = {"application_id", "product_version", "app_version_code",
               "upstream_version", "upstream_commit", "compat_version_code"}
+    if name == "disposable_emulator_milestone":
+        fields.add("protocol_version")
     if set(scope["identity"]) != fields:
-        raise ValueError("Incomplete single-guest release identity")
+        raise ValueError(f"Incomplete release identity for {name}")
     if info.get("source_dirty") is False and all(info.get(k) == scope["identity"][k] for k in fields):
         return scope
     return None
+
+
+def single_guest_milestone(info: dict, policy: dict) -> dict | None:
+    return device_scope(info, policy, "single_guest_milestone")
+
+
+def disposable_scope(info: dict, policy: dict) -> dict | None:
+    return device_scope(info, policy, "disposable_emulator_milestone")
 
 
 def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifacts: dict, scope: dict) -> None:
@@ -62,7 +72,6 @@ def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifac
     guest = records["release"]["guest"]
     if (guest != records["debug"]["guest"] or not guest.get("fingerprint") or not guest.get("kernel")):
         raise ValueError("MuMu guest identity differs between builds or is incomplete")
-    now = datetime.datetime.now(datetime.timezone.utc)
     seen = set()
     original = lifecycle["original"]
     if (set(original) != {"system.qcow2", "data.qcow2", "setting/vm.json"} or
@@ -75,20 +84,12 @@ def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifac
         if (actual.get("instance_id") != instance or
                 actual.get("boot_ids") != [boot["id"] for boot in boots]):
             raise ValueError(f"MuMu launch history differs from the {variant} record")
-        if any(boot["phase"] != "cold-boot" for boot in boots[1:-1]):
-            raise ValueError("Expected intermediate MuMu cold boots")
-        previous = None
+        validate_boot_times(boots, "MuMu")
         for boot in boots:
             boot_id = uuid.UUID(boot["id"])
             if boot_id in seen or not boot_id.int:
                 raise ValueError("MuMu boot IDs must be distinct across builds")
             seen.add(boot_id)
-            at = datetime.datetime.fromisoformat(boot["at"])
-            if at.tzinfo is None or not datetime.timedelta(0) <= now - at <= datetime.timedelta(days=7):
-                raise ValueError("MuMu results must be collected within seven days")
-            if previous is not None and at <= previous:
-                raise ValueError("MuMu cold boots are out of order")
-            previous = at
         if (actual.get("installed_sha256") != artifacts[variant]["sha256"] or
                 json.loads(read_evidence(actual["backend"], directory)) != record["artifact"]["build"]):
             raise ValueError(f"Installed MuMu manager or backend differs from {variant}")
@@ -98,15 +99,20 @@ def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifac
         if actual.get("restored") != original:
             raise ValueError(f"MuMu baseline was not restored after {variant}")
 
+    verify_upgrade(records["release"], lifecycle, directory, artifacts, scope, instance)
+
+
+def verify_upgrade(record: dict, lifecycle: dict, directory: Path, artifacts: dict,
+                   scope: dict, instance: int) -> None:
     upgrade = json.loads(read_evidence(lifecycle["upgrade"], directory))
     before, after = upgrade["before"], upgrade["after"]
     if (upgrade.get("instance_id") != instance or
-            upgrade.get("boot_id") != records["release"]["boots"][0]["id"] or
+            upgrade.get("boot_id") != record["boots"][0]["id"] or
             before.get("app_version_code") != scope["upgrade_from"]["app_version_code"] or
             before.get("sha256") != scope["upgrade_from"]["sha256"] or
             after.get("app_version_code") != scope["identity"]["app_version_code"] or
             after.get("sha256") != artifacts["release"]["sha256"]):
-        raise ValueError("MuMu upgrade must start from the published RC and install the candidate")
+        raise ValueError("MuMu upgrade must start from the pinned public manager and install the candidate")
     for state in (before, after):
         if (state.get("application_id") != scope["identity"]["application_id"] or
                 state.get("certificate_sha256") != artifacts["release"]["certificate_sha256"] or
@@ -114,6 +120,65 @@ def verify_single_guest(records: dict, lifecycle: dict, directory: Path, artifac
                 state["uid"] != before["uid"] or state.get("channel") != "beta" or
                 state.get("theme") != "FRAXURE"):
             raise ValueError("MuMu upgrade did not preserve the signer, package, UID and saved preferences")
+
+
+# Compare the installer-owned system paths and stock controls after a real
+# uninstall and cold boot. Userdata may legitimately change between boots.
+SYSTEM_PATHS = {
+    "/system/etc/init/magisk", "/system/etc/init/magisk.rc", "/system/etc/init/hw/magisk.rc",
+    "/system/etc/init/00-kitsune-magisk-rescue.rc", "/system/etc/init/hw/00-kitsune-magisk-rescue.rc",
+    "/system/etc/init/.kitsune-system-mode-rescue", "/system/etc/init/hw/.kitsune-system-mode-rescue",
+    "/system/bin/magisk",
+}
+STOCK_CONTROLS = {"/system/bin/su", "/system/xbin/su", "/system/etc/selinux/plat_sepolicy.cil"}
+
+
+def verify_disposable_guests(records: dict, lifecycle: dict, directory: Path,
+                             artifacts: dict, scope: dict) -> None:
+    instances = set()
+    seen = set()
+    for variant in ("debug", "release"):
+        record = records[scope["runtime"]["mumu-" + variant]]
+        run = json.loads(read_evidence(lifecycle["runs"][variant], directory))
+        instance = run["instance_id"]
+        if (type(instance) is not int or instance < 2 or instance in instances
+                or run.get("disposable") is not True):
+            raise ValueError("Use a separate disposable MuMu instance for each variant")
+        instances.add(instance)
+        if (record["artifact"]["build"]["variant"] != variant or
+                run.get("installed_sha256") != artifacts[variant]["sha256"] or
+                json.loads(read_evidence(run["backend"], directory)) != record["artifact"]["build"]):
+            raise ValueError("MuMu manager and backend must match the candidate")
+        for key in ("suite_passed", "vendor_root_disabled", "uninstall_passed", "instance_deleted"):
+            if run.get(key) is not True:
+                raise ValueError(f"Missing MuMu evidence for {variant}/{key}")
+        launches = run["launches"]
+        if [item["boot_id"] for item in launches] != [boot["id"] for boot in record["boots"]]:
+            raise ValueError("MuMu launch history does not match the runtime record")
+        for item in launches:
+            if (item["instance_id"] != instance or item["vendor_root"] is not False or
+                    item["adb_port"] not in (26624 + 32 * instance, 26625 + 32 * instance)):
+                raise ValueError("MuMu CLI identity or vendor root state changed")
+        before, after = [json.loads(read_evidence(run[phase], directory)) for phase in ("before", "after")]
+        if (before["state"] != after["state"] or before["instance_id"] != instance or
+                after["instance_id"] != instance or
+                any(item.get("runtime_absent") is not True for item in (before, after))):
+            raise ValueError("MuMu uninstall did not restore the stock state")
+        state = before["state"]
+        files = state["files"]
+        if (state["fingerprint"] != record["guest"]["fingerprint"] or
+                state["settings"].get("systemFilePermissionType") != 1 or
+                state["settings"].get("vmRootEnable") is not True or
+                any(files.get(f) != "absent" for f in SYSTEM_PATHS) or
+                any(not re.fullmatch(r"[0-9a-f]{64}", files.get(f, "")) for f in STOCK_CONTROLS)):
+            raise ValueError("Missing stock system-path evidence")
+        for item in [before, *launches, after]:
+            boot = uuid.UUID(item["boot_id"])
+            if not boot.int or boot in seen:
+                raise ValueError("MuMu stock and installed boots must be distinct")
+            seen.add(boot)
+        if variant == "release":
+            verify_upgrade(record, lifecycle, directory, artifacts, scope, instance)
 
 
 def verify_acceptance(acceptance: dict, directory: Path, info: dict,
@@ -129,6 +194,7 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
         if not read_evidence(result["log"], directory).strip():
             raise ValueError(f"Candidate check has no output: {name}")
     scope = single_guest_milestone(info, policy)
+    disposable = disposable_scope(info, policy)
     matrix = policy["runtime"]
     if scope:
         matrix = {name: matrix[target] for name, target in scope["runtime"].items()}
@@ -138,11 +204,12 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
     if set(runtime) != set(matrix):
         raise ValueError("Runtime results do not cover the candidate matrix")
     records = {}
+    boot_ids = set()
     for name, entry in runtime.items():
         record = json.loads(read_evidence(entry, directory))
         expected = matrix[name]
         variant = expected["variant"]
-        records[variant] = record
+        records[variant if scope else name] = record
         if record.get("schema") != device_qualification.SCHEMA:
             raise ValueError(f"Invalid runtime record: {name}")
         if (record["artifact"]["sha256"] != artifacts[variant]["sha256"] or
@@ -156,18 +223,42 @@ def verify_acceptance(acceptance: dict, directory: Path, info: dict,
                 or boots[0]["phase"] != "setup" or boots[-1]["phase"] != "accepted"):
             raise ValueError(f"Runtime record lacks accepted distinct cold boots: {name}")
         for boot in boots:
-            uuid.UUID(boot["id"])
+            boot_id = uuid.UUID(boot["id"])
+            if disposable and (not boot_id.int or boot_id in boot_ids):
+                raise ValueError(f"Reused or empty runtime boot ID: {name}")
+            boot_ids.add(boot_id)
+        if disposable:
+            if not record["guest"].get("kernel") or not record["guest"].get("fingerprint"):
+                raise ValueError(f"Missing guest identity: {name}")
+            validate_boot_times(boots, name)
     lifecycle = json.loads(read_evidence(acceptance["mumu_lifecycle"], directory))
     if (lifecycle.get("source_commit") != info["source_commit"] or
             lifecycle.get("apk_sha256") != artifacts["release"]["sha256"]):
         raise ValueError("MuMu lifecycle tested different source or release APK bytes")
-    required = ("suite_passed", "upgrade_preserved_data", "vendor_root_disabled",
-                "uninstall_passed", "original_disks_restored", "original_settings_restored")
+    required = ("suite_passed", "upgrade_preserved_data", "vendor_root_disabled", "uninstall_passed")
+    if not disposable:
+        required += ("original_disks_restored", "original_settings_restored")
     missing = [key for key in required if lifecycle.get(key) is not True]
     if missing:
         raise ValueError("MuMu lifecycle is missing passing evidence for " + ", ".join(missing))
     if scope:
         verify_single_guest(records, lifecycle, directory, artifacts, scope)
+    elif disposable:
+        verify_disposable_guests(records, lifecycle, directory, artifacts, disposable)
+
+
+def validate_boot_times(boots: list, target: str) -> None:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    previous = None
+    if any(boot["phase"] != "cold-boot" for boot in boots[1:-1]):
+        raise ValueError(f"Expected intermediate cold boots for {target}")
+    for boot in boots:
+        at = datetime.datetime.fromisoformat(boot["at"])
+        if at.tzinfo is None or not datetime.timedelta(0) <= now - at <= datetime.timedelta(days=7):
+            raise ValueError(f"{target} results must be collected within seven days")
+        if previous is not None and at <= previous:
+            raise ValueError(f"{target} cold boots are out of order")
+        previous = at
 
 
 def verify_audits(acceptance: dict, directory: Path, root: Path = ROOT) -> None:
@@ -238,7 +329,7 @@ def verify_ci(run_id: int, info: dict, repository: str) -> dict:
 def stable_history_passes(info: dict, ledger: dict, policy: dict) -> bool:
     if ledger.get("passed") is True:
         return not ledger.get("gaps")
-    scope = single_guest_milestone(info, policy)
+    scope = disposable_scope(info, policy) or single_guest_milestone(info, policy)
     if scope is None:
         scope = policy.get("simulated_device_milestone", {})
         if not scope or scope["app_version_code"] != info.get("app_version_code"):
@@ -273,7 +364,8 @@ def verify_receipt(receipt: dict, info: dict, apk: Path, stub: Path, channel: st
     if channel not in receipt.get("eligible_channels", []):
         raise ValueError(f"Candidate is not qualified for {channel}")
     policy = json.loads((ROOT / "docs/release-policy.json").read_text())
-    if receipt.get("single_guest_milestone") != single_guest_milestone(info, policy):
+    if (receipt.get("single_guest_milestone") != single_guest_milestone(info, policy)
+            or receipt.get("disposable_emulator_milestone") != disposable_scope(info, policy)):
         raise ValueError("Release receipt differs from the approved device scope")
     if channel == "stable":
         trust = json.loads((ROOT / "updates/trust.json").read_text())
@@ -366,6 +458,8 @@ def verify(args) -> None:
     scope = policy.get("simulated_device_milestone")
     if scope and scope["app_version_code"] == info["app_version_code"]:
         report["simulated_device_milestone"] = scope
+    if disposable := disposable_scope(info, policy):
+        report["disposable_emulator_milestone"] = disposable
     if guest_scope := single_guest_milestone(info, policy):
         report["single_guest_milestone"] = guest_scope
     args.output.parent.mkdir(parents=True, exist_ok=True)

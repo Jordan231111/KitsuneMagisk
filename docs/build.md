@@ -11,10 +11,8 @@ System Mode supports clean installs and current-format upgrades. Remove older in
 their original manager before installing; modules and user settings left by a successful uninstall
 can be retained. Unsupported newer databases are preserved and refused, never reset automatically.
 
-For MuMu System Mode testing, verify the intended instance and its ADB port, then use MuMu’s
-CLI to fully close and reopen that instance for cold boots. Retain the original instance and
-verify its restoration after testing. [System Mode installation](system-mode/pr7-machine-qualification.md) ·
-[Lab procedure](device-qualification.md#mumu)
+Use [separate disposable MuMu guests](device-qualification.md#mumu) for System Mode.
+Check stock files after uninstall and remove the test guests. No backups are needed.
 
 ## Setup Environment
 

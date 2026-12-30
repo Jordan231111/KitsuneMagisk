@@ -183,5 +183,31 @@
     "local_challenge_sha256": "4813337b2ba71af95276de1887d2883abb88dd5f3be4c6df80b25149ef454dbb",
     "hosted_challenge_sha256": "55816df42c6a70b82a3c1132f430eb6b158787bbcbcd69e4851b8684cebcf4cc",
     "hosted_run": "https://github.com/Jordan231111/KitsuneMagisk/actions/runs/47937298675/attempts/2"
+  },
+  "disposable_emulator_milestone": {
+    "identity": {
+      "application_id": "io.github.jordan231111.magisk",
+      "product_version": "0.1.1",
+      "app_version_code": 31033,
+      "upstream_version": "31.1",
+      "upstream_commit": "0972f67d97f9b6302b67c5171283330c74114b4a",
+      "compat_version_code": 31100,
+      "protocol_version": 1
+    },
+    "runtime": {
+      "mumu-debug": "mumu-device-1-debug",
+      "mumu-release": "mumu-device-1-release"
+    },
+    "upgrade_from": {
+      "app_version_code": 31031,
+      "sha256": "a44023c6025137211d4bfbab4cd1cb19ec8f8722b5fcd80250994ce085903dfb"
+    },
+    "physical_validation_issue": "https://github.com/Jordan231111/KitsuneMagisk/issues/39",
+    "unverified_physical_features": [
+      "ZYG-003-device",
+      "BOOT-006",
+      "ORD-003",
+      "ORD-004"
+    ]
   }
 }

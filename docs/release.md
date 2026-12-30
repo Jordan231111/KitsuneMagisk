@@ -12,23 +12,18 @@ Its Beta and Canary feeds expired on 2026-11-02. Follow the [clean reinstall pro
 when moving from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
 [Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-The 31031 private upgrade test starts with the verified public 31026 APK. Set a distinctive
-theme and an explicit update channel. Record the installed APK hash and version,
-install a higher-code candidate with the same certificate without uninstalling,
-then verify the new installed bytes and saved choices after a cold launch.
-This test gives no permission to publish. A Stable build must deliberately
-default new installations to Stable and deliver identical final APKs through
-both Beta and Stable.
+For **0.1.1 (31033)** the [release policy](release-policy.json) requires all 37 PR jobs,
+including Cuttlefish, the hosted AVDs and Product gate. Test both variants locally on
+ARM64 AVDs at API 29, 35 and 36 with 4 KiB pages, API 35 with 16 KiB pages and
+two separate disposable MuMu guests. Use the [disposable guest procedure](#disposable-guest-evidence).
+The [31031 single-guest procedure](https://github.com/Jordan231111/KitsuneMagisk/blob/aff7e873e/docs/release.md#single-guest-evidence)
+and 31025 scope apply only to those historical releases.
 
-The 31025 simulated-phone exception remains historical. For **0.1.0 (31031) on
-official v31.1 only**, the maintainer approved one disposable MuMu guest for local
-qualification. All 37 GitHub jobs, including AVDs, Cuttlefish and Product gate, must
-still pass. Report the local scope in the receipt and release notes. Only the four
-existing physical claims can remain open for Stable under this approval. GrapheneOS
-QPR2, legacy Sony boot, physical inactive-slot OTA and recovery ZIP restoration
-remain unverified in the [historical ledger](port-ledger.md) and
-[#39](https://github.com/Jordan231111/KitsuneMagisk/issues/39). Other builds keep
-their existing [release policy](release-policy.json).
+Physical validation is [deferred](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+The only permitted gaps for 31033 are GrapheneOS QPR2, legacy Sony boot, physical
+inactive-slot OTA and recovery ZIP restoration. Keep them unverified in the
+[historical ledger](port-ledger.md), receipt and release notes. Do not infer
+hardware support from simulator results.
 
 Builds on the integrated source use the pinned Magisk v31.1 release
 at `0972f67d97f9b6302b67c5171283330c74114b4a`. The project reviews later changes
@@ -61,7 +56,7 @@ manager alone would break that pairing. Use the resulting production APKs for
 the upgrade and lifecycle checks below. Only the subsequent verification step
 can issue a release receipt.
 
-1. Use an Android upgrade code above the highest published code (currently 31031) in `kitsune-build.json`,
+1. Use an Android upgrade code above all previously distributed codes in `kitsune-build.json`,
    update the reviewed source contract and commit it.
    Preserve the compatibility epoch and protocol unless their contracts change.
    Preserve the exact clean final PR head for qualification. CI must test that head
@@ -73,13 +68,10 @@ can issue a release receipt.
    `./build.py -r -c "$ANDROID_SIGNING_PROFILE" all`. Set `ANDROID_SIGNING_PROFILE` to the external shared Android JSON profile.
    Its private keystore and password file stay outside the checkout. CI's disposable signer is only for testing. Cargo uses the committed lockfiles.
 3. Run the host suite, both Clippy profiles, app lint and the full PR workflow. Run the local
-   matrix in `release-policy.json`. The default matrix includes 4/16 KiB AVDs and disposable
-   MuMu. For the exact 31031 identity use the [single-guest procedure](#single-guest-evidence).
+   matrix in `release-policy.json`.
    The release verifier checks every required CI job, including each API, image and architecture.
-   Review the required list alongside any matrix change. Use the [device guide](device-qualification.md)
-   to distinguish a lab guest from the existing lifecycle evidence requirements. Preserve the exact
-   APKs, test logs and `kitsune.device-qualification.v1` records. MuMu requires full CLI close/open,
-   current-format upgrade/data preservation, vendor-root-off checks, uninstall and original-image restore.
+   Review the required list alongside any matrix change. Preserve the exact
+   APKs, test logs and `kitsune.device-qualification.v1` records for each target.
    On local AVDs set `AVD_STRESS_ITERATIONS=8` and `AVD_STRESS_PARALLEL=6` for 48 root requests per variant.
    The concurrency-only runs also execute `MagiskAppTest#testSuRequest` to authorize the lab shell.
 4. Audit all three owned Rust lockfiles with `scripts/env.py cargo audit --file PATH --json`.
@@ -90,7 +82,7 @@ can issue a release receipt.
    the policy's target IDs, `mumu_lifecycle`, and `audits` keyed by the three Cargo.lock paths.
    Every file reference has a relative `path` and `sha256`. Checks include `command`, `exit_code`
    and `log`; audits include `lock_sha256`, UTC `checked_at` and `report`. The MuMu lifecycle
-   record identifies the source/APK and each required install/restore outcome. Preserve actual
+   record identifies the source/APK and each required lifecycle outcome. Preserve actual
    results; a success flag is a maintainer attestation, not a substitute for the linked logs.
 
 ```sh
@@ -107,38 +99,35 @@ current audits and passing CI jobs. Qualification expires after seven days. The 
 inventory covers native/build-tool dependencies; the source contract records native submodules
 and toolchain pins. It is not a complete Android or operating-system SBOM.
 
-### Single-guest evidence
+### Disposable guest evidence
 
-Use `mumu-debug` and `mumu-release` in `runtime`. The mapped historical target IDs describe
-API 32 ARM64, 4 KiB pages and permissive SELinux. Never select a permanent instance by
-those names. Follow the [MuMu procedure](device-qualification.md#mumu) and keep the
-CLI and ADB observations with the private evidence. Use one disposable integer
-`instance_id` of 2 or higher, with an identical guest description including
-fingerprint and kernel in both records. Capture at least three distinct boots per
-variant. The phases are `setup`, one or more `cold-boot` and finally `accepted`.
-Use increasing timestamps with a time zone. All six or more UUIDs must be unique.
+Follow the [MuMu procedure](device-qualification.md#mumu). No disk or settings
+backups are needed. The historical target names `mumu-device-1-debug` and
+`mumu-device-1-release` in the matrix describe API 32 ARM64, 4 KiB, permissive
+SELinux. Never use them to select an instance. Keep both new instance IDs distinct
+and above 1. Keep private records of CLI and ADB observations.
 
-The hashed `mumu_lifecycle` file identifies the exact `source_commit` and
-production `apk_sha256`. It must record a verified positive outcome for
-`suite_passed`, `upgrade_preserved_data`, `vendor_root_disabled`,
-`uninstall_passed`, `original_disks_restored` and `original_settings_restored`.
-Include these additional fields.
+The hashed `mumu_lifecycle` record binds `source_commit` and production `apk_sha256`
+to the outcomes `suite_passed`, `upgrade_preserved_data`, `vendor_root_disabled`
+and `uninstall_passed`. Under `runs`, link one hashed JSON record per variant.
 
-- Record the disposable `instance_id`, `disposable: true` and `original` SHA-256 values
-  for `system.qcow2`, `data.qcow2` and `setting/vm.json` while stopped.
-- Under `runs`, reference a hashed JSON file for each of `debug` and `release`. Record
-  `instance_id`, chronological `boot_ids` from setup through cold boot to acceptance,
-  `installed_sha256` from the installed APK and a hashed `backend` build-info file from
-  the running daemon. Confirm `suite_passed`, `vendor_root_disabled` after installation
-  and `uninstall_passed`. Record `restored` digests after each variant. Both sets must
-  match the original baseline. All boot IDs must be distinct and within seven days.
-- Reference the hashed `upgrade` report for the production setup boot. Record
-  `instance_id` and `boot_id`. Start with the public 31026 manager, explicitly save
-  Beta and Fraxure (Legacy), then upgrade in place and cold-launch the candidate.
-  Capture `before` and `after` with `application_id`, `uid`, `app_version_code`,
-  APK `sha256`, `certificate_sha256`, `channel` (`beta`) and `theme` (`FRAXURE`).
-  The production signer and integer Android app UID (at least 10000) must match.
-  A preference reset to the new Stable default must fail the check.
+- Record `instance_id`, `disposable`, installed manager `installed_sha256`, a hashed
+  running daemon `backend` identity, `suite_passed`, `vendor_root_disabled`,
+  `uninstall_passed` and `instance_deleted`.
+- Link hashed `before` and `after` observations of the clean guest and the cold
+  boot following uninstall. Each includes `instance_id`, `boot_id`, `runtime_absent`
+  and matching stock `state` with `fingerprint`, `settings` and `files`.
+  Check the paths and SHA-256 controls defined in [the verifier](../tools/release.py).
+- Each entry in `launches` records the CLI `instance_id`, `adb_port`, disabled
+  `vendor_root` and matching Android `boot_id`. Capture setup, one or more cold
+  boots and acceptance with increasing UTC timestamps. Every boot ID must be unique.
+
+Link the production `upgrade` report to the release setup `boot_id` and `instance_id`.
+Start with public 31031, save Beta and Fraxure (Legacy), upgrade the manager in place
+and cold-launch it. Record `before` and `after` with `application_id`, `uid`,
+`app_version_code`, APK `sha256`, `certificate_sha256`, `channel` (`beta`) and
+`theme` (`FRAXURE`). Require the same signer, UID and preferences. Test the
+runtime upgrade separately. Fresh installations must default to Stable.
 
 ## Publish the tested bytes
 

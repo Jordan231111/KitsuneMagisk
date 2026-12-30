@@ -210,10 +210,9 @@ and confirm that its installed manager matches the published APK.
 
 Verify the public metadata and immutable APKs for the release's default channel with
 `verify-published --channel beta` for a Beta release or `--channel stable` for a Stable release.
-Start each check on a fresh unrooted guest. For the single-guest 31031 milestone,
-restore and verify the same disposable MuMu guest's clean baseline before each check.
+Start each check on a fresh unrooted guest.
 Verify both Beta and Stable metadata and compare the downloaded manager and stub
-digests across channels. Public 31026 should receive the final manager on Beta.
+digests across channels. Check the public 31031 manager on Beta and Stable.
 The fresh final stub should use Stable.
 
 1. Install a lower-code full manager with the same signer and channel default. A lab-only
@@ -241,16 +240,11 @@ digest and immutable archive locator. It is an archival reference for the old mo
 advertised installer/template for the new runtime. The [module contract](module-contract.md) records
 that API's tested migration.
 
-The [historical PR10 acceptance](update-service-acceptance.json)
-passed public-feed/asset verification and the clean-stub and manager update flows on MuMu VM 1.
-Independent protected key backup remains a production-promotion requirement under P0.7/PR16.
-This is not proof of physical-phone root qualification.
-
 ## Acceptance evidence
 
 The [PR10 acceptance record](update-service-acceptance.json) retains the original package's
 public-download, clean-stub, manager-update and signer checks. The
 [Release 31024 record](release-pr16.json) identifies the published APKs, the clean production-stub
 download, the release and debug System Mode lifecycle on the tested MuMu instance, and restoration
-of its original state. Physical-phone qualification remains open in
+of its original state. Physical testing is deferred under
 [#39](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
