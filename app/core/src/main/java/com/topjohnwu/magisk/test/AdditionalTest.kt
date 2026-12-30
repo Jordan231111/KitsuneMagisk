@@ -174,10 +174,19 @@ class AdditionalTest : BaseTest {
             "am start -c $LSPOSED_CATEGORY $SHELL_PKG/.BugreportWarningActivity"
         ).let { pfd -> AutoCloseInputStream(pfd).use { it.readBytes() } }
 
-        val pattern = Pattern.compile("$LSPOSED_PKG:id/.*")
+        // The pinned Compose manager exposes its status as text, without app view IDs.
+        val version = module.version.removePrefix("v")
+        assertTrue("Missing LSPosed version", version.isNotBlank())
+        val owner = Pattern.compile(listOf(SHELL_PKG, LSPOSED_PKG).joinToString("|") { Pattern.quote(it) })
+        val activeManager = By.depth(0).pkg(owner)
+            .hasDescendant(By.text("LSPosed"))
+            .hasDescendant(By.text("Activated"))
+            .hasDescendant(By.text(version))
+        val observed = device.wait(Until.hasObject(activeManager), TimeUnit.SECONDS.toMillis(10))
+        val foreground = device.currentPackageName
         assertTrue(
-            "No LSPosed manager UI appeared within 10 seconds",
-            device.wait(Until.hasObject(By.res(pattern)), TimeUnit.SECONDS.toMillis(10))
+            "Expected activated LSPosed $version within 10 seconds, foreground was $foreground",
+            observed && (foreground == SHELL_PKG || foreground == LSPOSED_PKG)
         )
     }
 
