@@ -34,7 +34,7 @@ do not treat another root implementation as an ordinary in-place update.
 
 For an Android system update, see [Updating Android](ota.md). The inactive-slot
 option is reserved for an already installed OTA awaiting restart. Physical
-inactive-slot qualification is still open.
+inactive-slot testing is deferred.
 
 ## First installation on a phone
 
@@ -129,6 +129,11 @@ See [upstream recovery instructions](https://topjohnwu.github.io/Magisk/install.
 for its restrictions.
 
 ## Emulators
+
+**Use a disposable MuMu instance.** On one tested guest, the emulator’s own root
+files remained missing after System Mode uninstall, even after re-enabling
+built-in root. ADB still reported root access. Avoid this route on an instance
+you rely on. [Uninstall investigation](https://github.com/Jordan231111/KitsuneMagisk/issues/129)
 
 From code **31024**, enable the emulator’s built-in root, install KitsuneMagisk, grant root,
 then choose **Install → System Mode**. Wait for completion and fully close and reopen the emulator.

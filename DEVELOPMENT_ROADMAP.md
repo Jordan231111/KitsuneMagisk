@@ -12,7 +12,7 @@ The [signed feeds](https://github.com/Jordan231111/KitsuneMagisk/commit/709e16d2
 
 ## Product priorities
 
-**P0 · Full cleanup is in progress.** The development identity is 0.1.1 (31034). [Release qualification](docs/release.md) requires the hosted matrix, eight local AVD results and two disposable MuMu guests.
+**P0 · 0.1.1 (31034) remains private.** [PR #128](https://github.com/Jordan231111/KitsuneMagisk/pull/128) merged the manager and tooling changes. [Release qualification](docs/release.md) is blocked by [#129](https://github.com/Jordan231111/KitsuneMagisk/issues/129). Two vendor root files stayed missing after uninstall on one MuMu guest. A second upgrade restored both. Resolve the discrepancy before promotion.
 
 | Order | Deliverable | When to move on |
 |---|---|---|
@@ -26,7 +26,7 @@ Work on one change at a time. A reproducible loss of data, access, bootability o
 
 ### Full cleanup milestone
 
-**Runtime status · [#126](https://github.com/Jordan231111/KitsuneMagisk/issues/126).** Home, Settings and System Mode now share [independent checks](app/core/src/main/java/com/topjohnwu/magisk/core/model/RuntimeStatus.kt) for a daemon reply and an installation record. On disposable MuMu API 32, a committed System Mode update stopped the old daemon before the cold boot. Both manager forms now defer policy reads while the new runtime awaits restart. Check other failures independently.
+**Runtime status · Resolved [#126](https://github.com/Jordan231111/KitsuneMagisk/issues/126).** Home, Settings and System Mode now share [independent checks](app/core/src/main/java/com/topjohnwu/magisk/core/model/RuntimeStatus.kt) for a daemon reply and an installation record. On disposable MuMu API 32, a committed System Mode update stopped the old daemon before the cold boot. Both manager forms now defer policy reads while the new runtime awaits restart. Check other failures independently.
 
 | Evidence | What the manager should show |
 |---|---|

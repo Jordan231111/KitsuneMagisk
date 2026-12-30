@@ -1,5 +1,7 @@
 # System Mode installation
 
+Read the [MuMu uninstall warning](../install.md#emulators) before installing.
+
 From code **31024**, System Mode installs directly in the app in both release and debug builds.
 No computer, doctor report, authorization command or external backup is required.
 

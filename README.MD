@@ -33,7 +33,7 @@ Back up your settings and follow the clean reinstall procedure before moving fro
 - [Module APIs](docs/module-contract.md), [tested third-party modules](docs/module-compatibility.md)
   and [Zygisk providers](docs/adr/0001-zygisk-provider.md).
 - [System Mode installation](docs/system-mode/pr7-machine-qualification.md): direct app installation
-  in release and debug builds from code 31024, without host authorization or full data snapshots.
+  in release and debug builds from code 31024. Read the [MuMu uninstall warning](docs/install.md#emulators) first.
 - [Current source and artifact contract](docs/next-system-pr16.json).
 
 ## Building
