@@ -39,6 +39,7 @@
     <string name="patch_format_outputs">開機映像檔、payload.bin、完整 OTA ZIP 和原廠映像 ZIP 會產生 .img 檔案。Samsung AP 封存檔會產生 .tar 檔案。</string>
     <string name="select_patch_file">選擇並修補檔案</string>
     <string name="patch_file_msg">選取映像檔、payload.bin、完整 OTA ZIP、原廠映像 ZIP 或 Samsung AP TAR</string>
+    <string name="patch_saved">已儲存修補後的檔案。請另行安裝到原裝置上。</string>
     <string name="reboot_delay_toast">將在 5 秒後重新啟動……</string>
     <string name="flash_screen_title">安裝</string>
 
@@ -48,6 +49,10 @@
     <string name="prompt">提示</string>
     <string name="grant">授予</string>
     <string name="su_warning">將授予本裝置使用 Root 權限。\n如果不確定，請拒絕！</string>
+    <string name="su_duration">有效期間</string>
+    <string name="su_until">截至 %1$s</string>
+    <string name="su_restricted">受限</string>
+    <string name="su_restricted_warning">授予有限的 root 權限。如果不確定，請拒絕。</string>
     <string name="forever">永久</string>
     <string name="once">僅此一次</string>
     <string name="tenmin">10 分鐘</string>
@@ -154,7 +159,7 @@
     <string name="settings_customization">客製化</string>
     <string name="setting_add_shortcut_summary">在主螢幕中新增一個精緻的捷徑。防止隱藏 Magisk 以後，其名稱與圖示將難以辨識</string>
     <string name="settings_doh_title">安全化的網域解析(DoH)</string>
-    <string name="settings_doh_description">解決某些地區的 DNS 中毒問題</string>
+    <string name="settings_doh_description">優先使用 Cloudflare，失敗時使用系統 DNS。</string>
 
     <string name="multiuser_mode">多重使用者模式</string>
     <string name="settings_owner_only">僅限裝置擁有者</string>
@@ -242,7 +247,7 @@
     <string name="module_action">動作</string>
     <string name="settings_su_auth_title">使用者驗證</string>
     <string name="settings_su_restrict_title">限制 Root 權限</string>
-    <string name="settings_su_restrict_summary">預設限制新的超級使用者應用程式。警告：這會破壞大多數應用程式，請勿在不明所以的情況下啟用。</string>
+    <string name="settings_su_restrict_summary">預設限制新授予的 root 權限。許多應用程式需要完整權限才能運作。</string>
     <string name="settings_color_mode">主題顏色</string>
     <string name="settings_random_name_title">隨機輸出檔案名稱</string>
     <string name="settings_random_name_description">隨機產生修補映像檔和 tar 檔案的輸出名稱，以防止被偵測</string>

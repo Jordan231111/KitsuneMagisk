@@ -56,6 +56,7 @@
     <string name="patch_format_outputs">Жүктеу образдарынан, payload.bin файлынан, толық OTA ZIP және зауыттық ZIP мұрағаттарынан .img файлы жасалады. Samsung AP мұрағаттарынан .tar файлы жасалады.</string>
     <string name="select_patch_file">Файл таңдап, патчтау</string>
     <string name="patch_file_msg">Образды, payload.bin файлын, толық OTA ZIP мұрағатын, зауыттық образдың ZIP мұрағатын немесе Samsung AP TAR файлын таңдаңыз</string>
+    <string name="patch_saved">Өңделген файл сақталды. Оны бастапқы құрылғыға бөлек орнатыңыз.</string>
     <string name="reboot_delay_toast">5 секундтан кейін қайта жүктеледі…</string>
     <string name="flash_screen_title">Орнату</string>
 
@@ -65,6 +66,10 @@
     <string name="prompt">Сұрау</string>
     <string name="grant">Беру</string>
     <string name="su_warning">Құрылғыңызға шексіз рұқсат бергелі жатырсыз.\nСенімді болмасаңыз, бас тартыңыз!</string>
+    <string name="su_duration">Ұзақтығы</string>
+    <string name="su_until">%1$s дейін</string>
+    <string name="su_restricted">Шектеулі</string>
+    <string name="su_restricted_warning">Шектеулі root рұқсатын береді. Күмәніңіз болса, бас тартыңыз.</string>
     <string name="forever">Әрдайым</string>
     <string name="once">Бір рет</string>
     <string name="tenmin">10 минут</string>
@@ -182,7 +187,7 @@
     <string name="settings_customization">Сыртқы көрініс</string>
     <string name="setting_add_shortcut_summary">Жасырылған қолданбаны табу қиын болса, бастапқы экранға ыңғайлы таңбаша қосуға болады</string>
     <string name="settings_doh_title">HTTPS арқылы DNS</string>
-    <string name="settings_doh_description">Кейбір елдерде қолданылатын жалған DNS-тен қорғау</string>
+    <string name="settings_doh_description">Алдымен Cloudflare, содан кейін жүйелік DNS қызметін пайдалану.</string>
 
     <string name="multiuser_mode">Көп қолданушы режімі</string>
     <string name="settings_owner_only">Құрылғы иесі ғана</string>
@@ -255,7 +260,9 @@
     <string name="su_access_named">%1$s үшін суперпайдаланушы рұқсаты</string>
     <string name="not_installed">Орнатылмаған</string>
     <string name="reinstall">Қайта орнату</string>
-    <string name="update_unavailable">Расталған жаңарту жоқ. Желі байланысын және құрылғыдағы уақытты тексеріңіз немесе қолтаңбасы бар сәйкес нұсқаны қолмен орнатыңыз.</string>
+    <string name="update_unavailable">Жаңарту расталмады. Арна мен уақытты тексеріңіз.</string>
+    <string name="update_ahead">Қолданба таңдалған арнадағы нұсқадан жаңарақ.</string>
+    <string name="update_server_error">Жаңарту қызметі қолжетімсіз. Кейінірек қайталаңыз.</string>
     <string name="update_review_required">Жаңарту туралы мәліметтер өзгерді немесе олардың жарамдылық мерзімі аяқталды. Жаңартуларды қайта тексеріңіз.</string>
     <string name="update_feed_hint">Жоба қол қойған, мекенжайы stable.json, beta.json немесе canary.json деп аяқталатын HTTPS жаңарту көзін пайдаланыңыз.</string>
     <string name="finish_current_operation">Басқа модульді ашпас бұрын ағымдағы әрекетті аяқтап, артқа қайтыңыз.</string>
@@ -282,7 +289,7 @@
     <string name="zygisk_external_notice">Кірістірілген Zygisk өшірулі. Бұл модульге сыртқы Zygisk провайдері қажет.</string>
     <string name="settings_update_schedule_failed">Android бұл параметрді қолдана алмады. Қайталап көру үшін баптауларды қайта ашыңыз.</string>
     <string name="settings_su_restrict_title">Root мүмкіндіктерін шектеу</string>
-    <string name="settings_su_restrict_summary">Жаңа суперпайдаланушы қолданбаларының мүмкіндіктері әдепкі бойынша шектеледі. Ескерту! Мұның салдарынан қолданбалардың көбі дұрыс жұмыс істемейді. Не істеп жатқаныңызға сенімді болмасаңыз, бұл параметрді қоспаңыз.</string>
+    <string name="settings_su_restrict_summary">Жаңа root рұқсаттарын шектеу. Көптеген қолданбаға толық рұқсат қажет.</string>
     <string name="settings_color_mode">Түс режимі</string>
     <string name="settings_random_name_title">Шығыс файлына кездейсоқ атау беру</string>
     <string name="settings_random_name_description">Анықталмауы үшін патч қолданылған образдар мен tar файлдарына кездейсоқ атаулар беру</string>

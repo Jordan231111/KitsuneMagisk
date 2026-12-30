@@ -56,7 +56,9 @@
     <string name="home_installed_version">ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പ്</string>
     <string name="home_latest_version">പുതിയ പതിപ്പ്</string>
     <string name="invalid_update_channel">അപ്‌ഡേറ്റ് ചാനൽ അസാധുവാണ്</string>
-    <string name="update_unavailable">സ്ഥിരീകരിച്ച അപ്‌ഡേറ്റുകളൊന്നും ലഭ്യമല്ല. ഇന്റർനെറ്റ് കണക്ഷനും ഉപകരണത്തിലെ സമയവും പരിശോധിക്കുക. അല്ലെങ്കിൽ അനുയോജ്യമായ, ഡിജിറ്റൽ ഒപ്പുള്ള റിലീസ് സ്വയം ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
+    <string name="update_unavailable">അപ്‌ഡേറ്റ് സ്ഥിരീകരിക്കാനായില്ല. ചാനലും ഉപകരണത്തിലെ സമയവും പരിശോധിക്കുക.</string>
+    <string name="update_ahead">ഈ ആപ്പ് തിരഞ്ഞെടുത്ത ചാനലിലെ പതിപ്പിനേക്കാൾ പുതിയതാണ്.</string>
+    <string name="update_server_error">അപ്‌ഡേറ്റ് സേവനം ലഭ്യമല്ല. പിന്നീട് ശ്രമിക്കുക.</string>
     <string name="update_review_required">അപ്‌ഡേറ്റിന്റെ വിവരങ്ങൾ മാറിയിരിക്കുന്നു അല്ലെങ്കിൽ അവയുടെ കാലാവധി കഴിഞ്ഞിരിക്കുന്നു. അപ്‌ഡേറ്റുകൾക്കായി വീണ്ടും പരിശോധിക്കുക.</string>
     <string name="update_feed_hint">പ്രോജക്റ്റിന്റെ ഡിജിറ്റൽ ഒപ്പുള്ള HTTPS ഫീഡ് ഉപയോഗിക്കുക. URL അവസാനിക്കേണ്ടത് stable.json, beta.json അല്ലെങ്കിൽ canary.json എന്നായിരിക്കണം.</string>
     <string name="uninstall_magisk_title">മജിസ്‌ക് അൺഇൻസ്റ്റാൾ ചെയ്യുക</string>
@@ -80,6 +82,7 @@
     <string name="patch_format_outputs">ബൂട്ട് ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP എന്നിവയിൽ നിന്ന് .img ഫയൽ ലഭിക്കും. Samsung AP ആർക്കൈവുകളിൽ നിന്ന് .tar ഫയൽ ലഭിക്കും.</string>
     <string name="select_patch_file">ഒരു ഫയൽ തിരഞ്ഞെടുത്ത് പാച്ച് ചെയ്യുക</string>
     <string name="patch_file_msg">ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP അല്ലെങ്കിൽ Samsung AP TAR തിരഞ്ഞെടുക്കുക</string>
+    <string name="patch_saved">പാച്ച് ചെയ്ത ഫയൽ സംരക്ഷിച്ചു. യഥാർത്ഥ ഉപകരണത്തിൽ അത് പ്രത്യേകം ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
     <string name="download_patch_file">ഫയൽ ഡൗൺലോഡ് ചെയ്ത് പാച്ച് ചെയ്യുക</string>
     <string name="download_dialog_title">ഇമേജിന്റെ URL നൽകുക</string>
     <string name="download_dialog_msg">ഇമേജ്, payload.bin, പൂർണ്ണ OTA ZIP, ഫാക്ടറി ZIP അല്ലെങ്കിൽ Samsung AP TAR എന്നിവയുടെ HTTPS ലിങ്ക്</string>
@@ -92,6 +95,10 @@
     <string name="prompt">പ്രോംപ്റ്റ്</string>
     <string name="grant">അനുവദിക്കുക</string>
     <string name="su_warning">നിങ്ങളുടെ ഉപകരണത്തിലേക്ക് പൂർണ്ണ ആക്‌സസ് നൽകും.\nനിങ്ങൾക്ക് ഉറപ്പില്ലെങ്കിൽ നിരസിക്കുക!</string>
+    <string name="su_duration">കാലാവധി</string>
+    <string name="su_until">%1$s വരെ</string>
+    <string name="su_restricted">പരിമിതം</string>
+    <string name="su_restricted_warning">പരിമിതമായ റൂട്ട് അനുമതി നൽകുന്നു. ഉറപ്പില്ലെങ്കിൽ നിരസിക്കുക.</string>
     <string name="forever">എന്നേക്കും</string>
     <string name="once">ഒരിക്കൽ</string>
     <string name="tenmin">10 മിനിറ്റ്</string>
@@ -220,12 +227,12 @@
     <string name="settings_su_tapjack_title">ടാപ്പ്ജാക്കിംഗ് സംരക്ഷണം</string>
     <string name="settings_su_auth_title">ഉപയോക്താവിന്റെ തിരിച്ചറിയൽ സ്ഥിരീകരണം</string>
     <string name="settings_su_restrict_title">റൂട്ട് അധികാരങ്ങൾ പരിമിതപ്പെടുത്തുക</string>
-    <string name="settings_su_restrict_summary">പുതിയ സൂപ്പർയൂസർ ആപ്പുകൾക്ക് സ്വതവേ നിയന്ത്രണങ്ങൾ ഏർപ്പെടുത്തും. മുന്നറിയിപ്പ്! ഇതുമൂലം മിക്ക ആപ്പുകളും പ്രവർത്തിക്കാതാകും. ഇതിന്റെ ഫലം വ്യക്തമായി അറിയില്ലെങ്കിൽ പ്രവർത്തനക്ഷമമാക്കരുത്.</string>
+    <string name="settings_su_restrict_summary">പുതിയ റൂട്ട് അനുമതികൾ പരിമിതപ്പെടുത്തുക. പല ആപ്പുകൾക്കും പൂർണ അനുമതി വേണം.</string>
     <string name="settings_customization">കസ്റ്റമയിസേഷൻ</string>
     <string name="settings_color_mode">വർണ മോഡ്</string>
     <string name="setting_add_shortcut_summary">ആപ്പ് മറച്ചതിന് ശേഷം പേരും ഐക്കണും തിരിച്ചറിയാൻ പ്രയാസമാണെങ്കിൽ ഹോം സ്‌ക്രീനിലേക്ക് മനോഹരമായ ഒരു ഷോർട്ട്ക്കട് ചേർക്കുക</string>
     <string name="settings_doh_title">DNS ഓവർ HTTPS</string>
-    <string name="settings_doh_description">ചില രാജ്യങ്ങളിലെ DNS പോയ്സണിങിന് പരിഹാരം</string>
+    <string name="settings_doh_description">ആദ്യം Cloudflare, തുടർന്ന് സിസ്റ്റം DNS പരീക്ഷിക്കുക.</string>
     <string name="settings_random_name_title">ഔട്ട്‌പുട്ടിന് ക്രമരഹിതമായ പേര് നൽകുക</string>
     <string name="settings_random_name_description">പാച്ച് ചെയ്ത ഇമേജുകളും TAR ഫയലുകളും തിരിച്ചറിയുന്നത് ഒഴിവാക്കാൻ ഔട്ട്‌പുട്ട് ഫയലുകൾക്ക് ക്രമരഹിതമായ പേരുകൾ നൽകുക</string>
 

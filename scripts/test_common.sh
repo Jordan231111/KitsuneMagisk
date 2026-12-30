@@ -70,6 +70,18 @@ command = [
     "adb", "-s", serial, "shell", "am", "instrument", "-w", "-r", "--user", user,
     "-e", "class", test_class, component,
 ]
+if test_class.startswith(".BootstrapAuthorizationTest#") and "MUMU_TEST_BOOT_ID" in os.environ:
+    boot = os.environ["MUMU_TEST_BOOT_ID"]
+    port = serial.removeprefix("127.0.0.1:")
+    if (not re.fullmatch(r"127[.]0[.]0[.]1:[0-9]{5}", serial)
+            or not 26688 <= int(port) <= 65535 or int(port) % 32 not in (0, 1)
+            or not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot)):
+        raise SystemExit("Expected a disposable MuMu port and boot ID")
+    current = subprocess.check_output(["adb", "-s", serial, "shell", "cat", "/proc/sys/kernel/random/boot_id"],
+                                      text=True, timeout=10).strip()
+    if current != boot:
+        raise SystemExit("Disposable MuMu boot changed before instrumentation")
+    command[-1:-1] = ["-e", "disposableMuMuBoot", boot]
 
 
 def stop_process(process):

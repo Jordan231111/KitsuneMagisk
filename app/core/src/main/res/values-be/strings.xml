@@ -45,7 +45,9 @@
     <string name="home_installed_version">Усталявана</string>
     <string name="home_latest_version">Апошні</string>
     <string name="invalid_update_channel">Хібны канал абнаўлення</string>
-    <string name="update_unavailable">Няма даступных правераных абнаўленняў. Праверце падключэнне да сеткі і час на прыладзе або ўсталюйце адпаведны падпісаны выпуск уручную.</string>
+    <string name="update_unavailable">Не ўдалося праверыць абнаўленне. Праверце канал і час.</string>
+    <string name="update_ahead">Версія праграмы навейшая за версію ў выбраным канале.</string>
+    <string name="update_server_error">Служба абнаўлення недаступная. Паспрабуйце пазней.</string>
     <string name="update_review_required">Звесткі пра абнаўленне змяніліся або тэрмін іх дзеяння скончыўся. Праверце наяўнасць абнаўленняў яшчэ раз.</string>
     <string name="update_feed_hint">Выкарыстоўвайце падпісаны праектам канал абнаўленняў HTTPS, адрас якога заканчваецца на stable.json, beta.json або canary.json.</string>
     <string name="uninstall_magisk_title">Выдаліць Magisk</string>
@@ -68,6 +70,7 @@
     <string name="patch_format_outputs">З загрузачных вобразаў, payload.bin, ZIP з поўным OTA-абнаўленнем і завадскіх ZIP ствараецца файл .img. З архіваў Samsung AP ствараецца файл .tar.</string>
     <string name="select_patch_file">Абраць файл і ўжыць да яго патч</string>
     <string name="patch_file_msg">Выберыце вобраз, payload.bin, ZIP з поўным OTA-абнаўленнем, ZIP з завадскім вобразам або Samsung AP TAR</string>
+    <string name="patch_saved">Выпраўлены файл захаваны. Усталюйце яго асобна на зыходнай прыладзе.</string>
     <string name="download_patch_file">Спампаваць файл і ўжыць да яго патч</string>
     <string name="download_dialog_title">Увядзіце URL-адрас вобраза</string>
     <string name="download_dialog_msg">HTTPS-спасылка на вобраз, payload.bin, ZIP з поўным OTA-абнаўленнем, ZIP з завадскім вобразам або Samsung AP TAR</string>
@@ -79,6 +82,10 @@
     <string name="prompt">Запытаць</string>
     <string name="grant">Даць</string>
     <string name="su_warning">Даць поўны доступ да вашай прылады.\nКалі вы не ўпэўненыя, адхіліце запыт!</string>
+    <string name="su_duration">Тэрмін дзеяння</string>
+    <string name="su_until">Да %1$s</string>
+    <string name="su_restricted">Абмежавана</string>
+    <string name="su_restricted_warning">Дае абмежаваны доступ root. Калі сумняваецеся, адмоўце.</string>
     <string name="forever">Назаўсёды</string>
     <string name="once">Адзін раз</string>
     <string name="tenmin">10 хвіл</string>
@@ -201,12 +208,12 @@
     <string name="settings_su_tapjack_title">Уключыць абарону ад перахоплівання ўводу</string>
     <string name="settings_su_auth_title">Аўтэнтыфікацыя карыстальніка</string>
     <string name="settings_su_restrict_title">Абмежаваць магчымасці root-доступу</string>
-    <string name="settings_su_restrict_summary">Для новых праграм з правамі суперкарыстальніка абмежаванні будуць дзейнічаць прадвызначана. Увага! Большасць праграм перастане працаваць. Уключайце гэту наладу толькі тады, калі ведаеце, што робіце.</string>
+    <string name="settings_su_restrict_summary">Абмяжоўваць новыя правы root. Многім праграмам патрэбны поўны доступ.</string>
     <string name="settings_customization">Персаналізацыя</string>
     <string name="settings_color_mode">Рэжым колераў</string>
     <string name="setting_add_shortcut_summary">Дадаць на хатні экран прыгожы цэтлік на той выпадак, калі пасля хавання праграмы будзе цяжка разглядзець значок і назву</string>
     <string name="settings_doh_title">DNS паверх HTTPS</string>
-    <string name="settings_doh_description">Абыходны шлях для DNS у некаторых краінах</string>
+    <string name="settings_doh_description">Спачатку выкарыстоўваць Cloudflare, потым сістэмны DNS.</string>
     <string name="settings_random_name_title">Выпадковая назва выніковага файла</string>
     <string name="settings_random_name_description">Даваць вобразам і TAR-файлам пасля ўжывання патча выпадковыя назвы, каб пазбегнуць выяўлення па назве</string>
     <string name="multiuser_mode">Шматкарыстальніцкі рэжым</string>

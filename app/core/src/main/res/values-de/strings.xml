@@ -47,7 +47,9 @@
     <string name="home_installed_version">Installiert</string>
     <string name="home_latest_version">Neueste</string>
     <string name="invalid_update_channel">Ungültiger Update-Kanal</string>
-    <string name="update_unavailable">Kein verifiziertes Update verfügbar. Prüfe deine Verbindung und die Uhrzeit des Geräts oder installiere die passende signierte Version manuell.</string>
+    <string name="update_unavailable">Update nicht verifizierbar. Kanal und Uhrzeit prüfen.</string>
+    <string name="update_ahead">Diese App ist neuer als die Version im gewählten Kanal.</string>
+    <string name="update_server_error">Update-Dienst nicht verfügbar. Später erneut versuchen.</string>
     <string name="update_review_required">Die Angaben zum Update haben sich geändert oder sind nicht mehr gültig. Suche erneut nach Updates.</string>
     <string name="update_feed_hint">Verwende einen vom Projekt signierten HTTPS-Feed, dessen Adresse auf stable.json, beta.json oder canary.json endet.</string>
     <string name="uninstall_magisk_title">Magisk deinstallieren</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Aus Boot-Images, payload.bin, vollständigen OTA-ZIPs und ZIPs mit Werks-Images entsteht eine .img-Datei. Aus Samsung AP-Archiven entsteht eine .tar-Datei.</string>
     <string name="select_patch_file">Eine Datei auswählen und patchen</string>
     <string name="patch_file_msg">Wähle ein Image, payload.bin, ein vollständiges OTA-ZIP, ein ZIP mit Werks-Image oder ein Samsung AP TAR aus</string>
+    <string name="patch_saved">Gepatchte Datei gespeichert. Auf dem ursprünglichen Gerät separat installieren.</string>
     <string name="download_patch_file">Datei herunterladen und patchen</string>
     <string name="download_dialog_title">URL des Images eingeben</string>
     <string name="download_dialog_msg">HTTPS-URL für ein Image, payload.bin, ein vollständiges OTA-ZIP, ein ZIP mit Werks-Image oder ein Samsung AP TAR</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Fragen</string>
     <string name="grant">Gewähren</string>
     <string name="su_warning">Zugriff auf dein Gerät gewähren. Verweigere den Zugriff, wenn du nicht sicher bist!</string>
+    <string name="su_duration">Dauer</string>
+    <string name="su_until">Bis %1$s</string>
+    <string name="su_restricted">Eingeschränkt</string>
+    <string name="su_restricted_warning">Gewährt eingeschränkten Root-Zugriff. Im Zweifel ablehnen.</string>
     <string name="forever">Für immer</string>
     <string name="once">Einmalig</string>
     <string name="tenmin">10 Minuten</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Tapjacking-Schutz aktivieren</string>
     <string name="settings_su_auth_title">Benutzerauthentifizierung</string>
     <string name="settings_su_restrict_title">Root-Befugnisse einschränken</string>
-    <string name="settings_su_restrict_summary">Schränkt die Root-Befugnisse neuer Superuser-Apps standardmäßig ein. Achtung! Die meisten Apps funktionieren dann nicht mehr. Aktiviere diese Option nur, wenn du weißt, was du tust.</string>
+    <string name="settings_su_restrict_summary">Neue Root-Rechte einschränken. Viele Apps benötigen vollen Zugriff.</string>
     <string name="settings_customization">Personalisierung</string>
     <string name="settings_color_mode">Farbmodus</string>
     <string name="setting_add_shortcut_summary">Hinzufügen einer hübschen Startbildschirm-Verknüpfung, falls der Name und das Symbol nach dem Ausblenden der App schwer zu erkennen sind</string>
     <string name="settings_doh_title">DNS über HTTPS</string>
-    <string name="settings_doh_description">Umgehung des DNS-Poisoning in einigen Ländern</string>
+    <string name="settings_doh_description">Zuerst Cloudflare, dann den System-DNS verwenden.</string>
     <string name="settings_random_name_title">Zufälliger Ausgabename</string>
     <string name="settings_random_name_description">Gepatchten Images und TAR-Dateien zufällige Dateinamen geben, um ihre Erkennung zu verhindern</string>
 

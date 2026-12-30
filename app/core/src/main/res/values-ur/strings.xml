@@ -54,7 +54,9 @@
     <string name="home_installed_version">انسٹال شدہ</string>
     <string name="home_latest_version">تازہ ترین</string>
     <string name="invalid_update_channel">غلط اپ ڈیٹ چینل</string>
-    <string name="update_unavailable">کوئی تصدیق شدہ اپ ڈیٹ دستیاب نہیں ہے۔ انٹرنیٹ کنکشن اور آلے کا وقت چیک کریں یا اپنے آلے سے مطابقت رکھنے والی دستخط شدہ ریلیز خود انسٹال کریں۔</string>
+    <string name="update_unavailable">اپ ڈیٹ کی تصدیق نہیں ہوئی۔ چینل اور آلے کا وقت چیک کریں۔</string>
+    <string name="update_ahead">یہ ایپ منتخب چینل کے ورژن سے زیادہ نئی ہے۔</string>
+    <string name="update_server_error">اپ ڈیٹ سروس دستیاب نہیں۔ بعد میں کوشش کریں۔</string>
     <string name="update_review_required">اپ ڈیٹ کی تفصیلات بدل گئی ہیں یا ان کی میعاد ختم ہو گئی ہے۔ اپ ڈیٹس کے لیے دوبارہ چیک کریں۔</string>
     <string name="update_feed_hint">پروجیکٹ کی دستخط شدہ HTTPS فیڈ استعمال کریں جس کے URL کے آخر میں stable.json، beta.json یا canary.json ہو۔</string>
     <string name="uninstall_magisk_title">Magisk اَن انسٹال کریں</string>
@@ -77,6 +79,7 @@
     <string name="patch_format_outputs">بوٹ امیج، payload.bin، مکمل OTA ZIP اور فیکٹری ZIP سے ‎.img فائل بنتی ہے۔ Samsung AP آرکائیو سے ‎.tar فائل بنتی ہے۔</string>
     <string name="select_patch_file">پیچ فائل منتخب اور پیچ کریں</string>
     <string name="patch_file_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR منتخب کریں</string>
+    <string name="patch_saved">پیچ شدہ فائل محفوظ ہو گئی۔ اسے اصل آلے پر الگ سے انسٹال کریں۔</string>
     <string name="download_patch_file">فائل ڈاؤن لوڈ کر کے پیچ کریں</string>
     <string name="download_dialog_title">امیج کا URL درج کریں</string>
     <string name="download_dialog_msg">امیج، payload.bin، مکمل OTA ZIP، فیکٹری ZIP یا Samsung AP TAR کا HTTPS لنک</string>
@@ -88,6 +91,10 @@
     <string name="prompt">پوچھیں</string>
     <string name="grant">اجازت دیں</string>
     <string name="su_warning">اپنے آلے تک مکمل رسائی کی اجازت دیں۔\nاگر آپ کو یقین نہیں ہے تو منع کریں!</string>
+    <string name="su_duration">مدت</string>
+    <string name="su_until">%1$s تک</string>
+    <string name="su_restricted">محدود</string>
+    <string name="su_restricted_warning">محدود روٹ رسائی دیتا ہے۔ شک ہو تو انکار کریں۔</string>
     <string name="forever">ہمیشہ کے لیے</string>
     <string name="once">ایک بار</string>
     <string name="tenmin">10 منٹ</string>
@@ -210,12 +217,12 @@
     <string name="settings_su_tapjack_title">ٹیپ جیکنگ سے تحفظ</string>
     <string name="settings_su_auth_title">صارف کی تصدیق</string>
     <string name="settings_su_restrict_title">روٹ کی صلاحیتیں محدود کریں</string>
-    <string name="settings_su_restrict_summary">نئی سپر یوزر ایپس کی صلاحیتیں بطور ڈیفالٹ محدود ہوں گی۔ خبردار! اس سے زیادہ تر ایپس کام کرنا بند کر دیں گی۔ اگر آپ کو اس کے اثرات معلوم نہیں ہیں تو اسے فعال نہ کریں۔</string>
+    <string name="settings_su_restrict_summary">نئی روٹ اجازتیں محدود کریں۔ بہت سی ایپس کو مکمل رسائی درکار ہوتی ہے۔</string>
     <string name="settings_customization">حسب ضرورت سازی</string>
     <string name="settings_color_mode">رنگوں کا موڈ</string>
     <string name="setting_add_shortcut_summary">اگر ایپ کو چھپانے کے بعد اس کا نام اور آئیکن پہچاننا مشکل ہو جائے تو ہوم اسکرین پر ایک خوبصورت شارٹ کٹ شامل کریں</string>
     <string name="settings_doh_title">HTTPS پر DNS</string>
-    <string name="settings_doh_description">بعض ممالک میں DNS زہر آلودگی کا حل</string>
+    <string name="settings_doh_description">پہلے Cloudflare، پھر سسٹم کا DNS آزمائیں۔</string>
     <string name="settings_random_name_title">بے ترتیب آؤٹ پٹ نام</string>
     <string name="settings_random_name_description">پتہ لگانے سے بچنے کے لیے پیچ شدہ امیجز اور ٹار فائلوں کے آؤٹ پٹ فائل کے نام کو بے ترتیب بنائیں</string>
 

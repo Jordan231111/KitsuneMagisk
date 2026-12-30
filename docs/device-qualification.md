@@ -4,8 +4,7 @@ The [compatibility table](../compatibility/TESTED.md) records exact tested targe
 The PR16 release record identifies the APKs and tests for release 31024.
 The PR15 audit covers the earlier candidate and its additional virtual targets.
 [Release 31024 evidence](release-pr16.json) · [PR15 requirement audit](device-pr15/requirements-audit.md)
-These are experimental results. Physical-phone qualification remains
-[open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+Physical-phone testing is [deferred](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
 ## User and package identity
 
@@ -58,6 +57,12 @@ a fresh client before and after the interruption, requires a permission
 denial during it, and restores the original file in a finally block.
 Do not run these destructive fixture steps on a personal installation.
 
+On a disposable MuMu guest, confirm the CLI instance, port and boot ID first.
+Pass that ID as `MUMU_TEST_BOOT_ID` to `run_tests` for this boot only. The
+runner checks the disposable port and boot, and the instrumented app requires
+System Mode, the MuMu init service and the same boot ID. The SDK and Cuttlefish
+path still requires the standard Android emulator flags.
+
 Count these two security cases separately from the historical conditional
 test, which also requires a specific visibility-policy configuration. The
 ordinary installation has no separate bootstrap payload. The guest capability
@@ -65,8 +70,6 @@ check independently verifies the pre-init status, the script-only fixture on
 older kernels, and non-installation of the unsupported module fixture.
 
 Use independent fresh guests to compare differently signed debug and production APKs.
-For the [31031 milestone](release.md#single-guest-evidence), restore and verify the
-clean unrooted snapshot on one disposable MuMu instance between signers instead.
 A rapid uninstall and reinstall under a different UID can race pending broadcasts on
 API 35. The [observed failures](https://github.com/Jordan231111/KitsuneMagisk/issues/43#issuecomment-7694070570)
 remain open. A clean run does not resolve that transition. Verify a same-signer upgrade
@@ -75,16 +78,12 @@ instrumentation reports success.
 
 ## What a virtual device proves
 
-For the 31025 milestone, disposable AVDs and Cuttlefish are accepted as simulated
+For 31034, disposable AVDs and Cuttlefish are accepted as simulated
 phone targets. Report the actual installation and recovery route for each image.
 For example, patching an SDK ramdisk and completing Direct Install against a virtual
 `init_boot` exercise different workflows. A real OTA or recovery test requires that
 workflow to run on the recorded target. MuMu’s writable System Mode has its own
 acceptance record. [Runtime matrix](release-policy.json)
-
-For 0.1.0 (31031) on v31.1 only, the complete hosted matrix covers AVDs and
-Cuttlefish. One disposable local MuMu guest covers both manager variants,
-the public 31026 upgrade and System Mode recovery. Report these routes separately.
 
 An AVD profile changes simulated hardware settings. A profile named Pixel or Samsung still uses
 an emulator kernel and SDK image; it does not reproduce that phone's bootloader, partition layout,
@@ -265,16 +264,22 @@ with APK SHA-256 `9f24954880349edba7b1bbf8b740ad5c0cdba148e3b73391f24170d4869649
 
 ### MuMu
 
-Create a disposable instance with `mumutool`. Leave Android Device-1 and all other
-permanent instances untouched. Record the new instance ID and its explicit ADB
-serial. Confirm that they match before changing the guest. Back up both disks
-while the disposable instance is stopped and verify their restore bytes.
-For each cold start, fully close the disposable instance with `mumutool`, wait
-until it stops and launch it again. Never use `adb reboot` on MuMu. Record the
-new boot identity, verify restoration and remove only the disposable guest.
-[System Mode installation](system-mode/pr7-machine-qualification.md) runs directly in the app
-from code 31024. Host qualification is a development test, not an installation prerequisite.
-Qualify the actual production-signed APK before publishing it.
+Create a fresh disposable instance with `mumutool` for each signer. Leave Android
+Device-1 and all other permanent instances untouched. Do not back up or copy
+guest disks or settings. Use the [release evidence format](release.md#disposable-guest-evidence).
+
+1. Verify the new instance ID, bundle path and CLI-reported ADB port before every
+   operation. Use only that explicit serial. Enable writable storage and vendor root
+   for initial setup. Record the stock path checks, settings, fingerprint and boot ID.
+2. Install System Mode from the manager. Disable vendor root before testing the installed
+   runtime. For each cold start fully close the guest with `mumutool`, wait for it
+   to stop and open it again. Recheck the port, Android boot ID and daemon response.
+   Never use `adb reboot` on MuMu.
+3. Use the in-app uninstall. Restore the original vendor-root setting on the stopped
+   test guest, cold-start it and compare the stock checks. Verify the daemon and
+   managed files are absent. Retain failures and logs. Close and delete only the
+   disposable guest and verify deletion. Keep the installer's recovery journal
+   and rollback checks intact.
 
 ### BlueStacks and Waydroid
 
@@ -310,7 +315,7 @@ Ordinary Magisk recovery and `addon.d` remain separate routes.
 
 Physical GrapheneOS (`ZYG-003-device`), legacy Sony (`BOOT-006`), A/B OTA (`ORD-003`) and recovery
 ZIP/stock restoration (`ORD-004`) remain unqualified. The [feature ledger](port-ledger.md) tracks
-these physical claims separately from the local qualification of codes 31025 and 31031. A Mac host reboot and commercial-emulator
+these physical claims separately from the local qualification of codes 31025, 31031 and 31034. A Mac host reboot and commercial-emulator
 version upgrade also remain unqualified.
 
 ## CI controls and unresolved failures

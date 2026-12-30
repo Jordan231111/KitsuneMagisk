@@ -13,6 +13,30 @@ import org.junit.Test
 
 class UpdateCacheTest {
     @Test
+    fun queuedReadersShareTheFailureButNotTheNextAttempt() = runBlocking {
+        val cache = UpdateCache()
+        val pending = CompletableDeferred<Unit>()
+        val error = java.io.IOException("offline")
+        val rejected = mutableListOf<Exception>()
+        var calls = 0
+        val readers = List(3) {
+            async(start = CoroutineStart.UNDISPATCHED) {
+                cache.fetch(false, onFailure = { rejected.add(it) }) {
+                    calls++
+                    pending.await()
+                    throw error
+                }
+            }
+        }
+        pending.complete(Unit)
+        readers.forEach { assertNull(it.await()) }
+        assertEquals(1, calls)
+        assertEquals(listOf(error, error, error), rejected)
+        val next = UpdateInfo(versionCode = 31034, expiresAt = Long.MAX_VALUE)
+        assertSame(next, cache.fetch(false, onFailure = { throw it }) { next })
+    }
+
+    @Test
     fun aSlowHomeCheckCannotRetryOrReplaceTheNewChannel() = runBlocking {
         for (response in listOf(null, UpdateInfo(channel = "beta", expiresAt = Long.MAX_VALUE))) {
             val cache = UpdateCache()

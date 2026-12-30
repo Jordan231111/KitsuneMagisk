@@ -30,8 +30,9 @@ object Info {
     suspend fun fetchUpdate(
         svc: NetworkService,
         refresh: Boolean = false,
-        expectedRevision: Long? = null
-    ): UpdateInfo? = updateCache.fetch(refresh, expectedRevision) { svc.fetchUpdate() }
+        expectedRevision: Long? = null,
+        onFailure: (Exception) -> Unit = {},
+    ): UpdateInfo? = updateCache.fetch(refresh, expectedRevision, onFailure) { svc.fetchUpdate() }
 
     fun resetUpdate() {
         updateCache.clear()

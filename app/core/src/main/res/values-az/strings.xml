@@ -56,6 +56,7 @@
     <string name="patch_format_outputs">Yükləmə obrazları, payload.bin, tam OTA ZIP və zavod ZIP arxivlərindən .img faylı yaranır. Samsung AP arxivlərindən .tar faylı yaranır.</string>
     <string name="select_patch_file">Fayl seç və yamaqla</string>
     <string name="patch_file_msg">Obraz, payload.bin, tam OTA ZIP, zavod obrazının ZIP arxivini və ya Samsung AP TAR faylını seçin</string>
+    <string name="patch_saved">Dəyişdirilmiş fayl saxlanıldı. Onu ilkin cihaza ayrıca quraşdırın.</string>
     <string name="reboot_delay_toast">5 saniyəyə yenidən başlayacaq…</string>
     <string name="flash_screen_title">Quraşdırılma</string>
 
@@ -65,6 +66,10 @@
     <string name="prompt">İstək</string>
     <string name="grant">İcazə ver</string>
     <string name="su_warning">Bu tətbiqə tam səlahiyyət verəcək.\nƏmin deyilsənsə imtina et!</string>
+    <string name="su_duration">Müddət</string>
+    <string name="su_until">%1$s tarixinədək</string>
+    <string name="su_restricted">Məhdud</string>
+    <string name="su_restricted_warning">Məhdud root girişi verir. Əmin deyilsinizsə, imtina edin.</string>
     <string name="forever">Həmişə</string>
     <string name="once">1 dəfəlik</string>
     <string name="tenmin">10 dəqiqəlik</string>
@@ -179,7 +184,7 @@
     <string name="settings_customization">Özəlləşdirmə</string>
     <string name="setting_add_shortcut_summary">Tətbiqi gizlətdikdən sonra tapmaq çətin olmasın deyə ana ekrana qısayol əlavə et</string>
     <string name="settings_doh_title">HTTPS üzərindən DNS</string>
-    <string name="settings_doh_description">Bəzi ölkələrdə DNS problemlərini həll edir</string>
+    <string name="settings_doh_description">Əvvəlcə Cloudflare, sonra sistem DNS xidmətini sınayın.</string>
 
     <string name="multiuser_mode">Çox istifadəçi Modu</string>
     <string name="settings_owner_only">Yalnız Cihazın Sahibi</string>
@@ -251,7 +256,9 @@
     <string name="su_access_named">%1$s üçün super istifadəçi icazəsi</string>
     <string name="not_installed">Quraşdırılmayıb</string>
     <string name="reinstall">Yenidən quraşdır</string>
-    <string name="update_unavailable">Təsdiqlənmiş yeniləmə yoxdur. Bağlantını və cihazın saatını yoxlayın və ya uyğun imzalı buraxılışı əl ilə quraşdırın.</string>
+    <string name="update_unavailable">Yeniləmə təsdiqlənmədi. Kanalı və saatı yoxlayın.</string>
+    <string name="update_ahead">Tətbiq seçilmiş kanaldakı versiyadan yenidir.</string>
+    <string name="update_server_error">Yeniləmə xidməti əlçatan deyil. Sonra yenidən cəhd edin.</string>
     <string name="update_review_required">Yeniləmə məlumatları dəyişib və ya onların etibarlılıq müddəti bitib. Yeniləmələri yenidən yoxlayın.</string>
     <string name="update_feed_hint">Layihənin imzaladığı, ünvanı stable.json, beta.json və ya canary.json ilə bitən HTTPS yeniləmə mənbəyindən istifadə edin.</string>
     <string name="finish_current_operation">Başqa modul açmazdan əvvəl cari əməliyyatı bitirin və geri qayıdın.</string>
@@ -281,7 +288,7 @@
     <string name="settings_update_schedule_failed">Android bu ayarı tətbiq edə bilmədi. Yenidən cəhd etmək üçün Ayarları təkrar açın.</string>
     <string name="settings_su_auth_title">İstifadəçinin kimliyinin təsdiqi</string>
     <string name="settings_su_restrict_title">Root imkanlarını məhdudlaşdır</string>
-    <string name="settings_su_restrict_summary">Yeni super istifadəçi tətbiqlərinin imkanları standart olaraq məhdudlaşdırılacaq. Xəbərdarlıq! Bu, əksər tətbiqlərin işini pozacaq. Nə etdiyinizə əmin deyilsinizsə, bu seçimi aktivləşdirməyin.</string>
+    <string name="settings_su_restrict_summary">Yeni root icazələrini məhdudlaşdırın. Bir çox tətbiqə tam giriş lazımdır.</string>
     <string name="settings_color_mode">Rəng rejimi</string>
     <string name="settings_random_name_title">Çıxış faylına təsadüfi ad ver</string>
     <string name="settings_random_name_description">Aşkarlanmanın qarşısını almaq üçün yamaq tətbiq edilmiş obrazlara və tar fayllarına təsadüfi ad verin.</string>

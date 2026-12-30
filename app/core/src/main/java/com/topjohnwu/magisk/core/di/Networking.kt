@@ -5,6 +5,8 @@ import com.squareup.moshi.Moshi
 import com.topjohnwu.magisk.ProviderInstaller
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
+import com.topjohnwu.magisk.core.Const
+import com.topjohnwu.magisk.core.data.RawUrl
 import com.topjohnwu.magisk.core.utils.LocaleSetting
 import okhttp3.Cache
 import okhttp3.ConnectionSpec
@@ -12,7 +14,6 @@ import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
@@ -49,16 +50,11 @@ private class DnsResolver(client: OkHttpClient) : Dns {
     }
 }
 
-
 fun createOkHttpClient(context: Context): OkHttpClient {
     val appCache = Cache(File(context.cacheDir, "okhttp"), 10 * 1024 * 1024)
     val builder = OkHttpClient.Builder().cache(appCache)
 
-    if (BuildConfig.DEBUG) {
-        builder.addInterceptor(HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
-        })
-    } else {
+    if (!BuildConfig.DEBUG) {
         builder.connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
     }
 
@@ -76,21 +72,11 @@ fun createOkHttpClient(context: Context): OkHttpClient {
     return builder.build()
 }
 
-fun createMoshiConverterFactory(): MoshiConverterFactory {
-    val moshi = Moshi.Builder().build()
-    return MoshiConverterFactory.create(moshi)
-}
-
-fun createRetrofit(okHttpClient: OkHttpClient): Retrofit.Builder {
-    return Retrofit.Builder()
+internal fun createRawUrl(client: OkHttpClient): RawUrl =
+    Retrofit.Builder()
+        .baseUrl(Const.Url.INVALID_URL)
         .addConverterFactory(ScalarsConverterFactory.create())
-        .addConverterFactory(createMoshiConverterFactory())
-        .client(okHttpClient)
-}
-
-inline fun <reified T> createApiService(retrofitBuilder: Retrofit.Builder, baseUrl: String): T {
-    return retrofitBuilder
-        .baseUrl(baseUrl)
+        .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build()))
+        .client(client)
         .build()
-        .create(T::class.java)
-}
+        .create(RawUrl::class.java)

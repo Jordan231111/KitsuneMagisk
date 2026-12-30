@@ -95,8 +95,8 @@ public final class UpdateMetadata {
         stub = new Artifact(object(map, "stub"), 8 * 1024 * 1024);
     }
 
-    public static UpdateMetadata verify(String envelope, byte[] certificate, String expectedChannel,
-                                        String applicationId, long now, int minimumCode)
+    static UpdateMetadata verifyEnvelope(String envelope, byte[] certificate, String expectedChannel,
+                                         String applicationId, long now)
             throws IOException {
         try {
             Map<String, Object> outer = parse(envelope);
@@ -122,7 +122,6 @@ public final class UpdateMetadata {
             metadata.checkTime(now);
             if (metadata.minSdk > Build.VERSION.SDK_INT)
                 throw new IOException("Update requires a newer Android version");
-            if (metadata.versionCode < minimumCode) throw new IOException("Update would downgrade the manager");
             return metadata;
         } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IOException("Invalid signed update", e);

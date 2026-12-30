@@ -47,7 +47,9 @@
     <string name="home_installed_version">Telepítve</string>
     <string name="home_latest_version">Legújabb</string>
     <string name="invalid_update_channel">Érvénytelen frissítési csatorna</string>
-    <string name="update_unavailable">Nincs elérhető ellenőrzött frissítés. Ellenőrizd a hálózati kapcsolatot és az eszköz óráját, vagy telepítsd kézzel a megfelelő, aláírt kiadást.</string>
+    <string name="update_unavailable">A frissítés nem ellenőrizhető. Ellenőrizze a csatornát és az órát.</string>
+    <string name="update_ahead">Az alkalmazás újabb a választott csatorna verziójánál.</string>
+    <string name="update_server_error">A frissítési szolgáltatás nem érhető el. Próbálja később.</string>
     <string name="update_review_required">A frissítés adatai megváltoztak vagy érvényüket vesztették. Keress újra frissítéseket.</string>
     <string name="update_feed_hint">A projekt által aláírt HTTPS-frissítési forrást használj. A cím végén a stable.json, a beta.json vagy a canary.json fájlnévnek kell állnia.</string>
     <string name="uninstall_magisk_title">A Magisk eltávolítása</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">A rendszerindító lemezképekből, a payload.bin fájlból, a teljes OTA ZIP-ekből és a gyári ZIP-ekből .img fájl készül. A Samsung AP archívumokból .tar fájl készül.</string>
     <string name="select_patch_file">Fájl kiválasztás és módosítása</string>
     <string name="patch_file_msg">Válassz lemezképet, payload.bin fájlt, teljes OTA ZIP-et, gyári ZIP-et vagy Samsung AP TAR-t</string>
+    <string name="patch_saved">A módosított fájl mentve. Telepítse külön az eredeti eszközön.</string>
     <string name="download_patch_file">Fájl letöltése és módosítása</string>
     <string name="download_dialog_title">Add meg a lemezképfájl URL-címét</string>
     <string name="download_dialog_msg">Lemezkép, payload.bin, teljes OTA ZIP, gyári ZIP vagy Samsung AP TAR HTTPS-címe</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Kérdés</string>
     <string name="grant">Megenged</string>
     <string name="su_warning">Teljes hozzáférést biztosít az eszközhöz.\nTagadd meg, ha nem vagy biztos benne!</string>
+    <string name="su_duration">Időtartam</string>
+    <string name="su_until">Lejárat · %1$s</string>
+    <string name="su_restricted">Korlátozott</string>
+    <string name="su_restricted_warning">Korlátozott root-hozzáférést ad. Ha bizonytalan, utasítsa el.</string>
     <string name="forever">Végleges</string>
     <string name="once">Egyszeri</string>
     <string name="tenmin">10 perc</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Tapjacking védelem</string>
     <string name="settings_su_auth_title">Felhasználó hitelesítése</string>
     <string name="settings_su_restrict_title">Rootjogok korlátozása</string>
-    <string name="settings_su_restrict_summary">Alapértelmezés szerint korlátozza az újonnan Superuser-jogot kapó alkalmazások jogosultságait. Figyelem! A legtöbb alkalmazás így nem fog működni. Csak akkor kapcsold be, ha pontosan tudod, mit csinálsz.</string>
+    <string name="settings_su_restrict_summary">Az új root-jogok korlátozása. Sok alkalmazás teljes hozzáférést igényel.</string>
     <string name="settings_customization">Testreszabás</string>
     <string name="settings_color_mode">Színmód</string>
     <string name="setting_add_shortcut_summary">Adjon hozzá egy szép parancsikont a kezdőképernyőhöz arra az esetre, ha a nevet és az ikont nehéz felismerni az alkalmazás elrejtése után</string>
     <string name="settings_doh_title">DNS HTTPS-en keresztül</string>
-    <string name="settings_doh_description">Megoldás DNS-mérgezés esetén egyes országokban</string>
+    <string name="settings_doh_description">Előbb a Cloudflare, majd a rendszer DNS-ének használata.</string>
     <string name="settings_random_name_title">Véletlenszerű kimeneti fájlnév</string>
     <string name="settings_random_name_description">A módosított lemezképek és TAR-fájlok véletlenszerű nevet kapnak, hogy ne lehessen felismerni őket</string>
 

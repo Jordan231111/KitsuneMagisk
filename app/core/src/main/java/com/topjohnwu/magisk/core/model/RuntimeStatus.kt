@@ -25,6 +25,7 @@ data class RuntimeStatus(
     val record: InstallationRecord? = null,
 ) {
     val current get() = (reply as? RuntimeReply.Answered)?.identity
+    val awaitingBoot get() = record?.state == "COMMITTED"
     val canCheckEnvironment get() = current?.isCompatible == true &&
         (record?.state == "ABSENT" || record?.state == "BOOT_VERIFIED")
 }

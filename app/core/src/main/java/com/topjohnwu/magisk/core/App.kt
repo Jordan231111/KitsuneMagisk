@@ -7,16 +7,21 @@ import com.topjohnwu.magisk.core.utils.RootUtils
 
 open class App() : Application() {
 
+    private var stubData: StubApk.Data? = null
+
     constructor(o: Any) : this() {
         val data = StubApk.Data(o)
         // Add the root service name mapping
         data.classToComponent[RootUtils::class.java.name] = data.rootService.name
         // Send back the actual root service class
         data.rootService = RootUtils::class.java
-        Info.stub = data
+        stubData = data
     }
 
     override fun attachBaseContext(context: Context) {
+        // StubRootService also calls the constructor to resolve its component.
+        // Only the application process attaches this instance and needs manager state.
+        stubData?.let { Info.stub = it }
         if (context is Application) {
             AppContext.attachApplication(context)
         } else {

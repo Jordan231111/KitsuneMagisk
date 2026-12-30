@@ -42,7 +42,9 @@
     <string name="home_support_title">Поддржете нѐ</string>
     <string name="home_item_source">Изворен код</string>
     <string name="home_latest_version">Најнова верзија</string>
-    <string name="update_unavailable">Нема достапно потврдено ажурирање. Проверете ги врската и времето на уредот или рачно инсталирајте го соодветното потпишано издание.</string>
+    <string name="update_unavailable">Ажурирањето не може да се потврди. Провери ги каналот и времето.</string>
+    <string name="update_ahead">Апликацијата е понова од верзијата на избраниот канал.</string>
+    <string name="update_server_error">Услугата за ажурирање не е достапна. Обиди се подоцна.</string>
     <string name="update_review_required">Податоците за ажурирањето се променети или повеќе не важат. Проверете повторно дали има ажурирања.</string>
     <string name="update_feed_hint">Користете извор на ажурирања потпишан од проектот. HTTPS-адресата треба да завршува на stable.json, beta.json или canary.json.</string>
     <string name="invalid_update_channel">Невалиден канал за ажурирања</string>
@@ -134,6 +136,7 @@
     <string name="patch_format_outputs">Од сликите за подигнување, payload.bin, целосните OTA ZIP-архиви и фабричките ZIP-архиви се добива датотека .img. Од архивите Samsung AP се добива датотека .tar.</string>
     <string name="select_patch_file">Избери и измени датотека</string>
     <string name="patch_file_msg">Избери системска слика, payload.bin, целосна OTA ZIP-архива, ZIP-архива со фабрички слики или Samsung AP TAR.</string>
+    <string name="patch_saved">Изменетата датотека е зачувана. Инсталирај ја посебно на оригиналниот уред.</string>
     <string name="reboot_delay_toast">Рестартирање за 5 секунди…</string>
 
     <!--Toasts, Dialogs-->
@@ -192,7 +195,7 @@
     <string name="settings_customization">Приспособување</string>
     <string name="settings_color_mode">Режим на бои</string>
     <string name="settings_doh_title">DNS преку HTTPS</string>
-    <string name="settings_doh_description">Помага во земји каде што се подметнуваат лажни одговори на DNS</string>
+    <string name="settings_doh_description">Прво користи Cloudflare, потоа системски DNS.</string>
     <string name="settings_random_name_title">Случајно име на излезната датотека</string>
     <string name="settings_random_name_description">Додели им случајни имиња на изменетите слики и TAR-датотеки за да не бидат откриени според името</string>
     <string name="language">Јазик</string>
@@ -213,7 +216,7 @@
     <string name="settings_su_tapjack_title">Заштита од измамнички допири</string>
     <string name="settings_su_auth_title">Потврда на идентитетот</string>
     <string name="settings_su_restrict_title">Ограничи ги рут овластувањата</string>
-    <string name="settings_su_restrict_summary">Рут овластувањата на новите апликации со пристап за супер-корисник ќе бидат стандардно ограничени. Предупредување! Повеќето апликации нема да работат правилно. Вклучете ја оваа поставка само ако ги разбирате последиците.</string>
+    <string name="settings_su_restrict_summary">Ограничи ги новите root-дозволи. Многу апликации бараат целосен пристап.</string>
     <string name="su_auth_summary">Потврдете го идентитетот преку Android при секое ново одобрување. Постојните дозволи важат додека не ги одземете.</string>
     <string name="su_auth_unavailable">Поставете заклучување на екранот. Новите барања за кои е потребна потврда на идентитетот ќе се одбиваат додека таа не стане достапна.</string>
     <string name="su_auth_migration">Наместо биометриската проверка на стариот управувач, сега се користи проверката на идентитетот на Android. Оставете го вклучено заклучувањето на екранот.</string>
@@ -262,6 +265,10 @@
     <string name="prompt">Прашај</string>
     <string name="grant">Одобри</string>
     <string name="su_warning">Дава целосен пристап на вашиот уред.\nОдбијте ако не сте сигурни!</string>
+    <string name="su_duration">Времетраење</string>
+    <string name="su_until">До %1$s</string>
+    <string name="su_restricted">Ограничено</string>
+    <string name="su_restricted_warning">Дава ограничен root-пристап. Ако се сомневаш, одбиј.</string>
     <string name="forever">Засекогаш</string>
     <string name="once">Еднаш</string>
     <string name="tenmin">10 минути</string>

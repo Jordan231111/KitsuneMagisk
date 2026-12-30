@@ -47,7 +47,9 @@
     <string name="home_installed_version">インストール済</string>
     <string name="home_latest_version">最新版</string>
     <string name="invalid_update_channel">不正な更新チャンネルです</string>
-    <string name="update_unavailable">検証済みの更新はありません。ネットワーク接続と端末の時刻を確認するか、対応する署名済みリリースを手動でインストールしてください。</string>
+    <string name="update_unavailable">更新を確認できません。チャンネルと端末の時刻を確認してください。</string>
+    <string name="update_ahead">このアプリは選択したチャンネルのバージョンより新しいです。</string>
+    <string name="update_server_error">更新サービスを利用できません。しばらくしてから再試行してください。</string>
     <string name="update_review_required">更新情報が変更されたか、有効期限が切れました。もう一度更新を確認してください。</string>
     <string name="update_feed_hint">プロジェクトが署名した HTTPS 更新フィードを指定してください。URL の末尾は stable.json、beta.json、canary.json のいずれかにしてください。</string>
     <string name="uninstall_magisk_title">Magisk のアンインストール</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">ブートイメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP からは .img ファイルが生成されます。Samsung AP アーカイブからは .tar ファイルが生成されます。</string>
     <string name="select_patch_file">パッチするファイルの選択</string>
     <string name="patch_file_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR を選択してください</string>
+    <string name="patch_saved">パッチ適用済みのファイルを保存しました。元の端末に別途インストールしてください。</string>
     <string name="download_patch_file">ファイルをダウンロードしてパッチを適用</string>
     <string name="download_dialog_title">イメージの URL を入力</string>
     <string name="download_dialog_msg">イメージ、payload.bin、完全版 OTA ZIP、ファクトリーイメージの ZIP、または Samsung AP TAR の HTTPS URL</string>
@@ -83,6 +86,10 @@
     <string name="prompt">尋ねる</string>
     <string name="grant">許可</string>
     <string name="su_warning">端末への完全なアクセスを許可します。\nもし確信が持てなければ拒否してください！</string>
+    <string name="su_duration">有効期間</string>
+    <string name="su_until">%1$s まで</string>
+    <string name="su_restricted">制限付き</string>
+    <string name="su_restricted_warning">制限付きの root 権限を許可します。不明な場合は拒否してください。</string>
     <string name="forever">今後も</string>
     <string name="once">今回のみ</string>
     <string name="tenmin">10 分</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">タップジャッキング保護を有効にする</string>
     <string name="settings_su_auth_title">ユーザー認証</string>
     <string name="settings_su_restrict_title">root 権限の機能を制限</string>
-    <string name="settings_su_restrict_summary">新たにスーパーユーザー権限を許可するアプリの機能をデフォルトで制限します。警告：ほとんどのアプリが正常に動作しなくなります。影響を理解している場合にのみ有効にしてください。</string>
+    <string name="settings_su_restrict_summary">新しい root 権限を制限します。多くのアプリでは完全な権限が必要です。</string>
     <string name="settings_customization">カスタマイズ</string>
     <string name="settings_color_mode">カラーモード</string>
     <string name="setting_add_shortcut_summary">アプリを隠した後に見つけられなくなったときは、ここでホーム画面にショートカットを追加できます</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">一部の国で DNS キャッシュポイズニングから守ります</string>
+    <string name="settings_doh_description">最初に Cloudflare を試し、失敗した場合はシステムの DNS を使用します。</string>
     <string name="settings_random_name_title">出力ファイル名をランダム化</string>
     <string name="settings_random_name_description">検出を防ぐため、パッチを適用したイメージと tar ファイルの出力ファイル名をランダムに生成します</string>
 

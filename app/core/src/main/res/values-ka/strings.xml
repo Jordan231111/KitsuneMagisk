@@ -56,6 +56,7 @@
     <string name="patch_format_outputs">ჩატვირთვის ასლებიდან, payload.bin ფაილიდან, სრული OTA ZIP-ებიდან და ქარხნული ZIP-ებიდან იქმნება .img ფაილი. Samsung AP არქივებიდან იქმნება .tar ფაილი.</string>
     <string name="select_patch_file">ფაილის დაპატჩვა</string>
     <string name="patch_file_msg">აირჩიეთ დისკის ასლი, payload.bin, სრული OTA ZIP, ქარხნული ასლის ZIP ან Samsung AP TAR</string>
+    <string name="patch_saved">შეცვლილი ფაილი შენახულია. ცალკე დააყენეთ საწყის მოწყობილობაზე.</string>
     <string name="reboot_delay_toast">გადატვირთვა 5 წამში…</string>
     <string name="flash_screen_title">ინსტალაცია</string>
 
@@ -65,6 +66,10 @@
     <string name="prompt">კითხვა</string>
     <string name="grant">დართვა</string>
     <string name="su_warning">ანიჭებს სრულ წვდომას მოწყობილობასთან.\nაკრძალეთ თუ დარწმუნებული არ ხართ!</string>
+    <string name="su_duration">ხანგრძლივობა</string>
+    <string name="su_until">ვადა · %1$s</string>
+    <string name="su_restricted">შეზღუდული</string>
+    <string name="su_restricted_warning">იძლევა შეზღუდულ root წვდომას. თუ ეჭვი გაქვთ, უარი თქვით.</string>
     <string name="forever">სამუდამოდ</string>
     <string name="once">ერთჯერადად</string>
     <string name="tenmin">10 წუთში</string>
@@ -171,7 +176,7 @@
     <string name="settings_customization">პერსონალიზაცია</string>
     <string name="setting_add_shortcut_summary">ლამაზი ხატულის დამატება საწყისს ეკრანზე, იმ შემთხვევაში თუ აპის ამოცნობა არის რთული დამალვის შემდეგ</string>
     <string name="settings_doh_title">DNS HTTPS-ზე</string>
-    <string name="settings_doh_description">DNS-ის ლიმიტების მოხსნა კონკრეტულ სახელმწიფოებში</string>
+    <string name="settings_doh_description">ჯერ სცადეთ Cloudflare, შემდეგ სისტემის DNS.</string>
 
     <string name="multiuser_mode">მრავალმომხმარებლიანი რეჟიმი</string>
     <string name="settings_owner_only">მხოლოდ მოწყობილობის მფლობელი</string>
@@ -229,7 +234,9 @@
     <string name="su_access_named">სუპერმომხმარებლის წვდომა აპისთვის %1$s</string>
     <string name="not_installed">არ არის დაყენებული</string>
     <string name="reinstall">ხელახლა დაყენება</string>
-    <string name="update_unavailable">დადასტურებული განახლება ხელმისაწვდომი არ არის. შეამოწმეთ კავშირი და მოწყობილობის დრო ან ხელით დააინსტალირეთ შესაბამისი ხელმოწერილი ვერსია.</string>
+    <string name="update_unavailable">განახლება ვერ დადასტურდა. შეამოწმეთ არხი და დრო.</string>
+    <string name="update_ahead">აპი არჩეულ არხზე არსებულ ვერსიაზე ახალია.</string>
+    <string name="update_server_error">განახლების სერვისი მიუწვდომელია. სცადეთ მოგვიანებით.</string>
     <string name="update_review_required">განახლების მონაცემები შეიცვალა ან მათი მოქმედების ვადა ამოიწურა. ხელახლა შეამოწმეთ განახლებები.</string>
     <string name="update_feed_hint">გამოიყენეთ პროექტის მიერ ხელმოწერილი განახლებების HTTPS წყარო, რომლის მისამართიც მთავრდება stable.json-ით, beta.json-ით ან canary.json-ით.</string>
     <string name="finish_current_operation">სხვა მოდულის გახსნამდე დაასრულეთ მიმდინარე მოქმედება და დაბრუნდით წინა ეკრანზე.</string>
@@ -267,7 +274,7 @@
     <string name="settings_zygisk_summary">Magisk-ის ნაწილების გაშვება Zygote-ის ფონურ პროცესში</string>
     <string name="settings_su_auth_title">მომხმარებლის ავთენტიფიკაცია</string>
     <string name="settings_su_restrict_title">root-ის შესაძლებლობების შეზღუდვა</string>
-    <string name="settings_su_restrict_summary">სუპერმომხმარებლის ახალი აპების შესაძლებლობები ნაგულისხმევად შეიზღუდება. გაფრთხილება! ამის გამო აპების უმეტესობა გამართულად ვეღარ იმუშავებს. თუ არ ხართ დარწმუნებული, რას აკეთებთ, არ ჩართოთ ეს პარამეტრი.</string>
+    <string name="settings_su_restrict_summary">ახალი root უფლებების შეზღუდვა. ბევრ აპს სრული წვდომა სჭირდება.</string>
     <string name="settings_color_mode">ფერის რეჟიმი</string>
     <string name="settings_random_name_title">გამომავალი ფაილის შემთხვევითი სახელი</string>
     <string name="settings_random_name_description">ამოცნობის თავიდან ასაცილებლად პატჩის გამოყენების შემდეგ დისკის ასლებსა და tar ფაილებს შემთხვევითი სახელები მიანიჭეთ.</string>

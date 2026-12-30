@@ -44,7 +44,9 @@
     <string name="home_installed_version">Nainstalováno</string>
     <string name="home_latest_version">Nejnovější</string>
     <string name="invalid_update_channel">Neplatný kanál aktualizace</string>    <string name="uninstall_magisk_title">Odinstalovat Magisk</string>
-    <string name="update_unavailable">Není k dispozici žádná ověřená aktualizace. Zkontrolujte připojení a čas na zařízení nebo ručně nainstalujte odpovídající podepsané vydání.</string>
+    <string name="update_unavailable">Aktualizaci nelze ověřit. Zkontrolujte kanál a čas.</string>
+    <string name="update_ahead">Aplikace je novější než verze ve vybraném kanálu.</string>
+    <string name="update_server_error">Služba aktualizací není dostupná. Zkuste to později.</string>
     <string name="update_review_required">Údaje o aktualizaci se změnily nebo už neplatí. Znovu vyhledejte aktualizace.</string>
     <string name="update_feed_hint">Použijte zdroj aktualizací podepsaný projektem. Jeho adresa HTTPS musí končit na stable.json, beta.json nebo canary.json.</string>
     <string name="uninstall_magisk_msg">Všechny moduly budou deaktivovány/odstraněny!\nOprávnění root budou odebrána!\nVeškeré interní úložiště, které nebylo zašifrováno pomocí Magisku, bude znovu zašifrováno!</string>
@@ -65,6 +67,7 @@
     <string name="patch_format_outputs">Ze spouštěcích obrazů, payload.bin, úplných OTA ZIP a továrních ZIP vznikne soubor .img. Z archivů Samsung AP vznikne soubor .tar.</string>
     <string name="select_patch_file">Vybrat a opravit soubor</string>
     <string name="patch_file_msg">Vyberte obraz, payload.bin, ZIP s úplnou aktualizací OTA, ZIP s továrním obrazem nebo Samsung AP TAR</string>
+    <string name="patch_saved">Upravený soubor byl uložen. Nainstalujte jej zvlášť na původní zařízení.</string>
     <string name="download_patch_file">Stáhnout a opravit soubor</string>
     <string name="download_dialog_title">Zadejte adresu URL obrazu</string>
     <string name="download_dialog_msg">Adresa HTTPS pro obraz, payload.bin, ZIP s úplnou aktualizací OTA, ZIP s továrním obrazem nebo Samsung AP TAR</string>
@@ -77,6 +80,10 @@
     <string name="prompt">Zeptat se</string>
     <string name="grant">Povolit</string>
     <string name="su_warning">Povolí plný přístup k Vašemu zařízení.\nZakažte, pokud si nejste jisti!</string>
+    <string name="su_duration">Doba platnosti</string>
+    <string name="su_until">Do %1$s</string>
+    <string name="su_restricted">Omezeno</string>
+    <string name="su_restricted_warning">Uděluje omezený přístup root. Pokud si nejste jisti, zamítněte.</string>
     <string name="forever">Trvale</string>
     <string name="once">Jednou</string>
     <string name="tenmin">10 minut</string>
@@ -202,7 +209,7 @@
     <string name="settings_su_tapjack_title">Povolit ochranu před TapJack</string>
     <string name="settings_su_auth_title">Ověření uživatele</string>
     <string name="settings_su_restrict_title">Omezit oprávnění uživatele root</string>
-    <string name="settings_su_restrict_summary">Ve výchozím nastavení omezí novým aplikacím oprávnění Superusera. Upozornění: většina aplikací tím přestane fungovat. Toto nepovolujte, pokud nevíte, co děláte</string>
+    <string name="settings_su_restrict_summary">Omezit nová oprávnění root. Mnoho aplikací potřebuje plný přístup.</string>
     <string name="settings_customization">Přizpůsobit</string>
     <string name="settings_color_mode">Barevný režim</string>
     <string name="color_mode_system">Dle systému</string>
@@ -210,7 +217,7 @@
     <string name="color_mode_dark">Tmavý</string>
     <string name="setting_add_shortcut_summary">Přidá odkaz na domovskou obrazovku v případě, že se po skrytí aplikace její název a ikona těžko rozpoznávají</string>
     <string name="settings_doh_title">DNS přes HTTPS</string>
-    <string name="settings_doh_description">Vyřeší problém s otrávením DNS v některých zemích</string>
+    <string name="settings_doh_description">Nejprve zkusit Cloudflare, pak systémové DNS.</string>
     <string name="settings_random_name_title">Vytvářet náhodný výstupní název</string>
     <string name="settings_random_name_description">Bude vytvářet náhodné názvy výstupních souborů patchnutých obrazů a souborů tar, k zabránění jejich odhalení</string>
     <string name="multiuser_mode">Režim více uživatelů</string>

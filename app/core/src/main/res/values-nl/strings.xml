@@ -45,7 +45,9 @@
     <string name="home_installed_version">Geïnstalleerd</string>
     <string name="home_latest_version">Actueel</string>
     <string name="invalid_update_channel">Ongeldig updatekanaal</string>
-    <string name="update_unavailable">Er is geen geverifieerde update beschikbaar. Controleer je verbinding en de tijd op je apparaat of installeer handmatig de juiste ondertekende versie.</string>
+    <string name="update_unavailable">Update niet geverifieerd. Controleer het kanaal en de tijd.</string>
+    <string name="update_ahead">Deze app is nieuwer dan de versie in het gekozen kanaal.</string>
+    <string name="update_server_error">Updateservice niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="update_review_required">De updategegevens zijn gewijzigd of verlopen. Controleer opnieuw op updates.</string>
     <string name="update_feed_hint">Gebruik een door het project ondertekende HTTPS-feed met een adres dat eindigt op stable.json, beta.json of canary.json.</string>
     <string name="uninstall_magisk_title">Magisk deïnstalleren</string>
@@ -70,6 +72,7 @@
     <string name="patch_format_outputs">Opstartimages, payload.bin, volledige OTA-ZIP’s en ZIP’s met fabrieksimages leveren een .img-bestand op. Samsung AP-archieven leveren een .tar-bestand op.</string>
     <string name="select_patch_file">Kies en patch een bestand</string>
     <string name="patch_file_msg">Kies een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
+    <string name="patch_saved">Gepatcht bestand opgeslagen. Installeer het apart op het oorspronkelijke apparaat.</string>
     <string name="download_patch_file">Een bestand downloaden en patchen</string>
     <string name="download_dialog_title">Voer de URL van de schijfkopie in</string>
     <string name="download_dialog_msg">HTTPS-URL voor een schijfkopie, payload.bin, een volledige OTA-ZIP, een ZIP met de fabrieksimage of een Samsung AP TAR-bestand</string>
@@ -82,6 +85,10 @@
     <string name="prompt">Vraag</string>
     <string name="grant">Toestaan</string>
     <string name="su_warning">Verleent volledige toegang tot je apparaat.\nBij twijfel, altijd weigeren!</string>
+    <string name="su_duration">Duur</string>
+    <string name="su_until">Tot %1$s</string>
+    <string name="su_restricted">Beperkt</string>
+    <string name="su_restricted_warning">Geeft beperkte roottoegang. Weiger bij twijfel.</string>
     <string name="forever">Permanent</string>
     <string name="once">Eenmalig</string>
     <string name="tenmin">10 min</string>
@@ -172,7 +179,7 @@
     <string name="color_mode_dark">Donker</string>
     <string name="setting_add_shortcut_summary">Voeg een herkenbare snelkoppeling toe aan je startscherm voor het geval de naam en het pictogram van de verborgen app lastig te herkennen zijn</string>
     <string name="settings_doh_title">DNS via HTTPS</string>
-    <string name="settings_doh_description">Omzeil problemen met vervalste DNS-antwoorden in sommige landen</string>
+    <string name="settings_doh_description">Probeer eerst Cloudflare en daarna de systeem-DNS.</string>
     <string name="settings_random_name_title">Willekeurige bestandsnaam gebruiken</string>
     <string name="settings_random_name_description">Geef gepatchte schijfkopieën en tarbestanden een willekeurige naam om herkenning te voorkomen</string>
     <string name="settings_download_path_title">Downloadpad</string>
@@ -215,7 +222,7 @@
     <string name="settings_su_tapjack_title">Bescherming tegen tapjacking</string>
     <string name="settings_su_auth_title">Gebruikersverificatie</string>
     <string name="settings_su_restrict_title">Rootrechten beperken</string>
-    <string name="settings_su_restrict_summary">Beperk standaard de rechten van nieuwe apps met superuserrechten. Let op! De meeste apps werken dan niet meer. Schakel dit alleen in als je weet wat je doet.</string>
+    <string name="settings_su_restrict_summary">Beperk nieuwe rootrechten. Veel apps vereisen volledige toegang.</string>
     <string name="settings_customization">Aanpassingen</string>
     <string name="settings_color_mode">Kleurmodus</string>
 

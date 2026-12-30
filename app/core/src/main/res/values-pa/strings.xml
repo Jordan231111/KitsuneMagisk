@@ -45,7 +45,9 @@
     <string name="home_installed_version">ਇੰਸਟਾਲਡ</string>
     <string name="home_latest_version">ਨਵੀਨਤਮ</string>
     <string name="invalid_update_channel">ਅਵੈਧ ਅਪਡੇਟ ਚੈਨਲ</string>
-    <string name="update_unavailable">ਕੋਈ ਪ੍ਰਮਾਣਿਤ ਅੱਪਡੇਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਅਤੇ ਡਿਵਾਈਸ ਦਾ ਸਮਾਂ ਚੈੱਕ ਕਰੋ ਜਾਂ ਮੇਲ ਖਾਂਦੀ, ਡਿਜੀਟਲ ਦਸਤਖ਼ਤਾਂ ਵਾਲੀ ਰਿਲੀਜ਼ ਖ਼ੁਦ ਇੰਸਟਾਲ ਕਰੋ।</string>
+    <string name="update_unavailable">ਅੱਪਡੇਟ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ। ਚੈਨਲ ਅਤੇ ਡਿਵਾਈਸ ਦਾ ਸਮਾਂ ਜਾਂਚੋ।</string>
+    <string name="update_ahead">ਇਹ ਐਪ ਚੁਣੇ ਚੈਨਲ ਦੇ ਵਰਜਨ ਤੋਂ ਨਵੀਂ ਹੈ।</string>
+    <string name="update_server_error">ਅੱਪਡੇਟ ਸੇਵਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="update_review_required">ਅੱਪਡੇਟ ਦੀ ਜਾਣਕਾਰੀ ਬਦਲ ਗਈ ਹੈ ਜਾਂ ਇਸ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ ਹੈ। ਅੱਪਡੇਟਾਂ ਲਈ ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ।</string>
     <string name="update_feed_hint">ਪ੍ਰੋਜੈਕਟ ਦੇ ਦਸਤਖ਼ਤਾਂ ਵਾਲੀ HTTPS ਫੀਡ ਵਰਤੋ ਜਿਸ ਦੇ URL ਦੇ ਅਖੀਰ ਵਿੱਚ stable.json, beta.json ਜਾਂ canary.json ਹੋਵੇ।</string>
     <string name="uninstall_magisk_title">ਮੈਜਿਸਕ ਨੂੰ ਅਣਇੰਸਟੌਲ ਕਰੋ</string>
@@ -69,6 +71,7 @@
     <string name="patch_format_outputs">ਬੂਟ ਇਮੇਜ, payload.bin, ਪੂਰੇ OTA ZIP ਅਤੇ ਫੈਕਟਰੀ ZIP ਤੋਂ .img ਫ਼ਾਈਲ ਬਣਦੀ ਹੈ। Samsung AP ਆਰਕਾਈਵ ਤੋਂ .tar ਫ਼ਾਈਲ ਬਣਦੀ ਹੈ।</string>
     <string name="select_patch_file">ਇੱਕ ਫਾਈਲ ਚੁਣੋ ਅਤੇ ਪੈਚ ਕਰੋ</string>
     <string name="patch_file_msg">ਇਮੇਜ, payload.bin, ਪੂਰਾ OTA ZIP, ਫੈਕਟਰੀ ZIP ਜਾਂ Samsung AP TAR ਚੁਣੋ</string>
+    <string name="patch_saved">ਪੈਚ ਕੀਤੀ ਫ਼ਾਈਲ ਸੰਭਾਲੀ ਗਈ। ਇਸ ਨੂੰ ਮੂਲ ਡਿਵਾਈਸ ਉੱਤੇ ਵੱਖਰੇ ਤੌਰ ’ਤੇ ਸਥਾਪਤ ਕਰੋ।</string>
     <string name="download_patch_file">ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ ਕਰ ਕੇ ਪੈਚ ਕਰੋ</string>
     <string name="download_dialog_title">ਇਮੇਜ ਦਾ URL ਦਾਖ਼ਲ ਕਰੋ</string>
     <string name="download_dialog_msg">ਇਮੇਜ, payload.bin, ਪੂਰੇ OTA ZIP, ਫੈਕਟਰੀ ZIP ਜਾਂ Samsung AP TAR ਦਾ HTTPS ਲਿੰਕ</string>
@@ -81,6 +84,10 @@
     <string name="prompt">ਸੰਕੇਤ ਦਿਖਾਓ</string>
     <string name="grant">ਆਗਿਆ ਦਿਓ</string>
     <string name="su_warning">ਇਹ ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਤੇ ਪੂਰੀ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦੇਵੇਗਾ,\n ਜੇ ਤੁਹਾਨੂੰ ਯਕੀਨ ਨਹੀਂ ਹੈ ਤਾਂ ਇਨਕਾਰ ਕਰੋ!</string>
+    <string name="su_duration">ਮਿਆਦ</string>
+    <string name="su_until">%1$s ਤੱਕ</string>
+    <string name="su_restricted">ਸੀਮਤ</string>
+    <string name="su_restricted_warning">ਸੀਮਤ ਰੂਟ ਪਹੁੰਚ ਦਿੰਦਾ ਹੈ। ਸ਼ੱਕ ਹੋਵੇ ਤਾਂ ਇਨਕਾਰ ਕਰੋ।</string>
     <string name="forever">ਹਮੇਸ਼ਾ</string>
     <string name="once">ਇਕ ਵਾਰ</string>
     <string name="tenmin">10 ਮਿੰਟ</string>
@@ -209,12 +216,12 @@
     <string name="settings_su_tapjack_title">ਟੈਪਜੈਕਿੰਗ ਤੋਂ ਸੁਰੱਖਿਆ</string>
     <string name="settings_su_auth_title">ਵਰਤੋਂਕਾਰ ਦੀ ਪਛਾਣ ਦੀ ਪੁਸ਼ਟੀ</string>
     <string name="settings_su_restrict_title">ਰੂਟ ਦੀਆਂ ਸਮਰੱਥਾਵਾਂ ਸੀਮਤ ਕਰੋ</string>
-    <string name="settings_su_restrict_summary">ਨਵੀਆਂ ਸੁਪਰਯੂਜ਼ਰ ਐਪਾਂ ਦੀਆਂ ਸਮਰੱਥਾਵਾਂ ਮੂਲ ਰੂਪ ਵਿੱਚ ਸੀਮਤ ਹੋਣਗੀਆਂ। ਚੇਤਾਵਨੀ! ਇਸ ਨਾਲ ਜ਼ਿਆਦਾਤਰ ਐਪਾਂ ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਦੇਣਗੀਆਂ। ਜੇ ਤੁਸੀਂ ਇਸ ਦੇ ਅਸਰ ਤੋਂ ਜਾਣੂ ਨਹੀਂ ਹੋ ਤਾਂ ਇਸ ਨੂੰ ਚਾਲੂ ਨਾ ਕਰੋ।</string>
+    <string name="settings_su_restrict_summary">ਨਵੀਆਂ ਰੂਟ ਇਜਾਜ਼ਤਾਂ ਸੀਮਤ ਕਰੋ। ਕਈ ਐਪਾਂ ਨੂੰ ਪੂਰੀ ਪਹੁੰਚ ਚਾਹੀਦੀ ਹੈ।</string>
     <string name="settings_customization">ਕਸਟਮਾਈਜੇਸ਼ਨ</string>
     <string name="settings_color_mode">ਰੰਗ ਮੋਡ</string>
     <string name="setting_add_shortcut_summary">ਐਪ ਨੂੰ ਲੁਕਾਉਣ ਤੋਂ ਬਾਅਦ ਨਾਮ ਅਤੇ ਆਈਕਾਨ ਨੂੰ ਪਛਾਣਨਾ ਮੁਸ਼ਕਲ ਹੈ, ਤਾਂ ਹੋਮ ਸਕ੍ਰੀਨ ਵਿਚ ਇਕ ਸੁੰਦਰ ਸ਼ਾਰਟਕੱਟ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="settings_doh_title">DNS ਉੱਤੇ HTTPS</string>
-    <string name="settings_doh_description">ਕੁਝ ਦੇਸ਼ਾਂ ਵਿੱਚ ਚੱਲ ਰਹੇ DNS ਵਿਸ਼ਾਕਤਤਾ ਦਾ ਹੱਲ</string>
+    <string name="settings_doh_description">ਪਹਿਲਾਂ Cloudflare ਅਤੇ ਫਿਰ ਸਿਸਟਮ DNS ਵਰਤੋ।</string>
     <string name="settings_random_name_title">ਆਉਟਪੁੱਟ ਦਾ ਨਾਂ ਬੇਤਰਤੀਬੇ ਢੰਗ ਨਾਲ ਰੱਖੋ</string>
     <string name="settings_random_name_description">ਪੈਚ ਕੀਤੀਆਂ ਇਮੇਜਾਂ ਅਤੇ TAR ਫ਼ਾਈਲਾਂ ਦੀ ਪਛਾਣ ਹੋਣ ਤੋਂ ਬਚਾਉਣ ਲਈ ਆਉਟਪੁੱਟ ਫ਼ਾਈਲਾਂ ਦੇ ਨਾਂ ਬੇਤਰਤੀਬੇ ਢੰਗ ਨਾਲ ਰੱਖੋ</string>
 

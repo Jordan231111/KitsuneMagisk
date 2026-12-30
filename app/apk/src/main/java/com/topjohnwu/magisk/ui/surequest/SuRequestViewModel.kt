@@ -25,6 +25,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit.SECONDS
 
+// Index 0 is the saved "Forever" choice. A new or damaged preference must
+// never select permanent access by default.
+internal fun requestDuration(saved: Int?) =
+    saved?.takeIf { it in Config.Value.TIMEOUT_LIST.indices } ?: 1
+
 class SuRequestViewModel(
     policyDB: PolicyDao,
     private val timeoutPrefs: SharedPreferences
@@ -37,7 +42,8 @@ class SuRequestViewModel(
         val packageName: String = "",
         val isSharedUid: Boolean = false,
         val userId: Int? = null,
-        val selectedItemPosition: Int = 0,
+        val selectedItemPosition: Int = requestDuration(null),
+        val restricted: Boolean = false,
         val grantEnabled: Boolean = false,
         val denyCountdown: Int = 0,
         val useTapjackProtection: Boolean = false,
@@ -61,7 +67,7 @@ class SuRequestViewModel(
 
     fun setSelectedItemPosition(position: Int) {
         if (!authenticating && !responded) {
-            _uiState.update { it.copy(selectedItemPosition = position.coerceIn(Config.Value.TIMEOUT_LIST.indices)) }
+            _uiState.update { it.copy(selectedItemPosition = requestDuration(position)) }
         }
     }
 
@@ -85,8 +91,8 @@ class SuRequestViewModel(
         respond(DENY)
     }
 
-    fun spinnerTouched() {
-        // Changing duration never removes the request deadline.
+    fun cancelRequest() {
+        respond(DENY, remember = false)
     }
 
     fun handleRequest(intent: Intent) {
@@ -117,7 +123,11 @@ class SuRequestViewModel(
             packageName = info.packageName
         }
 
-        val selectedPos = timeoutPrefs.getInt(packageName, 0).coerceIn(Config.Value.TIMEOUT_LIST.indices)
+        val selectedPos = try {
+            requestDuration(timeoutPrefs.getInt(packageName, 1))
+        } catch (_: ClassCastException) {
+            requestDuration(null)
+        }
         _uiState.update {
             it.copy(
                 showUi = true,
@@ -127,6 +137,7 @@ class SuRequestViewModel(
                 isSharedUid = isSharedUid,
                 userId = handler.userId.takeIf { it != com.topjohnwu.magisk.core.Const.USER_ID },
                 selectedItemPosition = selectedPos,
+                restricted = Config.suRestrict,
                 useTapjackProtection = Config.suTapjack,
                 grantEnabled = false,
             )
@@ -158,7 +169,7 @@ class SuRequestViewModel(
 
         val pos = _uiState.value.selectedItemPosition
         val pkg = _uiState.value.packageName
-        timeoutPrefs.edit { putInt(pkg, pos) }
+        if (remember) timeoutPrefs.edit { putInt(pkg, pos) }
 
         viewModelScope.launch(Dispatchers.IO) {
             handler.respond(action, if (remember) Config.Value.TIMEOUT_LIST[pos] else -1, authenticated)
@@ -176,7 +187,7 @@ class SuRequestViewModel(
         override fun onTick(remains: Long) {
             _uiState.update {
                 it.copy(
-                    denyCountdown = (remains / 1000).toInt() + 1
+                    denyCountdown = ((remains + 999) / 1000).toInt()
                 )
             }
         }

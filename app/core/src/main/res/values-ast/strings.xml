@@ -53,6 +53,7 @@
     <string name="patch_format_outputs">Les imáxenes d’arranque, payload.bin, los ZIP d’anovamientu OTA completu y los ZIP de fábrica xeneren un ficheru .img. Los archivos AP de Samsung xeneren un ficheru .tar.</string>
     <string name="select_patch_file">Seleicionar y parchiar un ficheru</string>
     <string name="patch_file_msg">Seleiciona una imaxe, payload.bin, un ZIP d’anovamientu OTA completu, un ZIP de fábrica o un TAR d’AP de Samsung</string>
+    <string name="patch_saved">Guardóse’l ficheru parcheáu. Instálalu per separao nel dispositivu orixinal.</string>
     <string name="reboot_delay_toast">Reaniciando en 5 segundos…</string>
     <string name="flash_screen_title">Instalación</string>
     <!--Superuser-->
@@ -61,6 +62,10 @@
     <string name="prompt">Entrugar</string>
     <string name="grant">Conceder</string>
     <string name="su_warning">Concede l\'accesu completu al preséu.\n¡Niégalu en casu de dulda!</string>
+    <string name="su_duration">Duración</string>
+    <string name="su_until">Hasta %1$s</string>
+    <string name="su_restricted">Restrinxíu</string>
+    <string name="su_restricted_warning">Concede accesu root llindáu. Si tienes duldes, niégalu.</string>
     <string name="forever">Siempres</string>
     <string name="once">Una vegada</string>
     <string name="tenmin">10 minutos</string>
@@ -173,7 +178,7 @@
     <string name="settings_customization">Personalización</string>
     <string name="setting_add_shortcut_summary">Amiesta un atayu a la pantalla d\'aniciu en casu de que\'l nome y l\'iconu seyan difíciles de reconocer dempués d\'esconder l\'aplicación</string>
     <string name="settings_doh_title">DNS per HTTPS</string>
-    <string name="settings_doh_description">Una igua alternativa pal envelenamientu de DNS en dalgunos países</string>
+    <string name="settings_doh_description">Probar primero Cloudflare y depués el DNS del sistema.</string>
     <string name="settings_random_name_title">Nome de la salida aleatoriu</string>
     <string name="settings_random_name_description">Fai que\'l nome de ficheru de la salida de les imáxenes parchiaes y los ficheros tar seya aleatoriu pa impidir la deteición</string>
     <string name="multiuser_mode">Mou de multiusuariu</string>
@@ -243,7 +248,9 @@
     <string name="su_access_named">Accesu de superusuariu pa %1$s</string>
     <string name="not_installed">Nun ta instaláu</string>
     <string name="reinstall">Volver instalar</string>
-    <string name="update_unavailable">Nun hai nengún anovamientu verificáu disponible. Comprueba la conexón y la hora del preséu o instala a mano la versión roblada que correspuenda.</string>
+    <string name="update_unavailable">Nun pudo verificase l’anovamientu. Revisa la canal y la hora.</string>
+    <string name="update_ahead">L’aplicación ye más recién que la versión de la canal escoyida.</string>
+    <string name="update_server_error">El serviciu d’anovamientos nun ta disponible. Vuelve tentalo más tarde.</string>
     <string name="update_review_required">Los datos del anovamientu cambiaron o caducaron. Vuelve comprobar si hai anovamientos.</string>
     <string name="update_feed_hint">Usa una canal HTTPS roblada pol proyeutu con una URL que fine en stable.json, beta.json o canary.json.</string>
     <string name="finish_current_operation">Acaba la operación actual y vuelve atrás enantes d’abrir otru módulu.</string>
@@ -269,7 +276,7 @@
     <string name="zygisk_external_notice">El Zygisk integráu ta desactiváu. Esti módulu precisa un fornidor esternu de Zygisk.</string>
     <string name="settings_update_schedule_failed">Android nun pudo aplicar esti axuste. Volvi abrir Configuración pa tentalo otra vuelta.</string>
     <string name="settings_su_restrict_title">Llendar les capacidaes de root</string>
-    <string name="settings_su_restrict_summary">Les aplicaciones nueves con accesu de superusuariu van tener llendes de mou predetermináu. Curia, la mayoría de les aplicaciones van dexar de funcionar bien. Nun actives esta opción si nun sabes lo que faes.</string>
+    <string name="settings_su_restrict_summary">Llinda los permisos root nuevos. Munches aplicaciones precisen accesu completu.</string>
     <string name="settings_color_mode">Mou de color</string>
     <string name="su_notification_channel">Avisos de superusuariu</string>
     <string name="su_notification_granted_title">Concedióse l’accesu de superusuariu</string>

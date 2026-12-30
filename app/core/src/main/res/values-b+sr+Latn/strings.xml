@@ -52,6 +52,7 @@
     <string name="patch_format_outputs">Od slika za pokretanje, datoteke payload.bin, potpunih OTA ZIP arhiva i fabričkih ZIP arhiva dobija se .img datoteka. Od Samsung AP arhiva dobija se .tar datoteka.</string>
     <string name="select_patch_file">Izaberi fajl</string>
     <string name="patch_file_msg">Izaberi sliku, payload.bin, ZIP sa potpunim OTA ažuriranjem, ZIP sa fabričkom slikom ili Samsung AP TAR</string>
+    <string name="patch_saved">Izmenjena datoteka je sačuvana. Instaliraj je zasebno na izvorni uređaj.</string>
     <string name="download_patch_file">Preuzmi i patch-uj fajl</string>
     <string name="download_dialog_title">Unesi URL slike</string>
     <string name="download_dialog_msg">HTTPS adresa za sliku, payload.bin, ZIP sa potpunim OTA ažuriranjem, ZIP sa fabričkom slikom ili Samsung AP TAR</string>
@@ -64,6 +65,10 @@
     <string name="prompt">Zahtev</string>
     <string name="grant">Dozvoli</string>
     <string name="su_warning">Pruža potpun pristup Vašem uređaju.\nZabranite ako niste sigurni!</string>
+    <string name="su_duration">Trajanje</string>
+    <string name="su_until">Do %1$s</string>
+    <string name="su_restricted">Ograničeno</string>
+    <string name="su_restricted_warning">Daje ograničen root pristup. Ako nisi siguran, odbij.</string>
     <string name="forever">Zauvek</string>
     <string name="once">Jednom</string>
     <string name="tenmin">10 min</string>
@@ -187,7 +192,7 @@
     <string name="settings_su_tapjack_title">Zaštita od tapjacking-a</string>
     <string name="settings_su_auth_title">Autentifikacija korisnika</string>
     <string name="settings_su_restrict_title">Ograniči korenske sposobnosti</string>
-    <string name="settings_su_restrict_summary">Podrazumevano ograničava apl. super-korisnika. Upozorenje: ovo će većinu aplikacija skršiti. Ne omogućavaj, osim ako znaš šta radiš.</string>
+    <string name="settings_su_restrict_summary">Ograniči nove root dozvole. Mnoge aplikacije zahtevaju pun pristup.</string>
     <string name="settings_customization">Prilagođavanje</string>
     <string name="settings_color_mode">Režim boje</string>
     <string name="color_mode_system">Sistemsko</string>
@@ -195,7 +200,7 @@
     <string name="color_mode_dark">Tamno</string>
     <string name="setting_add_shortcut_summary">Dodaj lepu prečicu na početni ekran u slučaju da se ime i ikonica ne prepoznaju lako nakon skrivanja aplikacije</string>
     <string name="settings_doh_title">DNS preko HTTPS-a</string>
-    <string name="settings_doh_description">Zaobilazno rešenje DNS trovanja u nekim nacijama</string>
+    <string name="settings_doh_description">Prvo koristi Cloudflare, zatim sistemski DNS.</string>
     <string name="settings_random_name_title">Nasumično ime na izlazu</string>
     <string name="settings_random_name_description">Nasumično ime izlaznog fajla slika i tar fajlova radi sprečavanja detekcije</string>
     <string name="multiuser_mode">Višekorisnički režim</string>
@@ -266,7 +271,9 @@
     <string name="module_enable_named">Omogući %1$s</string>
     <string name="su_access_named">Pristup superkorisnika za %1$s</string>
     <string name="not_installed">Nije instalirano</string>
-    <string name="update_unavailable">Nema proverenog ažuriranja. Proverite vezu i vreme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_unavailable">Nije moguće proveriti ažuriranje. Proveri kanal i vreme.</string>
+    <string name="update_ahead">Aplikacija je novija od verzije na izabranom kanalu.</string>
+    <string name="update_server_error">Usluga ažuriranja nije dostupna. Pokušaj kasnije.</string>
     <string name="update_review_required">Podaci o ažuriranju su se promenili ili više ne važe. Ponovo proverite da li ima ažuriranja.</string>
     <string name="update_feed_hint">Koristite HTTPS izvor ažuriranja koji je potpisao projekat i čija se adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="finish_current_operation">Završite tekuću radnju i vratite se pre nego što otvorite drugi modul.</string>

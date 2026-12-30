@@ -18,7 +18,7 @@ Googlebook recovery images can be saved to a file. Raw USB writing remains unava
 Stable and Beta deliver the same signed manager and stub. New installations default to Stable.
 You can [upgrade from 31026 Beta](docs/update-service.md) in place. An explicit channel selection and your theme carry over.
 Update the installed backend separately using the [installation guide](docs/install.md).
-See the [roadmap](DEVELOPMENT_ROADMAP.md) for the tested virtual devices and [open physical-device checks](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+See the [roadmap](DEVELOPMENT_ROADMAP.md) for the tested virtual devices and [deferred physical-device checks](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
 Look for **Kitsune Mask** on the home screen and **KitsuneMagisk Next** inside the app.
 This keeps the [original launcher name](https://github.com/Jordan231111/KitsuneMagisk/commit/ed3ff99f96be08dd4981e64eb94080bbbd506acd).

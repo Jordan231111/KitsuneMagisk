@@ -183,4 +183,15 @@ fn main() -> std::io::Result<()> {
             with self.subTest(format=kind, data=data):
                 self.assertNotEqual(kind, self.classify(data))
         self.assertEqual("UNKNOWN", self.classify(b""))
-        self.assertEqual("GZIP", self.classify(b"\x1f\x9e"))
+
+    def test_legacy_gzip_requires_the_same_header_as_standard_gzip(self):
+        header = gzip.compress(b"fixture", mtime=0)[:10]
+        for magic in (b"\x1f\x9e", b"\x1f\x8b"):
+            with self.subTest(magic=magic):
+                valid = magic + header[2:]
+                self.assertEqual("GZIP", self.classify(valid))
+                for length in range(2, len(valid)):
+                    self.assertEqual("UNKNOWN", self.classify(valid[:length]))
+                self.assertEqual("UNKNOWN", self.classify(magic + b"\x07" + valid[3:]))
+                for flag in (0x20, 0x40, 0x80):
+                    self.assertEqual("UNKNOWN", self.classify(valid[:3] + bytes([flag]) + valid[4:]))

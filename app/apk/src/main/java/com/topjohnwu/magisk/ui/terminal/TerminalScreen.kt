@@ -77,6 +77,7 @@ fun TerminalScreen(
     modifier: Modifier = Modifier,
     onEmulatorCreated: (TerminalEmulator) -> Unit = {},
     retainedEmulator: TerminalEmulator? = null,
+    wrapToWindow: Boolean = false,
 ) {
     val density = LocalDensity.current
     val renderer = remember(density) {
@@ -92,7 +93,7 @@ fun TerminalScreen(
         val widthPx = constraints.maxWidth.toFloat()
         val heightPx = constraints.maxHeight.toFloat()
         val visibleCols = max(4, (widthPx / renderer.fontWidth).toInt())
-        val cols = max(MIN_TERMINAL_COLUMNS, visibleCols)
+        val cols = if (wrapToWindow) visibleCols else max(MIN_TERMINAL_COLUMNS, visibleCols)
         val rows = max(4, ((heightPx - renderer.fontLineSpacingAndAscent) / renderer.fontLineSpacing).toInt())
         val lineHeight = renderer.fontLineSpacing.toFloat()
 

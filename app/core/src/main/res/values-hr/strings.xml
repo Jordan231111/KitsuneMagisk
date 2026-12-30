@@ -46,7 +46,9 @@
     <string name="home_installed_version">Instalirana</string>
     <string name="home_latest_version">Najnovija</string>
     <string name="invalid_update_channel">Nevažeći kanal ažuriranja</string>
-    <string name="update_unavailable">Nema dostupnog provjerenog ažuriranja. Provjerite vezu i vrijeme na uređaju ili ručno instalirajte odgovarajuće potpisano izdanje.</string>
+    <string name="update_unavailable">Ažuriranje nije moguće provjeriti. Provjeri kanal i vrijeme.</string>
+    <string name="update_ahead">Aplikacija je novija od verzije na odabranom kanalu.</string>
+    <string name="update_server_error">Usluga ažuriranja nije dostupna. Pokušaj kasnije.</string>
     <string name="update_review_required">Podaci o ažuriranju su se promijenili ili više ne vrijede. Ponovno provjerite ima li ažuriranja.</string>
     <string name="update_feed_hint">Upotrijebite izvor ažuriranja s potpisom projekta čija HTTPS adresa završava na stable.json, beta.json ili canary.json.</string>
     <string name="uninstall_magisk_title">Deinstaliraj Magisk</string>
@@ -70,6 +72,7 @@
     <string name="patch_format_outputs">Od slika za pokretanje, datoteke payload.bin, potpunih OTA ZIP arhiva i tvorničkih ZIP arhiva nastaje .img datoteka. Od Samsung AP arhiva nastaje .tar datoteka.</string>
     <string name="select_patch_file">Odaberite patch datoteku</string>
     <string name="patch_file_msg">Odaberite sliku, payload.bin, ZIP s potpunim OTA ažuriranjem, ZIP s tvorničkom slikom ili Samsung AP TAR</string>
+    <string name="patch_saved">Izmijenjena datoteka je spremljena. Instaliraj je zasebno na izvorni uređaj.</string>
     <string name="download_patch_file">Preuzmi i zakrpaj datoteku</string>
     <string name="download_dialog_title">Unesite URL slike</string>
     <string name="download_dialog_msg">HTTPS adresa za sliku, payload.bin, ZIP s potpunim OTA ažuriranjem, ZIP s tvorničkom slikom ili Samsung AP TAR</string>
@@ -82,6 +85,10 @@
     <string name="prompt">Upit</string>
     <string name="grant">Odobri</string>
     <string name="su_warning">Odobren puni pristup vašem uređaju.\nOdbijte ako niste sigurni!</string>
+    <string name="su_duration">Trajanje</string>
+    <string name="su_until">Do %1$s</string>
+    <string name="su_restricted">Ograničeno</string>
+    <string name="su_restricted_warning">Daje ograničeni root pristup. U slučaju dvojbe odbij.</string>
     <string name="forever">Zauvijek</string>
     <string name="once">Jednom</string>
     <string name="tenmin">10 min</string>
@@ -210,12 +217,12 @@
     <string name="settings_su_tapjack_title">Zaštita od prijevare dodirom</string>
     <string name="settings_su_auth_title">Provjera identiteta korisnika</string>
     <string name="settings_su_restrict_title">Ograniči ovlasti root pristupa</string>
-    <string name="settings_su_restrict_summary">Ograničenja će se prema zadanim postavkama primjenjivati na nove aplikacije s ovlastima superkorisnika. Upozorenje! Većina aplikacija prestat će ispravno raditi. Omogućite ovu opciju samo ako znate što radite.</string>
+    <string name="settings_su_restrict_summary">Ograniči nove root ovlasti. Mnoge aplikacije trebaju puni pristup.</string>
     <string name="settings_customization">Prilagodba</string>
     <string name="settings_color_mode">Način prikaza boja</string>
     <string name="setting_add_shortcut_summary">Dodajte lijepi prečac na početni zaslon u slučaju da je naziv i ikonu teško prepoznati nakon skrivanja aplikacije</string>
     <string name="settings_doh_title">DNS preko HTTPS-a</string>
-    <string name="settings_doh_description">Zaobilazno trovanje DNS-om u nekim zemljama</string>
+    <string name="settings_doh_description">Prvo koristi Cloudflare, zatim DNS sustava.</string>
     <string name="settings_random_name_title">Nasumičan naziv izlazne datoteke</string>
     <string name="settings_random_name_description">Dodijeli nasumične nazive zakrpanim slikama i TAR datotekama kako se ne bi mogle otkriti po nazivu</string>
 

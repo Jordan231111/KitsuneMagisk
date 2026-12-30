@@ -4,7 +4,7 @@ Download **app-release.apk** from the [KitsuneMagisk releases](https://github.co
 Install the manager APK, then follow the installation route for your device below.
 
 The [compatibility table](../compatibility/TESTED.md) lists tested targets.
-Physical-phone qualification remains [open](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
+Physical-phone testing is [deferred](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
 
 ## Updating an existing installation
 

@@ -52,7 +52,9 @@
     <string name="home_installed_version">Installed</string>
     <string name="home_latest_version">Latest</string>
     <string name="invalid_update_channel">Invalid update channel</string>
-    <string name="update_unavailable">No verified update is available. Check your connection and device time, or install the matching signed release manually.</string>
+    <string name="update_unavailable">Couldn’t verify the update. Check the channel and device time.</string>
+    <string name="update_ahead">This app is newer than the selected channel.</string>
+    <string name="update_server_error">Update service unavailable. Try again later.</string>
     <string name="update_review_required">The update details changed or expired. Check for updates again.</string>
     <string name="update_feed_hint">Use a project-signed HTTPS feed ending in stable.json, beta.json or canary.json.</string>
     <string name="uninstall_magisk_title">Uninstall Magisk</string>
@@ -75,6 +77,7 @@
     <string name="install_inactive_slot_msg">Your device will be FORCED to boot to the current inactive slot after a reboot!\nOnly use this option after OTA is done.\nContinue?</string>
     <string name="patch_format_outputs">Boot images, payload.bin, full OTA ZIPs and factory ZIPs produce an .img file. Samsung AP archives produce a .tar file.</string>
     <string name="select_patch_file">Select and patch a file</string>
+    <string name="patch_saved">Patched file saved. Install it separately on the original device.</string>
     <string name="patch_file_msg">Select an image, payload.bin, full OTA ZIP, factory ZIP or Samsung AP TAR</string>
     <string name="download_patch_file">Download and patch a file</string>
     <string name="download_dialog_title">Enter image URL</string>
@@ -89,6 +92,10 @@
     <string name="deny">Deny</string>
     <string name="prompt">Prompt</string>
     <string name="grant">Grant</string>
+    <string name="su_duration">Duration</string>
+    <string name="su_until">Until %1$s</string>
+    <string name="su_restricted">Restricted</string>
+    <string name="su_restricted_warning">Grants limited root access. Deny if unsure.</string>
     <string name="su_warning">Grants full access to your device.\nDeny if you\'re not sure!</string>
     <string name="forever">Forever</string>
     <string name="once">Once</string>
@@ -210,7 +217,7 @@
     <string name="settings_su_tapjack_title">Tapjacking protection</string>
     <string name="settings_su_auth_title">User authentication</string>
     <string name="settings_su_restrict_title">Restrict root capabilities</string>
-    <string name="settings_su_restrict_summary">Will restrict new Superuser apps by default. Warning: this will break most apps. Don\'t enable it unless you know what you\'re doing.</string>
+    <string name="settings_su_restrict_summary">Limit new root grants. Many apps need full access to work.</string>
     <string name="settings_customization">Customization</string>
     <string name="settings_color_mode">Color mode</string>
     <string name="color_mode_system">System</string>
@@ -218,7 +225,7 @@
     <string name="color_mode_dark">Dark</string>
     <string name="setting_add_shortcut_summary">Add a pretty shortcut to the home screen in case the name and icon are difficult to recognize after hiding the app</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">Workaround DNS poisoning in some nations</string>
+    <string name="settings_doh_description">Try Cloudflare first, then use the system DNS.</string>
     <string name="settings_random_name_title">Randomize output name</string>
     <string name="settings_random_name_description">Randomize the output file name of patched images and tar files to prevent detection</string>
     <string name="multiuser_mode">Multiuser mode</string>

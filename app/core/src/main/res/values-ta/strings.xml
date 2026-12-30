@@ -56,7 +56,9 @@
     <string name="home_installed_version">நிறுவப்பட்டுள்ளது</string>
     <string name="home_latest_version">அண்மை</string>
     <string name="invalid_update_channel">புதுப்பிப்பு சேனல் தவறானது</string>
-    <string name="update_unavailable">சரிபார்க்கப்பட்ட புதுப்பிப்பு எதுவும் கிடைக்கவில்லை. இணைய இணைப்பையும் சாதனத்தின் நேரத்தையும் சரிபார்க்கவும். அல்லது பொருத்தமான, டிஜிட்டல் கையொப்பமிட்ட வெளியீட்டை நீங்களே நிறுவவும்.</string>
+    <string name="update_unavailable">புதுப்பிப்பைச் சரிபார்க்க முடியவில்லை. சேனலையும் சாதன நேரத்தையும் சரிபார்க்கவும்.</string>
+    <string name="update_ahead">இந்தச் செயலி தேர்ந்தெடுத்த சேனலின் பதிப்பைவிடப் புதியது.</string>
+    <string name="update_server_error">புதுப்பிப்புச் சேவை கிடைக்கவில்லை. பிறகு முயலவும்.</string>
     <string name="update_review_required">புதுப்பிப்பு விவரங்கள் மாறிவிட்டன அல்லது காலாவதியாகிவிட்டன. புதுப்பிப்புகள் உள்ளனவா என மீண்டும் சரிபார்க்கவும்.</string>
     <string name="update_feed_hint">திட்டத்தின் டிஜிட்டல் கையொப்பமிட்ட HTTPS ஊட்டத்தைப் பயன்படுத்தவும். அதன் URL, stable.json, beta.json அல்லது canary.json என முடிவடைய வேண்டும்.</string>
     <string name="uninstall_magisk_title">மேஜிஸ்க் நிறுவலை நீக்கு</string>
@@ -80,6 +82,7 @@
     <string name="patch_format_outputs">பூட் இமேஜ், payload.bin, முழு OTA ZIP மற்றும் தொழிற்சாலை ZIP கோப்புகளிலிருந்து .img கோப்பு உருவாகும். Samsung AP காப்பகங்களிலிருந்து .tar கோப்பு உருவாகும்.</string>
     <string name="select_patch_file">ஒரு கோப்பைத் தேர்ந்தெடுத்து ஒட்டவும்</string>
     <string name="patch_file_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="patch_saved">திருத்தப்பட்ட கோப்பு சேமிக்கப்பட்டது. அதனை அசல் சாதனத்தில் தனியாக நிறுவவும்.</string>
     <string name="download_patch_file">கோப்பைப் பதிவிறக்கிப் பேட்ச் செய்யவும்</string>
     <string name="download_dialog_title">இமேஜின் URL-ஐ உள்ளிடவும்</string>
     <string name="download_dialog_msg">இமேஜ், payload.bin, முழு OTA ZIP, தொழிற்சாலை ZIP அல்லது Samsung AP TAR கோப்புக்கான HTTPS இணைப்பு</string>
@@ -92,6 +95,10 @@
     <string name="prompt">உடனடி</string>
     <string name="grant">வழங்கு</string>
     <string name="su_warning">உங்கள் சாதனத்திற்கு முழு அணுகலை வழங்குகிறது.\nஉங்களுக்கு உறுதியாக தெரியவில்லை என்றால் மறுக்கவும்!</string>
+    <string name="su_duration">கால அளவு</string>
+    <string name="su_until">%1$s வரை</string>
+    <string name="su_restricted">வரையறுக்கப்பட்டது</string>
+    <string name="su_restricted_warning">குறைந்த ரூட் அணுகலை வழங்கும். உறுதியில்லை என்றால் மறுக்கவும்.</string>
     <string name="forever">என்றென்றும்</string>
     <string name="once">ஒருமுறை</string>
     <string name="tenmin">10 நிமிடங்கள்</string>
@@ -220,12 +227,12 @@
     <string name="settings_su_tapjack_title">டாப்ஜாகிங் பாதுகாப்பை இயக்கு</string>
     <string name="settings_su_auth_title">பயனர் அடையாளச் சரிபார்ப்பு</string>
     <string name="settings_su_restrict_title">ரூட் திறன்களைக் கட்டுப்படுத்து</string>
-    <string name="settings_su_restrict_summary">புதிய சூப்பர் யூசர் பயன்பாடுகளுக்கு இயல்பாகவே கட்டுப்பாடுகள் விதிக்கப்படும். எச்சரிக்கை! இதனால் பெரும்பாலான பயன்பாடுகள் செயல்படாது. இதன் விளைவுகளைத் தெளிவாக அறியாமல் இயக்க வேண்டாம்.</string>
+    <string name="settings_su_restrict_summary">புதிய ரூட் அனுமதிகளைக் கட்டுப்படுத்தவும். பல செயலிகள் இயங்க முழு அணுகல் தேவை.</string>
     <string name="settings_customization">தனிப்பயனாக்கம்</string>
     <string name="settings_color_mode">வண்ணப் பயன்முறை</string>
     <string name="setting_add_shortcut_summary">பயன்பாட்டை மறைத்தபின் பெயர் மற்றும் ஐகான் அடையாளம் காண கடினமாக இருந்தால் முகப்புத் திரையில் அழகான குறுக்குவழியைச் சேர்க்கவும்</string>
     <string name="settings_doh_title">HTTPS வழியாக டி.என்.எஸ்</string>
-    <string name="settings_doh_description">சில நாடுகளில் டி.என்.எஸ் பணிபுரியும்</string>
+    <string name="settings_doh_description">முதலில் Cloudflare, பின்னர் சிஸ்டம் DNS ஐப் பயன்படுத்தவும்.</string>
     <string name="settings_random_name_title">வெளியீட்டுக்குச் சீரற்ற பெயரிடு</string>
     <string name="settings_random_name_description">பேட்ச் செய்யப்பட்ட இமேஜ்களையும் TAR கோப்புகளையும் கண்டறிவதைத் தவிர்க்க அவற்றின் வெளியீட்டுக் கோப்புகளுக்குச் சீரற்ற பெயர்களை இடவும்</string>
 

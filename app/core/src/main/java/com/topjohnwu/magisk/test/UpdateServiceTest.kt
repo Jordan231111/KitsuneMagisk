@@ -105,14 +105,14 @@ class UpdateServiceTest : BaseTest {
     private fun envelope(name: String) = File(fixtures, "$name.json").readText()
 
     private fun client(mode: String = "success", apk: String = "manager.apk", fresh: Boolean = false,
-                       onRequest: (URL) -> Unit = {}): UpdateClient {
+                       minimumCode: Int = 31001, onRequest: (URL) -> Unit = {}): UpdateClient {
         val context = if (!fresh) isolated else object : ContextWrapper(appContext) {
             private val location = File(root, UUID.randomUUID().toString())
             override fun getFilesDir() = location.apply { mkdirs() }
             override fun createDeviceProtectedStorageContext(): Context = this
         }
         val file = File(fixtures, apk)
-        return UpdateClient(context, trust, trust["certificate_sha256"] as String, 31001, { url ->
+        return UpdateClient(context, trust, trust["certificate_sha256"] as String, minimumCode, { url ->
             onRequest(url)
             object : HttpURLConnection(url) {
                 override fun connect() {}
@@ -415,6 +415,20 @@ class UpdateServiceTest : BaseTest {
         rejects { client().accept(envelope("valid") + "{}", "beta") }
         val tampered = JSONObject(envelope("valid")).put("signature", "AAAA").toString()
         rejects { client().accept(tampered, "beta") }
+    }
+
+    @Test fun anOlderChannelIsStillRejectedAndCannotMaskInvalidMetadata() {
+        val ahead = client(minimumCode = metadata.versionCode + 1)
+        assertThrows(UpdateClient.OlderRelease::class.java) { ahead.accept(envelope("valid"), "beta") }
+        for (fixture in listOf("expired", "wrong-certificate", "replay", "equivocation", "wrong-digest")) {
+            val error = assertThrows(IOException::class.java) { ahead.accept(envelope(fixture), "beta") }
+            assertFalse(fixture, error is UpdateClient.OlderRelease)
+        }
+        val offline = client("unavailable")
+        assertThrows(UpdateClient.ServiceUnavailable::class.java) {
+            offline.fetch("https://raw.githubusercontent.com/fixture/beta.json", "beta")
+        }
+        assertEquals(metadata.payloadHash, client().accept(envelope("valid"), "beta").payloadHash)
     }
 
     @Test fun rejectsReplayAndChannelDowngrade() {

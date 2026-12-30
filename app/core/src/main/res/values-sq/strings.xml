@@ -51,6 +51,7 @@
     <string name="patch_format_outputs">Nga imazhet e nisjes, payload.bin, skedarët ZIP të përditësimit të plotë OTA dhe skedarët ZIP të fabrikës krijohet një skedar .img. Nga arkivat Samsung AP krijohet një skedar .tar.</string>
     <string name="select_patch_file">Zgjidhni dhe arnoni një skedar</string>
     <string name="patch_file_msg">Zgjidhni një imazh, payload.bin, ZIP të përditësimit të plotë OTA, ZIP të fabrikës ose Samsung AP TAR</string>
+    <string name="patch_saved">Skedari i modifikuar u ruajt. Instaloje veçmas në pajisjen origjinale.</string>
     <string name="reboot_delay_toast">Duke u rinisur pas 5 sekondave…</string>
     <string name="flash_screen_title">Instalimi</string>
 
@@ -60,6 +61,10 @@
     <string name="prompt">Pyet</string>
     <string name="grant">Lejo</string>
     <string name="su_warning">Jep akses të plotë në pajisjen tuaj.\nRefuzojeni nëse nuk jeni të sigurt!</string>
+    <string name="su_duration">Kohëzgjatja</string>
+    <string name="su_until">Deri më %1$s</string>
+    <string name="su_restricted">I kufizuar</string>
+    <string name="su_restricted_warning">Jep qasje të kufizuar root. Nëse dyshon, refuzo.</string>
     <string name="forever">Përgjithmonë</string>
     <string name="once">Një herë</string>
     <string name="tenmin">10 min</string>
@@ -181,7 +186,7 @@
     <string name="settings_su_tapjack_title">Mbrojtja nga Tapjacking</string>
     <string name="settings_su_auth_title">Autentikimi i përdoruesit</string>
     <string name="settings_su_restrict_title">Kufizo aftësitë e root</string>
-    <string name="settings_su_restrict_summary">Do të kufizojë aplikacionet e reja të Superpërdoruesit si parazgjedhje. Paralajmërim: kjo do të prishë shumicën e aplikacioneve. Mos e aktivizoni nëse nuk e dini çfarë po bëni.</string>
+    <string name="settings_su_restrict_summary">Kufizo lejet e reja root. Shumë aplikacione kërkojnë qasje të plotë.</string>
     <string name="settings_customization">Personalizimi</string>
     <string name="settings_color_mode">Mënyra e ngjyrave</string>
     <string name="color_mode_system">Sistemi</string>
@@ -189,7 +194,7 @@
     <string name="color_mode_dark">E errët</string>
     <string name="setting_add_shortcut_summary">Shto një shkurtore në ekranin kryesor në rast se emri dhe ikona janë të vështira për t\'u njohur pas fshehjes së aplikacionit</string>
     <string name="settings_doh_title">DNS mbi HTTPS (DoH)</string>
-    <string name="settings_doh_description">Zgjidhje për helmimin e DNS në disa vende</string>
+    <string name="settings_doh_description">Provo fillimisht Cloudflare, pastaj DNS-në e sistemit.</string>
     <string name="settings_random_name_title">Emër i rastësishëm i daljes</string>
     <string name="settings_random_name_description">Rastësisht vendos emrin e skedarit të imazheve të arnuara dhe skedarëve tar për të parandaluar zbulimin</string>
     <string name="multiuser_mode">Mënyra me shumë përdorues</string>
@@ -261,7 +266,9 @@
     <string name="module_enable_named">Aktivizo %1$s</string>
     <string name="su_access_named">Qasje si superpërdorues për %1$s</string>
     <string name="not_installed">I painstaluar</string>
-    <string name="update_unavailable">Nuk ka përditësim të verifikuar. Kontrolloni lidhjen dhe orën e pajisjes ose instaloni manualisht versionin përkatës të nënshkruar.</string>
+    <string name="update_unavailable">Përditësimi nuk u verifikua. Kontrollo kanalin dhe orën.</string>
+    <string name="update_ahead">Aplikacioni është më i ri se versioni në kanalin e zgjedhur.</string>
+    <string name="update_server_error">Shërbimi i përditësimit nuk është i disponueshëm. Provo më vonë.</string>
     <string name="update_review_required">Të dhënat e përditësimit kanë ndryshuar ose kanë skaduar. Kontrolloni përsëri për përditësime.</string>
     <string name="update_feed_hint">Përdorni një burim HTTPS të nënshkruar nga projekti që mbaron me stable.json, beta.json ose canary.json.</string>
     <string name="finish_current_operation">Përfundoni veprimin aktual dhe kthehuni pas para se të hapni një modul tjetër.</string>

@@ -12,6 +12,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.os.Process;
 import android.util.Log;
 
 import com.topjohnwu.magisk.update.UpdateFiles;
@@ -72,10 +73,12 @@ public class DynLoad {
                 update.delete();
             }
         }
-        if (BuildConfig.DEBUG) {
+        // Only the application UID owns its external development directory.
+        if (BuildConfig.DEBUG && Process.myUid() == context.getApplicationInfo().uid) {
             try {
-                File external = new File(context.getExternalFilesDir(null), "magisk.apk");
-                if (external.exists()) {
+                File directory = context.getExternalFilesDir(null);
+                File external = directory == null ? null : new File(directory, "magisk.apk");
+                if (external != null && external.exists()) {
                     UpdateFiles.copyVerified(context, external, apk, APPLICATION_ID,
                             BuildConfig.MANAGER_VERSION_CODE, certificate);
                     external.delete();

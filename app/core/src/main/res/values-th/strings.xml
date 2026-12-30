@@ -118,6 +118,10 @@
     <string name="prompt">ถาม</string>
     <string name="grant">อนุญาต</string>
     <string name="su_warning">จะให้การเข้าถึงอุปกรณ์ในทุกรูปแบบ กรุณาปฏิเสธหากคุณไม่มั่นใจ!</string>
+    <string name="su_duration">ระยะเวลา</string>
+    <string name="su_until">จนถึง %1$s</string>
+    <string name="su_restricted">จำกัดสิทธิ์</string>
+    <string name="su_restricted_warning">ให้สิทธิ์รูทแบบจำกัด หากไม่แน่ใจให้ปฏิเสธ</string>
     <string name="forever">ตลอดกาล</string>
     <string name="once">ครั้งเดียว</string>
     <string name="tenmin">10 นาที</string>
@@ -142,6 +146,7 @@
     <string name="target_uid">UID เป้าหมาย: %1$d</string>
 
     <string name="patch_file_msg">เลือกไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
+    <string name="patch_saved">บันทึกไฟล์ที่แพตช์แล้ว โปรดติดตั้งไฟล์แยกต่างหากบนอุปกรณ์เดิม</string>
     <string name="download_dialog_msg">ลิงก์ HTTPS ของไฟล์อิมเมจ, payload.bin, ZIP ของ OTA แบบเต็ม, ZIP อิมเมจจากโรงงาน หรือ TAR ของ Samsung AP</string>
     <string name="kitsune_notice">KitsuneMagisk พัฒนาต่อยอดจาก Magisk โปรดดาวน์โหลดการอัปเดตจากรุ่นที่ผ่านการตรวจสอบแล้วของโครงการนี้</string>
     <string name="kitsune_upstream_support">KitsuneMagisk พัฒนาต่อยอดจาก Magisk การบริจาคผ่านลิงก์เหล่านี้จะช่วยสนับสนุนผู้ดูแลโครงการ Magisk ต้นฉบับ</string>
@@ -193,7 +198,9 @@
     <string name="file_operation_cancelled">ยกเลิกแล้ว</string>
 
     <!-- Installation and updates -->
-    <string name="update_unavailable">ไม่มีการอัปเดตที่ผ่านการตรวจสอบ โปรดตรวจสอบการเชื่อมต่อและเวลาของอุปกรณ์ หรือติดตั้งรุ่นที่ตรงกันและมีลายเซ็นด้วยตนเอง</string>
+    <string name="update_unavailable">ยืนยันการอัปเดตไม่ได้ โปรดตรวจสอบช่องทางและเวลาของอุปกรณ์</string>
+    <string name="update_ahead">แอปนี้ใหม่กว่าเวอร์ชันในช่องทางที่เลือก</string>
+    <string name="update_server_error">บริการอัปเดตไม่พร้อมใช้งาน โปรดลองอีกครั้งภายหลัง</string>
     <string name="update_review_required">ข้อมูลการอัปเดตมีการเปลี่ยนแปลงหรือหมดอายุแล้ว โปรดตรวจสอบการอัปเดตอีกครั้ง</string>
     <string name="update_feed_hint">ใช้ฟีด HTTPS ที่โครงการลงลายเซ็นไว้ โดย URL ต้องลงท้ายด้วย stable.json, beta.json หรือ canary.json</string>
     <string name="recovery_mode">โหมดกู้คืน</string>
@@ -249,7 +256,7 @@
     <string name="settings_su_tapjack_title">ป้องกันการหลอกให้แตะ</string>
     <string name="settings_su_auth_title">การยืนยันตัวตนของผู้ใช้</string>
     <string name="settings_su_restrict_title">จำกัดขอบเขตสิทธิ์ root</string>
-    <string name="settings_su_restrict_summary">แอปที่เพิ่งได้รับสิทธิ์ Superuser จะมีสิทธิ์ root จำกัดโดยค่าเริ่มต้น โปรดระวัง การตั้งค่านี้จะทำให้แอปส่วนใหญ่ใช้งานไม่ได้ เปิดใช้เฉพาะเมื่อคุณเข้าใจผลกระทบ</string>
+    <string name="settings_su_restrict_summary">จำกัดสิทธิ์รูทที่อนุญาตใหม่ หลายแอปต้องใช้สิทธิ์เต็มรูปแบบจึงจะทำงานได้</string>
     <string name="su_auth_summary">ใช้ Android ยืนยันตัวตนเมื่อให้สิทธิ์ใหม่ สิทธิ์ที่ให้ไว้ก่อนหน้านี้ยังคงมีผลจนกว่าจะเพิกถอน</string>
     <string name="su_auth_unavailable">โปรดตั้งค่าการล็อกหน้าจออุปกรณ์ ระบบจะปฏิเสธการให้สิทธิ์ใหม่ที่ต้องยืนยันตัวตนจนกว่าจะยืนยันตัวตนได้</string>
     <string name="su_auth_migration">หากเคยใช้ข้อมูลไบโอเมตริกยืนยันตัวตนในแอปจัดการรุ่นเก่า ตอนนี้ Android จะเป็นผู้ยืนยันตัวตนแทน โปรดเปิดใช้การล็อกหน้าจออุปกรณ์ไว้</string>
@@ -289,7 +296,7 @@
     <string name="settings_customization">การปรับแต่ง</string>
     <string name="settings_color_mode">โหมดสี</string>
     <string name="settings_doh_title">DNS over HTTPS</string>
-    <string name="settings_doh_description">ช่วยแก้ปัญหาการปลอมแปลงผลการค้นหา DNS ในบางประเทศ</string>
+    <string name="settings_doh_description">ลองใช้ Cloudflare ก่อน แล้วจึงใช้ DNS ของระบบ</string>
     <string name="updated_channel">อัปเดตเสร็จแล้ว</string>
     <string name="su_notification_channel">การแจ้งเตือน Superuser</string>
     <string name="updated_title">อัปเดต Magisk แล้ว</string>

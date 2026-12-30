@@ -55,6 +55,7 @@
     <string name="patch_format_outputs">از ایمیج‌های بوت، payload.bin، فایل‌های ZIP به‌روزرسانی کامل OTA و ZIP کارخانه، فایل ‎.img ساخته می‌شود. خروجی بایگانی‌های Samsung AP یک فایل ‎.tar است.</string>
     <string name="select_patch_file">یک فایل را انتخاب و پچ کنید</string>
     <string name="patch_file_msg">ایمیج، payload.bin، فایل ZIP به‌روزرسانی کامل OTA، فایل ZIP کارخانه یا فایل Samsung AP TAR را انتخاب کنید</string>
+    <string name="patch_saved">فایل اصلاح‌شده ذخیره شد. آن را جداگانه روی دستگاه اصلی نصب کنید.</string>
     <string name="reboot_delay_toast">راه اندازی مجدد در 5 ثانیه…</string>
     <string name="flash_screen_title">نصب و راه اندازی</string>
 
@@ -64,6 +65,10 @@
     <string name="prompt">درخواست کردن</string>
     <string name="grant">اجازه دادن</string>
     <string name="su_warning">دسترسی کامل به دستگاه شما را اعطا می کند. \nاگر مطمئن نیستید رد کنید!</string>
+    <string name="su_duration">مدت</string>
+    <string name="su_until">تا %1$s</string>
+    <string name="su_restricted">محدود</string>
+    <string name="su_restricted_warning">دسترسی محدود روت می‌دهد. اگر مطمئن نیستید، رد کنید.</string>
     <string name="forever">همیشه</string>
     <string name="once">یکبار</string>
     <string name="tenmin">10 دقیقه</string>
@@ -177,11 +182,11 @@
     <string name="settings_su_tapjack_title">محافظت در برابر Tapjacking</string>
     <string name="settings_su_auth_title">احراز هویت کاربر</string>
     <string name="settings_su_restrict_title">محدود کردن دسترسی روت</string>
-    <string name="settings_su_restrict_summary">به طور پیش‌فرض برنامه‌های Superuser جدید را محدود می‌کند. هشدار: این کار بیشتر برنامه‌ها را از کار می‌اندازد. فقط اگر دقیقاً می‌دانید چه می‌کنید آن را فعال کنید.</string>
+    <string name="settings_su_restrict_summary">مجوزهای جدید روت را محدود کنید. بسیاری از برنامه‌ها به دسترسی کامل نیاز دارند.</string>
     <string name="settings_customization">سفارشی سازی</string>
     <string name="setting_add_shortcut_summary">اضافه کردن یک میانبر زیبا را در صفحه اصلی در صورت شناسایی نام و نماد پس از پنهان کردن برنامه</string>
     <string name="settings_doh_title">DNS روی HTTPS</string>
-    <string name="settings_doh_description">دور زدن مسمومیت DNS در برخی کشورها</string>
+    <string name="settings_doh_description">ابتدا Cloudflare و سپس DNS سیستم را امتحان کنید.</string>
     <string name="settings_random_name_title">تغییر تصادفی نام خروجی</string>
     <string name="settings_random_name_description">تغییر تصادفی نام فایل خروجی تصاویر و فایل‌های tar پچ‌شده برای جلوگیری از شناسایی</string>
     <string name="multiuser_mode">حالت چند کاربره</string>
@@ -217,7 +222,7 @@
     <string name="reboot">راه اندازی مجدد</string>
     <string name="close">بستن</string>
     <string name="release_notes">نکته های نسخه</string>
-    <string name="flashing">ر حال فلش کردن…</string>    <string name="done">تمام!</string>
+    <string name="flashing">در حال فلش کردن…</string>    <string name="done">تمام!</string>
     <string name="failure">ناموفق</string>
     <string name="file_operation_cancelled">لغو شد</string>
     <string name="hide_app_title">در حال مخفی کردن برنامه Magisk…</string>
@@ -254,7 +259,9 @@
     <string name="su_access_named">دسترسی روت برای %1$s</string>
     <string name="not_installed">نصب نشده</string>
     <string name="reinstall">نصب مجدد</string>
-    <string name="update_unavailable">به‌روزرسانی تأییدشده‌ای در دسترس نیست. اتصال شبکه و ساعت دستگاه را بررسی کنید یا نسخهٔ امضاشدهٔ سازگار را دستی نصب کنید.</string>
+    <string name="update_unavailable">به‌روزرسانی تأیید نشد. کانال و ساعت دستگاه را بررسی کنید.</string>
+    <string name="update_ahead">این برنامه از نسخهٔ کانال انتخاب‌شده جدیدتر است.</string>
+    <string name="update_server_error">سرویس به‌روزرسانی در دسترس نیست. بعداً تلاش کنید.</string>
     <string name="update_review_required">اطلاعات به‌روزرسانی تغییر کرده یا اعتبار آن به پایان رسیده است. دوباره وجود به‌روزرسانی را بررسی کنید.</string>
     <string name="update_feed_hint">از خوراک به‌روزرسانی HTTPS با امضای پروژه استفاده کنید که نشانی آن به stable.json، beta.json یا canary.json ختم شود.</string>
     <string name="finish_current_operation">پیش از باز کردن ماژولی دیگر، عملیات فعلی را تمام کنید و به صفحهٔ قبل برگردید.</string>

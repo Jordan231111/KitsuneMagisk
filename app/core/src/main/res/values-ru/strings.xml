@@ -39,6 +39,7 @@
     <string name="patch_format_outputs">Из загрузочных образов, payload.bin, ZIP с полным OTA-обновлением и ZIP с заводским образом создаётся файл .img. Из архивов Samsung AP создаётся файл .tar.</string>
     <string name="select_patch_file">Пропатчить boot-образ</string>
     <string name="patch_file_msg">Выберите образ, payload.bin, ZIP полного OTA, ZIP заводского образа или TAR с прошивкой Samsung AP</string>
+    <string name="patch_saved">Исправленный файл сохранён. Установите его отдельно на исходном устройстве.</string>
     <string name="reboot_delay_toast">Перезагрузка через 5 секунд…</string>
     <string name="flash_screen_title">Установка</string>
 
@@ -48,6 +49,10 @@
     <string name="prompt">Запросить</string>
     <string name="grant">Разрешить</string>
     <string name="su_warning">Разрешить полный доступ к устройству?\nЕсли не уверены - отклоните данный запрос!</string>
+    <string name="su_duration">Срок действия</string>
+    <string name="su_until">До %1$s</string>
+    <string name="su_restricted">Ограничено</string>
+    <string name="su_restricted_warning">Ограниченный root-доступ. Если сомневаетесь, откажите.</string>
     <string name="forever">Навсегда</string>
     <string name="once">Единожды</string>
     <string name="tenmin">10 мин.</string>
@@ -158,7 +163,7 @@
     <string name="settings_customization">Персонализация</string>
     <string name="setting_add_shortcut_summary">Добавить ярлык на рабочий стол для удобного восприятия приложения после его скрытия</string>
     <string name="settings_doh_title">DNS поверх HTTPS</string>
-    <string name="settings_doh_description">Активировать DoH (используйте при проблемах с подключением к сети)</string>
+    <string name="settings_doh_description">Сначала использовать Cloudflare, затем системный DNS.</string>
     <string name="settings_random_name_title">Случайное имя образа</string>
     <string name="settings_random_name_description">Генерировать случайные имена для патченных образов и tar-файлов для предотвращения обнаружения</string>
 
@@ -247,7 +252,7 @@
     <string name="module_action">Действие</string>
     <string name="zygisk_external_notice">Встроенный Zygisk отключён. Этому модулю нужен внешний провайдер Zygisk.</string>
     <string name="settings_su_restrict_title">Ограничить права суперпользователя</string>
-    <string name="settings_su_restrict_summary">По умолчанию ограничивать права приложений, впервые получивших доступ к root. Внимание! Это нарушит работу большинства приложений. Включайте эту настройку, только если понимаете последствия.</string>
+    <string name="settings_su_restrict_summary">Ограничивать новые права root. Многим приложениям нужен полный доступ.</string>
     <string name="settings_color_mode">Цветовой режим</string>
     <string name="su_notification_channel">Уведомления суперпользователя</string>
     <string name="su_notification_granted_title">Права суперпользователя предоставлены</string>

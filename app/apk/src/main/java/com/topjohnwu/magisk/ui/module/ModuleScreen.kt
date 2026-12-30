@@ -36,7 +36,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +46,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,9 +87,7 @@ import com.topjohnwu.magisk.core.R as CoreR
 @Composable
 fun ModuleScreen(
     viewModel: ModuleViewModel,
-    isFabAtBottom: Boolean,
     modifier: Modifier = Modifier,
-    onRegisterFab: (((() -> Unit)?) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -128,13 +124,6 @@ fun ModuleScreen(
         }
     }
 
-    DisposableEffect(onRegisterFab, filePicker) {
-        onRegisterFab?.invoke(filePicker)
-        onDispose {
-            onRegisterFab?.invoke(null)
-        }
-    }
-
     pendingOnlineModule?.let { module ->
         var autoLaunch by rememberSaveable { mutableStateOf(false) }
         val download = rememberExternalStoragePermissionLauncher {
@@ -156,25 +145,21 @@ fun ModuleScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(CoreR.string.modules)) },
+                title = {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(stringResource(CoreR.string.modules), Modifier.align(Alignment.CenterVertically))
+                        TextButton(onClick = filePicker) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Text(stringResource(CoreR.string.module_action_install_external),
+                                Modifier.padding(start = 4.dp))
+                        }
+                    }
+                },
                 scrollBehavior = scrollBehavior
             )
-        },
-        floatingActionButton = {
-            if (onRegisterFab == null) {
-                FloatingActionButton(
-                    onClick = filePicker,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    content = {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(CoreR.string.module_action_install_external),
-                            modifier = Modifier.size(28.dp),
-                        )
-                    },
-                )
-            }
         }
     ) { padding ->
         if (uiState.loading) {
@@ -231,10 +216,10 @@ fun ModuleScreen(
                 .padding(padding)
                 .verticalScrollbar(
                     gridState,
-                    contentPadding = PaddingValues(top = 4.dp, bottom = if (isFabAtBottom) 80.dp else 12.dp),
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
                 ),
             contentPadding = PaddingValues(
-                start = 12.dp, top = 16.dp, end = 12.dp, bottom = if (isFabAtBottom) 92.dp else 12.dp,
+                start = 12.dp, top = 16.dp, end = 12.dp, bottom = 12.dp,
             ),
             verticalItemSpacing = 8.dp,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

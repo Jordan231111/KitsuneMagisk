@@ -55,7 +55,6 @@ fun SystemModeScreen(onBack: () -> Unit) {
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(CoreR.string.runtime_title), style = MaterialTheme.typography.titleMedium)
             Text(status.connectionLabel())
             Text(stringResource(CoreR.string.system_mode_record), style = MaterialTheme.typography.titleMedium)
             Text(record?.description() ?: stringResource(CoreR.string.loading))
@@ -63,13 +62,8 @@ fun SystemModeScreen(onBack: () -> Unit) {
                 Text(stringResource(CoreR.string.system_mode_state, record.state),
                     style = MaterialTheme.typography.bodySmall)
             }
-            if (record?.state == "ABSENT" && !Info.isSystemMode) {
-                when {
-                    allowSystemMode -> Text(stringResource(CoreR.string.system_mode_install_summary))
-                    Info.isEmulator -> Text(stringResource(CoreR.string.system_mode_emulator_install,
-                        stringResource(CoreR.string.emulator_update_runtime)))
-                    else -> Text(stringResource(CoreR.string.system_mode_ordinary))
-                }
+            if (record?.state == "ABSENT" && allowSystemMode && !Info.isSystemMode) {
+                Text(stringResource(CoreR.string.system_mode_install_summary))
             }
             Button(onClick = {
                 recoveryState = null

@@ -33,9 +33,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -52,6 +52,10 @@ import com.topjohnwu.magisk.ui.component.verticalScrollbar
 import com.topjohnwu.magisk.ui.component.policyColumns
 import com.topjohnwu.magisk.ui.navigation.LocalNavigator
 import com.topjohnwu.magisk.ui.navigation.Route
+import com.topjohnwu.magisk.core.model.su.SuPolicy
+import kotlinx.coroutines.delay
+import java.text.DateFormat
+import java.util.Date
 import com.topjohnwu.magisk.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,6 +65,13 @@ fun SuperuserScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val nextExpiry = uiState.policies.map { it.policy.until }.filter { it > 0 }.minOrNull()
+    LaunchedEffect(nextExpiry) {
+        if (nextExpiry != null) {
+            delay((nextExpiry * 1000L - System.currentTimeMillis()).coerceAtLeast(0L))
+            viewModel.reload()
+        }
+    }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val listState = rememberLazyGridState()
     val navigator = LocalNavigator.current
@@ -160,9 +171,7 @@ private fun PolicyCard(
 ) {
     Card(
         onClick = onDetail,
-        modifier = modifier
-            .fillMaxWidth()
-            .alpha(if (item.isEnabled) 1f else 0.5f),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
@@ -194,12 +203,7 @@ private fun PolicyCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (item.isRestricted) {
-                        Text(
-                            text = stringResource(CoreR.string.settings_su_restrict_title),
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
+                    PolicySummary(item.policy)
                 }
             },
             trailingContent = {
@@ -229,4 +233,22 @@ internal fun SharedUidBadge(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(horizontal = 2.dp)
         )
     }
+}
+
+@Composable
+internal fun PolicySummary(policy: SuPolicy) {
+    val status = stringResource(when (policy.policy) {
+        SuPolicy.ALLOW -> CoreR.string.granted
+        SuPolicy.RESTRICT -> CoreR.string.su_restricted
+        SuPolicy.DENY -> CoreR.string.denied
+        else -> CoreR.string.prompt
+    })
+    val duration = when {
+        policy.policy == SuPolicy.QUERY -> null
+        policy.until == 0L -> stringResource(CoreR.string.forever)
+        policy.until > 0L -> stringResource(CoreR.string.su_until,
+            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(policy.until * 1000L)))
+        else -> stringResource(CoreR.string.once)
+    }
+    Text(listOfNotNull(status, duration).joinToString(" · "), style = MaterialTheme.typography.labelLarge)
 }

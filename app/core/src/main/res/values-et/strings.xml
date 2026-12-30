@@ -47,7 +47,9 @@
     <string name="home_installed_version">Installitud</string>
     <string name="home_latest_version">Viimatine</string>
     <string name="invalid_update_channel">Sobimatu uuenduste kanal</string>
-    <string name="update_unavailable">Kontrollitud uuendust pole saadaval. Kontrolli võrguühendust ja seadme kellaaega või installi sobiv allkirjastatud versioon käsitsi.</string>
+    <string name="update_unavailable">Uuendust ei saanud kinnitada. Kontrolli kanalit ja kellaaega.</string>
+    <string name="update_ahead">Rakendus on valitud kanali versioonist uuem.</string>
+    <string name="update_server_error">Uuendusteenus pole saadaval. Proovi hiljem uuesti.</string>
     <string name="update_review_required">Uuenduse andmed on muutunud või aegunud. Otsi uuendusi uuesti.</string>
     <string name="update_feed_hint">Kasuta projekti digiallkirjaga HTTPS-voogu, mille aadressi lõpus on stable.json, beta.json või canary.json.</string>
     <string name="uninstall_magisk_title">Eemalda Magisk</string>
@@ -71,6 +73,7 @@
     <string name="patch_format_outputs">Alglaadimistõmmistest, payload.bin-failist, täieliku OTA-uuenduse ZIP-ist ja tehasetõmmise ZIP-ist luuakse .img-fail. Samsung AP arhiividest luuakse .tar-fail.</string>
     <string name="select_patch_file">Vali ja paika fail</string>
     <string name="patch_file_msg">Vali tõmmis, payload.bin, täieliku OTA-uuenduse ZIP, tehasetõmmise ZIP või Samsung AP TAR</string>
+    <string name="patch_saved">Paigatud fail salvestati. Paigalda see eraldi algsesse seadmesse.</string>
     <string name="download_patch_file">Laadi fail alla ja paika see</string>
     <string name="download_dialog_title">Sisesta tõmmise URL</string>
     <string name="download_dialog_msg">Tõmmise, payload.bin-faili, täieliku OTA-uuenduse ZIP-i, tehasetõmmise ZIP-i või Samsung AP TAR-i HTTPS-aadress</string>
@@ -83,6 +86,10 @@
     <string name="prompt">Küsi</string>
     <string name="grant">Luba</string>
     <string name="su_warning">Annab täieliku ligipääsu sinu seadmele.\nKui sa pole kindel, keela!</string>
+    <string name="su_duration">Kestus</string>
+    <string name="su_until">Kuni %1$s</string>
+    <string name="su_restricted">Piiratud</string>
+    <string name="su_restricted_warning">Annab piiratud juurõigused. Kahtluse korral keeldu.</string>
     <string name="forever">Igavesti</string>
     <string name="once">Üks kord</string>
     <string name="tenmin">10 min</string>
@@ -211,12 +218,12 @@
     <string name="settings_su_tapjack_title">Nupu varjamise kaitse</string>
     <string name="settings_su_auth_title">Kasutaja autentimine</string>
     <string name="settings_su_restrict_title">Piira juurõigusi</string>
-    <string name="settings_su_restrict_summary">Uute superkasutaja õigustega rakenduste õigusi piiratakse vaikimisi. Hoiatus! Enamik rakendusi ei tööta siis enam õigesti. Luba see valik ainult siis, kui tead, mida teed.</string>
+    <string name="settings_su_restrict_summary">Piira uusi juurõigusi. Paljud rakendused vajavad täielikku ligipääsu.</string>
     <string name="settings_customization">Kohandamine</string>
     <string name="settings_color_mode">Värvirežiim</string>
     <string name="setting_add_shortcut_summary">Lisa avakuvale ilus otsetee juhuks, kui nime ja ikooni on pärast rakenduse peitmist raske tuvastada</string>
     <string name="settings_doh_title">DNS üle HTTPSi</string>
-    <string name="settings_doh_description">Väldi mõnes riigis DNSi mürgitamist</string>
+    <string name="settings_doh_description">Proovi esmalt Cloudflare’i, seejärel süsteemi DNS-i.</string>
     <string name="settings_random_name_title">Juhuslik väljundfaili nimi</string>
     <string name="settings_random_name_description">Anna paigatud tõmmistele ja TAR-failidele juhuslikud nimed, et vältida nende tuvastamist</string>
 

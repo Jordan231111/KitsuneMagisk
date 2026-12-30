@@ -1,7 +1,10 @@
 package com.topjohnwu.magisk.test
 
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.os.Bundle
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import android.system.Os
 import android.system.OsConstants
@@ -9,6 +12,7 @@ import androidx.annotation.Keep
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.topjohnwu.magisk.StubApk
+import com.topjohnwu.magisk.core.App
 import com.topjohnwu.magisk.core.AppContext
 import com.topjohnwu.magisk.core.BuildConfig
 import com.topjohnwu.magisk.core.Config
@@ -18,6 +22,7 @@ import com.topjohnwu.magisk.core.model.ManagerDiagnostics
 import com.topjohnwu.magisk.core.model.SystemModeStatus
 import com.topjohnwu.magisk.core.model.su.SuPolicy
 import com.topjohnwu.magisk.core.su.SuCallbackHandler
+import com.topjohnwu.magisk.core.utils.RootUtils
 import com.topjohnwu.magisk.view.Notifications
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ShellUtils.fastCmd
@@ -27,7 +32,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -60,7 +67,16 @@ class BootstrapAuthorizationTest : BaseTest {
     }
 
     private fun checkDenial(malformed: Boolean) {
-        check(Info.isEmulator && appContext.packageName == "repackaged.${BuildConfig.APP_PACKAGE_NAME}")
+        check(appContext.packageName == "repackaged.${BuildConfig.APP_PACKAGE_NAME}")
+        val muMuBoot = InstrumentationRegistry.getArguments().getString("disposableMuMuBoot")
+        if (muMuBoot == null) {
+            check(Info.isEmulator)
+        } else {
+            // MuMu has no QEMU flags. Bind the test to the disposable guest's current boot.
+            BaseTest.prerequisite()
+            check(Info.isSystemMode && fastCmd("getprop init.svc.nemuinit") == "running")
+            check(UUID.fromString(muMuBoot).toString() == fastCmd("cat /proc/sys/kernel/random/boot_id"))
+        }
         val payload = StubApk.current(appContext)
         val original = Os.lstat(payload.path)
         check(OsConstants.S_ISREG(original.st_mode) && original.st_uid == Os.getuid())
@@ -106,6 +122,57 @@ class MagiskAppTest : BaseTest {
             assertEquals(android.os.Process.myUid().toString(), fastCmd(delayed, "id -u"))
         }
         assertTrue("The existing session must stay active", Shell.getShell() === main)
+    }
+
+    @Test
+    fun testPreferenceTransferFinishesBeforeRestart() {
+        val prefs = appContext.getSharedPreferences("migration-write-test", Context.MODE_PRIVATE)
+        val bundle = Bundle().apply {
+            putInt(Config.Key.RELEASE_CHANNEL, Config.Value.BETA_CHANNEL)
+            putInt(Config.Key.THEME_ORDINAL, 7)
+            putBoolean(Config.Key.SAFETY, false)
+            putString(Config.Key.LOCALE, "en")
+            putString(Config.Key.SU_AUTO_RESPONSE, "2")
+            putBoolean(Config.Key.SU_TAPJACK, false)
+        }
+        assertTrue(prefs.edit().clear().commit())
+        try {
+            val failing = object : SharedPreferences by prefs {
+                override fun edit(): SharedPreferences.Editor {
+                    return object : SharedPreferences.Editor by prefs.edit() {
+                        override fun commit() = false
+                        override fun apply() = error("An asynchronous write can outlive the manager")
+                    }
+                }
+            }
+            assertFalse(Config.importPreferences(failing, bundle))
+            assertTrue(Config.importPreferences(prefs, bundle))
+            assertEquals(Config.Value.BETA_CHANNEL, prefs.getInt(Config.Key.RELEASE_CHANNEL, -1))
+            assertEquals(7, prefs.getInt(Config.Key.THEME_ORDINAL, -1))
+            assertFalse(prefs.getBoolean(Config.Key.SAFETY, true))
+            assertEquals("en", prefs.getString(Config.Key.LOCALE, null))
+            assertFalse(prefs.contains(Config.Key.SU_AUTO_RESPONSE))
+            assertFalse(prefs.contains(Config.Key.SU_TAPJACK))
+            bundle.putInt(Config.Key.THEME_ORDINAL, 1)
+            assertTrue(Config.importPreferences(prefs, bundle))
+            assertEquals(7, prefs.getInt(Config.Key.THEME_ORDINAL, -1))
+        } finally {
+            assertTrue(prefs.edit().clear().commit())
+        }
+    }
+
+    @Test
+    fun testResolvingRootServiceLeavesApplicationStateUntouched() {
+        val active = Info.stub
+        val placeholder = MagiskAppTest::class.java
+        val data = StubApk.Data().apply {
+            classToComponent = HashMap()
+            rootService = placeholder
+        }
+        App(data.getObject())
+        assertSame(RootUtils::class.java, data.rootService)
+        assertEquals(placeholder.name, data.classToComponent[RootUtils::class.java.name])
+        assertSame(active, Info.stub)
     }
 
     @Test

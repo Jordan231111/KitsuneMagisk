@@ -56,6 +56,7 @@
     <string name="patch_format_outputs">Imaginile de pornire, payload.bin, arhivele ZIP cu actualizări OTA complete și arhivele ZIP din fabrică generează un fișier .img. Arhivele Samsung AP generează un fișier .tar.</string>
     <string name="select_patch_file">Selectează și patchuiește un fișier</string>
     <string name="patch_file_msg">Selectează o imagine, payload.bin, un ZIP cu actualizarea OTA completă, un ZIP cu imaginea din fabrică sau Samsung AP TAR</string>
+    <string name="patch_saved">Fișier modificat salvat. Instalează-l separat pe dispozitivul original.</string>
     <string name="reboot_delay_toast">Repornire în 5 secunde…</string>
     <string name="flash_screen_title">Instalare</string>
 
@@ -65,6 +66,10 @@
     <string name="prompt">Solicită</string>
     <string name="grant">Acordă</string>
     <string name="su_warning">Acordă acces complet la dispozitivul tău.\nRefuză dacă nu ești sigur!</string>
+    <string name="su_duration">Durată</string>
+    <string name="su_until">Până la %1$s</string>
+    <string name="su_restricted">Restricționat</string>
+    <string name="su_restricted_warning">Acordă acces root limitat. Refuză dacă ai îndoieli.</string>
     <string name="forever">Pentru totdeauna</string>
     <string name="once">O singură dată</string>
     <string name="tenmin">10 minute</string>
@@ -182,7 +187,7 @@
     <string name="settings_customization">Personalizare</string>
     <string name="setting_add_shortcut_summary">Adaugă o comandă rapidă frumoasă în ecranul de pornire în cazul în care numele și pictograma sunt dificil de recunoscut după ascunderea aplicației</string>
     <string name="settings_doh_title">DNS prin HTTPS</string>
-    <string name="settings_doh_description">Soluție ocolitoare pentru poisoningul DNS în anumite țări</string>
+    <string name="settings_doh_description">Încearcă întâi Cloudflare, apoi DNS-ul sistemului.</string>
     <string name="settings_random_name_title">Randomizează numele ieșirii</string>
     <string name="settings_random_name_description">Randomizează numele fișierului de ieșire a imaginilor patchuite și a fișierelor tar pentru a împiedica detectarea</string>
 
@@ -257,7 +262,9 @@
     <string name="su_access_named">Acces de superutilizator pentru %1$s</string>
     <string name="not_installed">Neinstalat</string>
     <string name="reinstall">Reinstalează</string>
-    <string name="update_unavailable">Nu există actualizări verificate disponibile. Verifică conexiunea și ora dispozitivului sau instalează manual versiunea semnată corespunzătoare.</string>
+    <string name="update_unavailable">Actualizarea nu a putut fi verificată. Verifică sursa și ora.</string>
+    <string name="update_ahead">Aplicația este mai nouă decât versiunea de pe canalul ales.</string>
+    <string name="update_server_error">Serviciul de actualizare nu este disponibil. Încearcă mai târziu.</string>
     <string name="update_review_required">Informațiile despre actualizare s-au schimbat sau au expirat. Caută din nou actualizări.</string>
     <string name="update_feed_hint">Folosește un flux HTTPS semnat de echipa proiectului, cu o adresă care se termină în stable.json, beta.json sau canary.json.</string>
     <string name="finish_current_operation">Finalizează operația în curs și revino la ecranul anterior înainte de a deschide alt modul.</string>
@@ -284,7 +291,7 @@
     <string name="zygisk_external_notice">Zygisk integrat este dezactivat. Acest modul necesită un furnizor extern de Zygisk.</string>
     <string name="settings_update_schedule_failed">Android nu a putut aplica această setare. Redeschide Setări pentru a încerca din nou.</string>
     <string name="settings_su_restrict_title">Restricționează capabilitățile root</string>
-    <string name="settings_su_restrict_summary">Noile aplicații cu acces de superutilizator vor fi restricționate în mod implicit. Atenție, majoritatea aplicațiilor nu vor mai funcționa corect. Activează opțiunea numai dacă știi ce faci.</string>
+    <string name="settings_su_restrict_summary">Limitează noile permisiuni root. Multe aplicații necesită acces complet.</string>
     <string name="settings_color_mode">Mod de culoare</string>
     <string name="su_notification_channel">Notificări de superutilizator</string>
     <string name="su_notification_granted_title">Acces de superutilizator acordat</string>

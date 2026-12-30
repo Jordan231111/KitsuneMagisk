@@ -52,6 +52,7 @@
     <string name="patch_format_outputs">Од слика за покретање, датотеке payload.bin, потпуних OTA ZIP архива и фабричких ZIP архива добија се .img датотека. Од Samsung AP архива добија се .tar датотека.</string>
     <string name="select_patch_file">Изабери фајл</string>
     <string name="patch_file_msg">Изабери слику, payload.bin, ZIP са потпуним OTA ажурирањем, ZIP са фабричком сликом или Samsung AP TAR</string>
+    <string name="patch_saved">Измењена датотека је сачувана. Инсталирај је засебно на изворни уређај.</string>
     <string name="download_patch_file">Преузми и patch-уј фајл</string>
     <string name="download_dialog_title">Унеси URL слике</string>
     <string name="download_dialog_msg">HTTPS адреса за слику, payload.bin, ZIP са потпуним OTA ажурирањем, ZIP са фабричком сликом или Samsung AP TAR</string>
@@ -64,6 +65,10 @@
     <string name="prompt">Захтев</string>
     <string name="grant">Дозволи</string>
     <string name="su_warning">Пружа потпун приступ Вашем уређају.\nЗабраните ако нисте сигурни!</string>
+    <string name="su_duration">Трајање</string>
+    <string name="su_until">До %1$s</string>
+    <string name="su_restricted">Ограничено</string>
+    <string name="su_restricted_warning">Даје ограничен root приступ. Ако ниси сигуран, одбиј.</string>
     <string name="forever">Заувек</string>
     <string name="once">Једном</string>
     <string name="tenmin">10 мин</string>
@@ -187,7 +192,7 @@
     <string name="settings_su_tapjack_title">Заштита од tapjacking-а</string>
     <string name="settings_su_auth_title">Аутентификација корисника</string>
     <string name="settings_su_restrict_title">Ограничи коренске способности</string>
-    <string name="settings_su_restrict_summary">Подразумевано ограничава апл. супер-корисника. Упозорење: ово ће већину апликација скршити. Не омогућавај, осим ако знаш шта радиш.</string>
+    <string name="settings_su_restrict_summary">Ограничи нове root дозволе. Многе апликације захтевају пун приступ.</string>
     <string name="settings_customization">Прилагођавање</string>
     <string name="settings_color_mode">Режим боје</string>
     <string name="color_mode_system">Системско</string>
@@ -195,7 +200,7 @@
     <string name="color_mode_dark">Тамно</string>
     <string name="setting_add_shortcut_summary">Додај лепу пречицу на почетни екран у случају да се име и иконица не препознају лако након скривања апликације</string>
     <string name="settings_doh_title">DNS преко HTTPS-а</string>
-    <string name="settings_doh_description">Заобилазно решење DNS тровања у неким нацијама</string>
+    <string name="settings_doh_description">Прво користи Cloudflare, затим системски DNS.</string>
     <string name="settings_random_name_title">Насумично име на излазу</string>
     <string name="settings_random_name_description">Насумично име излазног фајла слика и tar фајлова ради спречавања детекције</string>
     <string name="multiuser_mode">Вишекориснички режим</string>
@@ -266,7 +271,9 @@
     <string name="module_enable_named">Омогући %1$s</string>
     <string name="su_access_named">Приступ суперкорисника за %1$s</string>
     <string name="not_installed">Није инсталирано</string>
-    <string name="update_unavailable">Нема провереног ажурирања. Проверите везу и време на уређају или ручно инсталирајте одговарајуће потписано издање.</string>
+    <string name="update_unavailable">Није могуће проверити ажурирање. Провери канал и време.</string>
+    <string name="update_ahead">Апликација је новија од верзије на изабраном каналу.</string>
+    <string name="update_server_error">Услуга ажурирања није доступна. Покушај касније.</string>
     <string name="update_review_required">Подаци о ажурирању су се променили или више не важе. Поново проверите да ли има ажурирања.</string>
     <string name="update_feed_hint">Користите HTTPS извор ажурирања који је потписао пројекат и чија се адреса завршава на stable.json, beta.json или canary.json.</string>
     <string name="finish_current_operation">Завршите текућу радњу и вратите се пре него што отворите други модул.</string>

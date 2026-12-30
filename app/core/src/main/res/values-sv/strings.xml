@@ -46,7 +46,9 @@
     <string name="home_installed_version">Installerad</string>
     <string name="home_latest_version">Senaste</string>
     <string name="invalid_update_channel">Ogiltig uppdateringskanal</string>
-    <string name="update_unavailable">Ingen verifierad uppdatering är tillgänglig. Kontrollera anslutningen och enhetens klocka eller installera rätt signerad version manuellt.</string>
+    <string name="update_unavailable">Kunde inte verifiera uppdateringen. Kontrollera kanal och tid.</string>
+    <string name="update_ahead">Appen är nyare än versionen i vald kanal.</string>
+    <string name="update_server_error">Uppdateringstjänsten är inte tillgänglig. Försök igen senare.</string>
     <string name="update_review_required">Uppgifterna om uppdateringen har ändrats eller är inte längre giltiga. Sök efter uppdateringar igen.</string>
     <string name="update_feed_hint">Använd ett HTTPS-flöde som har signerats av projektet. Adressen ska sluta med stable.json, beta.json eller canary.json.</string>
     <string name="uninstall_magisk_title">Avinstallera Magisk</string>
@@ -70,6 +72,7 @@
     <string name="patch_format_outputs">Startavbildningar, payload.bin, fullständiga OTA-ZIP-filer och ZIP-filer med fabriksavbildningar ger en .img-fil. Samsung AP-arkiv ger en .tar-fil.</string>
     <string name="select_patch_file">Välj och patcha en fil</string>
     <string name="patch_file_msg">Välj en avbildning, payload.bin, en fullständig OTA-ZIP, en ZIP med fabriksavbildning eller en Samsung AP TAR-fil</string>
+    <string name="patch_saved">Den patchade filen har sparats. Installera den separat på den ursprungliga enheten.</string>
     <string name="download_patch_file">Ladda ned och patcha en fil</string>
     <string name="download_dialog_title">Ange avbildningens webbadress</string>
     <string name="download_dialog_msg">HTTPS-adress till en avbildning, payload.bin, en fullständig OTA-ZIP, en ZIP med fabriksavbildning eller en Samsung AP TAR-fil</string>
@@ -82,6 +85,10 @@
     <string name="prompt">Fråga</string>
     <string name="grant">Bevilja</string>
     <string name="su_warning">Beviljar full tillgång till din enhet.\nNeka om du är osäker!</string>
+    <string name="su_duration">Varaktighet</string>
+    <string name="su_until">Till %1$s</string>
+    <string name="su_restricted">Begränsad</string>
+    <string name="su_restricted_warning">Ger begränsad root-åtkomst. Neka om du är osäker.</string>
     <string name="forever">För alltid</string>
     <string name="once">En gång</string>
     <string name="tenmin">10 minuter</string>
@@ -212,12 +219,12 @@
     <string name="settings_su_tapjack_title">Aktivera Tapjacking-skydd</string>
     <string name="settings_su_auth_title">Användarautentisering</string>
     <string name="settings_su_restrict_title">Begränsa rootbehörigheter</string>
-    <string name="settings_su_restrict_summary">Begränsar som standard behörigheterna för nya appar med superuser-rättigheter. Varning! De flesta appar slutar då att fungera. Aktivera bara detta om du vet vad du gör.</string>
+    <string name="settings_su_restrict_summary">Begränsa nya root-behörigheter. Många appar behöver full åtkomst.</string>
     <string name="settings_customization">Anpassning</string>
     <string name="settings_color_mode">Färgläge</string>
     <string name="setting_add_shortcut_summary">Lägg till en snygg genväg på startskärmen om namnet och ikonen är svåra att känna igen efter att appen har döljts</string>
     <string name="settings_doh_title">DNS över HTTPS</string>
-    <string name="settings_doh_description">Lösning för DNS-förgiftning i vissa länder</string>
+    <string name="settings_doh_description">Prova Cloudflare först och sedan systemets DNS.</string>
     <string name="settings_random_name_title">Slumpmässigt filnamn</string>
     <string name="settings_random_name_description">Ge patchade avbildningar och TAR-filer slumpmässiga namn för att förhindra identifiering</string>
 

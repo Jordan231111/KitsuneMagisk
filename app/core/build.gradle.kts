@@ -73,17 +73,15 @@ dependencies {
     implementation(libs.retrofit.scalars)
 
     implementation(libs.okhttp)
-    implementation(libs.okhttp.logging)
     implementation(libs.okhttp.dnsoverhttps)
 
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
     implementation(libs.core.splashscreen)
     implementation(libs.core.ktx)
     implementation(libs.activity)
-    implementation(libs.collection.ktx)
+    implementation(libs.collection)
     implementation(libs.profileinstaller)
 
     // Most instrumentation tests live in this module.

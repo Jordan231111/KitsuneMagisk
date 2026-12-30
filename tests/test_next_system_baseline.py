@@ -1243,6 +1243,43 @@ case "$*" in *"activity activities") exit 9;; esac
                     run("", values)
                 self.assertFalse(report.exists())
 
+    def test_avd_restart_requires_matching_console_and_flushed_userdata(self):
+        source = Path("scripts/avd.sh").read_text()
+        stop = source[source.index("stop_emulator()"):source.index("cleanup()")]
+        script = stop.split("<<'PY'\n")[1].split("\nPY\n")[0]
+        self.assertIn('stop_emulator preserve\n  launch_emulator "-ramdisk', source)
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text("""#!/bin/sh
+echo "$*" >> "$LOG"
+case "$*" in
+    "-s emulator-5556 emu avd name") echo "$GUEST" ;;
+    "-s 127.0.0.1:5557 exec-out cat /proc/sys/kernel/random/boot_id") echo "$BOOT" ;;
+    "-s 127.0.0.1:5557 shell sync") exit "$SYNC" ;;
+    "-s emulator-5556 emu kill") exit 0 ;;
+    *) exit 9 ;;
+esac
+""")
+            adb.chmod(0o700)
+            log = Path(directory) / "log"
+            serial = "127.0.0.1:5557"
+            for guest, transport, boot, sync, ok in (
+                ("other", serial, "first", 0, False),
+                ("owned", "127.0.0.1:5559", "first", 0, False),
+                ("owned", serial, "second", 0, False),
+                ("owned", serial, "first", 1, False),
+                ("owned", serial, "first", 0, True),
+            ):
+                log.write_text("")
+                result = subprocess.run([sys.executable, "-", "5556", "owned", "preserve", "first"],
+                                        input=script, capture_output=True, text=True,
+                                        env=dict(os.environ, PATH=directory, GUEST=guest, ANDROID_SERIAL=transport,
+                                                 BOOT=boot, SYNC=str(sync), LOG=str(log)))
+                with self.subTest(guest=guest, transport=transport, boot=boot, sync=sync):
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    self.assertEqual("shell sync" in log.read_text(), ok or sync == 1)
+                    self.assertEqual("emu kill" in log.read_text(), ok)
+
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
         source = Path("scripts/avd.sh").read_text()
         test_emu = source[source.index("test_emu()"):source.index("capture_stock_controls()")]
@@ -1479,6 +1516,36 @@ fi
                         self.assertEqual("debug", record["variant"])
                         self.assertEqual(["com.topjohnwu.magisk.test.First#method"], record["passed"])
                         self.assertEqual(["com.topjohnwu.magisk.test.First#optional"], record["unmet"])
+
+    def test_bootstrap_checks_require_the_selected_disposable_mumu_boot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            adb = Path(directory) / "adb"
+            adb.write_text("""#!/bin/sh
+if [ "$4" = cat ]; then echo "$CURRENT"; exit; fi
+[ "$5" = instrument ] && [ "${14}" = disposableMuMuBoot ] && [ "${15}" = "$CURRENT" ] || exit 9
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.BootstrapAuthorizationTest'
+echo 'INSTRUMENTATION_STATUS: test=missingPayloadDeniesNewRequest'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 1'
+echo 'INSTRUMENTATION_STATUS: class=com.topjohnwu.magisk.test.BootstrapAuthorizationTest'
+echo 'INSTRUMENTATION_STATUS: test=missingPayloadDeniesNewRequest'
+echo 'INSTRUMENTATION_STATUS: numtests=1'
+echo 'INSTRUMENTATION_STATUS_CODE: 0'
+echo 'OK (1 test)'
+echo 'INSTRUMENTATION_CODE: -1'
+""")
+            adb.chmod(0o700)
+            boot = "33333333-1111-4444-aaaa-111111111111"
+            for port, current, ok in ((26688, boot, True), (26721, boot, True), (26657, boot, False),
+                                      (26722, boot, False), (26689, boot.upper(), False)):
+                env = dict(os.environ, ANDROID_SERIAL=f"127.0.0.1:{port}", CURRENT=current,
+                           MUMU_TEST_BOOT_ID=boot, PATH=f"{directory}:{os.environ['PATH']}")
+                result = subprocess.run(
+                    ["bash", "-ec", "source scripts/test_common.sh; run_instrumentation "
+                     ".BootstrapAuthorizationTest#missingPayloadDeniesNewRequest runner"],
+                    env=env, capture_output=True, text=True, timeout=10)
+                with self.subTest(port=port, current=current):
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
 
     def test_instrumentation_pins_the_foreground_profile(self):
         with tempfile.TemporaryDirectory() as directory:
