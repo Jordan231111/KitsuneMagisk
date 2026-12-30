@@ -17,6 +17,22 @@
     <string name="not_available">N/A</string>
     <string name="hide">Fshih</string>    <string name="home_package">Paketa</string>
     <string name="home_app_title">Aplikacioni</string>    <string name="reinstall">Rinstalo</string>
+    <string name="app_update">Përditëso aplikacionin</string>
+    <string name="app_reinstall">Riinstalo aplikacionin</string>
+    <string name="runtime_title">Mjedisi i ekzekutimit</string>
+    <string name="runtime_refresh">Rifresko gjendjen e mjedisit</string>
+    <string name="proxy_version">Versioni i ndërmjetësit</string>
+    <string name="runtime_install">Instalo mjedisin</string>
+    <string name="runtime_reinstall">Riinstalo mjedisin</string>
+    <string name="runtime_update">Përditëso mjedisin</string>
+    <string name="install_options">Opsionet e instalimit</string>
+    <string name="runtime_no_access">Nuk ka qasje root. Gjendja e mjedisit nuk dihet.</string>
+    <string name="runtime_unavailable">Nuk ka përgjigje të verifikuar. Rifresko për të provuar sërish.</string>
+    <string name="runtime_incompatible">Mjedisi nuk përputhet me aplikacionin.</string>
+    <string name="runtime_responding">Mjedisi përgjigjet · %1$s</string>
+    <string name="runtime_previous">Përgjigjja e fundit · %1$s</string>
+    <string name="runtime_version">%1$s · Përputhshmëria me Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk i nisjes</string>
     <string name="kitsune_notice">KitsuneMagisk bazohet në Magisk. Shkarkoni përditësimet nga versionet e verifikuara të këtij projekti.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk bazohet në Magisk. Dhurimet përmes këtyre lidhjeve mbështesin ekipin që mirëmban projektin origjinal Magisk.</string>
     <string name="home_support_title">Na mbështetni</string>
@@ -80,6 +96,10 @@
     <string name="log_save_failed">Ruajtja e regjistrit dështoi</string>
     <string name="menuClearLog">Pastro regjistrin tani</string>
     <string name="logs_cleared">Regjistri u pastrua me sukses</string>    <string name="back">Mbrapa</string>    <string name="enabled">Aktivizuar</string>
+    <string name="log_read_failed">Regjistrat nuk u lexuan. Rifresko për të provuar sërish.</string>
+    <string name="log_android">Regjistri i aplikacionit në Android</string>
+    <string name="log_fallback">Skedari i regjistrit të mjedisit mungon. Po shfaqet regjistri i Android.</string>
+    <string name="log_no_entries">Nuk ka ende shënime.</string>
     <string name="disabled">Çaktivizuar</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID i synuar: %1$d</string>
@@ -108,6 +128,9 @@
     <string name="reboot_safe_mode">Mënyra e sigurt</string>
     <string name="module_version_author">%1$s nga %2$s</string>
     <string name="module_state_remove">Hiq</string>
+    <string name="module_list_failed">Modulet e instaluara nuk u lexuan.</string>
+    <string name="module_staged">Përditësimi është në pritje. Rinis pajisjen për ta zbatuar para heqjes së modulit.</string>
+    <string name="module_removal_pending">Heqja është në pritje. Zgjidh «Rikthe» para rinisjes për ta mbajtur modulin.</string>
     <string name="module_action">Veprim</string>
     <string name="module_state_restore">Rikthe</string>
     <string name="module_action_install_external">Instalo nga hapësira ruajtëse</string>
@@ -256,6 +279,14 @@
     <string name="zygisk_external_notice">Zygisk i integruar është çaktivizuar. Ky modul kërkon një ofrues të jashtëm të Zygisk.</string>
     <string name="settings_update_schedule_failed">Android nuk mundi ta zbatonte këtë cilësim. Hapni sërish Cilësimet për të riprovuar.</string>
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Rezultati i mëparshëm, vetëm për lexim.</string>
+    <string name="policy_read_failed">Gjendja e politikës nuk u lexua.</string>
+    <string name="policy_unavailable">Lista e aplikacioneve nuk u lexua.</string>
+    <string name="policy_filtered">Asnjë aplikacion ose proces nuk përputhet.</string>
+    <string name="policy_saved">Ruajtur · %1$s</string>
+    <string name="policy_running">Mënyra aktuale · %1$s</string>
+    <string name="policy_inactive">Politika nuk është ende gati. Rifresko pas pak.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Mënyra e përzgjedhjes</string>
     <string name="hide_summary">Proceset e zgjedhura humbasin qasjen te montimet e Magisk dhe të moduleve. Rihapni aplikacionet pas ndryshimeve.</string>
@@ -275,6 +306,14 @@
     <string name="su_auth_unavailable">Vendosni një kyçje ekrani. Lejet e reja që kërkojnë vërtetimin e identitetit do të refuzohen derisa ai të jetë i disponueshëm.</string>
     <string name="system_mode_title">Mënyra e sistemit</string>
     <string name="system_mode_status_summary">Gjendja e instalimit dhe rikthimi</string>
+    <string name="system_mode_record">Regjistri i instalimit</string>
+    <string name="system_mode_absent">Nuk u gjet regjistër instalimi për mënyrën e sistemit.</string>
+    <string name="system_mode_pending">Mënyra e sistemit pret verifikimin e nisjes. Mbylle plotësisht emulatorin dhe hape sërish.</string>
+    <string name="system_mode_verified">U regjistrua një nisje e verifikuar në mënyrën e sistemit.</string>
+    <string name="system_mode_uninstalled">U regjistrua heqja e mënyrës së sistemit.</string>
+    <string name="system_mode_incomplete">Instalimi i mënyrës së sistemit nuk ka përfunduar.</string>
+    <string name="system_mode_interrupted">Mënyra e sistemit kërkon rikuperim. Kontrollo fillimisht regjistrin e instalimit.</string>
+    <string name="system_mode_unknown">Regjistri i mënyrës së sistemit nuk u verifikua. Rifresko para rikuperimit.</string>
     <string name="system_mode_running">Mënyra e sistemit është aktive.</string>
     <string name="system_mode_ordinary">Përdorni instalimin e zakonshëm përmes imazhit të nisjes nëse pajisja e mbështet.</string>
     <string name="system_mode_state">Transaksioni i regjistruar është %1$s</string>

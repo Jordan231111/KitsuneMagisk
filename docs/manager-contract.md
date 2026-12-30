@@ -281,10 +281,12 @@ Its toggle is available on every API so trusted screen-reader users can opt out
 while retaining Android credential authentication. Android 12+ overlay blocking
 remains enabled independently.
 
-New product strings cover Simplified/Traditional Chinese, Vietnamese, Russian and
-Turkish, with Android's default-language fallback for other locales. The maintained
-libsu dispatcher remains in use; its root-service, parallel-request and hidden-
-manager tests qualify the replacement instead of reintroducing the old 5.x fork.
+Keep the [manager translations](build.md#reviewing-translations) complete. The five
+Kitsune catalogs for Simplified and Traditional Chinese, Vietnamese, Russian and
+Turkish also have a separate format-argument check. Run core lint for every locale.
+
+The maintained libsu dispatcher handles root-service, parallel-request and
+repackaged-manager operations. The legacy 5.x fork remains retired.
 
 A prepared MuMu boot exposed a missing standard `su` entry after vendor root was
 disabled, even though the owned runtime and daemon remained valid. The maintained

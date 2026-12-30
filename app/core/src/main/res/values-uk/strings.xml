@@ -21,6 +21,22 @@
     <string name="not_installed">Не встановлено</string>
     <string name="hide">Сховати</string>    <string name="home_package">Пакунок</string>
     <string name="home_app_title">Застосунок</string>    <string name="reinstall">Перевстановити</string>
+    <string name="app_update">Оновити застосунок</string>
+    <string name="app_reinstall">Перевстановити застосунок</string>
+    <string name="runtime_title">Середовище виконання</string>
+    <string name="runtime_refresh">Оновити стан середовища</string>
+    <string name="proxy_version">Версія проксі</string>
+    <string name="runtime_install">Встановити середовище</string>
+    <string name="runtime_reinstall">Перевстановити середовище</string>
+    <string name="runtime_update">Оновити середовище</string>
+    <string name="install_options">Варіанти встановлення</string>
+    <string name="runtime_no_access">Немає доступу root. Стан середовища невідомий.</string>
+    <string name="runtime_unavailable">Відповідь не підтверджено. Оновіть стан і спробуйте знову.</string>
+    <string name="runtime_incompatible">Середовище несумісне із застосунком.</string>
+    <string name="runtime_responding">Середовище відповідає · %1$s</string>
+    <string name="runtime_previous">Остання відповідь · %1$s</string>
+    <string name="runtime_version">%1$s · Сумісність із Magisk %2$d</string>
+    <string name="boot_ramdisk">Завантажувальний ramdisk</string>
     <string name="kitsune_notice">KitsuneMagisk створено на основі Magisk. Завантажуйте оновлення з перевірених випусків цього проєкту.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk створено на основі Magisk. Пожертви за цими посиланнями підтримують команду оригінального проєкту Magisk.</string>
     <string name="home_support_title">Підтримати нас</string>
@@ -97,6 +113,10 @@
     <string name="log_save_failed">Не вдалося зберегти журнал</string>
     <string name="menuClearLog">Очистити журнал</string>
     <string name="logs_cleared">Журнал успішно очищено</string>    <string name="back">Назад</string>    <string name="enabled">Увімкнено</string>
+    <string name="log_read_failed">Не вдалося прочитати журнали. Оновіть для повторної спроби.</string>
+    <string name="log_android">Журнал застосунку в Android</string>
+    <string name="log_fallback">Файл журналу середовища недоступний. Показано журнал Android.</string>
+    <string name="log_no_entries">Записів ще немає.</string>
     <string name="disabled">Вимкнено</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Цільовий UID: %1$d</string>
@@ -127,6 +147,9 @@
     <string name="reboot_safe_mode">Безпечний режим</string>
     <string name="module_version_author">%1$s, розробник %2$s</string>
     <string name="module_state_remove">Видалити</string>
+    <string name="module_list_failed">Не вдалося прочитати список установлених модулів.</string>
+    <string name="module_staged">Очікується оновлення. Перед видаленням модуля перезапустіть пристрій, щоб застосувати оновлення.</string>
+    <string name="module_removal_pending">Очікується видалення. Щоб залишити модуль, виберіть «Відновити» до перезапуску.</string>
     <string name="module_action">Дія</string>
     <string name="module_state_restore">Відновити</string>
     <string name="module_action_install_external">Встановити зі сховища</string>
@@ -255,6 +278,14 @@
     <string name="restore_app_confirmation">Це відновить прихований застосунок до оригінального. Ви справді бажаєте це зробити?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Попередній результат лише для читання.</string>
+    <string name="policy_read_failed">Не вдалося прочитати стан політики.</string>
+    <string name="policy_unavailable">Не вдалося прочитати список застосунків.</string>
+    <string name="policy_filtered">Немає відповідних застосунків чи процесів.</string>
+    <string name="policy_saved">Збережено · %1$s</string>
+    <string name="policy_running">Поточний режим · %1$s</string>
+    <string name="policy_inactive">Політика ще не готова. Оновіть стан трохи згодом.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Режим вибору</string>
     <string name="hide_summary">Для вибраних процесів буде відмонтовано файлові системи Magisk і модулів. Після внесення змін перезапустіть застосунки.</string>
@@ -274,6 +305,14 @@
     <string name="su_auth_unavailable">Налаштуйте блокування екрана пристрою. Доки автентифікація недоступна, нові запити, що її потребують, відхилятимуться.</string>
     <string name="system_mode_title">Системний режим</string>
     <string name="system_mode_status_summary">Стан встановлення та відновлення</string>
+    <string name="system_mode_record">Запис про встановлення</string>
+    <string name="system_mode_absent">Запису про встановлення системного режиму не знайдено.</string>
+    <string name="system_mode_pending">Системний режим очікує перевірки завантаження. Повністю закрийте емулятор і знову відкрийте його.</string>
+    <string name="system_mode_verified">Зафіксовано перевірене завантаження в системному режимі.</string>
+    <string name="system_mode_uninstalled">Зафіксовано видалення системного режиму.</string>
+    <string name="system_mode_incomplete">Встановлення системного режиму ще не завершено.</string>
+    <string name="system_mode_interrupted">Потрібно відновити системний режим. Спочатку перегляньте журнал встановлення.</string>
+    <string name="system_mode_unknown">Не вдалося перевірити запис системного режиму. Оновіть стан перед відновленням.</string>
     <string name="system_mode_running">Системний режим активний.</string>
     <string name="system_mode_ordinary">Якщо пристрій це підтримує, скористайтеся звичайним встановленням через завантажувальний образ.</string>
     <string name="system_mode_state">Записана транзакція: %1$s</string>

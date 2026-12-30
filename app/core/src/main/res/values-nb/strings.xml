@@ -22,6 +22,22 @@
     <string name="hide">Skjul</string>
     <string name="home_package">Pakke</string>
     <string name="home_app_title">Program</string>
+    <string name="app_update">Oppdater app</string>
+    <string name="app_reinstall">Installer appen på nytt</string>
+    <string name="runtime_title">Kjøremiljø</string>
+    <string name="runtime_refresh">Oppdater status for kjøremiljøet</string>
+    <string name="proxy_version">Proxyversjon</string>
+    <string name="runtime_install">Installer kjøremiljøet</string>
+    <string name="runtime_reinstall">Installer kjøremiljøet på nytt</string>
+    <string name="runtime_update">Oppdater kjøremiljøet</string>
+    <string name="install_options">Installasjonsvalg</string>
+    <string name="runtime_no_access">Ingen root-tilgang. Status for kjøremiljøet er ukjent.</string>
+    <string name="runtime_unavailable">Ingen bekreftet respons. Oppdater for å prøve igjen.</string>
+    <string name="runtime_incompatible">Kjøremiljøet er ikke kompatibelt med appen.</string>
+    <string name="runtime_responding">Kjøremiljøet svarer · %1$s</string>
+    <string name="runtime_previous">Siste svar · %1$s</string>
+    <string name="runtime_version">%1$s · Magisk-kompatibilitet %2$d</string>
+    <string name="boot_ramdisk">Ramdisk for oppstart</string>
     <string name="reinstall">Installer på nytt</string>
 
     <string name="kitsune_notice">KitsuneMagisk er basert på Magisk. Last ned oppdateringer fra prosjektets verifiserte utgivelser.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Kunne ikke lagre loggen</string>
     <string name="menuClearLog">Tøm logg nå</string>
     <string name="logs_cleared">Loggføring tømt</string>
+    <string name="log_read_failed">Kan ikke lese loggene. Oppdater for å prøve igjen.</string>
+    <string name="log_android">Android-applogg</string>
+    <string name="log_fallback">Loggfilen for kjøremiljøet er utilgjengelig. Viser Android-loggen.</string>
+    <string name="log_no_entries">Ingen loggoppføringer ennå.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Mål-UID: %1$d</string>
     <string name="target_pid">Målprosessens PID: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Sikker modus</string>
     <string name="module_version_author">%1$s av %2$s</string>
     <string name="module_state_remove">Fjern</string>
+    <string name="module_list_failed">Kan ikke lese installerte moduler.</string>
+    <string name="module_staged">Oppdatering venter. Start på nytt for å ta den i bruk før du fjerner modulen.</string>
+    <string name="module_removal_pending">Modulen fjernes ved omstart. Velg «Gjenopprett» før omstart for å beholde den.</string>
     <string name="module_action">Handling</string>
     <string name="module_state_restore">Gjenopprett</string>
     <string name="module_action_install_external">Installer fra lagring</string>
@@ -270,6 +293,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Forrige resultat, skrivebeskyttet.</string>
+    <string name="policy_read_failed">Kan ikke lese regelstatus.</string>
+    <string name="policy_unavailable">Kan ikke lese applisten.</string>
+    <string name="policy_filtered">Ingen apper eller prosesser samsvarer.</string>
+    <string name="policy_saved">Lagret · %1$s</string>
+    <string name="policy_running">Gjeldende modus · %1$s</string>
+    <string name="policy_inactive">Reglene er ikke klare. Oppdater om litt.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Valgmodus</string>
     <string name="hide_summary">For de valgte prosessene kobles Magisk og modulene fra. Start programmene på nytt etter endringer.</string>
@@ -289,6 +320,14 @@
     <string name="su_auth_unavailable">Konfigurer skjermlås på enheten. Nye forespørsler som krever autentisering, blir avvist til autentisering er tilgjengelig.</string>
     <string name="system_mode_title">Systemmodus</string>
     <string name="system_mode_status_summary">Installasjonsstatus og gjenoppretting</string>
+    <string name="system_mode_record">Installasjonsoppføring</string>
+    <string name="system_mode_absent">Fant ingen installasjonsoppføring for systemmodus.</string>
+    <string name="system_mode_pending">Systemmodus venter på oppstartsbekreftelse. Lukk emulatoren helt og åpne den igjen.</string>
+    <string name="system_mode_verified">En bekreftet oppstart i systemmodus er registrert.</string>
+    <string name="system_mode_uninstalled">Fjerning av systemmodus er registrert.</string>
+    <string name="system_mode_incomplete">Installasjonen av systemmodus er ikke fullført.</string>
+    <string name="system_mode_interrupted">Systemmodus må gjenopprettes. Sjekk installasjonsloggen først.</string>
+    <string name="system_mode_unknown">Kan ikke bekrefte oppføringen for systemmodus. Oppdater før gjenoppretting.</string>
     <string name="system_mode_running">Systemmodus er aktiv.</string>
     <string name="system_mode_ordinary">Bruk vanlig installasjon via oppstartsavbildningen når enheten støtter det.</string>
     <string name="system_mode_state">Registrert transaksjon: %1$s</string>

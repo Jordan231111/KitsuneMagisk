@@ -18,6 +18,22 @@
     <string name="hide">Amagar</string>
     <string name="home_package">Paquet</string>
     <string name="home_app_title">App</string>
+    <string name="app_update">Actualitza l’aplicació</string>
+    <string name="app_reinstall">Torna a instal·lar l’aplicació</string>
+    <string name="runtime_title">Entorn d’execució</string>
+    <string name="runtime_refresh">Actualitza l’estat de l’entorn</string>
+    <string name="proxy_version">Versió de l’aplicació intermediària</string>
+    <string name="runtime_install">Instal·la l’entorn</string>
+    <string name="runtime_reinstall">Torna a instal·lar l’entorn</string>
+    <string name="runtime_update">Actualitza l’entorn</string>
+    <string name="install_options">Opcions d’instal·lació</string>
+    <string name="runtime_no_access">Sense accés root. Estat de l’entorn desconegut.</string>
+    <string name="runtime_unavailable">No s’ha pogut verificar la resposta. Actualitza per tornar-ho a provar.</string>
+    <string name="runtime_incompatible">Aquest entorn és incompatible amb l’aplicació.</string>
+    <string name="runtime_responding">L’entorn respon · %1$s</string>
+    <string name="runtime_previous">Darrera resposta · %1$s</string>
+    <string name="runtime_version">%1$s · Compatibilitat amb Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk d’arrencada</string>
 
     <string name="kitsune_notice">KitsuneMagisk es basa en Magisk. Baixeu les actualitzacions de les versions verificades d’aquest projecte.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk es basa en Magisk. Les donacions d’aquests enllaços ajuden l’equip que manté el Magisk original.</string>
@@ -82,6 +98,10 @@
     <string name="log_save_failed">No s’ha pogut desar el registre</string>
     <string name="menuClearLog">Netejar registre ara</string>
     <string name="logs_cleared">Registre netejat correctament.</string>
+    <string name="log_read_failed">No s’han pogut llegir els registres. Actualitza per tornar-ho a provar.</string>
+    <string name="log_android">Registre de l’aplicació a Android</string>
+    <string name="log_fallback">Fitxer de registre de l’entorn no disponible. Es mostra el registre d’Android.</string>
+    <string name="log_no_entries">Encara no hi ha entrades.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID de l\'objectiu: %1$d</string>
 
@@ -101,6 +121,9 @@
     <string name="reboot_edl">Reiniciar a EDL</string>
     <string name="module_version_author">%1$s per %2$s</string>
     <string name="module_state_remove">Eliminar</string>
+    <string name="module_list_failed">No s’han pogut llegir els mòduls instal·lats.</string>
+    <string name="module_staged">Actualització pendent. Reinicia per aplicar-la abans d’eliminar el mòdul.</string>
+    <string name="module_removal_pending">Eliminació pendent. Tria «Recuperar» abans de reiniciar per conservar el mòdul.</string>
     <string name="module_state_restore">Recuperar</string>
     <string name="module_action_install_external">Instal·lar des de l\'emmagatzematge</string>
     <string name="update_available">Actualització Disponible</string>
@@ -271,6 +294,14 @@
     <string name="restore_app_confirmation">Es restaurarà l’aplicació original en lloc de l’aplicació amagada. Voleu continuar?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Resultat anterior, només de lectura.</string>
+    <string name="policy_read_failed">No s’ha pogut llegir l’estat de la política.</string>
+    <string name="policy_unavailable">No s’ha pogut llegir la llista d’aplicacions.</string>
+    <string name="policy_filtered">No hi ha aplicacions ni processos coincidents.</string>
+    <string name="policy_saved">Desat · %1$s</string>
+    <string name="policy_running">Mode actual · %1$s</string>
+    <string name="policy_inactive">La política encara no està a punt. Actualitza d’aquí a un moment.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Mode de selecció</string>
     <string name="hide_summary">Els processos seleccionats perdran els punts de muntatge del Magisk i dels mòduls. Torneu a obrir les aplicacions després d’editar la llista.</string>
@@ -292,6 +323,14 @@
 
     <string name="system_mode_title">Mode de sistema</string>
     <string name="system_mode_status_summary">Estat de la instal·lació i recuperació</string>
+    <string name="system_mode_record">Registre d’instal·lació</string>
+    <string name="system_mode_absent">No s’ha trobat cap registre d’instal·lació del mode de sistema.</string>
+    <string name="system_mode_pending">Cal verificar l’arrencada del mode de sistema. Tanca del tot l’emulador i torna’l a obrir.</string>
+    <string name="system_mode_verified">S’ha registrat una arrencada verificada en mode de sistema.</string>
+    <string name="system_mode_uninstalled">S’ha registrat l’eliminació del mode de sistema.</string>
+    <string name="system_mode_incomplete">La instal·lació del mode de sistema no ha acabat.</string>
+    <string name="system_mode_interrupted">Cal recuperar el mode de sistema. Revisa primer el registre d’instal·lació.</string>
+    <string name="system_mode_unknown">No s’ha pogut verificar el registre del mode de sistema. Actualitza abans de la recuperació.</string>
     <string name="system_mode_running">El mode de sistema està actiu.</string>
     <string name="system_mode_ordinary">Si el dispositiu ho admet, feu servir la instal·lació normal mitjançant una imatge d’arrencada.</string>
     <string name="system_mode_state">Transacció registrada: %1$s</string>

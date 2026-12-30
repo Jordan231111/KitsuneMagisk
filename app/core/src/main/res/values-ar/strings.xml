@@ -17,6 +17,22 @@
     <string name="not_available">غير متاح</string>
     <string name="hide">إخفاء</string>    <string name="home_package">الحزمة</string>
     <string name="home_app_title">التطبيق</string>    <string name="reinstall">إعادة التثبيت</string>
+    <string name="app_update">تحديث التطبيق</string>
+    <string name="app_reinstall">إعادة تثبيت التطبيق</string>
+    <string name="runtime_title">بيئة التشغيل</string>
+    <string name="runtime_refresh">تحديث حالة بيئة التشغيل</string>
+    <string name="proxy_version">إصدار التطبيق الوسيط</string>
+    <string name="runtime_install">تثبيت بيئة التشغيل</string>
+    <string name="runtime_reinstall">إعادة تثبيت بيئة التشغيل</string>
+    <string name="runtime_update">تحديث بيئة التشغيل</string>
+    <string name="install_options">خيارات التثبيت</string>
+    <string name="runtime_no_access">صلاحيات الجذر غير متاحة. حالة بيئة التشغيل غير معروفة.</string>
+    <string name="runtime_unavailable">تعذر التحقق من استجابة بيئة التشغيل. حدّث الحالة للمحاولة مجددًا.</string>
+    <string name="runtime_incompatible">بيئة التشغيل هذه غير متوافقة مع التطبيق.</string>
+    <string name="runtime_responding">بيئة التشغيل تستجيب · %1$s</string>
+    <string name="runtime_previous">آخر استجابة · %1$s</string>
+    <string name="runtime_version">%1$s · رمز توافق Magisk %2$d</string>
+    <string name="boot_ramdisk">قرص الإقلاع المؤقت</string>
     <string name="kitsune_notice">يعتمد KitsuneMagisk على Magisk. احصل على التحديثات من إصدارات هذا المشروع التي تم التحقق منها.</string>
     <string name="kitsune_upstream_support">تدعم التبرعات عبر هذه الروابط القائمين على مشروع Magisk الأصلي الذي يستند إليه KitsuneMagisk.</string>
     <string name="home_support_title">ادعمنا</string>
@@ -83,6 +99,10 @@
     <string name="log_save_failed">تعذر حفظ السجل</string>
     <string name="menuClearLog">مسح السجل الآن</string>
     <string name="logs_cleared">تم مسح السجل بنجاح</string>    <string name="back">رجوع</string>    <string name="enabled">مفعّل</string>
+    <string name="log_read_failed">تعذرت قراءة السجلات. حدّث الصفحة للمحاولة مجددًا.</string>
+    <string name="log_android">سجل التطبيق في Android</string>
+    <string name="log_fallback">ملف سجل بيئة التشغيل غير متاح. يُعرض سجل Android.</string>
+    <string name="log_no_entries">لا توجد إدخالات بعد.</string>
     <string name="disabled">معطّل</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID المستهدف: %1$d</string>
@@ -113,6 +133,9 @@
     <string name="reboot_safe_mode">الوضع الآمن</string>
     <string name="module_version_author">%1$s بواسطة %2$s</string>
     <string name="module_state_remove">إزالة</string>
+    <string name="module_list_failed">تعذرت قراءة الوحدات المثبتة.</string>
+    <string name="module_staged">هناك تحديث معلّق. أعد التشغيل لتطبيقه قبل إزالة الوحدة.</string>
+    <string name="module_removal_pending">الإزالة معلّقة. اختر «استعادة» قبل إعادة التشغيل للاحتفاظ بالوحدة.</string>
     <string name="module_action">إجراء</string>
     <string name="module_state_restore">استعادة</string>
     <string name="module_action_install_external">تثبيت من التخزين</string>
@@ -255,6 +278,14 @@
     <string name="zygisk_external_notice">ميزة Zygisk المدمجة معطّلة. تحتاج هذه الإضافة إلى موفّر Zygisk خارجي.</string>
     <string name="settings_update_schedule_failed">تعذّر على Android تطبيق هذا الإعداد. افتح الإعدادات مجددًا لإعادة المحاولة.</string>
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">النتيجة السابقة للقراءة فقط.</string>
+    <string name="policy_read_failed">تعذرت قراءة حالة السياسة.</string>
+    <string name="policy_unavailable">تعذرت قراءة قائمة التطبيقات.</string>
+    <string name="policy_filtered">لا توجد تطبيقات أو عمليات مطابقة.</string>
+    <string name="policy_saved">المحفوظ · %1$s</string>
+    <string name="policy_running">الوضع الحالي · %1$s</string>
+    <string name="policy_inactive">السياسة غير جاهزة. حدّث الحالة بعد قليل.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">وضع التحديد</string>
     <string name="hide_summary">لن تعود نقاط تحميل Magisk والإضافات متاحة للعمليات المحددة. أعد فتح التطبيقات بعد التعديل.</string>
@@ -274,6 +305,14 @@
     <string name="su_auth_unavailable">اضبط قفل شاشة للجهاز. سيُرفض منح أي صلاحيات جديدة تتطلب المصادقة إلى أن تصبح المصادقة متاحة.</string>
     <string name="system_mode_title">وضع النظام</string>
     <string name="system_mode_status_summary">حالة التثبيت والاستعادة</string>
+    <string name="system_mode_record">سجل التثبيت</string>
+    <string name="system_mode_absent">لم يُعثر على سجل لتثبيت وضع النظام.</string>
+    <string name="system_mode_pending">ينتظر وضع النظام التحقق من الإقلاع. أغلق المحاكي تمامًا ثم افتحه مجددًا.</string>
+    <string name="system_mode_verified">سُجّل إقلاع تم التحقق منه في وضع النظام.</string>
+    <string name="system_mode_uninstalled">سُجّلت إزالة وضع النظام.</string>
+    <string name="system_mode_incomplete">لم يكتمل تثبيت وضع النظام.</string>
+    <string name="system_mode_interrupted">يحتاج وضع النظام إلى استعادة. راجع سجل التثبيت قبل المتابعة.</string>
+    <string name="system_mode_unknown">تعذر التحقق من سجل وضع النظام. حدّث الحالة قبل محاولة الاستعادة.</string>
     <string name="system_mode_running">وضع النظام نشط.</string>
     <string name="system_mode_ordinary">استخدم التثبيت العادي عبر صورة الإقلاع إذا كان مدعومًا.</string>
     <string name="system_mode_state">العملية المسجّلة: %1$s</string>

@@ -22,6 +22,22 @@
     <string name="hide">Peida</string>
     <string name="home_package">Pakett</string>
     <string name="home_app_title">Rakendus</string>
+    <string name="app_update">Värskenda rakendust</string>
+    <string name="app_reinstall">Paigalda rakendus uuesti</string>
+    <string name="runtime_title">Käituskeskkond</string>
+    <string name="runtime_refresh">Värskenda käituskeskkonna olekut</string>
+    <string name="proxy_version">Vahendaja versioon</string>
+    <string name="runtime_install">Paigalda käituskeskkond</string>
+    <string name="runtime_reinstall">Paigalda käituskeskkond uuesti</string>
+    <string name="runtime_update">Värskenda käituskeskkonda</string>
+    <string name="install_options">Paigaldusvalikud</string>
+    <string name="runtime_no_access">Juurõigused puuduvad. Käituskeskkonna olek on teadmata.</string>
+    <string name="runtime_unavailable">Kinnitatud vastus puudub. Uuesti proovimiseks värskenda.</string>
+    <string name="runtime_incompatible">See käituskeskkond ei ühildu rakendusega.</string>
+    <string name="runtime_responding">Käituskeskkond vastab · %1$s</string>
+    <string name="runtime_previous">Viimane vastus · %1$s</string>
+    <string name="runtime_version">%1$s · Magiski ühilduvus %2$d</string>
+    <string name="boot_ramdisk">Käivituse RAM-ketas</string>
     <string name="reinstall">Installi uuesti</string>
 
     <string name="kitsune_notice">KitsuneMagisk põhineb Magiskil. Laadi uuendused alla selle projekti kontrollitud väljalasetest.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Logi salvestamine nurjus</string>
     <string name="menuClearLog">Tühjenda logi nüüd</string>
     <string name="logs_cleared">Logi edukalt tühjendatud.</string>
+    <string name="log_read_failed">Logisid ei saanud lugeda. Uuesti proovimiseks värskenda.</string>
+    <string name="log_android">Androidi rakenduse logi</string>
+    <string name="log_fallback">Käituskeskkonna logifail pole saadaval. Kuvatakse Androidi logi.</string>
+    <string name="log_no_entries">Logikirjeid veel pole.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Siht-UID: %1$d</string>
     <string name="target_pid">Sihtprotsessi PID: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Turvarežiim</string>
     <string name="module_version_author">%1$s autorilt %2$s</string>
     <string name="module_state_remove">Eemalda</string>
+    <string name="module_list_failed">Paigaldatud mooduleid ei saanud lugeda.</string>
+    <string name="module_staged">Uuendus on ootel. Enne mooduli eemaldamist taaskäivita seade uuenduse rakendamiseks.</string>
+    <string name="module_removal_pending">Eemaldamine on ootel. Mooduli alleshoidmiseks vali enne taaskäivitust „Taasta“.</string>
     <string name="module_action">Toiming</string>
     <string name="module_state_restore">Taasta</string>
     <string name="module_action_install_external">Installi sisemälust</string>
@@ -270,6 +293,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Eelmine tulemus, ainult lugemiseks.</string>
+    <string name="policy_read_failed">Reeglite olekut ei saanud lugeda.</string>
+    <string name="policy_unavailable">Rakenduste loendit ei saanud lugeda.</string>
+    <string name="policy_filtered">Sobivaid rakendusi ega protsesse ei leitud.</string>
+    <string name="policy_saved">Salvestatud · %1$s</string>
+    <string name="policy_running">Praegune režiim · %1$s</string>
+    <string name="policy_inactive">Reeglid pole veel valmis. Värskenda veidi hiljem.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Valikurežiim</string>
     <string name="hide_summary">Valitud protsessidele ei jää Magiski ega moodulite ühenduspunkte. Pärast muudatusi käivita rakendused uuesti.</string>
@@ -289,6 +320,14 @@
     <string name="su_auth_unavailable">Seadista seadme ekraanilukk. Seni, kuni autentimine pole saadaval, lükatakse uued autentimist nõudvad taotlused tagasi.</string>
     <string name="system_mode_title">Süsteemirežiim</string>
     <string name="system_mode_status_summary">Installi olek ja taastamine</string>
+    <string name="system_mode_record">Paigalduskirje</string>
+    <string name="system_mode_absent">Süsteemirežiimi paigalduskirjet ei leitud.</string>
+    <string name="system_mode_pending">Süsteemirežiim ootab käivituse kinnitamist. Sulge emulaator täielikult ja ava see uuesti.</string>
+    <string name="system_mode_verified">Süsteemirežiimis salvestati kinnitatud käivitus.</string>
+    <string name="system_mode_uninstalled">Süsteemirežiimi eemaldamine on salvestatud.</string>
+    <string name="system_mode_incomplete">Süsteemirežiimi paigaldus on pooleli.</string>
+    <string name="system_mode_interrupted">Süsteemirežiim tuleb taastada. Kontrolli enne jätkamist paigalduslogi.</string>
+    <string name="system_mode_unknown">Süsteemirežiimi kirjet ei saanud kinnitada. Värskenda enne taastamist.</string>
     <string name="system_mode_running">Süsteemirežiim on aktiivne.</string>
     <string name="system_mode_ordinary">Kui seade seda toetab, kasuta tavalist installimist alglaadimistõmmise kaudu.</string>
     <string name="system_mode_state">Salvestatud tehing: %1$s</string>

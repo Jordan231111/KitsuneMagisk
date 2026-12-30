@@ -22,6 +22,22 @@
     <string name="hide">Verbergen</string>
     <string name="home_package">Pakket</string>
     <string name="home_app_title">App</string>
+    <string name="app_update">App bijwerken</string>
+    <string name="app_reinstall">App opnieuw installeren</string>
+    <string name="runtime_title">Runtime</string>
+    <string name="runtime_refresh">Runtimestatus vernieuwen</string>
+    <string name="proxy_version">Proxyversie</string>
+    <string name="runtime_install">Runtime installeren</string>
+    <string name="runtime_reinstall">Runtime opnieuw installeren</string>
+    <string name="runtime_update">Runtime bijwerken</string>
+    <string name="install_options">Installatieopties</string>
+    <string name="runtime_no_access">Geen roottoegang. Runtimestatus onbekend.</string>
+    <string name="runtime_unavailable">Geen bevestigde reactie van de runtime. Vernieuw om het opnieuw te proberen.</string>
+    <string name="runtime_incompatible">Deze runtime is niet compatibel met de app.</string>
+    <string name="runtime_responding">Runtime reageert · %1$s</string>
+    <string name="runtime_previous">Laatste reactie · %1$s</string>
+    <string name="runtime_version">%1$s · Magisk-compatibiliteit %2$d</string>
+    <string name="boot_ramdisk">Opstartramdisk</string>
     <string name="reinstall">Opnieuw installeren</string>
 
     <string name="home_support_title">Ondersteun ons</string>
@@ -101,6 +117,10 @@
     <string name="log_save_failed">Het logboek kon niet worden opgeslagen</string>
     <string name="menuClearLog">Logboek wissen</string>
     <string name="logs_cleared">Het logboek is gewist.</string>
+    <string name="log_read_failed">Kan logboeken niet lezen. Vernieuw om het opnieuw te proberen.</string>
+    <string name="log_android">Android-logboek van de app</string>
+    <string name="log_fallback">Runtimelogboek niet beschikbaar. Het Android-logboek wordt getoond.</string>
+    <string name="log_no_entries">Nog geen logboekvermeldingen.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Doel-uid: %1$d</string>
     <string name="target_pid">Doel-PID: %s</string>
@@ -132,6 +152,9 @@
     <string name="reboot_safe_mode">Veilige modus</string>
     <string name="module_version_author">%1$s van %2$s</string>
     <string name="module_state_remove">Verwijderen</string>
+    <string name="module_list_failed">Kan geïnstalleerde modules niet lezen.</string>
+    <string name="module_staged">Update in behandeling. Start opnieuw op om de update toe te passen voordat je de module verwijdert.</string>
+    <string name="module_removal_pending">De module wordt verwijderd. Kies ‘Herstellen’ vóór het opnieuw opstarten om de module te behouden.</string>
     <string name="module_action">Actie</string>
     <string name="module_state_restore">Herstellen</string>
     <string name="module_action_install_external">Gedownloade module installeren</string>
@@ -272,6 +295,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Vorig resultaat, alleen-lezen.</string>
+    <string name="policy_read_failed">Kan beleidsstatus niet lezen.</string>
+    <string name="policy_unavailable">Kan de applijst niet lezen.</string>
+    <string name="policy_filtered">Geen overeenkomende apps of processen.</string>
+    <string name="policy_saved">Opgeslagen · %1$s</string>
+    <string name="policy_running">Huidige modus · %1$s</string>
+    <string name="policy_inactive">Het beleid is nog niet gereed. Vernieuw over een ogenblik.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Selectiemodus</string>
     <string name="hide_summary">De koppelingen van Magisk en de modules worden voor de geselecteerde processen verwijderd. Start de apps na een wijziging opnieuw.</string>
@@ -291,6 +322,14 @@
     <string name="su_auth_unavailable">Stel een schermvergrendeling in op je apparaat. Nieuwe verzoeken die verificatie vereisen worden geweigerd totdat verificatie beschikbaar is.</string>
     <string name="system_mode_title">Systeemmodus</string>
     <string name="system_mode_status_summary">Installatiestatus en herstel</string>
+    <string name="system_mode_record">Installatiegegevens</string>
+    <string name="system_mode_absent">Geen installatiegegevens voor de systeemmodus gevonden.</string>
+    <string name="system_mode_pending">De systeemmodus wacht op opstartverificatie. Sluit de emulator volledig en open hem opnieuw.</string>
+    <string name="system_mode_verified">Een geverifieerde start in systeemmodus is vastgelegd.</string>
+    <string name="system_mode_uninstalled">Verwijdering van de systeemmodus is vastgelegd.</string>
+    <string name="system_mode_incomplete">De installatie van de systeemmodus is nog niet voltooid.</string>
+    <string name="system_mode_interrupted">De systeemmodus moet worden hersteld. Controleer eerst het installatielogboek.</string>
+    <string name="system_mode_unknown">Kan de installatiegegevens van de systeemmodus niet verifiëren. Vernieuw vóór herstel.</string>
     <string name="system_mode_running">De systeemmodus is actief.</string>
     <string name="system_mode_ordinary">Gebruik de normale installatie via de opstartimage als je apparaat dit ondersteunt.</string>
     <string name="system_mode_state">Vastgelegde transactie: %1$s</string>

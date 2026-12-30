@@ -22,6 +22,22 @@
     <string name="hide">Απόκρυψη</string>
     <string name="home_package">Πακέτο</string>
     <string name="home_app_title">Εφαρμογή</string>
+    <string name="app_update">Ενημέρωση εφαρμογής</string>
+    <string name="app_reinstall">Επανεγκατάσταση εφαρμογής</string>
+    <string name="runtime_title">Περιβάλλον εκτέλεσης</string>
+    <string name="runtime_refresh">Ανανέωση κατάστασης περιβάλλοντος</string>
+    <string name="proxy_version">Έκδοση διαμεσολαβητή</string>
+    <string name="runtime_install">Εγκατάσταση περιβάλλοντος</string>
+    <string name="runtime_reinstall">Επανεγκατάσταση περιβάλλοντος</string>
+    <string name="runtime_update">Ενημέρωση περιβάλλοντος</string>
+    <string name="install_options">Επιλογές εγκατάστασης</string>
+    <string name="runtime_no_access">Δεν υπάρχει πρόσβαση root. Άγνωστη κατάσταση περιβάλλοντος.</string>
+    <string name="runtime_unavailable">Δεν επαληθεύτηκε απόκριση. Κάντε ανανέωση για νέα προσπάθεια.</string>
+    <string name="runtime_incompatible">Το περιβάλλον είναι ασύμβατο με την εφαρμογή.</string>
+    <string name="runtime_responding">Το περιβάλλον αποκρίνεται · %1$s</string>
+    <string name="runtime_previous">Τελευταία απόκριση · %1$s</string>
+    <string name="runtime_version">%1$s · Συμβατότητα με Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk εκκίνησης</string>
     <string name="reinstall">Επανεγκατάσταση</string>
 
     <string name="kitsune_notice">Το KitsuneMagisk βασίζεται στο Magisk. Λάβετε ενημερώσεις από τις επαληθευμένες εκδόσεις αυτού του έργου.</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">Η αποθήκευση της καταγραφής απέτυχε</string>
     <string name="menuClearLog">Εκκαθάριση αρχείου καταγραφής</string>
     <string name="logs_cleared">Το αρχείο καταγραφής εκκαθαρίστηκε επιτυχώς</string>
+    <string name="log_read_failed">Αδυναμία ανάγνωσης αρχείων καταγραφής. Κάντε ανανέωση για νέα προσπάθεια.</string>
+    <string name="log_android">Καταγραφή εφαρμογής Android</string>
+    <string name="log_fallback">Μη διαθέσιμο αρχείο καταγραφής περιβάλλοντος. Εμφανίζεται η καταγραφή Android.</string>
+    <string name="log_no_entries">Δεν υπάρχουν ακόμα εγγραφές.</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">UID Στόχος: %1$d</string>
     <string name="target_pid">PID προορισμού: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">Ασφαλής λειτουργία</string>
     <string name="module_version_author">%1$s από %2$s</string>
     <string name="module_state_remove">Αφαίρεση</string>
+    <string name="module_list_failed">Αδύνατη η ανάγνωση των εγκατεστημένων μονάδων.</string>
+    <string name="module_staged">Εκκρεμεί ενημέρωση. Κάντε επανεκκίνηση για να εφαρμοστεί πριν αφαιρέσετε τη μονάδα.</string>
+    <string name="module_removal_pending">Εκκρεμεί αφαίρεση. Επιλέξτε «Επαναφορά» πριν από την επανεκκίνηση για να διατηρήσετε τη μονάδα.</string>
     <string name="module_action">Ενέργεια</string>
     <string name="module_state_restore">Επαναφορά</string>
     <string name="module_action_install_external">Εγκατάσταση από χώρο αποθήκευσης</string>
@@ -271,6 +294,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Προηγούμενο αποτέλεσμα, μόνο για ανάγνωση.</string>
+    <string name="policy_read_failed">Αδύνατη η ανάγνωση της κατάστασης πολιτικής.</string>
+    <string name="policy_unavailable">Αδύνατη η ανάγνωση της λίστας εφαρμογών.</string>
+    <string name="policy_filtered">Δεν βρέθηκαν αντίστοιχες εφαρμογές ή διεργασίες.</string>
+    <string name="policy_saved">Αποθηκεύτηκε · %1$s</string>
+    <string name="policy_running">Τρέχουσα λειτουργία · %1$s</string>
+    <string name="policy_inactive">Η πολιτική δεν είναι έτοιμη. Ανανεώστε σε λίγο.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Τρόπος επιλογής</string>
     <string name="hide_summary">Οι προσαρτήσεις του Magisk και των επεκτάσεων καταργούνται για τις επιλεγμένες διεργασίες. Μετά τις αλλαγές ανοίξτε ξανά τις εφαρμογές.</string>
@@ -290,6 +321,14 @@
     <string name="su_auth_unavailable">Ρυθμίστε κλείδωμα οθόνης στη συσκευή. Μέχρι να είναι διαθέσιμος ο έλεγχος ταυτότητας, τα νέα αιτήματα που τον απαιτούν θα απορρίπτονται.</string>
     <string name="system_mode_title">Λειτουργία συστήματος</string>
     <string name="system_mode_status_summary">Κατάσταση εγκατάστασης και ανάκτηση</string>
+    <string name="system_mode_record">Εγγραφή εγκατάστασης</string>
+    <string name="system_mode_absent">Δεν βρέθηκε εγγραφή εγκατάστασης της λειτουργίας συστήματος.</string>
+    <string name="system_mode_pending">Εκκρεμεί επαλήθευση εκκίνησης στη λειτουργία συστήματος. Κλείστε εντελώς τον εξομοιωτή και ανοίξτε τον ξανά.</string>
+    <string name="system_mode_verified">Καταγράφηκε επαληθευμένη εκκίνηση σε λειτουργία συστήματος.</string>
+    <string name="system_mode_uninstalled">Καταγράφηκε η αφαίρεση της λειτουργίας συστήματος.</string>
+    <string name="system_mode_incomplete">Η εγκατάσταση της λειτουργίας συστήματος δεν ολοκληρώθηκε.</string>
+    <string name="system_mode_interrupted">Απαιτείται ανάκτηση της λειτουργίας συστήματος. Ελέγξτε πρώτα το αρχείο εγκατάστασης.</string>
+    <string name="system_mode_unknown">Αδύνατη η επαλήθευση της εγγραφής λειτουργίας συστήματος. Κάντε ανανέωση πριν από την ανάκτηση.</string>
     <string name="system_mode_running">Η λειτουργία συστήματος είναι ενεργή.</string>
     <string name="system_mode_ordinary">Χρησιμοποιήστε την κανονική εγκατάσταση μέσω εικόνας εκκίνησης, εφόσον υποστηρίζεται.</string>
     <string name="system_mode_state">Καταγεγραμμένη συναλλαγή: %1$s</string>

@@ -17,6 +17,22 @@
     <string name="not_available">N/D</string>
     <string name="hide">Nascondi</string>    <string name="home_package">Pacchetto</string>
     <string name="home_app_title">App</string>    <string name="reinstall">Reinstalla</string>
+    <string name="app_update">Aggiorna app</string>
+    <string name="app_reinstall">Reinstalla app</string>
+    <string name="runtime_title">Ambiente di esecuzione</string>
+    <string name="runtime_refresh">Aggiorna stato dell’ambiente</string>
+    <string name="proxy_version">Versione proxy</string>
+    <string name="runtime_install">Installa ambiente</string>
+    <string name="runtime_reinstall">Reinstalla ambiente</string>
+    <string name="runtime_update">Aggiorna ambiente</string>
+    <string name="install_options">Opzioni di installazione</string>
+    <string name="runtime_no_access">Accesso root non disponibile. Stato dell’ambiente sconosciuto.</string>
+    <string name="runtime_unavailable">Nessuna risposta verificata. Aggiorna per riprovare.</string>
+    <string name="runtime_incompatible">Questo ambiente non è compatibile con l’app.</string>
+    <string name="runtime_responding">L’ambiente risponde · %1$s</string>
+    <string name="runtime_previous">Ultima risposta · %1$s</string>
+    <string name="runtime_version">%1$s · Compatibilità Magisk %2$d</string>
+    <string name="boot_ramdisk">Ramdisk di avvio</string>
     <string name="kitsune_notice">KitsuneMagisk si basa su Magisk. Scarica gli aggiornamenti dalle versioni verificate di questo progetto.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk si basa su Magisk. Le donazioni tramite questi link sostengono chi mantiene il progetto Magisk originale.</string>
     <string name="home_support_title">Supportaci</string>
@@ -83,6 +99,10 @@
     <string name="log_save_failed">Impossibile salvare il registro</string>
     <string name="menuClearLog">Svuota il registro eventi</string>
     <string name="logs_cleared">Registro eventi svuotato correttamente.</string>    <string name="back">Indietro</string>    <string name="enabled">Abilitato</string>
+    <string name="log_read_failed">Impossibile leggere i registri. Aggiorna per riprovare.</string>
+    <string name="log_android">Registro Android dell’app</string>
+    <string name="log_fallback">File di registro dell’ambiente non disponibile. È visualizzato il registro Android.</string>
+    <string name="log_no_entries">Nessuna voce nel registro.</string>
     <string name="disabled">Disabilitato</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Target UID: %1$d</string>
@@ -113,6 +133,9 @@
     <string name="reboot_safe_mode">Modalità provvisoria</string>
     <string name="module_version_author">%1$s di %2$s</string>
     <string name="module_state_remove">Rimuovi</string>
+    <string name="module_list_failed">Impossibile leggere i moduli installati.</string>
+    <string name="module_staged">Aggiornamento in sospeso. Riavvia per applicarlo prima di rimuovere il modulo.</string>
+    <string name="module_removal_pending">Rimozione in sospeso. Scegli «Ripristina» prima di riavviare per mantenere il modulo.</string>
     <string name="module_action">Azione</string>
     <string name="module_state_restore">Ripristina</string>
     <string name="module_action_install_external">Installa dal dispositivo</string>
@@ -259,6 +282,14 @@
     <string name="settings_update_schedule_failed">Android non ha potuto applicare questa impostazione. Riapri le Impostazioni per riprovare.</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Risultato precedente in sola lettura.</string>
+    <string name="policy_read_failed">Impossibile leggere lo stato dei criteri.</string>
+    <string name="policy_unavailable">Impossibile leggere l’elenco delle app.</string>
+    <string name="policy_filtered">Nessuna app o processo corrispondente.</string>
+    <string name="policy_saved">Salvato · %1$s</string>
+    <string name="policy_running">Modalità attuale · %1$s</string>
+    <string name="policy_inactive">Criteri non ancora disponibili. Aggiorna tra poco.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Modalità di selezione</string>
     <string name="hide_summary">I processi selezionati perderanno l’accesso ai punti di montaggio di Magisk e dei moduli. Riavvia le app dopo aver modificato l’elenco.</string>
@@ -280,6 +311,14 @@
 
     <string name="system_mode_title">Modalità di sistema</string>
     <string name="system_mode_status_summary">Stato dell’installazione e ripristino</string>
+    <string name="system_mode_record">Stato di installazione registrato</string>
+    <string name="system_mode_absent">Nessuna installazione della modalità di sistema registrata.</string>
+    <string name="system_mode_pending">La modalità di sistema attende la verifica dell’avvio. Chiudi completamente l’emulatore e riaprilo.</string>
+    <string name="system_mode_verified">Avvio verificato registrato in modalità di sistema.</string>
+    <string name="system_mode_uninstalled">Rimozione della modalità di sistema registrata.</string>
+    <string name="system_mode_incomplete">Installazione della modalità di sistema incompleta.</string>
+    <string name="system_mode_interrupted">È necessario ripristinare la modalità di sistema. Controlla prima il registro di installazione.</string>
+    <string name="system_mode_unknown">Impossibile verificare lo stato registrato della modalità di sistema. Aggiorna prima del ripristino.</string>
     <string name="system_mode_running">La modalità di sistema è attiva.</string>
     <string name="system_mode_ordinary">Se supportata, usa l’installazione normale tramite immagine di avvio.</string>
     <string name="system_mode_state">Transazione registrata: %1$s</string>

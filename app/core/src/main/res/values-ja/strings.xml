@@ -22,6 +22,22 @@
     <string name="hide">隠す</string>
     <string name="home_package">パッケージ ID </string>
     <string name="home_app_title">アプリ</string>
+    <string name="app_update">アプリを更新</string>
+    <string name="app_reinstall">アプリを再インストール</string>
+    <string name="runtime_title">ランタイム</string>
+    <string name="runtime_refresh">ランタイムの状態を更新</string>
+    <string name="proxy_version">プロキシのバージョン</string>
+    <string name="runtime_install">ランタイムをインストール</string>
+    <string name="runtime_reinstall">ランタイムを再インストール</string>
+    <string name="runtime_update">ランタイムを更新</string>
+    <string name="install_options">インストール方法</string>
+    <string name="runtime_no_access">root 権限がないため、ランタイムの状態は不明です。</string>
+    <string name="runtime_unavailable">ランタイムの応答を確認できません。更新して再試行してください。</string>
+    <string name="runtime_incompatible">このランタイムはアプリと互換性がありません。</string>
+    <string name="runtime_responding">ランタイムの応答あり · %1$s</string>
+    <string name="runtime_previous">前回の応答 · %1$s</string>
+    <string name="runtime_version">%1$s · Magisk 互換コード %2$d</string>
+    <string name="boot_ramdisk">起動用 RAM ディスク</string>
     <string name="reinstall">再インストール</string>
 
     <string name="kitsune_notice">KitsuneMagisk は Magisk をベースにしています。更新はこのプロジェクトの検証済みリリースから入手してください。</string>
@@ -102,6 +118,10 @@
     <string name="log_save_failed">ログを保存できませんでした</string>
     <string name="menuClearLog">ログを消去</string>
     <string name="logs_cleared">ログを消去しました</string>
+    <string name="log_read_failed">ログを読み取れません。更新して再試行してください。</string>
+    <string name="log_android">Android アプリログ</string>
+    <string name="log_fallback">ランタイムのログファイルが使用できないため、Android ログを表示しています。</string>
+    <string name="log_no_entries">ログはまだありません。</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">ターゲット UID: %1$d</string>
     <string name="target_pid">ターゲット PID: %s</string>
@@ -133,6 +153,9 @@
     <string name="reboot_safe_mode">セーフモード</string>
     <string name="module_version_author">%1$s 開発者：%2$s</string>
     <string name="module_state_remove">削除</string>
+    <string name="module_list_failed">インストール済みのモジュールを読み取れません。</string>
+    <string name="module_staged">更新が保留中です。再起動して更新を適用してからモジュールを削除してください。</string>
+    <string name="module_removal_pending">削除が保留中です。モジュールを残すには再起動前に「復元」を選択してください。</string>
     <string name="module_action">アクション</string>
     <string name="module_state_restore">復元</string>
     <string name="module_action_install_external">ストレージからインストール</string>
@@ -269,6 +292,14 @@
     <string name="restore_app_confirmation">隠しアプリを元のアプリへと戻します。続行しますか?</string>
 
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">前回の結果（読み取り専用）</string>
+    <string name="policy_read_failed">ポリシーの状態を読み取れません。</string>
+    <string name="policy_unavailable">アプリ一覧を読み取れません。</string>
+    <string name="policy_filtered">一致するアプリやプロセスはありません。</string>
+    <string name="policy_saved">保存済み · %1$s</string>
+    <string name="policy_running">現在のモード · %1$s</string>
+    <string name="policy_inactive">ポリシーの準備中です。しばらくしてから更新してください。</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">選択モード</string>
     <string name="hide_summary">選択したプロセスでは、Magisk とモジュールのマウントが解除されます。編集後にアプリを再起動してください。</string>
@@ -288,6 +319,14 @@
     <string name="su_auth_unavailable">端末に画面ロックを設定してください。認証が利用可能になるまで、認証が必要な新規の権限リクエストは拒否されます。</string>
     <string name="system_mode_title">システムモード</string>
     <string name="system_mode_status_summary">インストール状態と復旧</string>
+    <string name="system_mode_record">インストール記録</string>
+    <string name="system_mode_absent">システムモードのインストール記録が見つかりません。</string>
+    <string name="system_mode_pending">システムモードは起動の確認待ちです。エミュレータを完全に終了してから開き直してください。</string>
+    <string name="system_mode_verified">システムモードで起動が確認された記録があります。</string>
+    <string name="system_mode_uninstalled">システムモードの削除が記録されています。</string>
+    <string name="system_mode_incomplete">システムモードのインストールが完了していません。</string>
+    <string name="system_mode_interrupted">システムモードの復旧が必要です。先にインストールログを確認してください。</string>
+    <string name="system_mode_unknown">システムモードの記録を確認できません。復旧を試す前に更新してください。</string>
     <string name="system_mode_running">システムモードは有効です。</string>
     <string name="system_mode_ordinary">対応する端末では、ブートイメージを使った通常のインストール方法を使用してください。</string>
     <string name="system_mode_state">保存済みの処理記録: %1$s</string>

@@ -21,6 +21,22 @@
     <string name="hide">Dölj</string>
     <string name="home_package">Paket</string>
     <string name="home_app_title">App</string>
+    <string name="app_update">Uppdatera appen</string>
+    <string name="app_reinstall">Installera om appen</string>
+    <string name="runtime_title">Körmiljö</string>
+    <string name="runtime_refresh">Uppdatera körmiljöns status</string>
+    <string name="proxy_version">Proxyversion</string>
+    <string name="runtime_install">Installera körmiljön</string>
+    <string name="runtime_reinstall">Installera om körmiljön</string>
+    <string name="runtime_update">Uppdatera körmiljön</string>
+    <string name="install_options">Installationsalternativ</string>
+    <string name="runtime_no_access">Ingen root-åtkomst. Körmiljöns status är okänd.</string>
+    <string name="runtime_unavailable">Inget verifierat svar. Uppdatera för att försöka igen.</string>
+    <string name="runtime_incompatible">Körmiljön är inte kompatibel med appen.</string>
+    <string name="runtime_responding">Körmiljön svarar · %1$s</string>
+    <string name="runtime_previous">Senaste svar · %1$s</string>
+    <string name="runtime_version">%1$s · Magisk-kompatibilitet %2$d</string>
+    <string name="boot_ramdisk">Ramdisk för uppstart</string>
     <string name="reinstall">Installera om</string>
 
     <string name="kitsune_notice">KitsuneMagisk bygger på Magisk. Hämta uppdateringar från projektets verifierade utgåvor.</string>
@@ -108,6 +124,10 @@
     <string name="denied">Nekat</string>
     <string name="menuClearLog">Rensa loggen</string>
     <string name="logs_cleared">Loggrensning lyckades</string>
+    <string name="log_read_failed">Kunde inte läsa loggarna. Uppdatera för att försöka igen.</string>
+    <string name="log_android">Android-applogg</string>
+    <string name="log_fallback">Körmiljöns loggfil är inte tillgänglig. Android-loggen visas.</string>
+    <string name="log_no_entries">Inga loggposter än.</string>
     <!-- <string name="pid">PID: %1$d</string> -->
     <!-- <string name="target_uid">Target UID: %1$d</string> -->
 
@@ -134,6 +154,9 @@
     <string name="reboot_safe_mode">Säkert läge</string>
     <string name="module_version_author">%1$s av %2$s</string>
     <string name="module_state_remove">Ta bort</string>
+    <string name="module_list_failed">Kunde inte läsa installerade moduler.</string>
+    <string name="module_staged">Uppdatering väntar. Starta om för att tillämpa den innan du tar bort modulen.</string>
+    <string name="module_removal_pending">Modulen tas bort vid omstart. Välj ”Återställ” före omstart för att behålla den.</string>
     <string name="module_action">Åtgärd</string>
     <string name="module_state_restore">Återställ</string>
     <string name="module_action_install_external">Installera från lagringsmedia</string>
@@ -272,6 +295,14 @@
 
     <!-- Kitsune manager contracts -->
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Föregående resultat, skrivskyddat.</string>
+    <string name="policy_read_failed">Kunde inte läsa regelstatus.</string>
+    <string name="policy_unavailable">Kunde inte läsa applistan.</string>
+    <string name="policy_filtered">Inga matchande appar eller processer.</string>
+    <string name="policy_saved">Sparat · %1$s</string>
+    <string name="policy_running">Aktuellt läge · %1$s</string>
+    <string name="policy_inactive">Reglerna är inte klara. Uppdatera om en stund.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Urvalsläge</string>
     <string name="hide_summary">För valda processer avmonteras Magisk och modulerna. Starta om apparna efter ändringar.</string>
@@ -291,6 +322,14 @@
     <string name="su_auth_unavailable">Ställ in ett skärmlås på enheten. Nya förfrågningar som kräver autentisering nekas tills autentisering är tillgänglig.</string>
     <string name="system_mode_title">Systemläge</string>
     <string name="system_mode_status_summary">Installationsstatus och återställning</string>
+    <string name="system_mode_record">Installationspost</string>
+    <string name="system_mode_absent">Ingen installationspost hittades för systemläget.</string>
+    <string name="system_mode_pending">Systemläget väntar på verifiering av uppstarten. Stäng emulatorn helt och öppna den igen.</string>
+    <string name="system_mode_verified">En verifierad uppstart i systemläget har registrerats.</string>
+    <string name="system_mode_uninstalled">Borttagning av systemläget har registrerats.</string>
+    <string name="system_mode_incomplete">Installationen av systemläget är inte klar.</string>
+    <string name="system_mode_interrupted">Systemläget måste återställas. Kontrollera installationsloggen först.</string>
+    <string name="system_mode_unknown">Det gick inte att verifiera posten för systemläget. Uppdatera före återställning.</string>
     <string name="system_mode_running">Systemläge är aktivt.</string>
     <string name="system_mode_ordinary">Använd vanlig installation via startavbildningen om enheten har stöd för det.</string>
     <string name="system_mode_state">Registrerad transaktion: %1$s</string>

@@ -18,6 +18,22 @@
     <string name="not_available">N/A</string>
     <string name="hide">Сакриј</string>    <string name="home_package">Пакет</string>
     <string name="home_app_title">Апл.</string>    <string name="reinstall">Поново инсталирај</string>
+    <string name="app_update">Ажурирај апликацију</string>
+    <string name="app_reinstall">Поново инсталирај апликацију</string>
+    <string name="runtime_title">Извршно окружење</string>
+    <string name="runtime_refresh">Освежи стање окружења</string>
+    <string name="proxy_version">Верзија посредника</string>
+    <string name="runtime_install">Инсталирај окружење</string>
+    <string name="runtime_reinstall">Поново инсталирај окружење</string>
+    <string name="runtime_update">Ажурирај окружење</string>
+    <string name="install_options">Опције инсталације</string>
+    <string name="runtime_no_access">Нема root приступа. Стање окружења није познато.</string>
+    <string name="runtime_unavailable">Нема потврђеног одговора. Освежи за нови покушај.</string>
+    <string name="runtime_incompatible">Ово окружење није компатибилно са апликацијом.</string>
+    <string name="runtime_responding">Окружење одговара · %1$s</string>
+    <string name="runtime_previous">Последњи одговор · %1$s</string>
+    <string name="runtime_version">%1$s · Компатибилност са Magisk-ом %2$d</string>
+    <string name="boot_ramdisk">Рамдиск за покретање</string>
     <string name="kitsune_notice">KitsuneMagisk је заснован на Magisk-у. Ажурирања преузимајте из проверених издања овог пројекта.</string>
     <string name="kitsune_upstream_support">KitsuneMagisk је заснован на Magisk-у. Донације преко ових веза подржавају тим који одржава изворни Magisk.</string>
     <string name="home_support_title">Подржите нас</string>
@@ -84,6 +100,10 @@
     <string name="log_save_failed">Чување дневника није успело</string>
     <string name="menuClearLog">Уклони лог</string>
     <string name="logs_cleared">Лог успешно уклоњен</string>    <string name="back">Назад</string>    <string name="enabled">Омогућено</string>
+    <string name="log_read_failed">Није могуће прочитати дневнике. Освежи за нови покушај.</string>
+    <string name="log_android">Дневник апликације на Андроиду</string>
+    <string name="log_fallback">Датотека дневника окружења није доступна. Приказан је дневник Андроида.</string>
+    <string name="log_no_entries">Још нема записа.</string>
     <string name="disabled">Онемогућено</string>
     <string name="pid">PID: %1$d</string>
     <string name="target_uid">Циљани UID: %1$d</string>
@@ -114,6 +134,9 @@
     <string name="reboot_safe_mode">Сигуран мод</string>
     <string name="module_version_author">%1$s од %2$s</string>
     <string name="module_state_remove">Уклони</string>
+    <string name="module_list_failed">Није могуће прочитати инсталиране модуле.</string>
+    <string name="module_staged">Ажурирање је на чекању. Поново покрени уређај да се примени пре уклањања модула.</string>
+    <string name="module_removal_pending">Уклањање је на чекању. Да задржиш модул, изабери „Поврати“ пре поновног покретања.</string>
     <string name="module_action">Акција</string>
     <string name="module_state_restore">Поврати</string>
     <string name="module_action_install_external">Инсталирај из складишта</string>
@@ -256,6 +279,14 @@
     <string name="zygisk_external_notice">Уграђени Zygisk је искључен. Овом модулу је потребан спољни добављач за Zygisk.</string>
     <string name="settings_update_schedule_failed">Android није могао да примени ово подешавање. Поново отворите Подешавања да бисте покушали опет.</string>
     <string name="hide_title">MagiskHide</string>
+    <string name="policy_title">MagiskHide / SuList</string>
+    <string name="policy_stale">Претходни резултат, само за читање.</string>
+    <string name="policy_read_failed">Није могуће прочитати стање правила.</string>
+    <string name="policy_unavailable">Није могуће прочитати листу апликација.</string>
+    <string name="policy_filtered">Нема одговарајућих апликација ни процеса.</string>
+    <string name="policy_saved">Сачувано · %1$s</string>
+    <string name="policy_running">Тренутни режим · %1$s</string>
+    <string name="policy_inactive">Правила још нису спремна. Освежи за који тренутак.</string>
     <string name="sulist_title">SuList</string>
     <string name="hide_mode">Режим избора</string>
     <string name="hide_summary">Изабрани процеси губе приступ монтираним датотекама Magisk-а и модула. После измена поново покрените апликације.</string>
@@ -275,6 +306,14 @@
     <string name="su_auth_unavailable">Подесите закључавање екрана. Нове дозволе које захтевају потврду идентитета биће одбијене док потврда не буде доступна.</string>
     <string name="system_mode_title">Системски режим</string>
     <string name="system_mode_status_summary">Стање инсталације и опоравак</string>
+    <string name="system_mode_record">Запис о инсталацији</string>
+    <string name="system_mode_absent">Нема записа о инсталацији системског режима.</string>
+    <string name="system_mode_pending">Системски режим чека проверу покретања. Потпуно затвори емулатор и поново га отвори.</string>
+    <string name="system_mode_verified">Забележено је проверено покретање у системском режиму.</string>
+    <string name="system_mode_uninstalled">Забележено је уклањање системског режима.</string>
+    <string name="system_mode_incomplete">Инсталација системског режима није довршена.</string>
+    <string name="system_mode_interrupted">Потребан је опоравак системског режима. Прво провери дневник инсталације.</string>
+    <string name="system_mode_unknown">Није могуће проверити запис системског режима. Освежи пре опоравка.</string>
     <string name="system_mode_running">Системски режим је активан.</string>
     <string name="system_mode_ordinary">Користите стандардну инсталацију преко слике за покретање ако је подржана.</string>
     <string name="system_mode_state">Забележена трансакција је %1$s</string>
