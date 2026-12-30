@@ -1,5 +1,6 @@
 package com.topjohnwu.magisk.core
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.core.content.edit
 import com.topjohnwu.magisk.core.di.ServiceLocator
@@ -224,24 +225,23 @@ object Config : PreferenceConfig, DBConfig {
     }
 
     @Suppress("DEPRECATION")
-    private fun fromBundle(bundle: Bundle) {
-        val keys = bundle.keySet().apply { removeAll(Key.NO_MIGRATION) }
-        prefs.edit {
-            for (key in keys) {
-                when (val value = bundle.get(key)) {
-                    is String -> putString(key, value)
-                    is Int -> putInt(key, value)
-                    is Boolean -> putBoolean(key, value)
-                }
+    internal fun importPreferences(target: SharedPreferences, bundle: Bundle): Boolean {
+        if (target.all.isNotEmpty()) return true
+        val editor = target.edit()
+        for (key in bundle.keySet()) {
+            if (key in Key.NO_MIGRATION) continue
+            when (val value = bundle.get(key)) {
+                is String -> editor.putString(key, value)
+                is Int -> editor.putInt(key, value)
+                is Boolean -> editor.putBoolean(key, value)
             }
         }
+        // This worker hands off to a process restart. An asynchronous apply can be lost.
+        return editor.commit()
     }
 
-    fun init(bundle: Bundle?) {
-        // Only try to load prefs when fresh install
-        if (bundle != null && prefs.all.isEmpty()) {
-            fromBundle(bundle)
-        }
+    fun init(bundle: Bundle?): Boolean {
+        if (bundle != null && !importPreferences(prefs, bundle)) return false
 
         prefs.edit {
             // Migrate su_fingerprint
@@ -263,5 +263,6 @@ object Config : PreferenceConfig, DBConfig {
             }
             if (UPDATE_CHANNEL in snapshot) remove(UPDATE_CHANNEL)
         }
+        return true
     }
 }

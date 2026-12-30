@@ -1,7 +1,10 @@
 package com.topjohnwu.magisk.test
 
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.os.Bundle
 import android.os.ParcelFileDescriptor.AutoCloseInputStream
 import android.system.Os
 import android.system.OsConstants
@@ -29,6 +32,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -118,6 +122,43 @@ class MagiskAppTest : BaseTest {
             assertEquals(android.os.Process.myUid().toString(), fastCmd(delayed, "id -u"))
         }
         assertTrue("The existing session must stay active", Shell.getShell() === main)
+    }
+
+    @Test
+    fun testPreferenceTransferFinishesBeforeRestart() {
+        val prefs = appContext.getSharedPreferences("migration-write-test", Context.MODE_PRIVATE)
+        val bundle = Bundle().apply {
+            putInt(Config.Key.RELEASE_CHANNEL, Config.Value.BETA_CHANNEL)
+            putInt(Config.Key.THEME_ORDINAL, 7)
+            putBoolean(Config.Key.SAFETY, false)
+            putString(Config.Key.LOCALE, "en")
+            putString(Config.Key.SU_AUTO_RESPONSE, "2")
+            putBoolean(Config.Key.SU_TAPJACK, false)
+        }
+        assertTrue(prefs.edit().clear().commit())
+        try {
+            val failing = object : SharedPreferences by prefs {
+                override fun edit(): SharedPreferences.Editor {
+                    return object : SharedPreferences.Editor by prefs.edit() {
+                        override fun commit() = false
+                        override fun apply() = error("An asynchronous write can outlive the manager")
+                    }
+                }
+            }
+            assertFalse(Config.importPreferences(failing, bundle))
+            assertTrue(Config.importPreferences(prefs, bundle))
+            assertEquals(Config.Value.BETA_CHANNEL, prefs.getInt(Config.Key.RELEASE_CHANNEL, -1))
+            assertEquals(7, prefs.getInt(Config.Key.THEME_ORDINAL, -1))
+            assertFalse(prefs.getBoolean(Config.Key.SAFETY, true))
+            assertEquals("en", prefs.getString(Config.Key.LOCALE, null))
+            assertFalse(prefs.contains(Config.Key.SU_AUTO_RESPONSE))
+            assertFalse(prefs.contains(Config.Key.SU_TAPJACK))
+            bundle.putInt(Config.Key.THEME_ORDINAL, 1)
+            assertTrue(Config.importPreferences(prefs, bundle))
+            assertEquals(7, prefs.getInt(Config.Key.THEME_ORDINAL, -1))
+        } finally {
+            assertTrue(prefs.edit().clear().commit())
+        }
     }
 
     @Test

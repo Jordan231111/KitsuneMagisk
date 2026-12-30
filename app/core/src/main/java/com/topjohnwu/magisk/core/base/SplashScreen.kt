@@ -2,6 +2,7 @@ package com.topjohnwu.magisk.core.base
 
 import android.Manifest.permission.REQUEST_INSTALL_PACKAGES
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -16,6 +17,7 @@ import com.topjohnwu.magisk.core.JobService
 import com.topjohnwu.magisk.core.R
 import com.topjohnwu.magisk.core.di.ServiceLocator
 import com.topjohnwu.magisk.core.isRunningAsStub
+import com.topjohnwu.magisk.core.ktx.toast
 import com.topjohnwu.magisk.core.ktx.writeTo
 import com.topjohnwu.magisk.core.tasks.AppMigration
 import com.topjohnwu.magisk.core.tasks.ManagerMigration
@@ -113,7 +115,14 @@ class SplashController<T>(private val activity: T)
         val prevPkg = handoff?.source
         val isPackageMigration = handoff != null
 
-        Config.init(handoff?.preferences)
+        if (!Config.init(handoff?.preferences)) {
+            Timber.e("Failed to save transferred manager preferences")
+            runOnUiThread {
+                toast(R.string.setup_fail, Toast.LENGTH_LONG)
+                finish()
+            }
+            return false
+        }
 
         if (packageName != APP_PACKAGE_NAME) {
             runCatching {
