@@ -12,7 +12,7 @@ Its Beta and Canary feeds expired on 2026-11-02. Follow the [clean reinstall pro
 when moving from 31024. [Certificate identities](build-info.md#production-signer-transition) ·
 [Update tracking](https://github.com/Jordan231111/KitsuneMagisk/issues/57)
 
-For **0.1.1 (31033)** the [release policy](release-policy.json) requires all 37 PR jobs,
+For **0.1.1 (31034)** the [release policy](release-policy.json) requires all 37 PR jobs,
 including Cuttlefish, the hosted AVDs and Product gate. Test both variants locally on
 ARM64 AVDs at API 29, 35 and 36 with 4 KiB pages, API 35 with 16 KiB pages and
 two separate disposable MuMu guests. Use the [disposable guest procedure](#disposable-guest-evidence).
@@ -20,7 +20,7 @@ The [31031 single-guest procedure](https://github.com/Jordan231111/KitsuneMagisk
 and 31025 scope apply only to those historical releases.
 
 Physical validation is [deferred](https://github.com/Jordan231111/KitsuneMagisk/issues/39).
-The only permitted gaps for 31033 are GrapheneOS QPR2, legacy Sony boot, physical
+The only permitted gaps for 31034 are GrapheneOS QPR2, legacy Sony boot, physical
 inactive-slot OTA and recovery ZIP restoration. Keep them unverified in the
 [historical ledger](port-ledger.md), receipt and release notes. Do not infer
 hardware support from simulator results.

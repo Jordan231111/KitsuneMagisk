@@ -12,7 +12,7 @@ The [signed feeds](https://github.com/Jordan231111/KitsuneMagisk/commit/709e16d2
 
 ## Product priorities
 
-**P0 · Full cleanup is in progress.** The development identity is 0.1.1 (31033). [Release qualification](docs/release.md) requires the hosted matrix, eight local AVD results and two disposable MuMu guests.
+**P0 · Full cleanup is in progress.** The development identity is 0.1.1 (31034). [Release qualification](docs/release.md) requires the hosted matrix, eight local AVD results and two disposable MuMu guests.
 
 | Order | Deliverable | When to move on |
 |---|---|---|
@@ -210,7 +210,7 @@ The [revision review](docs/v31.1-review.csv) records authorship, decisions and r
 
 **31031 qualification.** Both variants passed in-app System Mode installation, authorization, interrupted module recovery, reinstall, uninstall and restoration on [one disposable MuMu guest](https://github.com/Jordan231111/KitsuneMagisk/blob/aff7e873e/docs/release.md#single-guest-evidence). MuMuPlayer Pro 1.9.2 ran API 32 ARM64 with 4 KiB pages and permissive SELinux. Each build passed 232 instrumentation checks with seven conditional skips. The same APKs passed 237 checks each with two conditional skips on an enforcing API 32 ARM64 SDK emulator. The two emulator-specific bootstrap tests ran on the SDK image. Separate checks on MuMu confirmed that missing and malformed payloads denied new requests. The hosted matrix recorded 108 direct authorization passes separately from 226 conditional skips.
 
-The 31031 and 31033 scopes leave [four physical targets](https://github.com/Jordan231111/KitsuneMagisk/issues/39) unverified. The [Xiaomi storage regression](https://github.com/Jordan231111/KitsuneMagisk/issues/115#issuecomment-8060604147) used the reported figures in fixtures. Keep [performance follow-up](https://github.com/Jordan231111/KitsuneMagisk/issues/60) and the [virtual-device investigations](https://github.com/Jordan231111/KitsuneMagisk/issues/43) separate from this release. Other releases retain their own [qualification policy](docs/release-policy.json).
+The 31031 and 31034 scopes leave [four physical targets](https://github.com/Jordan231111/KitsuneMagisk/issues/39) unverified. The [Xiaomi storage regression](https://github.com/Jordan231111/KitsuneMagisk/issues/115#issuecomment-8060604147) used the reported figures in fixtures. Keep [performance follow-up](https://github.com/Jordan231111/KitsuneMagisk/issues/60) and the [virtual-device investigations](https://github.com/Jordan231111/KitsuneMagisk/issues/43) separate from this release. Other releases retain their own [qualification policy](docs/release-policy.json).
 
 ## Historical parity and installation contracts
 
