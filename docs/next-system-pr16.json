@@ -677,6 +677,7 @@
     "native/src/base/crt0_riscv64.c",
     "native/src/base/include/base.hpp",
     "native/src/base/lib.rs",
+    "native/src/base/logging.rs",
     "native/src/boot/Cargo.toml",
     "native/src/boot/bootimg.cpp",
     "native/src/boot/bootimg.hpp",

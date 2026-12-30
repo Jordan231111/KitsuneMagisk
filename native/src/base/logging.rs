@@ -67,7 +67,7 @@ impl LogLevel {
 }
 
 pub fn set_log_level_state(level: LogLevel, enabled: bool) {
-    update_logger(|logger| logger.flags.set(level.as_disable_flag(), enabled));
+    update_logger(|logger| logger.flags.set(level.as_disable_flag(), !enabled));
 }
 
 fn log_with_writer<F: FnOnce(LogWriter)>(level: LogLevel, f: F) {

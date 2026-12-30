@@ -16,7 +16,7 @@ import zipfile
 
 SCRIPT = r'''
 set -eu
-export PROP_LAB=$1 PROP_MAGISK=$2 PROP_BUSYBOX=$3 PROP_KEY=$4
+export PROP_LAB=$1 PROP_MAGISK=$2 PROP_BUSYBOX=$3 PROP_KEY=$4 PROP_VARIANT=$5
 [ ! -e "$PROP_LAB" ]
 mkdir -m 700 "$PROP_LAB"
 mkdir "$PROP_LAB/primary"
@@ -31,6 +31,13 @@ fi
   "$PROP_BUSYBOX" mount -o bind "$PROP_LAB/primary" /dev/__properties__
   key=ro.appcompat_override.$PROP_KEY
   "$PROP_MAGISK" resetprop -n "$PROP_KEY" base
+  test "$("$PROP_MAGISK" resetprop "$PROP_KEY" 2>"$PROP_LAB/plain")" = base
+  test ! -s "$PROP_LAB/plain"
+  if [ "$PROP_VARIANT" = debug ]; then
+    test "$("$PROP_MAGISK" resetprop -v "$PROP_KEY" 2>"$PROP_LAB/verbose")" = base
+    "$PROP_BUSYBOX" grep -Fq "get prop [$PROP_KEY]=[base]" "$PROP_LAB/verbose"
+  fi
+  echo property-verbosity
   "$PROP_MAGISK" resetprop -n "$key" first
   "$PROP_MAGISK" resetprop -n "$key" second
   test "$(/system/bin/getprop "$PROP_KEY")" = base
@@ -97,9 +104,9 @@ def qualify(adb: str, serial: str, apk: Path) -> dict:
             run("shell", f"chmod 755 {guest}/magisk {guest}/busybox")
             output = root(shlex.join([guest + "/busybox", "sh", guest + "/probe.sh",
                                       guest + "/areas", guest + "/magisk",
-                                      guest + "/busybox", key]))
+                                      guest + "/busybox", key, build["variant"]]))
         expected = {"short-override-update", "long-empty-short-transitions",
-                    "ordinary-update", "override-reader-view"}
+                    "ordinary-update", "override-reader-view", "property-verbosity"}
         if set(output.splitlines()) != expected:
             raise RuntimeError("incomplete property fixture output: " + output)
         if [run("shell", "getprop", prop) for prop in keys] != before:
