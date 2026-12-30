@@ -32,9 +32,10 @@ internal fun fetchUpdateMetadata(client: UpdateClient) = selectedUpdateUrl(clien
 
 internal fun selectedUpdateChannel(client: UpdateClient): String = UpdateClient.channelForUrl(selectedUpdateUrl(client))
 
-class NetworkService(
-    private val raw: RawUrl,
-) {
+class NetworkService(createRaw: () -> RawUrl) {
+    // Signed update checks use their own transport and do not need Retrofit.
+    private val raw by lazy(createRaw)
+
     suspend fun fetchUpdate(): UpdateInfo = runInterruptible(Dispatchers.IO) {
         val metadata = try {
             fetchUpdateMetadata(VerifiedUpdates.client(com.topjohnwu.magisk.core.AppContext))

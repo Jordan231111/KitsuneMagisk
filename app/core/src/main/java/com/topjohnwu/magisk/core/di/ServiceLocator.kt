@@ -5,7 +5,6 @@ import android.content.Context
 import android.text.method.LinkMovementMethod
 import androidx.room.Room
 import com.topjohnwu.magisk.core.AppContext
-import com.topjohnwu.magisk.core.Const
 import com.topjohnwu.magisk.core.data.SuLogDatabase
 import com.topjohnwu.magisk.core.data.magiskdb.PolicyDao
 import com.topjohnwu.magisk.core.data.magiskdb.SettingsDao
@@ -31,13 +30,8 @@ object ServiceLocator {
 
     // Networking
     val okhttp by lazy { createOkHttpClient(AppContext) }
-    val retrofit by lazy { createRetrofit(okhttp) }
     val markwon by lazy { createMarkwon(AppContext) }
-    val networkService by lazy {
-        NetworkService(
-            createApiService(retrofit, Const.Url.INVALID_URL),
-        )
-    }
+    val networkService = NetworkService { createRawUrl(okhttp) }
 }
 
 private fun createSuLogDatabase(context: Context) =
