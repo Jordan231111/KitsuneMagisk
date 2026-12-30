@@ -56,9 +56,10 @@ stop_emulator() {
     return
   fi
   if kill -0 "$emu_pid" >/dev/null 2>&1; then
-    # Console commands require the emulator serial, not its ADB TCP alias.
-    # Verify ownership before flushing and closing that console.
-    python3 - "$emu_port" "$avd_name" "${1:-}" <<'PY'
+    # Console commands use emulator-N. After adbd restarts, only the TCP
+    # transport checked by the boot waiter and adb_root may have reconnected.
+    python3 - "$emu_port" "$avd_name" "${1:-}" "$prior_boot_id" <<'PY'
+import os
 import subprocess
 import sys
 
@@ -69,7 +70,15 @@ try:
     names = result.stdout.splitlines()
     if result.returncode or not names or names[0].strip() != sys.argv[2]:
         raise RuntimeError("AVD console identity changed")
-    subprocess.run(command + ["shell", "sync"], check=True, capture_output=True, timeout=10)
+    serial = os.environ.get("ANDROID_SERIAL")
+    if serial != f"127.0.0.1:{int(sys.argv[1]) + 1}" or not sys.argv[4]:
+        raise RuntimeError("Missing verified AVD transport")
+    guest = ["adb", "-s", serial]
+    boot = subprocess.check_output(guest + ["exec-out", "cat", "/proc/sys/kernel/random/boot_id"],
+                                   text=True, timeout=5).strip()
+    if boot != sys.argv[4]:
+        raise RuntimeError("AVD boot changed before sync")
+    subprocess.run(guest + ["shell", "sync"], check=True, timeout=10)
     subprocess.run(command + ["emu", "kill"], check=True, capture_output=True, timeout=5)
 except (OSError, RuntimeError, subprocess.SubprocessError) as error:
     # Cleanup may still terminate our own process. Never reuse unflushed userdata.

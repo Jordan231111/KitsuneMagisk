@@ -1254,21 +1254,30 @@ case "$*" in *"activity activities") exit 9;; esac
 echo "$*" >> "$LOG"
 case "$*" in
     "-s emulator-5556 emu avd name") echo "$GUEST" ;;
-    "-s emulator-5556 shell sync") exit "$SYNC" ;;
+    "-s 127.0.0.1:5557 exec-out cat /proc/sys/kernel/random/boot_id") echo "$BOOT" ;;
+    "-s 127.0.0.1:5557 shell sync") exit "$SYNC" ;;
     "-s emulator-5556 emu kill") exit 0 ;;
     *) exit 9 ;;
 esac
 """)
             adb.chmod(0o700)
             log = Path(directory) / "log"
-            for guest, sync, ok in (("other", 0, False), ("owned", 1, False), ("owned", 0, True)):
+            serial = "127.0.0.1:5557"
+            for guest, transport, boot, sync, ok in (
+                ("other", serial, "first", 0, False),
+                ("owned", "127.0.0.1:5559", "first", 0, False),
+                ("owned", serial, "second", 0, False),
+                ("owned", serial, "first", 1, False),
+                ("owned", serial, "first", 0, True),
+            ):
                 log.write_text("")
-                result = subprocess.run([sys.executable, "-", "5556", "owned", "preserve"],
+                result = subprocess.run([sys.executable, "-", "5556", "owned", "preserve", "first"],
                                         input=script, capture_output=True, text=True,
-                                        env=dict(os.environ, PATH=directory, GUEST=guest, SYNC=str(sync), LOG=str(log)))
-                with self.subTest(guest=guest, sync=sync):
+                                        env=dict(os.environ, PATH=directory, GUEST=guest, ANDROID_SERIAL=transport,
+                                                 BOOT=boot, SYNC=str(sync), LOG=str(log)))
+                with self.subTest(guest=guest, transport=transport, boot=boot, sync=sync):
                     self.assertEqual(result.returncode == 0, ok, result.stderr)
-                    self.assertEqual("shell sync" in log.read_text(), guest == "owned")
+                    self.assertEqual("shell sync" in log.read_text(), ok or sync == 1)
                     self.assertEqual("emu kill" in log.read_text(), ok)
 
     def test_avd_checks_each_boot_before_instrumentation_and_shutdown(self):
